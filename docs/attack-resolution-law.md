@@ -3,9 +3,9 @@
 Slice P3 / rung B52. Static derivation from the committed Ghidra export
 (`ghidra_out/shard_*.c`) + `data/alpha.json`; runnable gate
 `python3 -u scripts/p3_attack_law.py` -> `PASS P3-ANS: 6/6 gates  digest
-582eed2ab0398fac` (`evidence/p3_attack_law.txt:36`), mutants
-`python3 -u scripts/p3_attack_law_mutate.py` -> `RUN PASS 6 mutants, NO-OP NOOP`
-(`evidence/p3_attack_law_mutate.txt:8`). No game-binary load, no box.
+440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), mutants
+`python3 -u scripts/p3_attack_law_mutate.py` -> `RUN PASS 9 mutants, NO-OP NOOP`
+(`evidence/p3_attack_law_mutate.txt:12`). No game-binary load, no box.
 
 ## 1. Entry chain — which routine is the attack law
 
@@ -65,8 +65,9 @@ row 0=3 -> `DAT_0092a278` (`:20240`), row 1=2 -> `0x92a27c`, row 2=3,2 ->
 `0x92a288/0x92a28c`, rows 17..19 (psi ratios 3:2 / 1:1 / 1:1) ->
 `0x92a2dc/e0/e4` (attack) and `0x92a2e8/ec/f0` (defense) via the loop
 `piVar3 = &DAT_0092a2e8; ... piVar3[-3]` (`shard_014.c:20296-20311`), and
-the 21 combat rows 21..41 -> 21 globals in ascending order
-(`shard_014.c:20317-20377`; gate evidence `:14-20`). Each is applied in
+the 21 combat rows 21..41 -> 21 globals in the loader's sequential read
+order (COMBAT_MAP; addresses are not contiguous: 0x92a334/338/344 then
+0x92a324) (`shard_014.c:20317-20377`; gate evidence `:14-20`). Each is applied in
 `FUN_004febe0` as `x = (x*(100+rule))/100` (penalties as `100-rule`).
 
 | row | global | value | alpha name |
@@ -147,10 +148,12 @@ Inside the `do/while` of `FUN_00502cd0` (`shard_012.c:32770-32940`):
 
 ## 5. Morale after the fight
 
-* **No morale loss.** `FUN_00502cd0` contains **zero** stores to the morale
-  byte `0x93329c` (the only `0x93329x` byte it writes is `0x93329d`, the
-  terraform accumulator; gate evidence `:32`, `shard_012.c` body). A loser is
-  destroyed at 0 HP, not demoted; surviving units keep their morale byte.
+* **No direct morale loss.** `FUN_00502cd0` contains **zero** direct stores to
+  the morale byte `0x93329c`; the only `0x93329c..e` literal in its body is
+  `0x93329d` (the terraform write; `0x93329f` is the unit flags byte; gate
+  evidence `:32`). A loser is destroyed at 0 HP, not demoted; surviving units
+  keep their morale byte. A transitive-callee morale write is not scanned here
+  and stays OPEN (below).
 * **Winner promotion** `FUN_005024a0(unit)` (`shard_012.c:31442`): allowed
   only when effective morale < 6 and raw byte `0x93329c < 6` and
   `(unit plan < 8 || armor byte > 1)` (`shard_012.c:31457`; evidence `:33`).
@@ -181,6 +184,8 @@ Inside the `do/while` of `FUN_00502cd0` (`shard_012.c:32770-32940`):
   `shard_012.c:31940-31970`).
 * Alpha `#UNITS` row `+0x2a` is used as the plan/class ordinal (M359); which
   runtime unit carries 0x0c at any given save is not recorded here.
+* Transitive callees of `FUN_00502cd0` are not scanned for a morale-byte write
+  (G5 gates only the direct body of 0x502cd0; the promotion callee is +1).
 * No live fight outcome is recorded in `evidence/` and `scripts/smac_play.py`
   has no attack-order support (B43 probe `evidence/b43_blocked.txt:11-13`);
   the law above is therefore static, with the arithmetic gates as its
@@ -190,9 +195,9 @@ Inside the `do/while` of `FUN_00502cd0` (`shard_012.c:32770-32940`):
 
 ```
 python3 -u scripts/p3_attack_law.py
-  -> PASS P3-ANS: 6/6 gates  digest 582eed2ab0398fac
+  -> PASS P3-ANS: 6/6 gates  digest 440291e9f8cff72e
      evidence/p3_attack_law.txt:36 (36 lines, digest twice)
 python3 -u scripts/p3_attack_law_mutate.py
-  -> RUN PASS 6 mutants, NO-OP NOOP
-     evidence/p3_attack_law_mutate.txt:8
+  -> RUN PASS 9 mutants, NO-OP NOOP
+     evidence/p3_attack_law_mutate.txt:12
 ```

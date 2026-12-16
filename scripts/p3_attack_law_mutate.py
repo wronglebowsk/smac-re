@@ -34,6 +34,16 @@ MUTANTS = [
      "(&DAT_0093329c)[iVar3] = (&DAT_0093329c)[iVar3] + '\\x01';",
      "(&DAT_0093329c)[iVar3] = (&DAT_0093329c)[iVar3] - '\\x01';",
      "winner promotion increment flipped +1 -> -1 (would be a morale loss)"),
+    ("MU7", "G0", "shard_012.c",
+     "// ==== FUN_00502cd0 @ 0x502cd0 size=18238",
+     "// ==== FUN_00502cd0 @ 0x502cd0 size=18237",
+     "resolution size header changed 18238 -> 18237 (index.csv stays 18238)"),
+    ("MU8", "G1", "shard_012.c",
+     "return iVar2 * param_2;", "return iVar2 * (param_2 + 1);",
+     "defense strength return changed (breaks D=32*armor*(m+6))"),
+    ("MU9", "G5", "shard_012.c",
+     "(&DAT_0093329d)[iVar5] = 0;", "(&DAT_0093329c)[iVar5] = 0;",
+     "terraform byte write relabelled as a 0x93329c morale write"),
 ]
 
 

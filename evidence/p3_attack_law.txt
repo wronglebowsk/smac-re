@@ -4,7 +4,7 @@ ok   G0 gate PASS
   empty-target branch calls FUN_004cdc70 = True
   wrapper FUN_00502c40 shard_012.c:31697: calls FUN_00502cd0 with direction offset tables 0x6784a0/0x67850c = True
   FUN_00502cd0 shard_012.c:31732: 2290 body lines, Battle_Resolution/PSI/COMBATWIN/COMBATLOSS strings = True
-  FUN_00502cd0 header: size=18238 insns=5623 callers=4 (0x502c40 + 3 AI sites)
+  FUN_00502cd0 measured: header size=18238, index size=18238 insns=5623 callers=4 (expected 18238/18238/5623/4) = True
 ok   G1 gate PASS
   FUN_004fe720 shard_012.c:29584: weapon *8 * (morale+6) * 4 = True; equals 32*W*(m+6)
   FUN_004fe930 shard_012.c:29664: armor *8 * (morale+6) = True (baseline x4 via 0x4febe0) = True
@@ -12,7 +12,7 @@ ok   G1 gate PASS
   FUN_004fe310 shard_012.c:29462 returns 2 or 3 (default 2) = True; special +0x2a==0xc -> 1 = True
   model: W=1 armor=1 morale=2 -> A=256 D=256 (1.00 / 1.00); W=4 armor=2 morale=3 -> A=1152 D=576 (4.50 / 2.25); W=1 armor=1 morale=0 -> A=192 D=192 (0.75 / 0.75)
 ok   G2 gate PASS
-  FUN_005784a0 shard_014.c:20222: RULES loader; rows 21..41 land in ascending globals (21 found=21) = True
+  FUN_005784a0 shard_014.c:20222: RULES loader; rows 21..41 found in loader sequential read order (COMBAT_MAP; 21 found=21) = True
   alpha RULES[21..41] values == expected combat percent list (sum=810) = True
   anchors: RULES[0]=3 -> DAT_0092a278, RULES[1]=2 -> 0x92a27c, RULES[2]=3,2 -> 0x92a288/0x92a28c = True
   psi ratios rows 17..19 -> 0x92a2dc/e0/e4 and 0x92a2e8/ec/f0 = 3:2, 1:1, 1:1 = True
@@ -29,8 +29,8 @@ ok   G4 gate PASS
   model: Scout Patrol (W1/A1/reactor1) maxHP=10 vs veteran (morale4) A=320; normal hit -1 HP (10 hits for reactor 1) = True
 ok   G5 gate PASS
   unit morale byte = 0x93329c (unit rec 0x933278 + 0x24), read by FUN_005ac0a0 shard_015.c:23327 = True; alpha #MORALE=7 levels (0..6)
-  FUN_00502cd0 has zero writes to 0x93329c (only 0x93329d terraform byte) -> NO morale loss per fight: True / True
+  FUN_00502cd0 has zero direct stores to 0x93329c; the only 0x93329c..e literal in its body is the 0x93329d terraform write (0x93329f is the unit flags byte) -> NO direct morale loss per fight: True / True
   winner promotion FUN_005024a0 shard_012.c:31442: gates <6 = True; increment +1 = True; chance: <=2 always, >2 rand()&1==0 = True
   0x502cd0 promotes the winner via FUN_005024a0 twice (attacker/defender branch) = True
-digest 582eed2ab0398fac / 582eed2ab0398fac
-PASS P3-ANS: 6/6 gates  digest 582eed2ab0398fac
+digest 440291e9f8cff72e / 440291e9f8cff72e
+PASS P3-ANS: 6/6 gates  digest 440291e9f8cff72e

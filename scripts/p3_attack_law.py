@@ -24,6 +24,7 @@ at run time, extracts the battle functions by address, and checks six gates:
 
 Writes evidence/p3_attack_law.txt; prints PASS P3-ANS n/n digest <hex>.
 """
+import csv
 import hashlib
 import json
 import os
@@ -94,6 +95,21 @@ def count(txt, pat):
     return len(re.findall(pat, txt))
 
 
+def load_index():
+    """ghidra_out/index.csv rows keyed by address (size/insns/callers are measured)."""
+    out = {}
+    with open(os.path.join(ROOT, "ghidra_out", "index.csv"), encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        for row in r:
+            out[int(row["addr"], 16)] = row
+    return out
+
+
+def idx_facts(addr):
+    row = load_index()[addr]
+    return (int(row["size_bytes"]), int(row["n_insns"]), int(row["n_callers"]))
+
+
 def g0(srcs, alpha):
     L = []
     calls = body(srcs, 0x4cffa0)
@@ -108,7 +124,11 @@ def g0(srcs, alpha):
         c = "FUN_00502cd0(param_1,param_2,iVar1," in wt and "(&DAT_006784a0)[param_2]" in wt
         d = all(s in rt for s in ("Battle_Resolution__0068d4cc", "PSICOMBAT_0068d4e0",
                                    "COMBATWIN_0068d5ac", "COMBATLOSS_0068d5a0"))
-        ok = a and b and c and d
+        mh = HDR.match(res[2][0])
+        hdr_size = int(mh.group(3)) if mh else -1
+        size_b, insns, callers = idx_facts(0x502cd0)
+        meas_ok = (hdr_size == size_b == 18238 and insns == 5623 and callers == 4)
+        ok = a and b and c and d and meas_ok
         L = [
             "  entry FUN_004cffa0 %s:%d: enemy branch calls FUN_00502c40(dir,1,1,0) = %s"
             % (calls[0], calls[1], a),
@@ -117,7 +137,9 @@ def g0(srcs, alpha):
             "tables 0x6784a0/0x67850c = %s" % (wrap[0], wrap[1], c),
             "  FUN_00502cd0 %s:%d: %d body lines, Battle_Resolution/PSI/COMBATWIN/"
             "COMBATLOSS strings = %s" % (res[0], res[1], len(res[2]), d),
-            "  FUN_00502cd0 header: size=18238 insns=5623 callers=4 (0x502c40 + 3 AI sites)",
+            "  FUN_00502cd0 measured: header size=%d, index size=%d insns=%d callers=%d "
+            "(expected 18238/18238/5623/4) = %s"
+            % (hdr_size, size_b, insns, callers, meas_ok),
         ]
     return ok, L
 
@@ -133,7 +155,10 @@ def g1(srcs, alpha):
         return False, ["  miss one of the strength functions"]
     at, dt, wt, dtx, ft, st = atk[3], dfn[3], w[3], d[3], f[3], s[3]
     a1 = "return iVar3 * (param_1 + 6) * 4;" in at and "FUN_005ac310" in at
-    a2 = "param_2 = iVar2 + 6;" in dt and "return iVar2 * param_2;" in dt and "FUN_005ac440" in dt
+    i6 = dt.find("param_2 = iVar2 + 6;")
+    ic = dt.find("iVar2 = FUN_005ac440(", i6 + 1) if i6 >= 0 else -1
+    ir = dt.find("return iVar2 * param_2;", ic + 1) if ic >= 0 else -1
+    a2 = 0 <= i6 < ic < ir   # morale -> param_2, then armor -> iVar2, then multiply
     a3 = count(wt, r"<< 3") >= 2 and "(&DAT_0092b952)" in wt       # weapon / psi scale *8
     a4 = count(dtx, r"<< 3") >= 2                                   # armor / psi scale *8
     a5 = "local_c = local_20 * iVar14;" in ft and "local_c = iVar14 * local_c;" in ft
@@ -180,14 +205,16 @@ def g2(srcs, alpha):
                                    "DAT_0092a27c = FUN_00423af0",
                                    "DAT_0092a288 = FUN_00423af0"))
     psi_ok = ("piVar3 = &DAT_0092a2e8;" in lt and "piVar3[-3] = iVar1;" in lt
-              and "(int)piVar3 < 0x92a2f4" in lt)
+              and "piVar3[-3] = iVar1;" in lt and "*piVar3 = iVar1;" in lt
+              and "piVar3 = piVar3 + 1;" in lt and "(int)piVar3 < 0x92a2f4" in lt
+              and (0x92a2f4 - 0x92a2e8) // 4 == 3 and 0x92a2e8 - 12 == 0x92a2dc)
     psi_vals = [[int(str(rules[i]["fields"][0]).strip()),
                  int(str(rules[i]["fields"][1]).strip())] for i in (17, 18, 19)]
     psi_ok = psi_ok and psi_vals == [[3, 2], [1, 1], [1, 1]]
     ok = seq_ok and val_ok and anchors and psi_ok
     L = [
-        "  FUN_005784a0 {lshard}:{lline}: RULES loader; rows 21..41 land in ascending globals "
-        "(21 found=%d) = %s" % (len(order), seq_ok),
+        "  FUN_005784a0 {lshard}:{lline}: RULES loader; rows 21..41 found in loader "
+        "sequential read order (COMBAT_MAP; 21 found=%d) = %s" % (len(order), seq_ok),
         "  alpha RULES[21..41] values == expected combat percent list (sum=%d) = %s"
         % (sum(vals), val_ok),
         "  anchors: RULES[0]=3 -> DAT_0092a278, RULES[1]=2 -> 0x92a27c, RULES[2]=3,2 -> "
@@ -218,8 +245,10 @@ def g3(srcs, alpha):
                             and "iVar5 = iVar5 % (int)uVar9;" in rt
                             and "iVar6 = iVar6 % (int)uVar9;" in rt,
         "attacker wins iff randA > randD": "if (iVar5 <= iVar6) break;" in rt,
-        "defender damage add": "(&DAT_00933288)[local_14] = bVar17;" in rt,
-        "attacker damage add": "(&DAT_00933288)[local_18] = bVar17;" in rt,
+        "defender damage add": "(&DAT_00933288)[local_14] = bVar17;" in rt
+                               and "bVar17 = (&DAT_00933288)[local_14] + (char)local_70;" in rt,
+        "attacker damage add": "(&DAT_00933288)[local_18] = bVar17;" in rt
+                              and "bVar17 = (&DAT_00933288)[local_18] + (char)local_78;" in rt,
     }
     ok = all(checks.values())
     p, p_rev = hit_prob(256, 256), hit_prob(256, 256)
@@ -281,7 +310,9 @@ def g5(srcs, alpha):
     rt, pt, mt = r[3], p[3], m[3]
     checks = {
         "no morale write in 0x502cd0": "93329c" not in rt,
-        "telemetry byte untouched": "93329d" in rt,
+        "only 0x93329x literal is terraform 93329d": (
+            set(re.findall(r"93329[0-9a-e]", rt)) == {"93329d"}
+            and "(&DAT_0093329d)[iVar5] = 0;" in rt),
         "promotion +1 at 0x93329c": "(&DAT_0093329c)[iVar3] = (&DAT_0093329c)[iVar3] + '\\x01';" in pt,
         "promotion gates <6": "iVar1 < 6" in pt and "(&DAT_0093329c)[iVar3] < 6" in pt,
         "promotion chance >2 -> 50%": "if (2 < iVar1)" in pt and "_rand();" in pt,
@@ -294,9 +325,11 @@ def g5(srcs, alpha):
         "  unit morale byte = 0x93329c (unit rec 0x933278 + 0x24), read by FUN_005ac0a0 "
         "{mshard}:{mline} = %s; alpha #MORALE=%d levels (0..6)" % (checks["base byte +0x24"],
                                                                   morale_rows),
-        "  FUN_00502cd0 has zero writes to 0x93329c (only 0x93329d terraform byte) -> "
-        "NO morale loss per fight: %s / %s" % (checks["no morale write in 0x502cd0"],
-                                               checks["telemetry byte untouched"]),
+        "  FUN_00502cd0 has zero direct stores to 0x93329c; the only 0x93329c..e literal in its "
+        "body is the 0x93329d terraform write (0x93329f is the unit flags byte) -> NO direct "
+        "morale loss per fight: %s / %s"
+        % (checks["no morale write in 0x502cd0"],
+           checks["only 0x93329x literal is terraform 93329d"]),
         "  winner promotion FUN_005024a0 {pshard}:{pline}: gates <6 = %s; increment +1 = %s; "
         "chance: <=2 always, >2 rand()&1==0 = %s" % (checks["promotion gates <6"],
                                                        checks["promotion +1 at 0x93329c"],

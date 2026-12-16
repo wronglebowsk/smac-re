@@ -1,13 +1,13 @@
-## P3-ANS (s347-b43, 6/6, 6 mutants NO-OP) — attack law (`docs/attack-resolution-law.md`); `scripts/p3_attack_law.py` -> **`PASS P3-ANS: 6/6 gates`** `digest 582eed2ab0398fac` (`evidence/p3_attack_law.txt:36`); mutants `RUN PASS 6 mutants, NO-OP NOOP` (`evidence/p3_attack_law_mutate.txt:8`).
+## P3-ANS (s347-b43, 6/6, 9 MU NOOP) — attack law (`docs/attack-resolution-law.md`); `scripts/p3_attack_law.py` -> **`PASS P3-ANS: 6/6 gates`** `digest 440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`); mutants `RUN PASS 9 mutants, NO-OP NOOP` (`evidence/p3_attack_law_mutate.txt:12`).
 | claim | evidence | conf |
 |---|---|---|
-| entry 0x4cffa0->0x502c40->FUN_00502cd0 (18,238 B) | `evidence/p3_attack_law.txt:2-7` | V MU1 |
-| A=32W(m+6), D=32armor(m+6); equal W=A=1,m2 -> 256/256 | `:8-13` | V MU2 |
-| RULES 21..41 -> 0x92a2f8..0x92a364; psi 3:2/1:1/1:1 | `:14-20` | V MU3 |
+| entry 0x4cffa0->0x502c40->FUN_00502cd0 (measured 18,238 B/5,623/4) | `evidence/p3_attack_law.txt:2-7` | V MU1 MU7 |
+| A=32W(m+6); D=32armor(m+6) (armor reassign); equal->256/256 | `:8-13` | V MU2 MU8 |
+| RULES 21..41 -> 0x92a2f8..0x92a364 loader order; psi 3:2/1:1/1:1 | `:14-20` | V MU3 |
 | rand%A vs rand%D, hit iff rA>rD; P(256,256)=0.498046875 | `:21-24` | V MU4 |
 | maxHP 10*clamp(reactor,1,3); psi hit=reactor else 1; HP<=0 dies | `:25-29` | V MU5 |
-| no morale loss; winner +1 at 0x93329c <6, >2 50% | `:30-34` | V MU6 |
-| OPEN: modifier triggers, stacks/retreat/artillery; no recorded fight | `docs/attack-resolution-law.md:171-187` | OPEN |
+| no direct 0x93329c store in 0x502cd0; winner +1 at 0x93329c <6, >2 50% | `:30-34` | V MU6 MU9 |
+| OPEN: modifier triggers, stacks/retreat/artillery, callee check; no fight oracle | `docs/attack-resolution-law.md:174-192` | OPEN |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |

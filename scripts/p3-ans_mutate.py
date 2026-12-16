@@ -9,11 +9,13 @@ named mutants and runs it.  `python3 -u scripts/p3-ans_mutate.py` ->
 import os
 import sys
 
-MUTANTS = ("MU1", "MU2", "MU3", "MU4", "MU5", "MU6", "NOOP")
+MUTANTS = ("MU1", "MU2", "MU3", "MU4", "MU5", "MU6", "MU7", "MU8", "MU9", "NOOP")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import p3_attack_law_mutate as M  # noqa: E402
+
+assert MUTANTS == tuple(m[0] for m in M.MUTANTS) + ("NOOP",), "wrapper/harness MU list drift"
 
 if __name__ == "__main__":
     sys.exit(M.main())
