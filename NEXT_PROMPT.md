@@ -103,7 +103,7 @@ each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (th
 audit the NAMED registry by heading identity after the merge).
 
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
-- B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
+- B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
 - B57 (P16): `python3 -m sim.aidiplo` PASS 8/8 `53c80686f54baf50` (evidence/b57_aidiplo.txt:41); mutants 12/12 NO-OP MU10 (evidence/b57_mutate.txt:13).
 - B42: PASS 7/7 `d53e4aa1f5cb07a0` (evidence/b42_research.txt:10); 11/11 (evidence/b42_mutate.txt:12).
@@ -118,10 +118,10 @@ audit the NAMED registry by heading identity after the merge).
 - P3-ANS: PASS 6/6 `440291e9f8cff72e` (evidence/p3_attack_law.txt:36), 9 mutants NO-OP.
 - B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
-- B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
+- B53: PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
 - B63 (P22): `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10.
 - B62 (P21): `sim.uiwalk` PASS 7/7 `a9f7770701159c28` (evidence/b62_uiwalk.txt:15); 10/10 NO-OP MU11 (evidence/b62_mutate.txt:12).
-- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play 0->3; pipeline `1bc8ac41eb2bdf7c`.
+- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11).
 - B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8 (evidence/b60_mutate.txt:9); human slot 6->3->5.
 - B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10 (evidence/b61_mutate.txt:16).
 
@@ -129,3 +129,4 @@ audit the NAMED registry by heading identity after the merge).
 - B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).
 - B64 (s349-p0, P23): `python3 -u -m sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 NO-OP MU9 (evidence/b64_mutate.txt:10); derived pins, wl P24/B65@4 new + P25/B66@18 both.
 - B65 P24: sim.newfound PASS 7/7 `05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`); 9mut MU9; --new nb 30/30, play SCORE 3->17 (`evidence/b65_play.txt:45`).
+- B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.

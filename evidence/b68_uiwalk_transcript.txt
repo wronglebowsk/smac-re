@@ -1,0 +1,29 @@
+# B68 scripted new-game + in-game HUD walkthrough transcript
+# columns: step pane kind ident coord target out hit | label
+step 01 pane=TOPMENU kind=item ident=0 coord=400,240 target=MAPMENU out=goto hit=1 | START GAME
+step 02 pane=MAPMENU kind=item ident=0 coord=400,260 target=WORLDSIZE out=goto hit=1 | MAKE RANDOM MAP
+step 03 pane=WORLDSIZE kind=item ident=2 coord=400,285 target=WORLDLAND out=goto hit=1 | Standard planet
+step 04 pane=WORLDLAND kind=item ident=0 coord=400,265 target=WORLDTIDES out=goto hit=1 | 30-50% of surface
+step 05 pane=WORLDTIDES kind=item ident=0 coord=400,265 target=WORLDORBIT out=goto hit=1 | Strong (Rolling and flat terrain)
+step 06 pane=WORLDORBIT kind=item ident=0 coord=400,265 target=WORLDCLOUDS out=goto hit=1 | 100 million miles (cool planet)
+step 07 pane=WORLDCLOUDS kind=item ident=0 coord=400,265 target=WORLDLIFE out=goto hit=1 | Sparse (light rainfall)
+step 08 pane=WORLDLIFE kind=item ident=0 coord=400,265 target=DIFFICULTY out=goto hit=1 | Rare
+step 09 pane=DIFFICULTY kind=item ident=4 coord=400,325 target=USERULES out=goto hit=1 | Thinker
+step 10 pane=USERULES kind=item ident=2 coord=400,315 target=RULES out=goto hit=1 | Customize Rules
+step 11 pane=RULES kind=item ident=3 coord=400,175 target=RULES out=TOGGLE hit=1 | Mine, All Mine: Allow Economic Victory.
+step 12 pane=RULES kind=button ident=Standard Rules coord=400,475 target=USERULES out=goto hit=1 | Standard Rules
+step 13 pane=USERULES kind=ok ident=None coord=400,335 target=FACTION out=goto hit=1 | OK
+step 14 pane=FACTION kind=listbox ident=2 coord=400,245 target=FACTION out=SELECT hit=1 | UNIV
+step 15 pane=FACTION kind=ok ident=None coord=400,405 target=PLANETFALL out=goto hit=1 | OK
+step 16 pane=PLANETFALL kind=ok ident=None coord=400,305 target=NEWBASE out=goto hit=1 | OK
+step 17 pane=NEWBASE kind=ok ident=None coord=170,88 target=INGAME_HUD out=terminal hit=1 | OK
+step 18 pane=INGAME_HUD kind=hud ident=LABS coord=590,570 target=STATUSLABS out=goto hit=1 | LABS
+step 19 pane=STATUSLABS kind=cancel ident=None coord=522,324 target=INGAME_HUD out=terminal hit=1 | Cancel
+step 20 pane=INGAME_HUD kind=hud ident=ENERGY coord=658,570 target=STATUSENERGY out=goto hit=1 | ENERGY
+step 21 pane=STATUSENERGY kind=cancel ident=None coord=522,324 target=INGAME_HUD out=terminal hit=1 | Cancel
+step 22 pane=INGAME_HUD kind=hud ident=COMM coord=726,570 target=STATUSCOMM out=goto hit=1 | COMM
+step 23 pane=STATUSCOMM kind=cancel ident=None coord=522,354 target=INGAME_HUD out=terminal hit=1 | Cancel
+step 24 pane=INGAME_HUD kind=hud ident=TURN COMPLETE coord=400,416 target=ENDYOURTURN out=goto hit=1 | TURN COMPLETE
+step 25 pane=ENDYOURTURN kind=ok ident=None coord=328,299 target=FINISHINGTURN out=goto hit=1 | OK
+step 26 pane=FINISHINGTURN kind=ok ident=None coord=328,299 target=INGAME_HUD out=terminal hit=1 | OK
+final pane=INGAME_HUD faction=2 faction_name=UNIV rules_toggled=1 toggle_idx=3 steps=26 hud_turn=2 hud_year=2102
