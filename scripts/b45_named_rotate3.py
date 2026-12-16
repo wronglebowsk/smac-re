@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""b45_named_rotate.py - move NAMED.md's settled `## M354` block VERBATIM into
-`docs/named-archive-b45-m354-rows.md` and leave a one-line-per-claim stub in NAMED.
+"""b45_named_rotate3.py - move NAMED.md's settled `## M376` block VERBATIM into
+`docs/named-archive-b45-m376-rows.md` and leave a one-line-per-claim stub in NAMED.
 
-The s346 round left NAMED.md at 249,072 B (headroom 928 B < 3 KB); M354 (`Section A's chooser
-rows ARE the 0x98ad88 unit-type/design rows`, s329-chain2 STATIC 11/11, zero box, no footing
-citation) is settled.  The rotated text is byte-for-byte what NAMED carried; the stub keeps one
-line per claim plus every evidence/scripts/sim path token the block carried.
+After the merge with B50 (and the M354 rotation of b45_named_rotate.py) NAMED.md was
+250,579 B (> the 250,000 B cap); M376 (0x92babc = the alpha #SOCIO SE-effect matrix, s339-c2 STATIC 29/29, zero box, no
+footing citation) is settled and gives the headroom back after the B47/B49 merges.
+The rotated text is byte-for-byte what NAMED carried; the stub keeps one line per claim
+plus every evidence/scripts/sim path token the block carried.
 
-    python3 scripts/b45_named_rotate.py            # rotate (idempotent)
-    python3 scripts/b45_named_rotate.py --verify   # sha1 byte-exactness + claim tokens
+    python3 scripts/b45_named_rotate3.py            # rotate (idempotent)
+    python3 scripts/b45_named_rotate3.py --verify   # sha1 byte-exactness + claim tokens
 """
 import argparse
 import hashlib
@@ -18,10 +19,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b45-m354-rows.md")
-HEAD = "## M354 "
-TAG = "M354"
-HEADER = ("# NAMED.md `## M354` - ROTATED VERBATIM (byte-exact) by scripts/b45_named_rotate.py "
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b45-m376-rows.md")
+HEAD = "## M376 "
+TAG = "M376"
+HEADER = ("# NAMED.md `## M376` - ROTATED VERBATIM (byte-exact) by scripts/b45_named_rotate3.py "
           "(s346, B45)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
@@ -45,9 +46,9 @@ def make_stub(body, digest):
             if len(cells) >= 3:
                 rows.append("- %s [%s]" % (cells[0][:130], cells[-1][:40]))
     toks = sorted(set(PATH_RE.findall(body)))
-    out = ["## %s - ROTATED VERBATIM to `docs/named-archive-b45-m354-rows.md` (sha1 `%s`, %d B): "
-           "SECTION A's positive chooser rows ARE the 0x98ad88 unit-type/design rows (s329-chain2 "
-           "STATIC 11/11). One line per archived claim:" % (TAG, digest, len(body.encode()))]
+    out = ["## %s - ROTATED VERBATIM to `docs/named-archive-b45-m376-rows.md` (sha1 `%s`, %d B): "
+           "0x92babc = the alpha #SOCIO SE-effect matrix, one word table (s339-c2 STATIC 29/29). "
+           "One line per archived claim:" % (TAG, digest, len(body.encode()))]
     out += rows
     out.append("- tokens: " + " ".join("`%s`" % t for t in toks))
     out.append("")
@@ -90,7 +91,7 @@ def main(argv):
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
-    if os.path.exists(ARCHIVE) and "ROTATED VERBATIM to `docs/named-archive-b45-m354-rows.md`" in named:
+    if os.path.exists(ARCHIVE) and "ROTATED VERBATIM to `docs/named-archive-b45-m376-rows.md`" in named:
         print("already rotated; nothing to do (run --verify)")
         return 0
     body = block(named).rstrip("\n") + "\n"

@@ -1,0 +1,39 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+G7 PASS
+G8 PASS
+g0 alpha TERRAIN rows=20 work=[4, 8, 8, 4, 4, 1, 3, 5, 10, 4, 6, 6, 12, 12, 24, 18, 12, 12, 8, 8]
+g0 alpha RESOURCEINFO rows=9 ri=[(1, 0, 0, 0), (2, 1, 1, 0), (2, 2, 2, 0), (1, 2, 1, 0), (1, 1, 1, 0), (1, None, None, 0), (2, 1, 3, 0), (2, 2, 2, 0), (0, 6, 6, 0)]
+g1 template 20/20 rows vs evidence/b47_table.txt equal=True oracle_summary=True oracle_digest=fc735089e18568cd tempo_digest=68213a43f75a6e03
+g1 SET&CLR self-overlap rows=[2, 3, 4, 12, 13, 14] expected=[2, 3, 4, 12, 13, 14] self-clear-then-set=True (CLR-disjoint claim retracted)
+g1 named bits forest SET=0x200000 CLR=0x1e88070 road SET=0x4 CLR=0x0 magtube SET=0x8 CLR=0x0 borehole SET=0x1000000 CLR=0x81e08050 monolith SET=0x2000 CLR=0x30000400
+g2 remap 5->6 on road bit=True, exec tech gate=True, farm->soil=True farm->remfungus=True
+g2 recorded order bytes read=True (m39a:74 m41a:74 m38a:75 m37b:391) formula (mode+4)&0xff match=True
+g3 plain thresholds (2*work) {0: 8, 1: 16, 2: 16, 3: 8, 4: 8, 5: 2, 6: 6, 7: 10, 8: 20, 9: 8, 10: 12, 11: 12, 12: 24, 13: 24, 14: 48, 15: 36, 16: 24, 17: 24, 18: 16, 19: 16}
+g3 solar class5 0/1/2 = [8, 12, 16] (recorded set 8/12/16)
+g3 road elev6 class5=1 mask=0x108002 -> 4 ; magtube on 0x108006 -> 8
+g3 road forest -> 6 ; road fungus land -> 6
+g4 recorded CHECK pairs=17 expected=17 set_digest=e01537ba6924ba27 pinned=True per_file_counts_pinned=True modes=[0, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 16] all_in_attainable=True bad=[]
+g4 recorded landmark lines present=True missing=[]
+g4 landmarks [('raise', 24, 24), ('raise5', 24, 24), ('road6', 4, 4), ('mag6', 8, 8)]
+g5 raise replay m38run2 (16,45,7) events=10 recorded_seq=[6, 8, 10, 12, 14, 16, 18, 20, 22, 'C'] start=5 want_elev=6 replay_ok=True chain_ok=True final=(6, '0x108002')
+g5 raise replay m37c2 (16,45,7) events=5 recorded_seq=[16, 18, 20, 22, 'C'] start=4 want_elev=5 replay_ok=True chain_ok=True final=(5, '0x108002')
+g5 road replay m39a (5,45,7) events=2 recorded_seq=[2, 'C'] replay_ok=True class5_candidates=[1] mask 0x108002->0x108006 elev=6 (tile_mask 0x108006)
+g5 magtube replay m41a+m41b (6,45,7) events=4 recorded_seq=[2, 4, 6, 'C'] replay_ok=True mask 0x108006->0x10800e elev=6 (recorded final 0x10800e)
+g6 ocean yields=(1, 0, 0) want=(1, 0, 0)
+g6 base yields=(2, 1, 1) want=(2, 1, 1)
+g6 forest yields=(1, 2, 1) want=(1, 2, 1)
+g6 monolith yields=(2, 2, 2) want=(2, 2, 2)
+g6 borehole yields=(0, 6, 6) want=(0, 6, 6)
+g6 borehole without cap tech yields=(0, 6, 2) psi=4 (mineral returns early 6; energy clamps 2, +4 psi)
+g7 bonus alpha row=(2, 2, 2) full delta matrix={'ocean/s1': (2, 0, 0), 'land/s1': (2, 0, 0), 'forest/s1': (2, 0, 0), 'ocean/s2': (0, 2, 0), 'land/s2': (0, 2, 0), 'forest/s2': (0, 2, 0), 'ocean/s3': (0, 0, 2), 'land/s3': (0, 0, 2), 'forest/s3': (0, 0, 2)}
+g7 farm nutrient plain=0 farm=1 class5=2=0 alpha row=1
+g7 improved sea=(3, 1, 3) deltas=(2, 1, 3) alpha row=(2, 1, 3) adv_eco mineral=2
+g7 recycling base=(2, 1, 1) with bit3=(3, 2, 2) bit0x1a=(3, 2, 2) delta=(1, 1, 1) alpha row=(1, 1, 1)
+g8 core digest=9bf605c8d96ffca9 twice_equal=True pinned=9bf605c8d96ffca9
+digest 35b4451418c28f5f
