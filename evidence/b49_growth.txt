@@ -1,10 +1,11 @@
 ok   G0 RULES rows 1/5/12/13 = 2/10/7/14 (intake, cost multiplier, hab-complex limit, hab-dome limit); SOCGROWTH 10 rows (row 9 POPULATION BOOM); DIFF 6 difficulty names
-ok   G1 recorded W3C_E410D x2 (pop 7 -> new 40, scale 10, ada8 2, fac17 0, f30b 0): factor == scale, trunc(T/2) == new; threshold == factor*(pop+1) over 15x7 shapes; score clamps -2..5; f30 bit4/facility +2; human 10 vs AI 9
-ok   G2 live box += cc series [37, 34, 31] (cc -3, pop 7 below T 80); recorded autosave 5->1 non-growth pairs box' == box + cc' on 92/104
-ok   G3 recorded chain 5->4->3->2->1: 116 same-owner pairs; 6 growths predicted box>=9*(pop+1) -> pop+1 and box_new == cc_new; 0 false/missed (Morgan Industries 4->6 pop-boom pair and U.N. Criminal Tribunal pop-2 shrink declared UNMODELED)
-ok   G4 countdown series recorded+ticked: U.N. Court 16..12, Morgan Processing 39..35, Virgin Soil 3,2,1,0 then prev:=owner; 10-year 2150->2160 Gaia 11->1, U.N. HQ 48->38; g7>0 => prev != owner on 19 bases across 7 saves
-ok   G5 evidence/b49_disasm.txt 4f3a89 `and $0x32` == model CAPTURE_TICKS; capture 1->2 = 50, 2->2 = 0; tick prev==owner 20->18, prev!=owner 20->19, 1->0 sets prev; 0 untouched
-ok   G6 RULES 7/14 == model caps; allowed(6,[6]) but not (7,[6]); Hab Complex 24 -> 14, Hab Dome 25 needs it; 5 recorded pop-7 bases have neither facility; People's Endeavor refuses growth across the 4 transitions and its box accrues
-DIGEST f3259a24ce6749fe
-PREVIOUS DIGEST f3259a24ce6749fe
-PASS B49: 7/7 gates  digest f3259a24ce6749fe
+ok   G1 recorded W3C_E410D x2 (pop 7 -> new 40, scale 10, ada8 2, fac17 0, f30b 0): factor == scale, trunc(T/2) == new; threshold == factor*(pop+1) over 15x7 shapes; score clamps -2..5; f30 bit4/facility +2; human 10 vs AI 9; difficulty 1->9 0->8 scale 5->5 12->12
+ok   G2 live box += cc series [40, 37, 34, 31] (cc -3, pop 7 below T 80); recorded autosave 5->1 non-growth pairs box' == box + cc' on 92/104
+ok   G3 recorded chain 5->4->3->2->1: 116 same-owner pairs; 6 growths predicted box>=9*(pop+1) -> pop+1 and box_new == cc_new [Fallow Time 4->5 box 47/T 45, House of Martyrs 3->4 box 36/T 36, Terrible Swift Swo 2->3 box 28/T 27, The Lord's Gift 3->4 box 36/T 36, The Lord's Truth 1->2 box 18/T 18, Valley of the Fait 2->3 box 27/T 27]; 0 false/missed among the 114 modeled pairs; 2 declared UNMODELED (Morgan Industries pop-boom 4->6, U.N. Criminal Tribunal shrink 2->1)
+ok   G4 countdown series recorded+ticked (all recorded positive g7 are prev!=owner, single decrement; the prev==owner double-decrement is asserted in G5): U.N. Court 16..12, Morgan Processing 39..35, Virgin Soil 3,2,1,0 then prev:=owner; 10-year 2150->2160 Gaia 11->1, U.N. HQ 48->38; g7>0 => prev != owner on 19 bases across 7 saves
+ok   G5 evidence/b49_disasm.txt 4f3a89 `and $0x32` == model CAPTURE_TICKS; tick control flow parsed: 4f5f20 je 4f5f59, 4f5f34 jne 4f5f47, 4f5f3b je 4f5f47, 4f5f3d dec, 4f5f4c jne 4f5f59, 4f5f51 mov 5(+4); capture 1->2 = 50, 2->2 = 0; tick prev==owner 20->18, prev!=owner 20->19, 1->0 sets prev; 0 untouched
+ok   G6 RULES 7/14 == model caps; allowed(6,[6]) but not (7,[6]); Hab Complex 24 -> 14, Hab Dome 25 needs it; 5 recorded pop-7 bases have neither facility; People's Endeavor refuses growth across the 4 transitions and its box accrues; recorded pop-7 cap store: step(7,500,-3,10,[]) -> cap box 37 == recorded 40 -> 37
+DIGEST edd7dba239cd5db7
+RERUN DIGEST edd7dba239cd5db7 same=True
+PREVIOUS DIGEST edd7dba239cd5db7
+PASS B49: 7/7 gates  digest edd7dba239cd5db7

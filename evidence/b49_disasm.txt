@@ -1,4 +1,7 @@
 # B49 disasm excerpt: objdump -D -b binary -m i386 --adjust-vma=0x400000 programs/terran.exe (32-bit linear decode; file offset = VA - 0x400000)
+# Each section is a CONTIGUOUS address window of the function, disassembled straight (branches included);
+# it is NOT a hand-built loop: the tick section 0x4f5f1b-0x4f5f59 is four basic blocks joined by
+# je 0x4f5f59 (g7==0), jne 0x4f5f47 (prev!=owner), je 0x4f5f47 (g7==0), jne 0x4f5f59 (g7!=0).
 ## 0x4f3a72-0x4f3a96 capture setter
   4f3a72:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
   4f3a77:	33 c9                	xor    %ecx,%ecx
@@ -13,7 +16,7 @@
   4f3a8c:	03 d3                	add    %ebx,%edx
   4f3a8e:	88 48 07             	mov    %cl,0x7(%eax)
   4f3a91:	8b 0d fc 5a 98 00    	mov    0x985afc,%ecx
-## 0x4f5f1b-0x4f5f59 growth countdown tick
+## 0x4f5f1b-0x4f5f59 countdown tick (contiguous, with its branches: je 0x4f5f59 / jne 0x4f5f47 / je 0x4f5f47 / jne 0x4f5f59)
   4f5f1b:	8a 48 07             	mov    0x7(%eax),%cl
   4f5f1e:	84 c9                	test   %cl,%cl
   4f5f20:	74 37                	je     0x4f5f59

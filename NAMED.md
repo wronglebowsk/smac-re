@@ -24,21 +24,16 @@
 | G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
 | G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
 
-## B49 (s346-b42, BUILD 7/7, 8 mutants: 7 killers + NO-OP MU8; every gate G0-G6 has a killer) — population growth: nutrient box +0x3c, threshold factor*(pop+1), pop caps 7/14, base +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `f3259a24ce6749fe` (`evidence/b49_growth.txt:10`), x2 identical (`:8-9`); harness 8/8 (`evidence/b49_mutate.txt:9`).
+## B49 (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growth: nutrient box +0x3c, threshold factor*(pop+1), caps 7/14, +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`), digest twice (`:8-9`); harness 10/10 (`evidence/b49_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
 | G0 alpha RULES 2/10/7/14, SOCGROWTH 10, DIFF 6 | `evidence/b49_growth.txt:1` | V MU1 |
-| G1 live store 40 at pop 7 factor 10 (T=80); threshold shape; clamp -2..5 | `:2` | V MU2 |
-| G2 box += cc: live 40->37->34->31 cc -3; pairs 92/104 | `:3` | V MU3 |
+| G1 live store 40 pop7 factor10 (T=80); shape; clamps; difficulty 1->9 0->8 | `:2` | V MU2/MU10 |
+| G2 box += cc: live 40->37->34->31 cc-3; pairs 92/104 | `:3` | V MU3 |
 | G3 chain 116 pairs: 6 growths box>=9*(pop+1), box_new==cc_new | `:4` | V MU4 |
-| G4 +7 tick: Court 16..12, Morgan Proc 39..35, Virgin Soil 3..0; 10-yr 11->1/48->38 | `:5` | V MU5 |
-| G5 capture 0x32 (disasm 4f3a89); tick prev==owner 20->18 | `:6` | V MU5/MU6 |
-| G6 caps 7/14 + items 24/25; People's Endeavor pop 7 refused | `:7` | V MU7 |## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
-| claim | evidence | conf |
-|---|---|---|
-| glsmac prebuilt v0.3-75cb87e so version banner under LIBGL_ALWAYS_SOFTWARE=1 xvfb-run; 4 deps installed (ldd not-found 4 pre-scan -> 0 post) | `evidence/p0_prescan_s345.txt:12`, `evidence/p0_adopt_vs_build.txt:142-144`, `:95-103` | OPEN (log-read; DECISION, no gate/mutant) |
-| data load FAILS: prompt "Unable to find SMAC installation"; programs/ 56/80 builtins, 24 missing (no terranx.exe, 0 wav, SMAX pcx) | `:151-154` OCR, `:155-165` audit, `:166-170` detection source | OPEN (log-read; DECISION, no gate/mutant) |
-| scripts 952 lines: research 0 matches in default scripts and src/, no AI identifier, no save module/.SAV, combat TODO | `:171-186`, `:187-191` | OPEN (log-read; DECISION, no gate/mutant) |
+| G4 +7 tick (recorded prev!=owner): Court 16..12, Morgan 39..35, Virgin Soil 3..0 | `:5` | V MU5 |
+| G5 capture 0x32 (disasm 4f3a89); tick CF parsed; prev==owner 20->18 | `:6` | V MU5/MU6 |
+| G6 caps 7/14+24/25; PE pop 7 refused; cap store 37 | `:7` | V MU3/MU7/MU9 |
 
 ## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
 | claim | evidence | conf |

@@ -1954,13 +1954,16 @@ countdown series (U.N. Court of Justice 16..12, Morgan Processing 39..35, Virgin
 the 10-year `m54b_clean.SAV` -> `m112auto1.SAV` deltas (Gaia's Landing 11->1, U.N. HQ 48->38);
 (c) the alpha numbers `data/alpha.json` RULES rows 1/5/12/13 = 2/10/7/14, SOCGROWTH 10 rows, DIFF
 6 difficulty names; (d) the disasm constants in `evidence/b49_disasm.txt` (0x32 capture, tick bytes,
-threshold/store/accrual). G0 alpha numbers; G1 factor/threshold (live 40 at pop 7 factor 10, score
-clamp, shape); G2 accrual box += cc (live series 4 points + recorded 96/110 non-growth pairs);
+threshold/store/accrual). G0 alpha numbers; G1 factor/threshold (live 40 at pop 7 factor 10, score clamp, shape, difficulty 1->9/0->8); G2 accrual box += cc (live series 40->37->34->31 + recorded 92/104 non-growth pairs);
 G3 growth event on the recorded chain (6/6 predicted growths, box reset == cc_new, 0 false);
-G4 countdown tick on the recorded saves (chains + invariant g7>0 => prev != owner);
-G5 capture setter + tick bytes read from the disasm excerpt (0x32, double-decrement when prev==owner);
+G4 countdown tick on the recorded saves (chains; all recorded positive g7 are prev!=owner, the
+prev==owner double-decrement branch is asserted from the disasm in G5);
+G5 capture setter + tick CONTROL FLOW parsed from the contiguous disasm excerpt (0x32; je/jne
+targets 4f5f20/34/3b/4c; double-decrement when prev==owner);
 G6 caps (pop 7 base People's Endeavor [fac 6] refused; 24/25 facility gates; no base above 7
-without Hab Complex in any recorded save). Each gate G0-G6 has ONE named killer mutant in
+without Hab Complex in any recorded save) + the recorded pop-7 cap store: step(7,500,-3,10,[]) ->
+box 37 == recorded 40 -> 37; G3 prints the six growth rows and scopes 0 false/missed to the 114
+modeled pairs (2 declared UNMODELED). Each gate G0-G6 has ONE named killer mutant in
 `scripts/b49_mutate.py` plus a NO-OP control; digests twice.
 DECLARED UNMODELED: the AI rate table `0x68cbb8[0x985aec]` (modeled as 9 for every AI faction, the
 value the recorded AI growths fit; human rate 10 is live-recorded); the pop-boom leg (0x4ee5d9:

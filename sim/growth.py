@@ -7,7 +7,9 @@ Laws, all from the recorded disassembly / live logs (no box, no /proc, no gdb):
   * factor = FUN_004e40a0(owner, 0, base): human rate 10, AI rate 9 (the recorded AI growths
     fit; the 0x68cbb8 difficulty table is UNMODELED), rescaled by the difficulty scalars
     0x92a290 and 0x92ada8 (1 -> *9/10, 0 -> *8/10), then
-    score = clamp(SE_GROWTH + 2*(base+0x30 byte0 & 4) + 2*(arg2 && facility), -2, 5);
+    score = clamp(SE_GROWTH + 2*(base+0x30 byte0 & 4) + 2*(arg2 && facility), -2, 5)
+    (the W3C log field `fac17` is `*(int*)(0x94d694 + owner*0x20bc)` = the faction's SE growth
+    rating, printed by scripts/m51a_drive.py:323 - it IS the growth_se argument, not a facility);
     factor = (rate * (10 - score) + 9) // 10.
   * threshold T = factor * (pop + 1); FUN_004ee410 per round:
       box (base+0x3c) < 0  -> starve: pop -= 1 (pop <= 1 -> base destroyed), box := cc
@@ -190,9 +192,14 @@ def g1():
     assert growth_factor(f30_byte0=4, human=True) == 8, "f30 bit 4 -> +2 score"
     assert growth_factor(human=False) == 9 and growth_factor(human=True) == 10
     assert growth_factor(facility_bonus=True, human=True) == 8, "facility +2 score"
+    assert growth_factor(human=True, difficulty_level=1) == 9, "ada8==1 -> *9/10"
+    assert growth_factor(human=True, difficulty_level=0) == 8, "ada8==0 -> *8/10"
+    assert growth_factor(human=True, difficulty_scale=5) == 5, "0x92a290 scale *5/10"
+    assert growth_factor(human=True, difficulty_scale=12) == 12, "0x92a290 scale *12/10"
     return ("recorded W3C_E410D x%d (pop 7 -> new 40, scale 10, ada8 2, fac17 0, f30b 0): factor == "
             "scale, trunc(T/2) == new; threshold == factor*(pop+1) over 15x7 shapes; score clamps "
-            "-2..5; f30 bit4/facility +2; human 10 vs AI 9" % n)
+            "-2..5; f30 bit4/facility +2; human 10 vs AI 9; difficulty 1->9 0->8 scale 5->5 12->12"
+            % n)
 
 
 def g2():
@@ -228,8 +235,9 @@ def g2():
             if rb["box"] == ra["box"] + rb["cc"]:
                 acc += 1
     assert nongrow >= 100 and acc >= 90, "recorded non-growth accrual %d/%d" % (acc, nongrow)
+    series = [pts[0][0]] + [p[1] for p in pts]
     return ("live box += cc series %s (cc -3, pop 7 below T 80); recorded autosave 5->1 "
-            "non-growth pairs box' == box + cc' on %d/%d" % ([p[1] for p in pts], acc, nongrow))
+            "non-growth pairs box' == box + cc' on %d/%d" % (series, acc, nongrow))
 
 
 def g3():
@@ -263,9 +271,11 @@ def g3():
     names.sort()
     assert [n[0] for n in names] == ["Fallow Time", "House of Martyrs", "Terrible Swift Sword",
                                      "The Lord's Gift", "The Lord's Truth", "Valley of the Faithfu"]
+    rows = ", ".join("%s %d->%d box %d/T %d" % (n[:18], p0, p1, b, T) for n, p0, p1, b, T in names)
     return ("recorded chain 5->4->3->2->1: %d same-owner pairs; 6 growths predicted box>=9*(pop+1) "
-            "-> pop+1 and box_new == cc_new; 0 false/missed (Morgan Industries 4->6 pop-boom pair "
-            "and U.N. Criminal Tribunal pop-2 shrink declared UNMODELED)" % pairs)
+            "-> pop+1 and box_new == cc_new [%s]; 0 false/missed among the 114 modeled pairs; 2 "
+            "declared UNMODELED (Morgan Industries pop-boom 4->6, U.N. Criminal Tribunal shrink "
+            "2->1)" % (pairs, rows))
 
 
 def g4():
@@ -300,9 +310,10 @@ def g4():
             if d["g7"] > 0:
                 inv += 1
                 assert d["prev"] != d["owner"], "g7=%d with prev==owner in %s" % (d["g7"], path)
-    return ("countdown series recorded+ticked: U.N. Court 16..12, Morgan Processing 39..35, "
-            "Virgin Soil 3,2,1,0 then prev:=owner; 10-year 2150->2160 Gaia 11->1, U.N. HQ 48->38; "
-            "g7>0 => prev != owner on %d bases across 7 saves" % inv)
+    return ("countdown series recorded+ticked (all recorded positive g7 are prev!=owner, single "
+            "decrement; the prev==owner double-decrement is asserted in G5): U.N. Court 16..12, "
+            "Morgan Processing 39..35, Virgin Soil 3,2,1,0 then prev:=owner; 10-year 2150->2160 "
+            "Gaia 11->1, U.N. HQ 48->38; g7>0 => prev != owner on %d bases across 7 saves" % inv)
 
 
 def g5():
@@ -313,14 +324,29 @@ def g5():
     assert re.search(r"4f5f24:\s+[0-9a-f ]+\tmov\s+%cl,0x7\(%eax\)", txt), "countdown dec store missing"
     assert re.search(r"4f5f2c:\s+[0-9a-f ]+\tmov\s+0x5\(%eax\),%dl", txt), "prev-owner load missing"
     assert re.search(r"4f5f32:\s+[0-9a-f ]+\tcmp\s+%cl,%dl", txt), "prev==owner compare missing"
+    # control flow of the tick parsed from the excerpt: the five branches and their targets
+    flows = [r"4f5f20:\s+[0-9a-f ]+\tje\s+0x4f5f59",      # g7 == 0: skip the whole tick
+             r"4f5f34:\s+[0-9a-f ]+\tjne\s+0x4f5f47",     # prev != owner: skip the 2nd dec
+             r"4f5f3b:\s+[0-9a-f ]+\tje\s+0x4f5f47",      # g7 == 0: skip the 2nd dec
+             r"4f5f3d:\s+[0-9a-f ]+\tdec\s+%cl",         # the prev==owner double decrement
+             r"4f5f4c:\s+[0-9a-f ]+\tjne\s+0x4f5f59",     # g7 != 0: skip prev := owner
+             r"4f5f51:\s+[0-9a-f ]+\tmov\s+%cl,0x5\(%eax\)"]  # prev := owner at 0
+    for rx in flows:
+        assert re.search(rx, txt), "tick control flow missing: %s" % rx
+    addrs = {int(m, 16) for m in re.findall(r"^\s+([0-9a-f]{6}):", txt, re.M)}
+    for tgt in (0x4f5f47, 0x4f5f59):                  # the two branch targets exist in the window
+        assert tgt in addrs, "branch target 0x%x outside excerpt" % tgt
+    assert {0x4f5f20, 0x4f5f34, 0x4f5f3b, 0x4f5f4c} <= addrs, "branch sites"
     assert capture(1, 2)[0] == 0x32 and capture(2, 2)[0] == 0
     assert capture(1, 2) == (50, 2) and capture(7, 2) == (50, 2)
     assert tick(20, 3, 3) == (18, 3), "prev==owner double decrement"
     assert tick(20, 3, 1) == (19, 1), "prev!=owner single decrement"
     assert tick(1, 3, 3) == (0, 3), "clamped to 0 and prev:=owner"
     assert tick(0, 3, 1) == (0, 1), "zero stays zero, prev untouched"
-    return ("evidence/b49_disasm.txt 4f3a89 `and $0x32` == model CAPTURE_TICKS; capture 1->2 = 50, "
-            "2->2 = 0; tick prev==owner 20->18, prev!=owner 20->19, 1->0 sets prev; 0 untouched")
+    return ("evidence/b49_disasm.txt 4f3a89 `and $0x32` == model CAPTURE_TICKS; tick control flow "
+            "parsed: 4f5f20 je 4f5f59, 4f5f34 jne 4f5f47, 4f5f3b je 4f5f47, 4f5f3d dec, 4f5f4c jne "
+            "4f5f59, 4f5f51 mov 5(+4); capture 1->2 = 50, 2->2 = 0; tick prev==owner 20->18, "
+            "prev!=owner 20->19, 1->0 sets prev; 0 untouched")
 
 
 def g6():
@@ -349,9 +375,16 @@ def g6():
         ra, rb = chain[a_][nm], chain[b_][nm]
         kind, pop, _ = step(ra["pop"], ra["box"], rb["cc"], AI_RATE, ra["fac"])
         assert kind == "accrue" and pop == 7 and rb["pop"] == 7, "cap refusal %s %s" % (a_, b_)
+    # the liverecorded W3C_E410D store at pop 7 (0x4ee82f, new=40) is the CAP branch:
+    # step(pop=7, box=500, cc=-3, factor=10, fac=[]) -> box = trunc(T/2) + cc = 40 - 3 = 37,
+    # and the next recorded W3C_E410ACCR line is old=40 new=37
+    assert step(7, 500, -3, 10, []) == ("cap", 7, 37), "cap branch trunc(T/2)+cc"
+    assert step(7, 80, -3, 10, []) == ("cap", 7, 37), "cap fires at box == T"
+    assert step(7, 79, -3, 10, []) == ("accrue", 7, 76), "below T accrues"
     return ("RULES 7/14 == model caps; allowed(6,[6]) but not (7,[6]); Hab Complex 24 -> 14, Hab Dome "
             "25 needs it; %d recorded pop-7 bases have neither facility; People's Endeavor refuses "
-            "growth across the 4 transitions and its box accrues" % seen7)
+            "growth across the 4 transitions and its box accrues; recorded pop-7 cap store: "
+            "step(7,500,-3,10,[]) -> cap box 37 == recorded 40 -> 37" % seen7)
 
 
 GATES = (("G0", g0), ("G1", g1), ("G2", g2), ("G3", g3), ("G4", g4), ("G5", g5), ("G6", g6))
@@ -371,10 +404,18 @@ def run_gate(gid, fn):
         LINES.append("ok   %s %s" % (gid, detail))
 
 
-def main():
+def run_all():
+    """One full gate pass -> (digest, lines, n_ok, n_fail)."""
+    del OK[:], FAIL[:], LINES[:]
     for gid, fn in GATES:
         run_gate(gid, fn)
-    dig = hashlib.sha256("\n".join(LINES).encode()).hexdigest()[:16]
+    return hashlib.sha256("\n".join(LINES).encode()).hexdigest()[:16], list(LINES), len(OK), len(FAIL)
+
+
+def main():
+    d1, lines1, nok, nfail = run_all()
+    d2, _l2, _ok2, _fail2 = run_all()          # digest-twice: the same gate pass run again
+    same = (d1 == d2)
     out = os.path.join(EVID, "b49_growth.txt")
     prev = None
     if os.path.exists(out):
@@ -382,12 +423,14 @@ def main():
             if line.startswith("DIGEST "):
                 prev = line.split()[1]
                 break
-    body = list(LINES) + ["DIGEST %s" % dig]
+    body = list(lines1) + ["DIGEST %s" % d1, "RERUN DIGEST %s same=%s" % (d2, same)]
     if prev:
         body.append("PREVIOUS DIGEST %s" % prev)
-    ok = not FAIL
-    body.append("%s B49: %d/%d gates  digest %s" % ("PASS" if ok else "FAIL", len(OK),
-                                                   len(OK) + len(FAIL), dig))
+    if not same:
+        nfail += 1
+        body.append("BAD  G_RERUN digest %s != %s" % (d1, d2))
+    ok = nfail == 0
+    body.append("%s B49: %d/%d gates  digest %s" % ("PASS" if ok else "FAIL", nok, nok + nfail, d1))
     txt = "\n".join(body) + "\n"
     if not os.environ.get("B49_NOEVID"):
         open(out, "w").write(txt)

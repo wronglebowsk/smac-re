@@ -1,9 +1,11 @@
 ok   MU1 reddens ['G0']   the alpha nutrient cost multiplier mistyped 10 -> 9: the model constant no longer equals RULES[5]
-ok   MU2 reddens ['G1']   the growth-score floor lowered -2 -> -3: the -3 SE rating yields factor 12.1 not 12 (clamp law)
-ok   MU3 reddens ['G2']   the nutrient accrual off by one: the live series 40 -> 37 -> 34 -> 31 no longer matches
+ok   MU2 reddens ['G1']   the growth-score floor lowered -2 -> -3: growth_se -3 yields factor (10*13+9)//10 = 13, not the clamped 12
+ok   MU3 reddens ['G2', 'G6']   the nutrient accrual off by one: the live series 40 -> 37 -> 34 -> 31 and the G6 79 -> 76 accrual fail
 ok   MU4 reddens ['G3']   the growth reset drops the post-growth recalculation accrual: recorded box_new == cc_new fails
 ok   MU5 reddens ['G4', 'G5']   the countdown tick decrements 2 per round where the recorded series falls 1 (U.N. Court 16..12)
 ok   MU6 reddens ['G5']   the capture countdown 0x32 -> 0x31 no longer equals the `and $0x32,%ecx` immediate in the disasm
 ok   MU7 reddens ['G6']   the Hab Dome gate replaced by Hab Complex: allowed(14,[24]) becomes true though the cap is 7+7
+ok   MU9 reddens ['G6']   the cap branch drops the post-clamp accrual: the recorded pop-7 cap store predicts 37 (40 + cc -3), not 40
+ok   MU10 reddens ['G1']   the difficulty-1 rescale 9/10 -> 8/10: factor(ada8=1) becomes 8 not the 9 the law derives
 ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 8 mutants, NO-OP MU8
+RUN PASS 10 mutants, NO-OP MU8
