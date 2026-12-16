@@ -1,3 +1,16 @@
+## B56 (s347-b44, P15, 8/8, 9 mutants NO-OP MU9) — faction SE settings in the turn loop: save block-A SE state (choices +0x228, ratings +0x24c, D +0x2d0) -> `sim.socio` 4x4x11 grid + D -> economy/growth/support terms (`sim/se.py`). `python3 -u -m sim.se` -> **`PASS B56: 8/8 gates`** `digest db783601e98496ac` (`evidence/b56_se.txt:49`), x2 (`:48`); 9/9 (`evidence/b56_mutate.txt:10`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins alpha sha1 `955d147a67031da6`, B38 sha256, save sha256, grid `e0bb2deb53ecb96c` | `evidence/b56_se.txt:7` | V MU1 |
+| G1 B38 field-for-field: settings (1,2,1,3) -> `[0,-4,1,0,4,4,2,0,2,-1,0]` == `evidence/b38_socio.txt:50` | `evidence/b56_se.txt:12` | V MU2 |
+| G2 M100/M102 rebuild law `ratings == Socio.apply(choices)+D` 136/136 rows, 17 saves, digest `68fd5fcc19aa09ee` (59 choices-nonzero / 119 D-nonzero) | `evidence/b56_se.txt:18` | V MU3 |
+| G3 `#SOCECONOMY` 9 rows parsed: Wealth +1/base -> net +3; -3 -2/base; -1 HQ; +2 square; clamps | `evidence/b56_se.txt:25` | V MU4 MU8 |
+| G4 growth term: GROWTH=+2 moves factor 10->8, threshold 20->16, step accrue->grow | `evidence/b56_se.txt:29` | V MU5 |
+| G5 support/morale: SUPPORT=+1 charge 2->1; MORALE=+4 level 1->4; clamps 4->3, 9->4 | `evidence/b56_se.txt:33` | V MU6 |
+| G6 turn loop (`sim.headless.simulate(..., se=True)`): moves fac2 rows; default sha `fd60b343c0aa82c2` pinned | `evidence/b56_se.txt:41` | V MU3 MU4 MU7 MU8 |
+| G7 rivals fail: D-dropped 17/136, sign-only, alphabetical, rating-ignored, term dropped | `evidence/b56_se.txt:47` | V MU8 |
+| OPEN: D-accrual writer (read only), era/clamp legs, per-square count 0, live support/morale attribution | `evidence/b56_se.txt:49` | OPEN |
+
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
@@ -713,14 +726,13 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - ACCEPTANCE `python3 -m sim.selftest --b15 programs/saves/m54b_clean.SAV` -> **PASS B15: 7/7** [V]
 - path tokens: `evidence/b15_name_disp_0x94e5a8.txt:1,3` `evidence/b15_name_disp_0x94eca8.txt:1` `evidence/b15_gate_window.txt` `sim/gatetables.py` `evidence/b15_name_ds_0x920434.txt:1` `evidence/b15_gate_tables.txt` `evidence/b15_gate_tables.txt:1`
 
-## M294 (s244, PR #257) - pod-scan loop LIVE-VERIFIED: B15 gate law predicts every recorded dispatch from printed rows
-| claim | evidence | conf |
-|---|---|---|
-| the 25-slot scan loop 0x5638a9-0x563cbd is ONE function with the hub vector (FUN_0055f650 size 0xD513); 7 eligibility pre-checks precede the B15 price gate and jump STRAIGHT to the 0x563cb3 tail: walk `call 0x469060==0` (0x5638dc), terrain mask vs [ebp-0x58] (0x563917), elevation band (0x563928/0x56393e), region `BYTE[tileview+3]!=[ebp-0x34]` (0x56394e - **[ebp-0x34] stays the POD region whole-loop**: gate region = pod region), occ `dh&0x20` (0x563954), no-go `call 0x4e3c00(owner,X,Y)>=0` (0x563963; B16 corrects M294's arg order - owner = BYTE[0x933286+52u] stored [ebp-0xc] at 0x55f71d, push order 0x56395d-0x563962) | scratch/m71/dis.py 0x5638a9-0x563bf7; evidence/m294_gate_rows.txt (guardfail 0) | V |
-| live parity: recorded y2188+24-turn window (m54b_clean; yama-pre 0): 2129 hub-vector visits, 2321 gate-decision slots, 260 accepts - price_gate over printed GDEEP/GACC rows reproduces every accept-set, every winner (tail win field == DISP esi), every leg; 0 disagreements; census selftest 3/3 (scratch/m294_model_test.py) | evidence/m294_gate_rows.txt VERDICT PASS; raw evidence/m294_gate_rows_raw.txt | V |
-| the GDEEP/GACC `x=`/`y=` fields are the Y-leg ([ebp-0x8]) and the X-leg ([ebp-0x4]) - B16 reader law, read those rows transposed (M294's own replay never read them, so its verdict is unaffected)
-| tail $esi = slot/x garbage on pre-check-skip paths -> GROW.val counts ONLY where the same slot has a GDEEP/GACC row (instrument law -> skill instrument-laws) | evidence/m294_gate_rows_run1_note.txt (run-1 2129/2129, 0 direction-of-law) | V |
-| FUN_0051dcb0 (sole site_gate writer): EXACTLY 11 e8-callers 0x41dc7e/0x4e145e/**0x4e4dc8 (founder vector FUN_004e47d0)**/0x4e5540/0x4f3e08/0x508b48/0x51f71e/0x543bc6/0x59b8ce/0x59dd3a/0x5b09f6; the 0x51dff3 store = max(cell@0x51dfeb, edi); edi = `BYTE[rec+2]>>4` when nonzero (0x51df85-8a, je 0x51dfac) ELSE the `call 0x5aff90` result copied at 0x51df9f - the following `call 0x582cc0` CONSUMES edi (push 0x51dfa1) and its return is DISCARDED (eax reloaded at 0x51dfac); cell addr = 0x94eca8 + 8380*ebx + [ebp-0xc] (ebx = scan idx, nonzero; the slot store 0x51dfcb = max(edi,[site*28+0x989ce8]) - the earlier 4*min value-indexed phrasing RETRACTED by M298 R3) | scripts/m294_callers.py -> evidence/m294_sitegate_callers.txt | V (sets); CLOSED by M298 (0x582cc0 = lazy-nibble cache write-back, edi survives; [ebp-0xc] = BYTE[rec+3], sole store 0x51dd57 - callers REFUTED; cell-addr phrasing fixed M298 R3) |
+## M294 - ROTATED VERBATIM to `docs/named-archive-b56-m294-rows.md` (sha1 `173172d5b08b74657d810c0f793c99e9d5690c2f`, 2636 B): (s244, PR #257) - pod-scan loop LIVE-VERIFIED: B15 gate law predicts every recorded dispatch from printed rows. One line per archived claim:
+- the 25-slot scan loop 0x5638a9-0x563cbd is ONE function with the hub vector (FUN_0055f650 size 0xD513); 7 eligibility pre-checks p [V]
+- live parity: recorded y2188+24-turn window (m54b_clean; yama-pre 0): 2129 hub-vector visits, 2321 gate-decision slots, 260 accepts [V]
+- the GDEEP/GACC `x=`/`y=` fields are the Y-leg ([ebp-0x8]) and the X-leg ([ebp-0x4]) - B16 reader law, read those rows transposed (
+- tail $esi = slot/x garbage on pre-check-skip paths -> GROW.val counts ONLY where the same slot has a GDEEP/GACC row (instrument la [V]
+- FUN_0051dcb0 (sole site_gate writer): EXACTLY 11 e8-callers 0x41dc7e/0x4e145e/**0x4e4dc8 (founder vector FUN_004e47d0)**/0x4e5540/ [V (sets); CLOSED]
+- path tokens: `evidence/m294_gate_rows.txt` `evidence/m294_gate_rows_raw.txt` `evidence/m294_gate_rows_run1_note.txt` `scripts/m294_callers.py` `evidence/m294_sitegate_callers.txt`
 
 ## B16 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `3bddbabe428dbd6a60ab67ed5435ae0b9ea4070d`, 2819 B): (s245, BUILD 7/7) - pod-scan loop HEAD PRE-CHECK CHAIN named, pinned, executable (sim/precheck.py). One line per archived claim:
 - the 7 loop-head tests resolve entirely to the 44-B tile-record view (tileview = ds:0x92ae14 + 44*(ds:0x692184*Y + X>>1), 0x55f768- [V]

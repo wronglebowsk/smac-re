@@ -36,10 +36,14 @@ ASSUMED = [
 ]
 
 
-def simulate(sav_path, map_path, rules_path, turns, energy0=None):
+def simulate(sav_path, map_path, rules_path, turns, energy0=None, se=None):
     """`energy0` (rung B48): seed the model-side per-faction energy ledger from a
     continuation (the .SAV faction-energy field is not a pinned save field - B6 ASSUMED);
-    default None keeps the original all-zero start and the unchanged state document."""
+    default None keeps the original all-zero start and the unchanged state document.
+    `se` (rung B56): when set (True), apply each faction's stored SE state (save block A
+    choices + D -> the 11 `#SOCIO` totals) to the round: the `#SOCECONOMY` energy delta
+    moves the economy net and the growth factor/threshold is recorded per base; default
+    None leaves the state document byte-identical."""
     sv = sosave.parse(sav_path)
     mp = somap.parse(map_path)
     rules = sorules.load(rules_path)
@@ -47,21 +51,53 @@ def simulate(sav_path, map_path, rules_path, turns, energy0=None):
     bases = sobase.from_save(sv)
     energy = {f: (0 if energy0 is None else int(energy0.get(f, 0)))
               for f in sorted({b["owner"] for b in bases})}
+    se_state = se_doc = None
+    if se:
+        import json as _json
+        from . import se as sose
+        from . import socio as sosocio
+        se_doc = _json.load(open(rules_path, encoding="utf-8"))
+        se_state = sose.save_se_state(sosocio.Socio(), sv)
     eng = soturn.Engine(sv.year, human=sv.own_player)
     spent = {u["i"]: 0 for u in sv.units}
     history = []
     for r in range(turns):
         seq = eng.press()
         econ = []
+        se_rows = []
         for fac in sorted(energy):
             fr = soecon.faction_round(fac, bases, table)
             before = energy[fac]
-            energy[fac] = soecon.apply_round(before, fr["net"])
-            econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
-                         "net": fr["net"], "energy_before": before, "energy_after": energy[fac]})
+            if se_state is not None:
+                from . import se as sose
+                eff = se_state[fac]["effects"]
+                delta = sose.economy_term(se_doc, eff[sose.IDX["ECONOMY"]],
+                                          fr["n_bases"])["energy_delta"]
+                net = fr["net"] + delta
+                energy[fac] = soecon.apply_round(before, net)
+                econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
+                             "net": fr["net"], "se_energy": delta, "se_net": net,
+                             "energy_before": before, "energy_after": energy[fac]})
+                se_rows.append({
+                    "faction": fac, "effects": list(eff), "economy_energy": delta,
+                    "n_bases": fr["n_bases"],
+                    "growth": [dict(sose.growth_term(eff, b["pop"],
+                                                     human=(fac == sv.own_player)),
+                                    base=b["i"], pop=b["pop"])
+                               for b in bases if b["owner"] == fac],
+                    "support_rating": eff[sose.IDX["SUPPORT"]],
+                    "morale_rating": eff[sose.IDX["MORALE"]]})
+            else:
+                energy[fac] = soecon.apply_round(before, fr["net"])
+                econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
+                             "net": fr["net"], "energy_before": before,
+                             "energy_after": energy[fac]})
         spent = {i: 0 for i in spent}                      # REFRESH (ASSUMED, see module doc)
-        history.append({"round": r, "engine_states": [list(s) for s in seq],
-                        "year": eng.year, "economy": econ})
+        row = {"round": r, "engine_states": [list(s) for s in seq],
+               "year": eng.year, "economy": econ}
+        if se_state is not None:
+            row["se"] = se_rows
+        history.append(row)
     state = {"schema": SCHEMA,
             "inputs": {"sav": os.path.basename(sav_path), "map": os.path.basename(map_path),
                        "rules": os.path.basename(rules_path)},

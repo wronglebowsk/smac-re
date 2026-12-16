@@ -1,0 +1,49 @@
+B56 faction SE settings in the turn loop: #SOCIO 4x4x11 grid (B38) -> save SE state -> economy/growth/support terms
+G0   alpha.json sha1                                     955d147a67031da6
+G0   b38_socio.txt sha256                                ddfe785955617396
+G0   m54b_clean.SAV sha256                               74d0f44ab9b9290b
+G0   grid digest / keywords / categories                 e0bb2deb53ecb96c / 11 / 4
+G0   offsets block 812 stride 8380 choices +0x228 ratings +0x24c D +0x2d0
+ok   G0 pins hold: alpha 955d147a67031da6, B38 evidence ddfe785955617396, save 74d0f44ab9b9290b, grid e0bb2deb53ecb96c 11 keywords 4 categories
+G1   settings                                            Police State / Planned / Power / Thought Control
+G1   totals from sim.se.effects                         [ECONOMY+0, EFFIC-4, SUPPORT+1, TALENT+0, MORALE+4, POLICE+4, GROWTH+2, PLANET+0, PROBE+2, INDUSTRY-1, RESEARCH+0]
+G1   totals parsed from evidence/b38_socio.txt:50        [ECONOMY+0, EFFIC-4, SUPPORT+1, TALENT+0, MORALE+4, POLICE+4, GROWTH+2, PLANET+0, PROBE+2, INDUSTRY-1, RESEARCH+0]
+G1   dict reference equal / B38 totals equal             True / True
+ok   G1 B38 field-for-field: settings (1,2,1,3) -> [0, -4, 1, 0, 4, 4, 2, 0, 2, -1, 0] == evidence line 50; digest e0bb2deb53ecb96c
+G2   saves scanned                                       17
+G2   faction rows (8 per save)                          136
+G2   rows where ratings == Socio.apply(choices) + D     136 / 136
+G2   rows with nonzero choices / nonzero D              59 / 119
+G2   rows digest (sha1:16)                              68fd5fcc19aa09ee
+ok   G2 the M100/M102 rebuild law holds on 136/136 faction rows across 17 saves, digest 68fd5fcc19aa09ee
+G3   #SOCECONOMY rows parsed (rating,amount,unit)        [(-3, -2, 'base'), (-2, -1, 'base'), (-1, -1, 'hq'), (0, 0, 'none'), (1, 1, 'base'), (2, 1, 'square'), (3, 1, 'square'), (4, 1, 'square'), (5, 1, 'square')]
+G3   B38 totals ECONOMY=+0 -> delta                    +0
+G3   Wealth (0,0,3,0) ECONOMY=+1, 3 bases -> delta     +3
+G3   -3 / -1(hq) / +2(10 sq) deltas                     -6 / -1 / +10
+G3   clamp +9 == +5, -9 == -3                           True / True
+G3   turn-loop economy: net 10 -> 13, energy 10 -> 13
+ok   G3 economy term: 9 #SOCECONOMY rows parsed; B38 totals delta 0; Wealth +1/base moves the round net +3
+G4   baseline GROWTH=0 -> factor / threshold(pop1)       10 / 20
+G4   B38 totals GROWTH=+2 -> factor / threshold(pop1)   8 / 16
+G4   growth.step(pop1, box18, cc4) baseline -> B38       ('accrue', 1, 22) / ('grow', 2, 4)
+ok   G4 growth term: GROWTH=+2 moves factor 10 -> 8 and threshold 20 -> 16; the round's step grows under SE where baseline only accrues
+G5   support rating 0 baseline / B38 SUPPORT=+1          minerals 2 / 1 (rating 1)
+G5   morale rating 0 baseline / B38 MORALE=+4            level 1 Green / level 4 Veteran
+G5   clamps: SUPPORT 4 -> rating 3, MORALE 9 -> rating 4
+ok   G5 support term: rating +1 moves a 4-garrison pop-4 base 2 -> 1 minerals; morale +4 moves level 1 -> 4; table-bound clamps 4->3, 9->4
+G6   headless default sha x2 / se=True sha x2           fd60b343c0aa82c2 fd60b343c0aa82c2 / f750b26d9f2c3843 f750b26d9f2c3843
+G6   default == pinned B6/B48-unchanged digest          True
+G6   (round,faction) rows with se_energy != 0            [(0, 2), (1, 2)]
+G6   rows whose energy_after moved vs baseline          [(0, 2), (1, 2)]
+G6   se rows / effects==stored / zero-economy clean     14 / True / True
+G6   fac 2 stored ECONOMY=-2 effects=[-2, -2, 2, 0, 0, 2, 1, 0, 0, 1, 0]
+G6   fac 4 stored ECONOMY=+4 effects=[4, 2, -3, 0, -2, -5, 2, -3, 0, 1, 0]
+ok   G6 turn-loop integration: se=True moves 2 economy rows for nonzero stored ECONOMY; default digest pinned fd60b343c0aa82c2; deterministic twice
+G7   R1 choices-only ignoring D matches                 17 / 136 rows
+G7   R2 sign-only B38 totals                            [0, -2, 1, 0, 2, 2, 1, 0, 1, 0, 0]
+G7   R3 alphabetical-columns totals                    [0, -4, -1, 0, 4, 2, 1, 4, 0, 0, 2]
+G7   R4 support rating ignored: minerals                rival 2 vs model 1
+G7   R5 economy term dropped: round delta             rival 0 vs model +3
+ok   G7 five rival readings each differ on the printed numbers: D-dropped 17/136, sign-only, alphabetical, rating-ignored support, economy term dropped
+RERUN DIGEST same=True  db783601e98496ac / db783601e98496ac
+PASS B56: 8/8 gates  digest db783601e98496ac
