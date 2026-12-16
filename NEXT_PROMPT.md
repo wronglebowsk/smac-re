@@ -131,4 +131,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
-- B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `1f30ff65206a1844` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
+- B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.

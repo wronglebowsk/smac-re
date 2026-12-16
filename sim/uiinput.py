@@ -146,6 +146,11 @@ def resolve(ui, x, y):
             "got": got, "log_match": same}
 
 
+def expected_region(pane, kind, ident):
+    k = "button" if kind == "hud" else kind
+    return region_name(pane, k, ident)
+
+
 def run_path(ui):
     steps = []
     for n, (pane, kind, ident, exp_t, exp_o) in enumerate(w.TOTAL_PLAN, 1):
@@ -155,17 +160,20 @@ def run_path(ui):
         if rect is None or before != pane:
             steps.append({"step": n, "pane": before, "ok": False,
                           "region": "", "action": "", "target": before,
-                          "out": "MISS", "log_match": False})
+                          "out": "MISS", "log_match": False, "plan_match": False})
             continue
         x, y = u.center(rect)
         r = resolve(ui, x, y)
+        exp_reg = expected_region(pane, kind, ident)
+        plan_match = (r.get("region") == exp_reg)
         ok = (r["status"] == "OK" and r["pane"] == pane
               and r["out"] == exp_o and r["target"] == exp_t
-              and ui.cur == exp_t and r["log_match"])
+              and ui.cur == exp_t and r["log_match"] and plan_match)
         steps.append({"step": n, "pane": pane, "x": x, "y": y,
                       "region": r.get("region", ""), "label": r.get("label", ""),
                       "action": r.get("action", ""), "out": r.get("out", ""),
                       "target": r.get("target", ""), "ok": ok,
+                      "plan_match": plan_match,
                       "ident": r.get("ident"), "log_match": r.get("log_match", False)})
     return steps
 
@@ -243,9 +251,15 @@ def gate_g0(ui, panes, alpha):
     return ok, rows
 
 
-def gate_g1(ui, steps, ctl):
+def gate_g1(ui, steps, ctl, ctl_res):
     hits = sum(1 for s in steps if s["ok"])
     lm = sum(1 for s in steps if s["log_match"])
+    pm = sum(1 for s in steps if s["plan_match"])
+    ctl_ok = 0
+    for s, cr in zip(steps, ctl_res):
+        if s["ok"] and (cr[0], cr[1], cr[2]) == (s["out"], s["target"],
+                                                 s["ident"]):
+            ctl_ok += 1
     rel = 0
     for s in steps:
         o, a, t, i = s["out"], s["action"], s["target"], s["ident"]
@@ -266,17 +280,20 @@ def gate_g1(ui, steps, ctl):
     order = (idx("TOPMENU") == 0 and 0 <= idx("TOPMENU") < idx("FACTION")
              < idx("INGAME_HUD"))
     ok = (len(steps) == PATH_LEN and hits == PATH_LEN and lm == PATH_LEN
-          and rel == PATH_LEN
+          and rel == PATH_LEN and pm == PATH_LEN and ctl_ok == PATH_LEN
           and same and order and ui.cur == "INGAME_HUD"
           and ui.faction == w.FACTION_PIN
           and [i for i, v in enumerate(ui.rules) if v] == [w.TOGGLE_IDX_PIN]
           and ui.hud["turn"] == 2 and ui.hud["year"] == u.HUD_YEAR + 1
           and ui.hud["energy"] == u.HUD_ENERGY)
-    rows = ["g1 dispatch steps=%d resolved=%d/%d log_match=%d action_rel=%d/%d "
-            "==control_same=%s order=%s final=%s faction=%r rules=%r hud=%r ok=%s"
-            % (len(steps), hits, PATH_LEN, lm, rel, PATH_LEN, same, order,
-               ui.cur, ui.faction, [i for i, v in enumerate(ui.rules) if v],
-               ui.hud, ok)]
+    fname = (ui.alpha["FACTIONS"][ui.faction]["fields"][0]
+             if ui.faction is not None else "?")
+    rows = ["g1 dispatch steps=%d resolved=%d/%d log_match=%d plan_region=%d/%d "
+            "action_rel=%d/%d ctl_match=%d/%d ==control_same=%s "
+            "order=%s final=%s faction=%r name=%s rules=%r hud=%r ok=%s"
+            % (len(steps), hits, PATH_LEN, lm, pm, PATH_LEN, rel, PATH_LEN,
+               ctl_ok, PATH_LEN, same, order, ui.cur, ui.faction, fname,
+               [i for i, v in enumerate(ui.rules) if v], ui.hud, ok)]
     return ok, rows
 
 
@@ -303,8 +320,6 @@ def gate_g2(steps):
 
 def gate_g3(panes, alpha):
     ui = w.fresh(panes, alpha)
-    st0 = state_of(ui)
-    n0 = len(ui.log)
     probes = []
     # TOPMENU rect (190,222,610,378); items start x0+8, y0+8
     probes += [("screen_left", ui.cur, -1, 300),
@@ -365,18 +380,15 @@ def gate_g4(panes, alpha):
                         if r[3][0] <= x < r[3][2] and r[3][1] <= y < r[3][3]]
                 if hits != [name]:
                     centre_bad.append((name, (x, y), hits))
-        # lattice sweep: no point may sit in two regions
-        mx0 = min(r[3][0] for r in regs); my0 = min(r[3][1] for r in regs)
-        mx1 = max(r[3][2] for r in regs); my1 = max(r[3][3] for r in regs)
-        for x in range(mx0, mx1, SWEEP_STEP):
-            for y in range(my0, my1, SWEEP_STEP):
+        # lattice sweep over the full 800x600 screen: no point in two regions
+        for x in range(0, u.SCREEN_W, SWEEP_STEP):
+            for y in range(0, u.SCREEN_H, SWEEP_STEP):
                 n = sum(1 for r in regs
                         if r[3][0] <= x < r[3][2]
                         and r[3][1] <= y < r[3][3])
                 if n > 1:
                     sweep_overlap.append((pid, x, y, n))
-    # every region's rect area is fully coverable by its own rect (trivial
-    # partition check): sum of region areas <= pane area
+    # region area sanity: per-screen region areas <= pane area
     for pid in screens:
         regs = region_table(ui, pid)
         m = ui.model(pid)
@@ -387,10 +399,10 @@ def gate_g4(panes, alpha):
             cover_bad.append(pid)
     ok = (not centre_bad and not sweep_overlap and not cover_bad)
     rows = ["g4 regions_checked=%d centre_bad=%d sweep_overlap=%d cover_bad=%d "
-            "step=%d ok=%s"
+            "window=0,0,%d,%d step=%d ok=%s"
             % (sum(len(region_table(ui, p)) for p in screens),
                len(centre_bad), len(sweep_overlap), len(cover_bad),
-               SWEEP_STEP, ok)]
+               u.SCREEN_W, u.SCREEN_H, SWEEP_STEP, ok)]
     return ok, rows
 
 
@@ -411,11 +423,10 @@ def evaluate(panes, alpha):
     c2 = collect(panes, alpha)
     ui, steps, ptxt = c1
     ctl = w.fresh(panes, alpha)
-    for s in steps:
-        ctl.click(s["x"], s["y"])
+    ctl_res = [ctl.click(s.get("x", -1), s.get("y", -1)) for s in steps]
     gates, rows = [], []
     ok, r = gate_g0(ui, panes, alpha); gates.append(("G0", ok)); rows += r
-    ok, r = gate_g1(ui, steps, ctl); gates.append(("G1", ok)); rows += r
+    ok, r = gate_g1(ui, steps, ctl, ctl_res); gates.append(("G1", ok)); rows += r
     ok, r = gate_g2(steps); gates.append(("G2", ok)); rows += r
     ok, r = gate_g3(panes, alpha); gates.append(("G3", ok)); rows += r
     ok, r = gate_g4(panes, alpha); gates.append(("G4", ok)); rows += r
