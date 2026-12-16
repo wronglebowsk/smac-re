@@ -12,15 +12,15 @@
 | G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
 | G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
 
-## B47 (s346, slice P7, BUILD Tier A 9/9, 9 mutants + NO-OP MU10; every V row names its mutant) — terrain yields + terraforming ladder: `sim/terrain.py` -> `python3 -u -m sim.terrain` **`PASS B47: 9/9 gates`** `digest 8f333d72df489009` (`evidence/b47_terrain.txt:37`); harness 9/9 (`evidence/b47_mutate.txt:12`); static table oracle `evidence/b47_table.txt:7` (`scripts/b47_table_extract.py`).
+## B47 (s346, slice P7, BUILD Tier A 9/9, 20 mutants + NO-OP MU10 MU11; every V row names its mutant) — terrain yields + terraforming ladder: `sim/terrain.py` -> `python3 -u -m sim.terrain` **`PASS B47: 9/9 gates`** `digest 35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); harness 20/20 (`evidence/b47_mutate.txt:25`); static table oracle `evidence/b47_table.txt:22` (`scripts/b47_table_extract.py`).
 | claim | evidence | conf |
 |---|---|---|
-| template VA 0x6938e0 20x32: road SET 0x4 / magtube 0x8 / forest 0x200000 / borehole 0x1000000 / monolith 0x2000, CLR disjoint | `evidence/b47_terrain.txt:12`, `evidence/b47_table.txt:7` | V MU2 G1 |
-| threshold = 2*work; solar class5 0/1/2 -> 8/12/16; road elev6 class5=1 mask 0x108002 -> 4; magtube 0x108006 -> 8 | `evidence/b47_terrain.txt:17`, `evidence/b47_terrain.txt:18` | V MU4 MU5 G3/G4 |
-| 17 recorded CHECK (mode,threshold) pairs all attainable; landmarks raise 24, road 4, magtube 8 | `evidence/b47_terrain.txt:20`, `evidence/b47_terrain.txt:21` | V MU5 G4 |
-| replay: raise 6..24 completes elev+1; road 2/4 -> 0x108006; magtube 2,4,6,8 -> 0x10800e elev 6 | `evidence/b47_terrain.txt:22-24` | V MU6 G5 |
-| RESOURCEINFO: ocean (1,0,0), base (2,1,1), forest (1,2,1), monolith (2,2,2), borehole (0,6,6); no-cap borehole energy clamps 2 +4 psi | `evidence/b47_terrain.txt:26-31` | V MU7 G6 |
-| increments: bonus (2,2,2), farm +1 nutrient (class5<2), improved sea (2,1,3), adv-eco +1 mineral, recycling bits 3/0x1a (1,1,1); remaps 5->6, 0->1, 0->10, STORE 0x9/0xa | `evidence/b47_terrain.txt:14`, `evidence/b47_terrain.txt:32-35` | V MU3 MU8 G2/G7 |
+| template VA 0x6938e0 20x32: road SET 0x4 / magtube 0x8 / forest 0x200000 / borehole 0x1000000 / monolith 0x2000; `SET&CLR` self-overlap rows [2,3,4,12,13,14] clear-then-set (CLR-disjoint RETRACTED); oracle rows=20 digest matched | `evidence/b47_terrain.txt:12-14` | V MU2 MU2b MU2c MU2d G1 |
+| threshold = 2*work all 20 modes; solar class5 0/1/2 -> 8/12/16; road elev6 class5=1 mask 0x108002 -> 4; magtube 0x108006 -> 8 | `evidence/b47_terrain.txt:17-20` | V MU4 G3 |
+| 17 recorded CHECK (mode,threshold) pairs pinned (set digest e01537ba6924ba27, per-file counts pinned, landmark lines read); all attainable in declared sample; landmarks raise 24, road 4, magtube 8 | `evidence/b47_terrain.txt:21-23` | V MU5 MU5b MU5c MU5d G4 |
+| replay from recorded chains: raise 5->6 (10 events 4..24), raise 4->5 (m37c2), road 2/C 0x108002->0x108006, magtube 2,4,6,C -> 0x10800e elev 6; class5=1 inferred uniquely from recorded thresholds | `evidence/b47_terrain.txt:24-27` | V MU6 MU6b MU6c G5 |
+| RESOURCEINFO: ocean (1,0,0), base (2,1,1), forest (1,2,1), monolith (2,2,2), borehole (0,6,6); no-cap borehole mineral 6, energy clamps 2 +4 psi | `evidence/b47_terrain.txt:28-33` | V MU7 G6 |
+| increments: bonus special k adds 2 to resource k only (full delta matrix, off-diagonal 0), farm +1 nutrient (class5<2), improved sea (2,1,3), adv-eco +1 mineral, recycling bits 3/0x1a (1,1,1); remaps 5->6, 0->1, 0->10; recorded STORE order bytes 5->0x9, 6->0xa, 16->0x14, 10->0xe | `evidence/b47_terrain.txt:15-16`, `:34-37` | V MU3 MU3b MU3c MU8 MU8b G2/G7 |
 ## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
 | claim | evidence | conf |
 |---|---|---|
@@ -168,11 +168,8 @@ The rotated tail is the B10 `## Not yet named` candidates plus the M24-M28 gdb/w
 ## (ARCHIVE) M89-M221: moved VERBATIM to `docs/named-archive-m89-m221.md` (s251 hygiene split - 619 lines, 55 headings; grep there for per-id semantics of M89-M221 incl. UNMERGED M101/M103/M109; git history is the trail)
 ## (ARCHIVE) M227-M245 + B1-B2: moved VERBATIM to `docs/named-archive-m227-m245.md` (s254 hygiene split - 133 lines, 10 headings; grep there for per-id semantics; git history is the trail)
 ## M246 — VERBATIM at `docs/named-archive-m362-rows.md` (sha1 `5fc00420de391631`, 757 B)
-## M247 (s197) — the region map's row stride is `Rw>>1`, not `(Rw+1)/2` — rows in the same archived region; this stub governs.
-- 6 referencing functions; the only element accessors `FUN_00582340`/`FUN_00582360` index `(param_1>>1)+DAT_0092ae18+(DAT_0092ad9c>>1)*param_2`; `(Rw+1)/2` occurs once image-wide (the length) | G4 | V
-- builder `FUN_0058ce00` (y<Rh, x=(y&1) step 2<Rw) writes exactly bytes 0..78 at Rw=Rh=13; slack = Rh−1 for odd Rw, else 0 | G5 | V
-- the slack is never written: bytes 79..90 = `0xcd` in 17/17 saves, none in 0..78; both .MP (even Rw) slack 0 | 17 saves + 2 .MP | V
-- the byte VALUES: terrain record `+3` of the first of 9 sampled tiles with `+1 & 0xe0 > 0x5f`, else 0; `+3` unnamed | rule V, meaning OPEN
+## M247 - ROTATED VERBATIM to `docs/named-archive-b47b-m247-rows.md` (sha1 `0e4644cf6848346164acce31a3e2ccd97ae5af4d`, 739 B): (s197) — the region map's row stride is `Rw>>1`, not `(Rw+1)/2` — rows in the same archived region; this stub governs.. One line per archived claim:
+
 ## M248/M249 (s198, PASS 5/5) — the region map's bytes are a per-region copy of terrain record +3, the map's REGION LABEL — rows in the same archived region; this stub governs.
 - region byte = record +3 of the FIRST land tile of a centre-first 9-diamond sample at (x*5+dx, y*5+dy), 0 if no land; x wraps mod DAT_0092a378, y bounded by DAT_0092a37c; the 9 (dx,dy) read from 0x67850c/0x678990 | `FUN_0058ce00` shard_015.c:4690-4752, G1 9/9 | V
 - stored == recomputed byte for byte: 19 files, 1809 cells, 0 mismatches, 38 wrapped samples | G2, `evidence/m248_region_values.txt` | V

@@ -1904,23 +1904,37 @@ complete, mask 0x108002→0x108006, elev 6), `evidence/m40a_gdb.log:69,70` (road
 `evidence/m41a_gdb.log:69,70,74,79,488` + `evidence/m41a_issue.json:37,113` (STORE 0xa, 2/8→4/8),
 `evidence/m41b_gdb.log:447,555,556` + `evidence/m41b_exec41.json:80` (mag tube 6/8, 8/8 complete,
 mask 0x108006→0x10800e, elev 6 unchanged); the recorded CHECK-line threshold census across
-`evidence/m37*_gdb.log`/`m37c2_exec41.json`/`m38run2_*`/`m39a_gdb.log`/`m41a/b_gdb.log`.
-GATES (Tier A; each gate has a named mutant in `scripts/b47_mutate.py` + NO-OP control):
+`evidence/m37*_gdb.log`/`m37c2_exec41.json`/`m38run2_*`/`m39a_gdb.log`/`m41a/b_gdb.log`;
+`evidence/m38a_gdb.log:75` (STORE 0x14, mode 16) and `evidence/m37b_gdb.log:391-392` (ORDEREXEC
+order 0xe → TERRAFEXEC mode 10). Tile snapshots record elev/mask only; for the road/mag tile (45,7)
+class5=1 is inferred uniquely from the two recorded thresholds 4 (mask 0x108002) and 8 (0x108006).
+GATES (Tier A; each assertion class has named mutants in `scripts/b47_mutate.py`, NO-OP MU10 no-op
+wrapper + MU11 fresh-process digest/restore control):
 **G0** alpha tables: 20 TERRAIN rows, work vector == pinned, 9 RESOURCEINFO rows with numeric rows ==
-pinned; digest; **G1** static template parity: 20/20 (SET,CLR) equal `evidence/b47_table.txt` rows;
-**G2** remaps + order byte (mode+4): 5→6 on road bit (M40), 0→1 on farm bit with Soil Enricher tech,
-0→10 on fungus bit + elev>=4, recorded STORE bytes 0x9/0xa; **G3** threshold arithmetic: plain
+pinned; **G1** static template parity: parses `evidence/b47_table.txt` (20 rows; canonical row digest
+== its `rows=20 digest=` line), 20/20 (SET,CLR) equal, named bits forest 0x200000 / road 0x4 /
+magtube 0x8 / borehole 0x1000000 / monolith 0x2000 pinned independently, and the recorded byte
+structure `SET&CLR` self-overlap rows [2,3,4,12,13,14] clear-then-set **[RETRACTION: the earlier
+"CLR disjoint" claim is false for these six rows and is withdrawn]**; **G2** remaps + order byte
+(mode+4): 5→6 on road bit (M40), 0→1 on farm bit with Soil Enricher tech, 0→10 on fungus bit +
+elev>=4, reads the recorded STORE/ORDER bytes from `m39a:74` (0x9), `m41a:74` (0xa), `m38a:75`
+(0x14), `m37b:391` (0xe) and requires the formula to equal them; **G3** threshold arithmetic: plain
 threshold == 2×work for all 20 modes, solar class5 0/1/2 → 8/12/16, road elev6 class5=1 → 4, mag tube
-on roaded elev6 → 8, road through forest → 6; **G4** recorded ladder: every recorded CHECK (mode,
-threshold) pair is in the model's attainable set, and the four recorded landmarks (raise 24 at (45,7),
-road 4 at (45,7), mag tube 8 at (45,7)) equal the model on the recorded tile state; **G5** execution
-replay: raise accum 6..24 step 2 completes at 24 with elev +1, road 2→4 completes with 0x108002→
-0x108006, mag tube 2,4,6,8 completes with 0x108006→0x10800e (elev unchanged); **G6** RESOURCEINFO
-rows: ocean (1,0,0), base (2,1,1), forest (1,2,1), monolith (2,2,2), borehole (0,6,6) tuples,
-borehole without cap tech: mineral returns early 6, energy clamps 2 with +4 psi overflow; **G7** increments: bonus +2 per type, farm
-+1 nutrient (class5<2), improved sea (+2,+1,+3), mineral +1 with Adv. Eco Eng footnote, recycling
-facility bits 3/0x1a add (+1,+1,+1); **G8** determinism: all model outputs recomputed twice give the
-same digest.
+on roaded elev6 → 8, road through forest → 6; **G4** recorded ladder: exactly 17 CHECK (mode,
+threshold) pairs pinned by set digest e01537ba6924ba27 and per-file counts across all ten evidence
+files, all in the declared sample (elevs 3/5/6, class5 0/1/2, 9 masks, unit-ability), 10 cited
+landmark CHECK/COMPLETE lines read from the files, four landmarks (raise 24 at (45,7), road 4,
+mag tube 8) equal the model; **G5** execution replay parses TERRAFEXEC→CHECK→NOTYET/COMPLETE chains
+from `m37c2`/`m38run2`/`m39a`/`m41a`/`m41b` and drives `step()` over the recorded accum_old/
+accum_new/threshold sequence: raise 5→6 (10 events, 4→24), raise 4→5 (m37c2), road 2/C
+0x108002→0x108006, mag tube 2,4,6,C 0x108006→0x10800e, final elev/mask equal the recorded tile
+snapshots / `tile_mask`; **G6** RESOURCEINFO rows: ocean (1,0,0), base (2,1,1), forest (1,2,1),
+monolith (2,2,2), borehole (0,6,6) tuples, borehole without cap tech: mineral returns early 6,
+energy clamps 2 with +4 psi overflow; **G7** increments: bonus special resource k adds 2 to
+resource k only (full 3×3 delta matrix over ocean/land/forest, off-diagonal must be 0; wording
+narrowed from "bonus (2,2,2)"), farm +1 nutrient (class5<2), improved sea (+2,+1,+3), mineral +1
+with Adv. Eco Eng footnote, recycling facility bits 3/0x1a add (+1,+1,+1); **G8** determinism:
+all model outputs recomputed twice give the same digest.
 
 DECLARED UNMODELED: fungus-tile faction yields (faction-record fields `0x94d698/0x94d744/0x94d748`
 branch), base facility/faction-record yield modifiers beyond the recycling bits, the 8-neighbour

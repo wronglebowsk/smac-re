@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 import hashlib
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALPHA = os.path.join(ROOT, "data", "alpha.json")
@@ -343,39 +344,108 @@ def gate_g0(work=None, ri=None):
     return ok, rows
 
 
-def _evidence_table():
-    out = []
-    path = os.path.join(EVID, "b47_table.txt")
-    for line in open(path):
-        if "SET=0x" not in line:
-            continue
-        s = int(line.split("SET=")[1].split()[0], 16)
-        c = int(line.split("CLR=")[1].split()[0], 16)
-        out.append((s, c))
-    return out
+_TABLE_ROW_RE = re.compile(r"^\s*(\d+)\s+(.*?)\s+SET=0x([0-9a-fA-F]+)\s+CLR=0x([0-9a-fA-F]+)\s*$")
+
+# named template bits pinned independently (forest, road, magtube, borehole, monolith)
+NAMED_BITS = {4: ("forest", 0x200000), 5: ("road", 0x4), 6: ("magtube", 0x8),
+              14: ("borehole", 0x1000000), 19: ("monolith", 0x2000)}
 
 
-def gate_g1(mask_set=None, mask_clr=None):
+def _evidence_table(text=None):
+    """Parse evidence/b47_table.txt rows and validate its rows=20 digest summary.
+
+    Returns (rows [(SET,CLR)], summary_line or None, computed_row_digest).
+    The row digest is over the canonical b47_table_extract.py row format.
+    """
+    if text is None:
+        text = open(os.path.join(EVID, "b47_table.txt")).read()
+    parsed, summary = [], None
+    for line in text.splitlines():
+        m = _TABLE_ROW_RE.match(line)
+        if m:
+            k = int(m.group(1))
+            parsed.append((k, m.group(2).strip(), int(m.group(3), 16), int(m.group(4), 16)))
+        elif line.startswith("rows="):
+            summary = line.strip()
+    canon = ["%2d %-18s SET=0x%08x CLR=0x%08x" % (k, nm, s, c) for k, nm, s, c in parsed]
+    return [(s, c) for _, _, s, c in parsed], summary, _digest(canon)
+
+
+def gate_g1(mask_set=None, mask_clr=None, table_text=None):
     S = MASK_SET if mask_set is None else mask_set
     C = MASK_CLR if mask_clr is None else mask_clr
-    ev = _evidence_table()
+    ev, summary, odig = _evidence_table(table_text)
     rows = []
     got = list(zip(S, C))
-    ok = len(ev) == 20 and got == ev
-    rows.append("g1 template 20/20 rows vs evidence/b47_table.txt equal=%s digest=%s"
-                % (ok, _digest(["%08x %08x" % (s, c) for s, c in got])))
-    rows.append("g1 named bits road SET=0x%x forest SET=0x%x borehole SET=0x%x monolith SET=0x%x"
-                % (S[5], S[4], S[14], S[19]))
-    ok = ok and S[5] == 0x4 and C[5] == 0 and S[6] == 0x8 and S[4] == 0x200000
+    eq = len(ev) == 20 and got == ev
+    # RETRACTION: CLR is NOT disjoint from SET — modes 2,3,4,12,13,14 clear their own
+    # SET bit (clear-then-set in step()); the recorded byte structure is the pinned
+    # self-overlap set below, with every overlapping row clearing exactly its own bit.
+    exp_ov = [2, 3, 4, 12, 13, 14]
+    mov = [i for i in range(len(got)) if (got[i][0] & got[i][1])]
+    eov = [i for i in range(len(ev)) if (ev[i][0] & ev[i][1])]
+    ov_ok = (mov == exp_ov and eov == exp_ov and
+             all((got[i][0] & got[i][1]) == got[i][0] for i in exp_ov))
+    summary_ok = summary == "rows=20 digest=%s" % odig
+    named_ok = all(S[k] == bit and ev[k][0] == bit and C[k] == ev[k][1]
+                   for k, (_, bit) in NAMED_BITS.items())
+    named_ok = named_ok and C[5] == 0 and C[6] == 0
+    ok = eq and ov_ok and summary_ok and named_ok
+    rows.append("g1 template 20/20 rows vs evidence/b47_table.txt equal=%s oracle_summary=%s "
+                "oracle_digest=%s tempo_digest=%s"
+                % (eq, summary_ok, odig, _digest(["%08x %08x" % (s, c) for s, c in got])))
+    rows.append("g1 SET&CLR self-overlap rows=%s expected=%s self-clear-then-set=%s "
+                "(CLR-disjoint claim retracted)" % (mov, exp_ov, ov_ok))
+
+    rows.append("g1 named bits " + " ".join(
+        "%s SET=0x%x CLR=0x%x" % (nm, S[k], C[k]) for k, (nm, _) in sorted(NAMED_BITS.items())))
     return ok, rows
+
+
+def _read_lines(rel):
+    return open(os.path.join(ROOT, rel), "rb").read().decode("latin1").split("\n")
 
 
 def _stored_order(mode):
     return (mode + 4) & 0xFF
 
 
-def gate_g2():
+# recorded STORE records: (file, idx, expected order hex) — the mode is read from the
+# contiguous AFTERLATCH/TECHCHK/PANERET line with the same idx; modes 10's order byte is
+# read from the recorded ORDEREXEC -> TERRAFEXEC adjacency.
+ORDER_RECORDS = [("evidence/m39a_gdb.log", 36, 0x9),
+                 ("evidence/m41a_gdb.log", 36, 0xA),
+                 ("evidence/m38a_gdb.log", 39, 0x14)]
+PINNED_ORDER_BYTES = {5: 0x9, 6: 0xA, 10: 0xE, 16: 0x14}
+
+
+def _recorded_order_bytes():
+    out = {}
+    for fn, idx, want in ORDER_RECORDS:
+        lines = _read_lines(fn)
+        for i, line in enumerate(lines):
+            if line.startswith("STORE idx=%d order=0x%x" % (idx, want)):
+                for j in range(i - 1, max(-1, i - 8), -1):
+                    m = re.search(r"idx=%d .*mode=0x([0-9a-fA-F]+)" % idx, lines[j])
+                    if m:
+                        out[int(m.group(1), 16)] = want
+                        break
+                break
+    for fn in ("evidence/m37b_gdb.log", "evidence/m37c_gdb.log"):
+        lines = _read_lines(fn)
+        for i in range(len(lines) - 1):
+            m = re.match(r"ORDEREXEC unit=\d+ order=0x([0-9a-fA-F]+)$", lines[i])
+            if not m:
+                continue
+            m2 = re.match(r"TERRAFEXEC unit=\d+ mode=(\d+) ", lines[i + 1])
+            if m2:
+                out.setdefault(int(m2.group(1)), int(m.group(1), 16))
+    return out
+
+
+def gate_g2(rec_orders=None):
     rows = []
+    rec = _recorded_order_bytes() if rec_orders is None else rec_orders
     bare = Tile(elev=6, class5=1, mask=0x108002)
     road = Tile(elev=6, class5=1, mask=0x108006)
     ok = remap_issue(5, bare) == 5 and remap_issue(5, road) == 6
@@ -385,14 +455,15 @@ def gate_g2():
     ok = ok and remap_issue(0, Tile(elev=3, mask=0x20)) == 0
     ok = ok and remap_issue(0, Tile(elev=5, mask=0x20)) == 10
     ok = ok and remap_exec(0, Tile(elev=5, mask=0x8000)) == 1
-    ok = ok and _stored_order(5) == 0x9 and _stored_order(6) == 0xA
-    ok = ok and _stored_order(16) == 0x14 and _stored_order(10) == 0xE
+    read_ok = all(rec.get(m) == b for m, b in PINNED_ORDER_BYTES.items())
+    formula_ok = all(_stored_order(m) == b for m, b in PINNED_ORDER_BYTES.items())
+    ok = ok and read_ok and formula_ok
     rows.append("g2 remap 5->6 on road bit=%s, exec tech gate=%s, farm->soil=%s farm->remfungus=%s"
                 % (remap_issue(5, road) == 6, remap_exec(5, road, techs=()) == 5,
                    remap_issue(0, Tile(elev=4, mask=0x8000)) == 1,
                    remap_issue(0, Tile(elev=5, mask=0x20)) == 10))
-    rows.append("g2 order bytes 5->0x9 (evidence/m39a_gdb.log:74) 6->0xa (m41a_gdb.log:74)"
-                " 16->0x14 10->0xe")
+    rows.append("g2 recorded order bytes read=%s (m39a:74 m41a:74 m38a:75 m37b:391) "
+                "formula (mode+4)&0xff match=%s" % (read_ok, formula_ok))
     return ok, rows
 
 
@@ -423,51 +494,93 @@ def gate_g3(th=None):
     return ok, rows
 
 
-def _recorded_checks():
-    """(mode, threshold) pairs recorded in the M37-M41 CHECK lines."""
-    import re
-    pat = re.compile(r"CHECK unit=\d+ mode=(\d+) accum_new=\d+ threshold=(\d+)")
-    files = ["evidence/m37a_exec41.json", "evidence/m37a_gdb.log",
-             "evidence/m37b_gdb.log", "evidence/m37c_gdb.log",
-             "evidence/m37c2_exec41.json", "evidence/m38run2_exec41.json",
-             "evidence/m39a_gdb.log", "evidence/m41a_gdb.log",
-             "evidence/m41a_issue.json", "evidence/m41b_gdb.log"]
-    pairs = set()
-    for fn in files:
-        for line in open(os.path.join(ROOT, fn), "rb").read().split(b"\n"):
-            m = pat.search(line.decode("latin1"))
+_CHECK_FILES = ["evidence/m37a_exec41.json", "evidence/m37a_gdb.log",
+                "evidence/m37b_gdb.log", "evidence/m37c_gdb.log",
+                "evidence/m37c2_exec41.json", "evidence/m38run2_exec41.json",
+                "evidence/m39a_gdb.log", "evidence/m41a_gdb.log",
+                "evidence/m41a_issue.json", "evidence/m41b_gdb.log"]
+_CHECK_RE = re.compile(r"CHECK unit=\d+ mode=(\d+) accum_new=\d+ threshold=(\d+)")
+PINNED_CHECK_COUNTS = {
+    "evidence/m37a_exec41.json": 28, "evidence/m37a_gdb.log": 28,
+    "evidence/m37b_gdb.log": 31, "evidence/m37c_gdb.log": 34,
+    "evidence/m37c2_exec41.json": 143, "evidence/m38run2_exec41.json": 235,
+    "evidence/m39a_gdb.log": 26, "evidence/m41a_gdb.log": 28,
+    "evidence/m41a_issue.json": 28, "evidence/m41b_gdb.log": 52}
+PINNED_CHECK_SET_DIGEST = "e01537ba6924ba27"
+ATTAIN_MASKS = (0, 0x4, 0x20, 0x200000, 0x4 | 0x20, 0x4 | 0x200000,
+                0x4 | 0x200000 | 0x20, 0x4 | 0x80, 0x80)
+ATTAIN_ELEVS = (3, 5, 6)
+ATTAIN_CLASS5 = (0, 1, 2)
+LANDMARK_LINES = [
+    ("evidence/m38run2_exec41.json:645", "CHECK unit=2028 mode=16 accum_new=6 threshold=24"),
+    ("evidence/m38run2_exec41.json:1551", "CHECK unit=1872 mode=16 accum_new=24 threshold=24"),
+    ("evidence/m38run2_exec41.json:1552", "COMPLETE unit=1872 x=45 y=7 mode=16"),
+    ("evidence/m39a_gdb.log:79", "CHECK unit=1872 mode=5 accum_new=2 threshold=4"),
+    ("evidence/m39a_gdb.log:485", "CHECK unit=1872 mode=5 accum_new=4 threshold=4"),
+    ("evidence/m39a_gdb.log:486", "COMPLETE unit=1872 x=45 y=7 mode=5"),
+    ("evidence/m41a_gdb.log:79", "CHECK unit=1872 mode=6 accum_new=2 threshold=8"),
+    ("evidence/m41b_gdb.log:447", "CHECK unit=1872 mode=6 accum_new=6 threshold=8"),
+    ("evidence/m41b_gdb.log:555", "CHECK unit=1872 mode=6 accum_new=8 threshold=8"),
+    ("evidence/m41b_gdb.log:556", "COMPLETE unit=1872 x=45 y=7 mode=6"),
+]
+
+
+def _recorded_checks(files=None):
+    """(mode, threshold) pairs recorded in the M37-M41 CHECK lines, with per-file counts."""
+    pairs, counts = set(), {}
+    for fn in (_CHECK_FILES if files is None else files):
+        n = 0
+        for line in _read_lines(fn):
+            m = _CHECK_RE.search(line)
             if m:
                 pairs.add((int(m.group(1)), int(m.group(2))))
-    return pairs
+                n += 1
+        counts[fn] = n
+    return pairs, counts
 
 
-def _attainable(mode):
+def _attainable(mode, th=None, masks=None):
+    t = threshold if th is None else th
+    masks = ATTAIN_MASKS if masks is None else masks
     out = set()
-    for ec in (0, 1, 2):
-        for mask in (0, 0x4, 0x20, 0x200000, 0x4 | 0x20, 0x4 | 0x200000,
-                     0x4 | 0x200000 | 0x20, 0x4 | 0x80, 0x80):
-            for elev in (3, 5, 6):
-                out.add(threshold(mode, Tile(elev=elev, class5=ec, mask=mask)))
-    out.add(threshold(mode, Tile(elev=3, class5=0), unit_ability=True))
+    for ec in ATTAIN_CLASS5:
+        for mask in masks:
+            for elev in ATTAIN_ELEVS:
+                out.add(t(mode, Tile(elev=elev, class5=ec, mask=mask)))
+    out.add(t(mode, Tile(elev=3, class5=0), unit_ability=True))
     return out
 
 
-def gate_g4(th=None):
+def _line_at(ref):
+    fn, ln = ref.rsplit(":", 1)
+    lines = _read_lines(fn)
+    n = int(ln)
+    return lines[n - 1] if 0 < n <= len(lines) else ""
+
+
+def gate_g4(th=None, pairs=None, counts=None, masks=None):
     t = threshold if th is None else th
     rows = []
-    pairs = _recorded_checks()
+    if pairs is None:
+        pairs, rc = _recorded_checks()
+        if counts is None:
+            counts = rc
+    elif counts is None:
+        counts = dict(PINNED_CHECK_COUNTS)
+    pdig = _digest(["%d:%d" % p for p in sorted(pairs)])
     bad = []
     for mode, rec in sorted(pairs):
-        att = {t(mode, Tile(elev=e, class5=c, mask=mk))
-               for e in (3, 5, 6) for c in (0, 1, 2)
-               for mk in (0, 0x4, 0x20, 0x200000, 0x4 | 0x20,
-                          0x4 | 0x200000, 0x4 | 0x200000 | 0x20, 0x4 | 0x80, 0x80)}
-        att.add(t(mode, Tile(elev=3, class5=0), unit_ability=True))
-        if rec not in att:
+        if rec not in _attainable(mode, t, masks):
             bad.append((mode, rec))
-    ok = not bad and len(pairs) >= 12
-    rows.append("g4 recorded CHECK pairs=%d modes=%s all in attainable=%s bad=%s"
-                % (len(pairs), sorted({m for m, _ in pairs}), not bad, bad))
+    missing = [ref for ref, want in LANDMARK_LINES if want not in _line_at(ref)]
+    cnt_ok = counts == PINNED_CHECK_COUNTS
+    ok = (len(pairs) == 17 and pdig == PINNED_CHECK_SET_DIGEST and cnt_ok
+          and not bad and not missing)
+    rows.append("g4 recorded CHECK pairs=%d expected=17 set_digest=%s pinned=%s "
+                "per_file_counts_pinned=%s modes=%s all_in_attainable=%s bad=%s"
+                % (len(pairs), pdig, pdig == PINNED_CHECK_SET_DIGEST, cnt_ok,
+                   sorted({m for m, _ in pairs}), not bad, bad))
+    rows.append("g4 recorded landmark lines present=%s missing=%s" % (not missing, missing))
     lm = []
     lm.append(("raise", t(16, Tile(elev=4, class5=0, mask=0x108002)), 24))
     lm.append(("raise5", t(16, Tile(elev=5, class5=0, mask=0x108002)), 24))
@@ -480,44 +593,151 @@ def gate_g4(th=None):
     return ok, rows
 
 
-def gate_g5():
-    rows = []
-    # raise replay (m38run2_exec41.json:645,1551-1554): accum 4 -> 6..24
-    t = Tile(elev=5, mask=0x108002)
-    acc = 4
-    seq = []
-    done = False
-    for _ in range(12):
-        acc, done, t = step(acc, 16, t, 2)
-        seq.append(acc if not done else "C")
+def _parse_ladders(fn):
+    """Parse recorded TERRAFEXEC -> CHECK -> NOTYET/COMPLETE chains keyed by (mode, x, y)."""
+    out, cur = {}, {}
+    for line in _read_lines(fn):
+        mt = re.search(r"TERRAFEXEC unit=(\d+) mode=(\d+) accum_old=(\d+)", line)
+        if mt:
+            u, m, o = map(int, mt.groups())
+            cur[(u, m)] = {"old": o, "new": None, "thr": None, "complete": False}
+            continue
+        mc = re.search(r"CHECK unit=(\d+) mode=(\d+) accum_new=(\d+) threshold=(\d+)", line)
+        if mc:
+            u, m, n, th = map(int, mc.groups())
+            ev = cur.get((u, m))
+            if ev is not None and ev["new"] is None:
+                ev["new"], ev["thr"] = n, th
+            continue
+        mn = re.search(r"NOTYET unit=(\d+) x=(\d+) y=(\d+)", line)
+        if mn:
+            u, x, y = map(int, mn.groups())
+            for key in [k for k in cur if k[0] == u and cur[k]["new"] is not None]:
+                ev = cur.pop(key)
+                out.setdefault((key[1], x, y), []).append(ev)
+            continue
+        mp = re.search(r"COMPLETE unit=(\d+) x=(\d+) y=(\d+) mode=(\d+)", line)
+        if mp:
+            u, x, y, m = map(int, mp.groups())
+            ev = cur.pop((u, m), None)
+            if ev is not None and ev["new"] is not None:
+                ev["complete"] = True
+                out.setdefault((m, x, y), []).append(ev)
+    return out
+
+
+_TILE_BLOCK_RE = re.compile(
+    r'"tile":\s*\{\s*"addr":\s*"[^"]+",\s*"elev":\s*(\d+),\s*"mask":\s*(\d+)\s*\}')
+
+
+def _tile_states(fn):
+    s = open(os.path.join(ROOT, fn)).read()
+    return [(int(e), int(m)) for e, m in _TILE_BLOCK_RE.findall(s)]
+
+
+def _tile_mask_hex(fn):
+    s = open(os.path.join(ROOT, fn)).read()
+    m = re.search(r'"tile_mask":\s*"0x([0-9a-fA-F]+)"', s)
+    return int(m.group(1), 16) if m else None
+
+
+def _replay(events, tile, mode, want=None):
+    ok = True
+    t = tile
+    acc = events[0]["old"] if events else 0
+    for ev in events:
+        if ev["old"] != acc:
+            ok = False
+        th = threshold(mode, t)
+        new, done, t2 = step(ev["old"], mode, t, 2)
+        if th != ev["thr"]:
+            ok = False
         if done:
-            break
-    ok = done and seq[:-1] == list(range(6, 24, 2)) and t.elev == 6 and t.mask == 0x108002
-    rows.append("g5 raise replay seq=%s elev=%d mask=0x%x" % (seq, t.elev, t.mask))
-    # raise replay from 0 over 12 turns: elev 4 -> 5
-    t = Tile(elev=4, mask=0x108002)
-    acc = 0
-    done = False
-    for _ in range(12):
-        acc, done, t = step(acc, 16, t, 2)
-    ok = ok and done and acc == 0 and t.elev == 5
-    # road replay (m39a_gdb.log:79,485,486; m39a_issue.json:116)
-    t = Tile(elev=6, class5=1, mask=0x108002)
-    a1, d1, t = step(0, 5, t, 2)
-    a2, d2, t = step(a1, 5, t, 2)
-    ok = ok and (a1, d1) == (2, False) and (a2, d2) == (0, True)
-    ok = ok and t.mask == 0x108006 and t.elev == 6
-    rows.append("g5 road replay 2/4 -> complete mask=0x%x elev=%d" % (t.mask, t.elev))
-    # mag tube replay (m41a_gdb.log:79,488; m41b_gdb.log:447,555,556; m41b_exec41.json:80)
-    t = Tile(elev=6, class5=1, mask=0x108006)
-    seq, done = [], False
-    acc = 0
-    for _ in range(4):
-        acc, done, t = step(acc, 6, t, 2)
-        seq.append(acc if not done else "C")
-    ok = ok and seq == [2, 4, 6, "C"] and t.mask == 0x10800E and t.elev == 6
-    rows.append("g5 magtube replay seq=%s mask=0x%x elev=%d" % (seq, t.mask, t.elev))
-    rows.append("g5 raise 4->5 from 0 in 12 turns=%s" % done)
+            if not ev["complete"] or ev["new"] != ev["thr"]:
+                ok = False
+        else:
+            if ev["complete"] or new != ev["new"]:
+                ok = False
+        acc = new if not done else 0
+        t = t2
+    if want is not None and (t.elev, t.mask) != want:
+        ok = False
+    return ok, t
+
+
+_LADDER_FILES = ("evidence/m37c2_exec41.json", "evidence/m38run2_exec41.json",
+                 "evidence/m39a_gdb.log", "evidence/m41a_gdb.log", "evidence/m41b_gdb.log")
+_TILE_FILES = ("evidence/m38run2_exec41.json", "evidence/m37c2_exec41.json",
+               "evidence/m39a_issue.json", "evidence/m41a_issue.json",
+               "evidence/m41b_exec41.json")
+
+
+def gate_g5(ladders=None, tiles=None):
+    if ladders is None:
+        ladders = {fn: _parse_ladders(fn) for fn in _LADDER_FILES}
+    if tiles is None:
+        tiles = {fn: _tile_states(fn) for fn in _TILE_FILES}
+    rows = []
+    ok = True
+
+    def seq_of(evs):
+        return [e["new"] if not e["complete"] else "C" for e in evs]
+
+    # 1) raise 5->6: recorded m38run2 tile (45,7)
+    m38 = ladders["evidence/m38run2_exec41.json"].get((16, 45, 7), [])
+    ts38 = tiles["evidence/m38run2_exec41.json"]
+    r1, t1 = _replay(m38, Tile(elev=ts38[0][0], mask=ts38[0][1]), 16, want=ts38[-1])
+    c1 = (bool(m38) and len(m38) == 10 and m38[0]["old"] == 4 and m38[-1]["complete"]
+          and m38[-1]["new"] == 24 and m38[-1]["thr"] == 24)
+    ok = ok and r1 and c1
+    rows.append("g5 raise replay m38run2 (16,45,7) events=%d recorded_seq=%s start=%d "
+                "want_elev=%d replay_ok=%s chain_ok=%s final=%s"
+                % (len(m38), seq_of(m38), ts38[0][0], ts38[-1][0], r1, c1, (t1.elev, hex(t1.mask))))
+
+    # 2) raise 4->5: recorded m37c2 tile (45,7)
+    m37 = ladders["evidence/m37c2_exec41.json"].get((16, 45, 7), [])
+    ts37 = tiles["evidence/m37c2_exec41.json"]
+    r2, t2 = _replay(m37, Tile(elev=ts37[0][0], mask=ts37[0][1]), 16, want=ts37[-1])
+    c2 = (bool(m37) and m37[-1]["complete"] and m37[-1]["new"] == 24
+          and m37[-1]["thr"] == 24 and "SETELEV x=45 y=7 new=5" in _line_at(
+              "evidence/m37c2_exec41.json:3715"))
+    ok = ok and r2 and c2
+    rows.append("g5 raise replay m37c2 (16,45,7) events=%d recorded_seq=%s start=%d "
+                "want_elev=%d replay_ok=%s chain_ok=%s final=%s"
+                % (len(m37), seq_of(m37), ts37[0][0], ts37[-1][0], r2, c2, (t2.elev, hex(t2.mask))))
+
+    # class5 is not in the tile snapshot (elev/mask only): infer it uniquely from the
+    # two recorded road/mag thresholds at (45,7) — mask 0x108002 -> 4, 0x108006 -> 8.
+    cls_cands = [c for c in (0, 1, 2)
+                 if threshold(5, Tile(elev=6, class5=c, mask=0x108002)) == 4
+                 and threshold(6, Tile(elev=6, class5=c, mask=0x108006)) == 8]
+    cls = cls_cands[0] if len(cls_cands) == 1 else 0
+
+    # 3) road: recorded m39a tile (45,7)
+    road = ladders["evidence/m39a_gdb.log"].get((5, 45, 7), [])
+    ts39 = tiles["evidence/m39a_issue.json"]
+    want39 = (ts39[-1][0], _tile_mask_hex("evidence/m39a_issue.json"))
+    r3, t3 = _replay(road, Tile(elev=ts39[0][0], class5=cls, mask=ts39[0][1]), 5, want=want39)
+    c3 = (cls_cands == [1] and len(road) == 2 and road[-1]["complete"]
+          and road[-1]["new"] == 4 and road[-1]["thr"] == 4 and want39[1] == 0x108006)
+    ok = ok and r3 and c3
+    rows.append("g5 road replay m39a (5,45,7) events=%d recorded_seq=%s replay_ok=%s "
+                "class5_candidates=%s mask 0x%x->0x%x elev=%d (tile_mask 0x%x)"
+                % (len(road), seq_of(road), r3, cls_cands, ts39[0][1], t3.mask, t3.elev,
+                   want39[1]))
+
+    # 4) mag tube: recorded m41a + m41b tile (45,7)
+    mag = (ladders["evidence/m41a_gdb.log"].get((6, 45, 7), [])
+           + ladders["evidence/m41b_gdb.log"].get((6, 45, 7), []))
+    ts41a = tiles["evidence/m41a_issue.json"]
+    want41 = tiles["evidence/m41b_exec41.json"][-1]
+    r4, t4 = _replay(mag, Tile(elev=ts41a[0][0], class5=cls, mask=ts41a[0][1]), 6, want=want41)
+    c4 = (cls_cands == [1] and len(mag) == 4 and mag[-1]["complete"]
+          and mag[-1]["new"] == 8 and mag[-1]["thr"] == 8 and want41[1] == 0x10800e)
+    ok = ok and r4 and c4
+    rows.append("g5 magtube replay m41a+m41b (6,45,7) events=%d recorded_seq=%s "
+                "replay_ok=%s mask 0x%x->0x%x elev=%d (recorded final 0x%x)"
+                % (len(mag), seq_of(mag), r4, ts41a[0][1], t4.mask, t4.elev, want41[1]))
     return ok, rows
 
 
@@ -547,13 +767,20 @@ def gate_g6(yf=None):
 def gate_g7():
     rows = []
     ocean = Tile(elev=0)
+    land = Tile(elev=4)
     ok = True
-    # bonus +2 per special resource type
-    b = [yields(ocean, special=1)[0] - yields(ocean)[0],
-         yields(Tile(elev=4), special=2)[1] - yields(Tile(elev=4))[1],
-         yields(Tile(elev=4), special=3)[2] - yields(Tile(elev=4))[2]]
-    rows.append("g7 bonus increments=%s want=(2,2,2) alpha row=%s" % (b, RI_PINNED[2][:3]))
-    ok = ok and tuple(b) == RI_PINNED[2][:3]
+    # bonus: special resource type k adds 2 to resource k only (off-diagonal must be 0)
+    bonus_row = RI[2][:3]
+    ok = ok and bonus_row == RI_PINNED[2][:3]
+    mat = {}
+    for sp in (1, 2, 3):
+        want = tuple(RI_PINNED[2][i] if sp == i + 1 else 0 for i in range(3))
+        for tn, tile in (("ocean", ocean), ("land", land), ("forest", Tile(elev=4, mask=0x200000))):
+            d = tuple(yields(tile, special=sp)[i] - yields(tile)[i] for i in range(3))
+            mat["%s/s%d" % (tn, sp)] = d
+            if d != want:
+                ok = False
+    rows.append("g7 bonus alpha row=%s full delta matrix=%s" % (bonus_row, mat))
     # farm +1 nutrient (class5<2); masked at class5=2
     f0 = yields(Tile(elev=3, rain=0))[0]
     f1 = yields(Tile(elev=3, rain=0, mask=0x8000))[0]
@@ -601,6 +828,18 @@ def gate_g8(core=None):
     rows = ["g8 core digest=%s twice_equal=%s pinned=%s" % (a, a == b, PINNED_CORE)]
     ok = a == b and PINNED_CORE is not None and a == PINNED_CORE
     return ok, rows
+
+
+def suite_digest():
+    """Digest of all gate verdicts + rows, used by the mutant harness NO-OP control."""
+    out = []
+    for name, fn in [("G0", gate_g0), ("G1", gate_g1), ("G2", gate_g2),
+                     ("G3", gate_g3), ("G4", gate_g4), ("G5", gate_g5),
+                     ("G6", gate_g6), ("G7", gate_g7), ("G8", gate_g8)]:
+        ok, rows = fn()
+        out.append("%s=%s" % (name, ok))
+        out += rows
+    return _digest(out)
 
 
 def main(argv=None):
