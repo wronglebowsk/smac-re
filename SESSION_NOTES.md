@@ -703,3 +703,23 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   growth), P10 (B50 support+morale), P11 (B51 diplo action layer) so round 2 can run 6 lanes
   (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
 - **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
+
+
+## Session 346-b46 — B46: UI skeleton headless render (Tier B, 8/8)
+
+- **ACCEPT**: `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 21f815a2a8b6387c`
+  (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 RGB, 104,671 colors,
+  sha256 `11154e5e39255bfc5201a5219a64e812...` deterministic, `:31`). Discriminating gate:
+  SCENARIO->MAPMENU rival fails (`scripts/b46_mutate.py` 2/2 incl. NO-OP + MU1,
+  `evidence/b46_mutate.txt:5`).
+- **GATES**: 1,357 panes (`:9`); TOPMENU 7 items (`:10`); 10 setup captions (`:11-20`); PCX
+  1024x768 (`:21-22`); CVR Ni.cvr v10.1 5/5 objs 12 frames 22,550 vox 149 colors (`:25`);
+  routes all exist (`:26-29`).
+- **CORRECTION**: `programs/turn.flc` (4,473 B) has **20** frames @128 with sizes
+  1081 + 5x196 + [132,120] + 4x196 + [120,132] + 5x196 + 16 = 4,345 -> EOF (`:23-24`).
+  The skill's "1081+18x196+16=4473" was arithmetically false (4,625); fixed in
+  `skill/references/ui-assets.md`. Frame 0 sha16 `ddf0b9bc6b8b7dc1`.
+- **UNMODELED**: pane->pane edges (chain order inferred), widget geometry beyond `xs`, TTF
+  text (PIL default font), FLIC chunk types beyond turn.flc frame 0, CVR voxel blit, `#wave`,
+  `$NAME` substitutions. No box/proc/gdb.
+- **NEXT**: P7/B47 terrain yields + terraforming.

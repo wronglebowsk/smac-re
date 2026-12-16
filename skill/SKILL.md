@@ -51,7 +51,7 @@ cites), `screen-read.md` (why ONE OCR pass is not a screen read), `verify-outcom
 core, retired to depth s242), `netcode.md` (the "jackal" netcode map), `ui-assets.md` (Script.txt,
 alpha.txt, PCX/FLIC, glsmac), `ghidra-batch-export.md`, `terraforming-order-path.md`,
 `session-discipline.md` (budget, closing order, handoff, shadow-running the cron loop, parallel
-chains (2–4 lanes, N-round ledger), and the full s242-retired discipline/evidence text), `multi-lane-usage.md` (what a multi-lane batch costs on the Nous plan meter: gauge-reading recipe, the cache-reuse collapse, projection from settled deltas), `review-pipeline.md` (local review pipeline: lint design
+chains (2–4 lanes, N-round ledger), and the full s242-retired discipline/evidence text), `multi-lane-usage.md` (what a multi-lane batch costs on the Nous plan meter: gauge-reading recipe, the cache-reuse collapse, projection from settled deltas), `slice-queue-rounds.md` (operating-model-v2 slice rounds: N-lane prep, worktrees, per-lane cron jobs + tick protocol, the generic NAMED rotator, which model the lanes actually captured), `review-pipeline.md` (local review pipeline: lint design
 classes, reviewer validation). `grep -n '^## \|^### ' SKILL.md` and the references, then
 `sed -n 'A,Bp'` the section you need. When adding depth, append to the right reference; only new
 cross-cutting pitfalls belong here.
@@ -104,6 +104,14 @@ golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event 
   endpoint `/v1/models` `loaded` (dict or str status) -> constant; `--model` overrides) because
   llama-swap swaps ids; a hardcoded alias 404s. Baseline facts: `scripts/opmodel_facts.py` ->
   `evidence/opmodel_s345.txt`; glsmac pre-scan `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
+- **Slice rounds / overnight lanes**: recipe `references/slice-queue-rounds.md`, lane kickoff
+  `templates/slice-lane-kickoff.md` (pre-v2 analysis-lane shape: `templates/parallel-lane-kickoff.md`).
+  `scripts/s346_named_rotate.py` is the generic NAMED rotator (full block byte-exact incl. trailing bytes;
+  `--verify` checks sha1 printed + per-block bidirectional token coverage).
+- **One killer mutant per gate AND per claim**: a 'digests twice' gate needs its own mutant (second decode
+  differs), a behavioural-law claim ('the loop does not break') a mutant that breaks THAT law, a counter
+  claim the inc -> store pairing (not just site addresses). Every VERIFIED row names the mutant that reddens
+  the gate it is cited for — review flags a row that borrows another gate's mutant.
 
 ## Git workflow — full text: `references/git-workflow.md`
 Never commit to `main`. `milestone.py start <ID>` branches from **`main`** and resets the tree: a milestone

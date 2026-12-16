@@ -1,3 +1,11 @@
+## B46 (s346, BUILD Tier B 8/8, no V rows) — UI skeleton: `sim/ui.py` routes the Script.txt pane corpus -> main menu -> new-game setup screen with decoded PCX/FLIC/CVR, headless render. `python3 -u -m sim.ui --shot` -> **`PASS B46: 8/8 gates`** `21f815a2a8b6387c` (`evidence/b46_ui.txt:32`), writes a 1280x768 PNG, 104,671 colors, deterministic, gate row `evidence/b46_ui.txt:31`); discriminating rival mutant `scripts/b46_mutate.py` 2/2 incl. NO-OP (`evidence/b46_mutate.txt:5`).
+| claim | evidence | conf |
+|---|---|---|
+| corpus 1,357 panes, kinds in {caption,directive,itemlist,button,listbox}; TOPMENU 7 items; 10 setup captions match | `evidence/b46_ui.txt:9` | B G0-G2 |
+| PCX 1024x768 P+palette; turn.flc 4,473 B 233x23 **20 frames** sizes 1081+5x196+[132,120]+4x196+[120,132]+5x196+16 tile EOF (corrects skill's 18x196 arithmetic); frame0 sha16 ddf0b9bc6b8b7dc1 | `evidence/b46_ui.txt:21` | B G3-G4 |
+| Ni.cvr v10.1 scene ACNISL.MAX 5/5 objects 12 frames pile01 22,550 voxels 149 colors | `evidence/b46_ui.txt:25` | B G5 |
+| routes SCENARIO/LOADGAME/MULTIMENU/WORLDSIZE exist; SCENARIO->MAPMENU rival fails (MU1) | `evidence/b46_ui.txt:26` | B G6 |
+
 ## B40 (s344, BUILD 9/9, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G8 has a killer) — expel host FUN_0053f9f0: `B[f][p] |= 0x2` and `A[f][p] |= 0x100000` (f=arg2, p=arg1) fire ONLY when the unit sweep relocated >=1 unit (`sim/expelhost.py`). `python3 -u -m sim.expelhost` -> **`PASS B40: 9/9`** `0e18b5762f3e6980` (`evidence/b40_expelhost.txt:46`), x2 identical; harness 12/12 (`evidence/b40_mutate.txt:13`). B31 -> `docs/named-archive-b40-b31-rows.md` sha1 `332942a7ea33acb393051761b97d742bc2849eee` (8/8 rows verified).
 | claim | evidence | conf |
 |---|---|---|

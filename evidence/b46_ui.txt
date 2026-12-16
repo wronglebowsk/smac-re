@@ -1,0 +1,32 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+G7 PASS
+panes=1357 ids_upper_ok=True kinds=['button', 'caption', 'directive', 'itemlist', 'listbox']
+topmenu_items=['START GAME', 'QUICK START', 'SCENARIO', 'LOAD GAME', 'MULTIPLAYER', 'VIEW CREDITS', 'EXIT GAME']
+chain WORLDSIZE caption='SELECT SIZE OF PLANET' match=True
+chain WORLDLAND caption='SELECT OCEAN COVERAGE' match=True
+chain WORLDTIDES caption='ADJUST EROSIVE FORCES' match=True
+chain WORLDORBIT caption='SELECT PLANETARY ORBIT' match=True
+chain WORLDCLOUDS caption='SELECT CLOUD COVER' match=True
+chain WORLDLIFE caption='NATIVE LIFE FORMS' match=True
+chain DIFFICULTY caption='PICK A DIFFICULTY LEVEL' match=True
+chain GENDER caption='Indicate Your Gender' match=True
+chain NAME caption='ENTER YOUR NAME' match=True
+chain FACTION caption='CHOOSE YOUR FACTION' match=True
+pcx openinga.pcx size=(1024, 768) mode=P palette=True
+pcx monzoom2.pcx size=(1024, 768) mode=P palette=True
+flic magic=0xaf12 wh=233x23 chain_tiled_eof=True sizes_head_tail=[1081, 196, 16] n=20
+flic frame0 233x23 nframes=20 sha16=ddf0b9bc6b8b7dc1
+cvr version=10.1 scene='ACNISL.MAX' objects=5/5 frames=12 pile01_voxels=22550 colors=149
+route LOAD GAME -> LOADGAME exists=True
+route MULTIPLAYER -> MULTIMENU exists=True
+route SCENARIO -> SCENARIOMENU exists=True
+route START GAME -> WORLDSIZE exists=True
+items_covered=True rival_SCENARIO_MAPMENU=False
+png size=(1280, 768) distinct_colors=104671 deterministic=True bytes=459081 sha256=11154e5e39255bfc5201a5219a64e812
+digest 21f815a2a8b6387c
