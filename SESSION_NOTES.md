@@ -286,3 +286,14 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
   2151/18 bases seed 915003633; m292 26t 2162/19 bases; m294 24t 2188/26 bases); P31/B72 orders batch 2
   (construction/founding); P32/B73 `sim.playcli` scripted end-to-end loop; P33/B74 `sim.uiinput` click
   dispatch; P34/B75 mid-run checkpoint/resume determinism.
+
+## Session 350-b42 — B72: orders batch 2 (construction/founding/crawler on map+base records)
+
+- **ACCEPT**: `python3 -u -m sim.orders2` -> `PASS B72: 6/6 gates  digest b21e4eead1478fb8` (`evidence/b72_orders2.txt:50`); `python3 -u scripts/b72_mutate.py` -> `RUN PASS 15 mutants, NO-OP MU15` (`evidence/b72_mutate.txt:15`).
+- **CONSTRUCTION (G1/G2)**: alpha `#TERRAIN` 20 rows (fields[4] work/cost, tech, hotkey) -> byte mode+4; B47 ladder +2/round, thr 2*work_units, SET/CLR, elev +/-1; 20-row effect table pinned (`evidence/b72_orders2.txt:13`, digest b360b3fa608de168). Cost `(|elev-3|+2)^2` = 9/16/25 (recorded m35v2 COST 9/Debit 40->31, m38a COST 16/Debit 31->15), only modes 16/17 pay at issue; road/mine/farm/sensor/forest/solar/magtube debit 0 (`:18`). Tech gate Magnets/EcoEng/EnvEcon (m40a/m42n TECHFAIL); remaps road->magtube 0xa, farm->soil 5, farm->remove-fungus 0xe; Scout Patrol NEEDTERRAFORMERS.
+- **FOUNDING (G3)**: alpha `#UNITS` row 1 Colony Pod (type 0 plan 8 class 8); at (29,42) appends 304-B base record x29 y42 own4=fac=3 head 1d002a000303 -> count 18->19, bases_ours 1->2, pod consumed 6->5, energy 69->69 (trace_m54g turn 0); refusals NOTONROCKY/FUNGUSDANGUS/NOTONMONOLITH/NOTINTRIAD/BASETOONEAR(28,42)/NEEDCOLONISTS unchanged (`:26`).
+- **CRAWLER (G4)**: alpha `#UNITS` row 6 Supply Crawler plan 10 + `#PLANS` row 10 Convoy + `#ORDERS` row 3 byte 3; type5/plan10/order3/owner3 on base (28,42) -> base rec +0xbc 6->7, +0xc0 3->4, crawler survives; 4 negatives unchanged (`:32`).
+- **BATCH (G5)**: 12 actions (10 applied, 2 refused), each applied names its alpha row resolving in alpha.json + pinned non-empty diff; digest e8a6c613b23b7d8d twice == pin; final world base0 +0xbc 7 +0xc0 4, tile (45,7) elev6 mask 0x10800e; no-op rival digest differs (`:47`).
+- **NAMED**: no rotation needed (NAMED ~248.8k < 250k fail); B72 block added at top.
+- **UNMODELED/OPEN**: road-to/tube-to execution 0x1b/0x1c; crawler branch-A yield magnitude beyond recorded +1 / per-visit vs per-round fold; cost base-distance branch (inert player 3); raise footprint/re-erosion; full-turn counters from trace_m54g.
+- **NEXT**: P31 DONE; next READY slice on origin/main.
