@@ -172,7 +172,7 @@ def live_check(mode, b, obs, gold_obs, pin):
             c = cells.get(f)
             if c is None or c.get("sim") != obs[i][f] or c.get("golden") != gold_obs[i][f]:
                 vals = False
-            if c is None or c.get("ok") != (c.get("sim") == c.get("golden")):
+            if c is None or c.get("ok") != (obs[i][f] == gold_obs[i][f]):
                 okf = False
     sc, div = sop.score(obs, gold_obs)
     score_c, div_c, mm_c, fields_c = derive_from_cells(b)
@@ -408,9 +408,9 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
              paths_ok, ti))
     R.gate("G0 pins + golden parse", g0,
            "6 B45 inputs sha256[:16] observed == sim.play.PINS (bad %s); trace headers show the "
-           "runs consumed map %s / rules %s / save %s and B41 digest 77d48caeb9fe3213; golden 30 "
-           "rows seed 137844099; 4 compared fields == sim.play.FIELDS"
-           % (bad, ti["new"]["map"], ti["new"]["rules"], ti["sav"]["save"]))
+           "runs consumed map %s / rules %s / save %s and B41 digest 77d48caeb9fe3213; golden %d "
+           "rows seed 137844099 (= BOARD_TURNS); 4 compared fields == sim.play.FIELDS"
+           % (bad, ti["new"]["map"], ti["new"]["rules"], ti["sav"]["save"], BOARD_TURNS))
     # G1/G2: the two live mode boards, every pin derived from SCORE_NEW/SAV + comparator
     for name, mode in (("G1 new board", "new"), ("G2 sav board", "sav")):
         b = board["modes"][mode]
@@ -428,11 +428,17 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
     selft_ok, syn_neg_ok, syn = synthetic_selftest()
     live_neg_ok = True
     for m in MODES:
-        good, _ = live_check(m, board["modes"][m], obs_by_mode[m], gobs, score_pin(m))
-        badb = copy.deepcopy(board["modes"][m])
+        b = board["modes"][m]
+        bs = copy.deepcopy(b)
+        bs["score_pin"] = bs["score"]
+        good, _ = live_check(m, bs, obs_by_mode[m], gobs, bs["score"])
+        badb = copy.deepcopy(bs)
         badb["turns"][2]["cells"]["n_bases"]["sim"] += 1
-        bad_ok, _ = live_check(m, badb, obs_by_mode[m], gobs, score_pin(m))
-        live_neg_ok = live_neg_ok and good and not bad_ok
+        bad_ok, _ = live_check(m, badb, obs_by_mode[m], gobs, bs["score"])
+        badobs = [dict(x) for x in obs_by_mode[m]]
+        badobs[2]["n_bases"] += 1
+        badobs_ok, _ = live_check(m, bs, badobs, gobs, bs["score"])
+        live_neg_ok = live_neg_ok and good and not bad_ok and not badobs_ok
     R.say("")
     R.say("G3  comparator identity mismatches %s | synthetic self-test: %s (identity %d/%s/%d, "
           "nb@2 -> %d %s, year@0 -> %d %s, uo@4 -> %d %s) | negative controls: synthetic %s, "
@@ -444,8 +450,8 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
     R.gate("G3 comparator-derived board", not mism and selft_ok and syn_neg_ok and live_neg_ok,
            "2 live boards equal sim.play.score/board_of exactly; synthetic-board selftest "
            "(6-turn synthetic obs, not the golden scoreboard) stops at turn 3 n_bases / turn 1 "
-           "year / turn 5 units_ours; a one-cell perturbation of a clean board fails live_check "
-           "(synthetic %s, live %s)" % (syn_neg_ok, live_neg_ok))
+           "year / turn 5 units_ours; a one-cell perturbation of a clean board or of the trace "
+           "observables fails live_check (synthetic %s, live %s)" % (syn_neg_ok, live_neg_ok))
     # G4: worklist regenerated from the comparator (no frozen wl_want)
     wl = board["worklist"]
     wl_comp = comparator_worklist(obs_by_mode, gobs)
@@ -456,7 +462,9 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
              and wl == sorted(wl, key=order_key)
              and OWNER_TEXT == sop.OWNER
              and all(e["owner"] == OWNER_TEXT[e["field"]]
-                     and e["title"] == SLICE_TITLE.get(e["slice"], "") for e in wl)
+                     and e["slice"] in SLICE_TITLE and SLICE_TITLE[e["slice"]]
+                     and e["title"] == SLICE_TITLE[e["slice"]] for e in wl)
+             and len({(e["field"], e["slice"]) for e in wl}) == len(wl)
              and all(e["first_turn"] == min(v["turn"] for v in e["by_mode"].values())
                      for e in wl)
              and all(set(e["by_mode"]) <= set(MODES) for e in wl))
@@ -546,6 +554,11 @@ def accept(out_path=EVID_TXT, json_path=EVID_JSON, turns=BOARD_TURNS, seed=sop.S
     if json_path:
         with open(json_path, "w", encoding="utf-8") as fh:
             fh.write(blob_of(board) + "\n")
+        with open(json_path, encoding="utf-8") as fh:
+            disk = fh.read()
+        if hashlib.sha256(disk.rstrip("\n").encode()).hexdigest()[:16] != digest:
+            R.say("FAIL B64: JSON readback digest mismatch on %s" % json_path)
+            return 1
     return rc
 
 

@@ -140,9 +140,10 @@ MUTANTS = [
     ("MU2", m2, ["G2", "G3", "G4", "G5"],
      "one-cell perturbation of the live --sav board cell (turn 6 year +1): G2 reddens, G3/G5 "
      "identity reddens, G4 cells-derived worklist moves"),
-    ("MU3", m3, ["G1", "G2", "G3", "G5"],
+    ("MU3", m3, ["G1", "G2", "G5"],
      "one-cell perturbation of a loaded golden row cell (turn 3 n_bases 18->19): both live scores "
-     "fall to 2 != SCORE pins -> G1/G2/G5; G3 live negative control expects good live_check"),
+     "fall to 2 != SCORE pins -> G1/G2/G5 (G3 identity stays green: it uses the board's own "
+     "score as pin, so input-data changes do not masquerade as comparator failures)"),
     ("MU4", m4, ["G6"],
      "one-cell perturbation of the second golden-loaded build (turn 6 year +1): G6 determinism "
      "blob/digest disagree"),
@@ -169,10 +170,12 @@ def main(argv):
         try:
             g = gates()
             red = [k for k in sorted(g) if not g[k]]
-        except Exception as e:          # a harness crash is a failed mutant
+        except Exception as e:          # a harness crash is a failed mutant, still recorded
             reset()
-            print("HARNESS ERROR %s crashed: %r" % (mid, e))
-            return 2
+            bad += 1
+            rows.append("BAD  %s crashed (%r) want %r" % (mid, e, want))
+            print(rows[-1])
+            continue
         reset()
         ok = red == want
         if not ok:
