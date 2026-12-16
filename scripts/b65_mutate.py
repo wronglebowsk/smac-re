@@ -39,9 +39,9 @@ MUTANTS = [
      "               21, 22, 22, 22, 23, 24, 24, 24, 24, 24, 24, 24]", ["G2", "G3"],
      "the pinned 30-turn series ends 24 not 23: G2's series equality and G3's n_bases "
      "30/30 check redden"),
-    ("MU4", NF, 'PIN17 = {"turn": 18, "field": "units_ours", "sim": 6, "golden": 5}',
-     'PIN17 = {"turn": 18, "field": "units_ours", "sim": 5, "golden": 5}', ["G3"],
-     "the pinned turn-18 divergence literal is moved (sim 5): G3 reddens"),
+    ("MU4", NF, 'sc == lead == SCORE_NEW == soplay.SCORE_NEW == 30',
+     'sc == lead == SCORE_NEW == soplay.SCORE_NEW == 31', ["G3"],
+     "the pinned --new score literal is 31 not the measured 30: G3 reddens"),
     ("MU5", NF, 'POD_DIV = {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}',
      'POD_DIV = {"turn": 4, "field": "n_bases", "sim": 21, "golden": 18}', ["G4"],
      "the pod-scan rival's turn-4 n_bases pin becomes 21: G4 reddens"),

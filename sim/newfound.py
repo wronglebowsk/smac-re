@@ -250,12 +250,12 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
           "n_bases 30/30 %s, bases_ours %s, year %s"
           % (sc, SCORE_NEW, lead, div, nb_match, bo_match, yr_match))
     R.gate("G3 SLICE SCORE ratchet",
-           sc == lead == SCORE_NEW == soplay.SCORE_NEW == 17
-           and div == PIN17 and nb_match and bo_match and yr_match
+           sc == lead == SCORE_NEW == soplay.SCORE_NEW == 30
+           and div is None and nb_match and bo_match and yr_match
            and sc > soplay.IDLE_SCORE,
            "score %d == pinned SCORE_NEW %d == the leading golden-matching turns; "
-           "divergence %s (P25/B66's units_ours field); year/bases_ours/n_bases match "
-           "the recorded 30 rows" % (sc, SCORE_NEW, div))
+           "divergence None (B66 closed P25's units_ours field: units_ours 30/30); "
+           "year/bases_ours/n_bases match the recorded 30 rows" % (sc, SCORE_NEW))
 
     # ---------------- G4: rivals fail on the printed numbers ----------------
     pre_img = sonew.start_image(sonew.DEFAULTS)
@@ -265,8 +265,14 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
             fh.write(pre_img)
         rs = []
         res_p = soai.simulate(p, map_path, rules_path, EQUIV_TURNS, snapshots=rs)
+        exp_p = sofp.recorded_expansion(p)
+        rs_n = []
+        res_n = soai.simulate(p, map_path, rules_path, EQUIV_TURNS, snapshots=rs_n,
+                              expansion=exp_p)
     obs_pod = obs_of(rs, res_p["world"].sv.own_player)
     sc_pod, div_pod = soplay.score(obs_pod, gobs)
+    obs_noh = obs_of(rs_n, res_n["world"].sv.own_player)
+    sc_noh, div_noh = soplay.score(obs_noh, gobs)
     pod_nb = [o["n_bases"] for o in obs_pod]
     pod_f = [e for e in res_p["events"] if e["kind"] == "found"]
     sv0 = sosave.parse(sav_path)
@@ -285,23 +291,27 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     sc_yb, _ = soplay.score(obs_new, gobs, fields=("year", "bases_ours"))
     R.say("")
     R.say("G4  rivals: pod-scan (expansion=None) score %d div %s first found round %s "
-          "turn4 nb %d | idle score %d | dropped-field score %d (no n_bases) / %d "
-          "(no units_ours) / %d (year+bo only)"
+          "turn4 nb %d | no-slot (expansion, no B66 slot) score %d div %s | idle score %d | "
+          "dropped-field score %d (no n_bases) / %d (no units_ours) / %d (year+bo only)"
           % (sc_pod, div_pod, pod_f[0]["turn"] if pod_f else None,
-             pod_nb[3] if len(pod_nb) > 3 else -1, sc_idle, sc_nb, sc_uo, sc_yb))
+             pod_nb[3] if len(pod_nb) > 3 else -1, sc_noh, div_noh, sc_idle,
+             sc_nb, sc_uo, sc_yb))
     R.gate("G4 rivals fail",
            sc_pod == POD_SCORE and div_pod == POD_DIV
            and len(pod_nb) > 3 and pod_nb[3] == 20 and pod_f and pod_f[0]["turn"] == 3
+           and sc_noh == 17 and div_noh == PIN17
            and idle_save["n_bases"] == sv0.n_bases == 18
            and idle_save["own_player"] == h0
            and sc_idle == soplay.IDLE_SCORE == 6
-           and sc_nb == 17 and sc_uo == NO_UO_SCORE and sc_yb == YEAR_BO_SCORE
-           and len({sc, sc_pod, sc_idle, sc_uo}) == 4
-           and sc > sc_idle > sc_pod,
+           and sc_nb == NO_UO_SCORE and sc_uo == NO_UO_SCORE and sc_yb == YEAR_BO_SCORE
+           and len({sc, sc_pod, sc_idle, sc_noh}) == 4
+           and sc > sc_noh > sc_idle > sc_pod,
            "B44 pod-scan rival scores %d with turn-4 n_bases %d vs 18 (first found round 3); "
+           "no-slot rival (recorded expansion, no B66 human slot) scores %d, div %s; "
            "declared idle rival (sim.headless: no founding/production, counts constant at "
-           "the start save) %d; dropped-field rivals %d/%d/%d; four distinct scores; model "
-           "%d beats the rivals" % (sc_pod, pod_nb[3], sc_idle, sc_nb, sc_uo, sc_yb, sc))
+           "the start save) %d; dropped-field rivals %d/%d/%d (inflated, the fields now "
+           "match); four distinct scores; model %d beats the rivals"
+           % (sc_pod, pod_nb[3], sc_noh, div_noh, sc_idle, sc_nb, sc_uo, sc_yb, sc))
 
     # ---------------- G5: determinism ----------------
     r2 = soplay.play("new", turns=TURNS, seed=soplay.SEED, map_path=map_path,

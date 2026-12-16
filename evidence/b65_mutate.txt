@@ -2,7 +2,7 @@ B65 mutant harness: 9 mutants, NO-OP MU9
 ok   MU1 reddens ['G0']   the census sha pin is broken: G0's pins check reddens
 ok   MU2 reddens ['G1', 'G2', 'G3', 'G4', 'G6']   the --new expansion stream is not installed (B44 pod-scan rival): expansion_recorded false, 2 early founds, nb 20 at turn 4, score 3, --new != --sav
 ok   MU3 reddens ['G2', 'G3']   the pinned 30-turn series ends 24 not 23: G2's series equality and G3's n_bases 30/30 check redden
-ok   MU4 reddens ['G3']   the pinned turn-18 divergence literal is moved (sim 5): G3 reddens
+ok   MU4 reddens ['G3']   the pinned --new score literal is 31 not the measured 30: G3 reddens
 ok   MU5 reddens ['G4']   the pod-scan rival's turn-4 n_bases pin becomes 21: G4 reddens
 ok   MU6 reddens ['G5']   the determinism digest payload carries the run object id: G5 reddens
 ok   MU7 reddens ['G6']   the --sav equivalence run is one turn longer: the 30-turn observables differ, G6 reddens

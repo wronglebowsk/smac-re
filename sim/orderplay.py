@@ -37,10 +37,10 @@ ALLOWED_ORDERS = ("move_to", "terraform")
 HUMAN_TILE = (28, 42)
 PINS = {"sav": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd",
         "rules": "bac04f33eb692085", "golden": "0af0c4bdce180038"}
-B45_NEW_PIN = "4549ce44f7dbe3a7"      # shipped --new 50-turn trace (B65; evidence/b65_play.txt:45)
-B45_SAV_PIN = "490d0b1322ac7835"      # shipped --sav 50-turn trace (B65; evidence/b65_play.txt:42)
+B45_NEW_PIN = "953df090e2ab3b41"      # shipped --new 50-turn trace (B66: B65 exp + human slot)
+B45_SAV_PIN = "cacf0e33cf43875d"      # shipped --sav 50-turn trace (B66: B59 exp + human slot)
 B44_PIN = "4c5edb1a92011258"          # unhooked B44 50-turn simulate digest (sim.ai)
-ANCHOR_PLAN = "db2b8b76add606fb"      # pinned digest of the PLAN run on --sav (G5, B65 trace)
+ANCHOR_PLAN = "42777f9416aea1db"      # pinned digest of the PLAN run on --sav (G5, B66 trace)
 PLAN_PIN = "f4253de71d44f5c8"         # canonical plan sha256[:16] (G0)
 PLAN = {"schema": SCHEMA, "orders": [
     {"turn": 0, "unit": 0, "order": "move_to", "dest": [36, 42]},
@@ -296,22 +296,27 @@ def accept(out_path=EVID, turns=50):
     # ---------------- G1: the no-orders run is byte-identical ----------------
     new = P.play("new", turns=turns)
     sav = P.play("sav", turns=turns)
-    hev_new = sum(1 for e in new["trace"]["events"] if e["faction"] == human)
-    hev_sav = sum(1 for e in sav["trace"]["events"] if e["faction"] == human)
+    hk_new = Counter(e["kind"] for e in new["trace"]["events"] if e["faction"] == human)
+    hk_sav = Counter(e["kind"] for e in sav["trace"]["events"] if e["faction"] == human)
+    hev_new = sum(hk_new.values())
+    hev_sav = sum(hk_sav.values())
     d0, b0 = AI.run_digest(AI.simulate(P.DEFAULT_SAV, P.DEFAULT_MAP, P.DEFAULT_RULES, turns))
     d1, b1 = AI.run_digest(AI.simulate(P.DEFAULT_SAV, P.DEFAULT_MAP, P.DEFAULT_RULES,
                                         turns, human_hook=None))
     nohook_same = (d0 == d1 and b0 == b1)
     say("")
-    say("G1  no-orders: --new digest %s (pin %s) human events %d; --sav digest %s (pin %s) "
-        "human events %d; unhooked simulate digest %s / %s (B44 pin %s, equal %s)"
-        % (new["digest"], B45_NEW_PIN, hev_new, sav["digest"], B45_SAV_PIN, hev_sav,
-           d0, d1, B44_PIN, nohook_same))
+    say("G1  no-orders: --new digest %s (pin %s) human events %d %s; --sav digest %s (pin %s) "
+        "human events %d %s; unhooked simulate digest %s / %s (B44 pin %s, equal %s)"
+        % (new["digest"], B45_NEW_PIN, hev_new, dict(sorted(hk_new.items())), sav["digest"],
+           B45_SAV_PIN, hev_sav, dict(sorted(hk_sav.items())), d0, d1, B44_PIN, nohook_same))
     gate("G1", new["digest"] == B45_NEW_PIN and sav["digest"] == B45_SAV_PIN
-         and hev_new == 0 and hev_sav == 0 and d0 == B44_PIN and d1 == B44_PIN,
-         "the no-orders run is byte-identical to today's trace: --new %s == pin %s and --sav %s "
-         "== pin %s, 0 human events in both, and the unhooked 50-turn simulate digest is the "
-         "pinned B44 digest %s both with the argument omitted and with human_hook=None"
+         and hev_new == 9 and hev_sav == 9
+         and dict(hk_new) == dict(hk_sav) == {"complete": 6, "loss": 3}
+         and d0 == B44_PIN and d1 == B44_PIN,
+         "the no-orders run is byte-identical to the shipped B66 trace: --new %s == pin %s "
+         "and --sav %s == pin %s, 9 human slot events in both (6 complete + 3 loss, 0 "
+         "human_order/human_exec), and the unhooked 50-turn simulate digest is the pinned "
+         "B44 digest %s both with the argument omitted and with human_hook=None"
          % (new["digest"], B45_NEW_PIN, sav["digest"], B45_SAV_PIN, B44_PIN))
 
     # ---------------- G2: the plan drives the human slot ----------------
@@ -324,7 +329,10 @@ def accept(out_path=EVID, turns=50):
                  == [(0, 0, "move_to"), (0, 1, "terraform"), (2, 2, "move_to")]
                  and [e["unit"] for e in ords] == [0, 3, 7]
                  and [e["byte"] for e in ords] == [0x18, 4, 0x18])
-    kinds_ok = sorted({e["kind"] for e in hev}) == ["human_exec", "human_order"]
+    kinds_ok = (sorted(set(e["kind"] for e in hev) - {"complete", "loss"})
+                == ["human_exec", "human_order"]
+                and dict(Counter(e["kind"] for e in hev if e["kind"] in ("complete", "loss")))
+                == {"complete": 6, "loss": 3})
     ocnt = plan_sav["res"]["counts"][human].get("order", 0)
     cp = subprocess.run([sys.executable, "-u", "-m", "sim.play", "--sav", P.DEFAULT_SAV,
                          "--turns", "5", "--orders-file", PLAN_EVID], cwd=ROOT,
@@ -466,28 +474,30 @@ def accept(out_path=EVID, turns=50):
            if u["owner"] == human}
     pos_base = {u["i"]: (u["x"], u["y"]) for u in sav["res"]["world"].units
                 if u["owner"] == human}
-    want_pos = {0: (36, 42), 3: (28, 42), 7: (22, 42), 11: (28, 42), 15: (28, 42),
-                21: (28, 42)}
-    base_pos_ok = len(pos_base) == 6 and all(v == HUMAN_TILE for v in pos_base.values())
+    n_exec_plan = sum(1 for e in hev if e["kind"] == "human_exec")
+    base_pos_ok = len(pos_base) == 9 and all(v == HUMAN_TILE for v in pos_base.values())
     blob_sha = hashlib.sha256(plan_sav["blob"].encode("utf-8")).hexdigest()[:16]
     blob_sha2 = hashlib.sha256(plan_sav2["blob"].encode("utf-8")).hexdigest()[:16]
     say("")
     say("G5  digest %s / %s anchor %s, raw blob sha %s / %s (blobs equal %s); --new plan "
-        "digest %s human events %d; observables equal no-plan %s; final human positions %s "
-        "(baseline all (28,42) %s); plan != baseline %s"
+        "digest %s human events %d; observables equal no-plan %s; final human units %d pos %s "
+        "(baseline %d all (28,42) %s); plan execs %d; plan != baseline %s"
         % (plan_sav["digest"], plan_sav2["digest"], ANCHOR_PLAN, blob_sha, blob_sha2,
            plan_sav["blob"] == plan_sav2["blob"], plan_new["digest"], hev_new_plan, obs_eq,
-           sorted(pos.items()), base_pos_ok, plan_sav["digest"] != sav["digest"]))
+           len(pos), sorted(pos.items()), len(pos_base), base_pos_ok, n_exec_plan,
+           plan_sav["digest"] != sav["digest"]))
     gate("G5", plan_sav["digest"] == plan_sav2["digest"]
          and plan_sav["blob"] == plan_sav2["blob"] and plan_sav["digest"] == ANCHOR_PLAN
          and blob_sha == blob_sha2 == ANCHOR_PLAN
-         and hev_new_plan > 0 and obs_eq and pos == want_pos and base_pos_ok
+         and hev_new_plan > 0 and obs_eq and pos == pos_base and base_pos_ok
+         and n_exec_plan == 8
          and plan_sav["digest"] != sav["digest"],
          "two in-process plan runs give identical blob/digest %s == anchor; --new plan also "
          "drives the human slot (%d human events); all 4 observables x 50 turns equal the "
-         "no-plan run (the plan only moves human units); final positions cid 0 (36,42), cid 7 "
-         "(22,42), other 4 units (28,42) vs baseline all (28,42); digest differs from baseline"
-         % (plan_sav["digest"], hev_new_plan))
+         "no-plan run (the plan only moves human units); %d execs issued; the moved cids 0 "
+         "and 7 are the B66 attrition's first two losses (rounds 17,19), so the final 9 "
+         "human units are all at (28,42) == baseline; plan digest differs from baseline"
+         % (plan_sav["digest"], hev_new_plan, n_exec_plan))
 
     # ---------------- G6: rivals fail on the printed numbers ----------------
     class IssueOnly(HumanOrders):
@@ -524,18 +534,21 @@ def accept(out_path=EVID, turns=50):
         wrong_raised = False
     except PlanError:
         wrong_raised = True
+    ord_sav = sum(1 for e in sav["trace"]["events"]
+                  if e["faction"] == human and e["kind"] in ("human_order", "human_exec"))
     say("")
-    say("G6  rivals: no-hook human events %d pos-all-(28,42) %s; issue-only orders %d execs %d "
+    say("G6  rivals: no-orders order-events %d pos-all-(28,42) %s; issue-only orders %d execs %d "
         "positions unchanged %s; odd-parity dest rejected %s, raw hook arrived %d pos %s "
         "last byte 0x%x; wrong-unit raw raised PlanError %s; invalid plans rejected %d/7"
-        % (hev_sav, base_pos_ok, io_ords, io_exec, io_pos_ok, badp_rejected, rp_arrived,
+        % (ord_sav, base_pos_ok, io_ords, io_exec, io_pos_ok, badp_rejected, rp_arrived,
            rp_pos, rp_last_byte or 0, wrong_raised,
            sum(1 for x in rejected if x is not None)))
-    gate("G6", hev_sav == 0 and base_pos_ok and io_ords == 3 and io_exec == 0 and io_pos_ok
+    gate("G6", ord_sav == 0 and base_pos_ok and io_ords == 3 and io_exec == 0 and io_pos_ok
          and len(io_ev) == 3 and badp_rejected and rp_arrived == 0
          and rp_pos == [(0, 36, 42)] and rp_last_byte == 24 and wrong_raised,
-         "each rival's printed numbers fail the model: no-hook 0 human events and all units at "
-         "(28,42); issue-only 3 orders / 0 execs / positions unchanged; odd-parity dest rejected "
+         "each rival's printed numbers fail the model: no-orders run has 0 human_order/"
+         "human_exec events (only the B66 slot events) and all 9 human units at (28,42); "
+         "issue-only 3 orders / 0 execs / positions unchanged; odd-parity dest rejected "
          "by validation and a raw unvalidated hook never arrives (0 arrived, stuck at (36,42), "
          "byte still 0x18); wrong-unit raw hook raises PlanError")
 

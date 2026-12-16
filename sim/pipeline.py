@@ -43,7 +43,8 @@ SEED = 137844099
 TURNS = 50
 PINS = {"rules": "bac04f33eb692085", "newgame_digest": "77d48caeb9fe3213",
         "newgame_image": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd"}
-BASELINE = soplay.SCORE_NEW             # B45 --new SLICE SCORE baseline (B65: 17)
+BASELINE = 17                            # pipeline loop score pin (no human slot in this run;
+                                         # B65: 17; B66 raised sim.play.SCORE_NEW to 30)
 REC_BASES = 5                            # bases at the recycling-bonus yields (3,2,2), pinned
 DISC_COUNT, DISC_FACTIONS = 6, 6        # discoveries / factions discovering, pinned
 SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 842, 2579   # support gate readings, pinned (B65)
@@ -435,7 +436,7 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
             rival[ridx][k] = gobs[ridx][k]
     sc_r, _ = soplay.score(rival, gobs)
     R.say("")
-    R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | first-divergent-turn golden-"
+    R.say("G6  SLICE SCORE=%d (pipeline loop baseline %d; no human slot)  %s  | first-divergent-turn golden-"
           "aligned rival -> %d"
           % (sc, BASELINE, soplay.div_str(div), sc_r))
     R.gate("G6 SLICE SCORE >= B45 baseline", sc == BASELINE and sc == 17

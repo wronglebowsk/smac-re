@@ -1,0 +1,26 @@
+# B66 regression re-measure (s349 lane b42): B59/B58/B53/B65/B67 accepts + mutant harnesses (post-merge)
+## python3 -u -m sim.foundparity
+ok   G4 SLICE SCORE == leading golden-matching turns  score 17 equals the leading golden-matching turns; n_bases 30/30; the expansion-only loop carries NO human slot (units_ours constant 6 all 30 turns: no slot leak; run_loop calls sim.ai.simulate directly, no slot_hook)
+PASS B59: 7/7 gates  digest 4b67bf7f27584b61
+## python3 -u -m sim.startparity
+PASS B58: 7/7 gates  digest 953df090e2ab3b41
+## python3 -u -m sim.pipeline --new --turns 50 --seed 137844099
+PASS B53: 8/8 gates  digest e29afba1c1377442
+## python3 -u -m sim.newfound
+PASS B65: 7/7 gates  digest 7d8e2f6c7f85c3d9
+## python3 -u -m sim.orderplay
+PASS B67: 7/7 gates  digest e7b1f713f964c02d
+## python3 -u scripts/b45_mutate.py
+RUN PASS 15 mutants, NO-OP MU11
+## python3 -u scripts/b66_mutate.py
+RUN PASS 9 mutants, NO-OP MU10
+## python3 -u scripts/b59_mutate.py
+RUN PASS 8 mutants, NO-OP MU8
+## python3 -u scripts/b53_mutate.py
+RUN PASS 10 mutants, NO-OP MU9
+## python3 -u scripts/b58_mutate.py
+RUN PASS 9 mutants, NO-OP MU9
+## python3 -u scripts/b65_mutate.py
+RUN PASS 9 mutants, NO-OP MU9
+## python3 -u scripts/b67_mutate.py
+RUN PASS 11 mutants, NO-OP MU8

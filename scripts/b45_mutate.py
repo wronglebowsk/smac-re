@@ -32,8 +32,9 @@ MUTANTS = [
      "the golden-trace pin is broken: sha16(GOLDEN) != PINS[golden], so the pins gate reddens"),
     ("MU2", "GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]",
             "GOLDEN_UO = [6] * 18 + [4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]",
-            ["G1"],
-     "the Pinned units_ours series is shifted by one turn: the golden-structure gate reddens"),
+            ["G1", "G3", "G4"],
+     "the Pinned units_ours series is shifted by one turn: the golden-structure gate and the "
+     "B66 units_ours checks in G3/G4 redden"),
     ("MU3", 'SCHEMA = "smac-sim-state/2"', 'SCHEMA = "smac-sim-state/1"',
             ["G2"],
      "the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens"),
@@ -42,19 +43,20 @@ MUTANTS = [
             ["G2", "G3"],
      "the --new path starts from the B41 POST image: the trace start state leaves the golden "
      "turn-0 state (23 != 18) and the pinned new score falls to 0"),
-    ("MU5", "SCORE_NEW = 17       # --new: B58 start + B65 recorded expansion",
-            "SCORE_NEW = 18       # --new: B58 start + B65 recorded expansion",
+    ("MU5", "SCORE_NEW = 30       # --new: B58 start + B65 recorded expansion + B66 human slot -> all",
+            "SCORE_NEW = 31       # --new: B58 start + B65 recorded expansion + B66 human slot -> all",
             ["G3"],
-     "the pinned --new SLICE SCORE is 18 instead of the measured 17: the new-score gate "
+     "the pinned --new SLICE SCORE is 31 instead of the measured 30: the new-score gate "
      "reddens (a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
             ["G3", "G4", "G5", "G7"],
-     "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "
-     "the rivals gate redden (the idle rival no longer differs either)"),
+     "the comparator never detects a divergent field: every score becomes 30, so G3's --new "
+     "perturbation check, G4's --sav perturbation check, the comparator self-test (G5) and "
+     "the rivals gate (G7) redden"),
     ("MU7", '        "events": res["events"],', '        "events": [],',
-            ["G6"],
-     "the trace's event log is dropped: the event-log gate's per-turn consistency and "
-     "accounting checks redden"),
+            ["G2", "G6"],
+     "the trace's event log is dropped: the new-trace human-event count (G2) and the "
+     "event-log gate's per-turn consistency and accounting checks (G6) redden"),
     ("MU8", "IDLE_SCORE = 6 ", "IDLE_SCORE = 5 ",
             ["G7"],
      "the idle-rival score pin is moved to 5: the rivals gate reddens"),
@@ -63,8 +65,8 @@ MUTANTS = [
             ["G8"],
      "the canonical trace carries the run's object id: two builds no longer agree, so the "
      "determinism gate reddens"),
-    ("MU10", 'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"',
-             'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "0000000000000000"',
+    ("MU10", 'and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"',
+             'and tr["inputs"]["newgame_b41_digest"] == "0000000000000000"',
              ["G2"],
      "the B41 new-game digest pin is broken: the --new trace gate's B41-composition check reddens"),
     ("MU11", '"""sim.play - rung B45', '"""sim.play - rung B45 ',
@@ -78,6 +80,13 @@ MUTANTS = [
              ["G5"],
      "the comparator's turn-alignment check is dropped: a dropped first snapshot re-aligns "
      "instead of reporting field turn, so the comparator gate reddens"),
+    ("MU14", 'and len(human_ev) == 9 and human_kinds == {"complete": 6, "loss": 3}',
+             'and len(human_ev) == 10 and human_kinds == {"complete": 6, "loss": 3}',
+             ["G2"],
+     "the B66 human-event count pin is 10 not the measured 9 (6 complete + 3 loss): the "
+     "--new trace gate's human-slot event check reddens"),
+    ("MU15", 'NO_HUMAN_SCORE = 17  #', 'NO_HUMAN_SCORE = 16  #', ["G7"],
+     "the no-slot rival score pin is moved to 16: the rivals gate reddens"),
 ]
 
 

@@ -27,7 +27,7 @@ GATE_RE = re.compile(r"^\s*(ok|BAD)\s+(G\d+)\b", re.M)
 MUTANTS = [
     ("MU1", '"sav": "74d0f44ab9b9290b"', '"sav": "74d0f44ab9b9290c"',
      ["G0"], "the pinned save sha is off by one: only G0's pin check reddens"),
-    ("MU2", 'B45_NEW_PIN = "4549ce44f7dbe3a7"', 'B45_NEW_PIN = "4549ce44f7dbe3a6"',
+    ("MU2", 'B45_NEW_PIN = "953df090e2ab3b41"', 'B45_NEW_PIN = "953df090e2ab3b40"',
      ["G1"], "the no-orders --new digest pin is off by one: only G1's byte-identical gate reddens"),
     ("MU3", '        for e in self.by_turn.get(rnd, ()):', '        for e in ():',
      ["G2", "G3", "G4", "G5", "G6"],
@@ -45,7 +45,7 @@ MUTANTS = [
      ["G4", "G5"],
      "terraform executes twice per round: the +2 work ladder finishes at the wrong turn with "
      "no completion event (G4) and the plan digest moves off its anchor (G5)"),
-    ("MU6", 'ANCHOR_PLAN = "db2b8b76add606fb"', 'ANCHOR_PLAN = "db2b8b76add606fc"',
+    ("MU6", 'ANCHOR_PLAN = "42777f9416aea1db"', 'ANCHOR_PLAN = "42777f9416aea1dc"',
      ["G5"], "the pinned plan-run digest anchor is off by one: only G5 reddens"),
     ("MU7", 'and rp_pos == [(0, 36, 42)] and rp_last_byte == 24 and wrong_raised',
      'and rp_pos == [(0, 36, 43)] and rp_last_byte == 24 and wrong_raised',
