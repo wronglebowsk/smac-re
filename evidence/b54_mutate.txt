@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0', 'G1', 'G4']   Move to maps to byte 4 (menu row index) instead of 0x18: G0 row mismatch, G1 move-to-base, G4 loop
+ok   MU2 reddens ['G0', 'G1', 'G4']   Hold byte 9 not 2: alpha row 2, recorded hold transitions and the loop's hold unit (becomes road) redden
+ok   MU3 reddens ['G2', 'G3', 'G4', 'G5']   terraform byte mode+5 not mode+4: G2 issue check, G3 issued bytes, G4 road mask and the G5 anchor replay redden
+ok   MU4 reddens ['G3', 'G4', 'G5']   terraform work 1/round not 2: every recorded ladder chain and the loop's road ladder redden
+ok   MU5 reddens ['G4']   move budget 9 MP not 6: the 3-step route lands in round 1 and spent exceeds the B25 budget
+ok   MU6 reddens ['G4']   step table parity broken: the odd-parity dest (28,42) becomes reachable
+ok   MU7 reddens ['G5']   the second anchor replay drops a row: the two replay digests disagree
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 8 mutants, NO-OP MU8
