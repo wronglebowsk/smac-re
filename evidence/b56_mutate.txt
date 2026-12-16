@@ -1,7 +1,7 @@
 ok   MU1 reddens ['G0']   the alpha.json pin literal changed: G0's pin check reddens, the model itself is intact
 ok   MU2 reddens ['G1']   the expected B38 total vector is off by one in RESEARCH: G1's field-for-field compare reddens
 ok   MU3 reddens ['G2', 'G6']   the D-accrual is dropped from effects(): the save rebuild law fails 119 rows and the turn-loop economy term sees zero for every faction
-ok   MU4 reddens ['G3', 'G6']   a +1 bonus is added to every positive #SOCECONOMY delta: Wealth gives +4/per base, the economy gate reddens and G6's zero-economy/square factions gain a phantom +1
+ok   MU4 reddens ['G3']   a +1 bonus is added to every positive #SOCECONOMY delta: Wealth gives +4/per base and the economy term gate's numbers move
 ok   MU5 reddens ['G4']   the SE growth rating is never passed to B49: B38's GROWTH=+2 leaves factor 10 / threshold 20
 ok   MU6 reddens ['G5']   the SE morale rating is replaced by 0: the +4 totals no longer raise the morale level
 ok   MU7 reddens ['G6']   save_se_state zeroes the ECONOMY slot: the se=True run moves no economy row

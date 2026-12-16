@@ -31,19 +31,21 @@ G5   support rating 0 baseline / B38 SUPPORT=+1          minerals 2 / 1 (rating 
 G5   morale rating 0 baseline / B38 MORALE=+4            level 1 Green / level 4 Veteran
 G5   clamps: SUPPORT 4 -> rating 3, MORALE 9 -> rating 4
 ok   G5 support term: rating +1 moves a 4-garrison pop-4 base 2 -> 1 minerals; morale +4 moves level 1 -> 4; table-bound clamps 4->3, 9->4
-G6   headless default sha x2 / se=True sha x2           fd60b343c0aa82c2 fd60b343c0aa82c2 / f750b26d9f2c3843 f750b26d9f2c3843
+G6   headless default sha x2 / se=True sha x2           fd60b343c0aa82c2 fd60b343c0aa82c2 / 4e872d4aab439891 4e872d4aab439891
 G6   default == pinned B6/B48-unchanged digest          True
 G6   (round,faction) rows with se_energy != 0            [(0, 2), (1, 2)]
 G6   rows whose energy_after moved vs baseline          [(0, 2), (1, 2)]
-G6   se rows / effects==stored / zero-economy clean     14 / True / True
-G6   fac 2 stored ECONOMY=-2 effects=[-2, -2, 2, 0, 0, 2, 1, 0, 0, 1, 0]
-G6   fac 4 stored ECONOMY=+4 effects=[4, 2, -3, 0, -2, -5, 2, -3, 0, 1, 0]
-ok   G6 turn-loop integration: se=True moves 2 economy rows for nonzero stored ECONOMY; default digest pinned fd60b343c0aa82c2; deterministic twice
+G6   se rows / effects==stored / delta exact             14 / True / True
+G6   growth rows / moved (box or pop)                   36 / 32
+G6   support charges>0 / debit exact / morale ok        10 / True / True
+G6   sample charge                                      {'minerals_before': 0, 'charge': 4, 'minerals_after': 0}
+G6   sample growth                                      {'base': 11, 'rating': 0, 'factor': 9, 'threshold': 54, 'box_before': 4, 'cc': 2, 'kind': 'accrue', 'pop_before': 5, 'pop_after': 5, 'box_after': 6}
+ok   G6 turn-loop integration: economy moves 2 rows; growth moves 32 boxes; support debits 10 bases; default sha fd60b343c0aa82c2
 G7   R1 choices-only ignoring D matches                 17 / 136 rows
 G7   R2 sign-only B38 totals                            [0, -2, 1, 0, 2, 2, 1, 0, 1, 0, 0]
 G7   R3 alphabetical-columns totals                    [0, -4, -1, 0, 4, 2, 1, 4, 0, 0, 2]
 G7   R4 support rating ignored: minerals                rival 2 vs model 1
 G7   R5 economy term dropped: round delta             rival 0 vs model +3
 ok   G7 five rival readings each differ on the printed numbers: D-dropped 17/136, sign-only, alphabetical, rating-ignored support, economy term dropped
-RERUN DIGEST same=True  db783601e98496ac / db783601e98496ac
-PASS B56: 8/8 gates  digest db783601e98496ac
+RERUN DIGEST same=True  484499232196af3f / 484499232196af3f
+PASS B56: 8/8 gates  digest 484499232196af3f

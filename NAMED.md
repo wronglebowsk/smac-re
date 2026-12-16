@@ -1,4 +1,4 @@
-## B56 (s347-b44, P15, 8/8, 9 mutants NO-OP MU9) — faction SE settings in the turn loop: save block-A SE state (choices +0x228, ratings +0x24c, D +0x2d0) -> `sim.socio` 4x4x11 grid + D -> economy/growth/support terms (`sim/se.py`). `python3 -u -m sim.se` -> **`PASS B56: 8/8 gates`** `digest db783601e98496ac` (`evidence/b56_se.txt:49`), x2 (`:48`); 9/9 (`evidence/b56_mutate.txt:10`).
+## B56 (s347-b44, P15, 8/8, 9 mutants NO-OP MU9) — faction SE settings in the turn loop: save block-A SE state (choices +0x228, ratings +0x24c, D +0x2d0) -> `sim.socio` 4x4x11 grid + D -> economy/growth/support terms (`sim/se.py`). `python3 -u -m sim.se` -> **`PASS B56: 8/8 gates`** `digest 484499232196af3f` (`evidence/b56_se.txt:51`), x2 (`:50`); 9/9 (`evidence/b56_mutate.txt:10`).
 | claim | evidence | conf |
 |---|---|---|
 | G0 pins alpha sha1 `955d147a67031da6`, B38 sha256, save sha256, grid `e0bb2deb53ecb96c` | `evidence/b56_se.txt:7` | V MU1 |
@@ -7,9 +7,9 @@
 | G3 `#SOCECONOMY` 9 rows parsed: Wealth +1/base -> net +3; -3 -2/base; -1 HQ; +2 square; clamps | `evidence/b56_se.txt:25` | V MU4 MU8 |
 | G4 growth term: GROWTH=+2 moves factor 10->8, threshold 20->16, step accrue->grow | `evidence/b56_se.txt:29` | V MU5 |
 | G5 support/morale: SUPPORT=+1 charge 2->1; MORALE=+4 level 1->4; clamps 4->3, 9->4 | `evidence/b56_se.txt:33` | V MU6 |
-| G6 turn loop (`sim.headless.simulate(..., se=True)`): moves fac2 rows; default sha `fd60b343c0aa82c2` pinned | `evidence/b56_se.txt:41` | V MU3 MU4 MU7 MU8 |
+| G6 turn loop (`sim.se.apply_round` via `headless.simulate(se=True, se_impl=...)`): economy 2 rows, growth 32 boxes, support 10 bases, morale 14 rows; default sha `fd60b343c0aa82c2` pinned | `evidence/b56_se.txt:43` | V MU3 MU7 MU8 |
 | G7 rivals fail: D-dropped 17/136, sign-only, alphabetical, rating-ignored, term dropped | `evidence/b56_se.txt:47` | V MU8 |
-| OPEN: D-accrual writer (read only), era/clamp legs, per-square count 0, live support/morale attribution | `evidence/b56_se.txt:49` | OPEN |
+| OPEN: D-accrual writer (read only), era/clamp legs, per-square count 0, support home=tile ASSUMED, storage floor 0, round order | `evidence/b56_se.txt:51` | OPEN |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |

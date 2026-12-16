@@ -2152,8 +2152,10 @@ checks the M100/M102 rebuild law `ratings == Socio.apply(choices) + D`, and feed
 keyword totals into the existing settled term models: `sim.economy` (alpha `#SOCECONOMY`
 text-derived per-base/HQ/square energy delta), `sim.growth.growth_factor(growth_se=...)` /
 `threshold` (B49), and `sim.support` (`#SOCSUPPORT` charge + `#SOCMORALE` morale, B50). The
-turn-loop hook `sim.se.apply_round` is used by `sim.headless.simulate(..., se=...)`; the default
-`se=None` leaves the B6/B48 state document byte-identical.
+turn-loop hook `sim.se.apply_round` is used by `sim.headless.simulate(..., se=True, se_impl=...)`:
+per round it debits the B50 support minerals from base storage (floor 0, home = unit on base tile
+ASSUMED), steps the B49 growth box/pop and looks up morale, in declared order economy->support->
+growth; the default `se=None` leaves the B6/B48 state document byte-identical.
 
 *ACCEPT:* `python3 -u -m sim.se` prints `PASS B56: <n>/<n> gates  digest <hex>` and writes
 `evidence/b56_se.txt` (digest twice, two runs identical).
@@ -2170,16 +2172,19 @@ square (rules-text semantics; squares declared); **G4** growth term — B38 tota
 moves `growth_factor` 10 -> 8 and `threshold(pop=1)` 20 -> 16, and `growth.step` changes the
 round's outcome; **G5** support+morale terms — B38 totals SUPPORT=+1 moves the B50 charge on a
 4-garrison base 2 -> 1 minerals with rating 0 baseline; MORALE=+4 moves morale 1 -> 4;
-**G6** turn-loop integration — `sim.headless.simulate(..., se=...)` over m54b_clean (2 turns)
-moves the economy net for factions whose stored ECONOMY rating is nonzero, leaves the default
-`se=None` document's digest unchanged, and is deterministic twice; **G7** rivals each fail on
-printed numbers (choices-only ignoring D, sign-only tokens, alphabetical columns, unclamped
-support, economy term dropped).
+**G6** turn-loop integration — `sim.headless.simulate(..., se=True, se_impl=...)` over m54b_clean
+(2 turns) moves the economy net for factions whose stored ECONOMY rating is nonzero, moves 32
+growth boxes, debits 10 bases for support, checks morale levels, leaves the default `se=None`
+document's digest unchanged, and is deterministic twice; **G7** rivals each fail on printed
+numbers (choices-only ignoring D, sign-only tokens, alphabetical columns, unclamped support,
+economy term dropped).
 
 *DECLARED UNMODELED:* the per-faction D-accrual writer (M103/M104: scenario data, read from the
 save, never authored); era-category skip and clamp legs (M102: era globals -1 in the box);
 leader-trait/faction-bonus modifiers beyond D; economy "+1 energy each square" needs a per-square
-yield model (count passed as 0 in the turn loop, gated as a term-only number); SOCIETY rating
+yield model (count passed as 0 in the turn loop, gated as a term-only number); support home =
+unit on the base tile ASSUMED and base-storage floor 0 on the debit; round order
+economy->support->growth declared; SOCIETY rating
 clamps are table-bound clamps (rules-table min/max), not a measured instruction; the exact
 in-game moment a player's settings are committed (M388: the SE dialog commit writes the live
 grid); energy ledger side effects; UI/AI use of agenda signatures (B38/M379). No box, no /proc,

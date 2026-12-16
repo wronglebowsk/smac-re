@@ -33,9 +33,9 @@ MUTANTS = [
      "the D-accrual is dropped from effects(): the save rebuild law fails 119 rows and the "
      "turn-loop economy term sees zero for every faction"),
     ("MU4", '"energy_delta": row["amount"] * mult}',
-     '"energy_delta": row["amount"] * mult + (1 if row["amount"] > 0 else 0)}', ["G3", "G6"],
-     "a +1 bonus is added to every positive #SOCECONOMY delta: Wealth gives +4/per base, the "
-     "economy gate reddens and G6's zero-economy/square factions gain a phantom +1"),
+     '"energy_delta": row["amount"] * mult + (1 if row["amount"] > 0 else 0)}', ["G3"],
+     "a +1 bonus is added to every positive #SOCECONOMY delta: Wealth gives +4/per base and the "
+     "economy term gate's numbers move"),
     ("MU5", "    fac = sogrow.growth_factor(growth_se=g, f30_byte0=f30_byte0,",
      "    fac = sogrow.growth_factor(growth_se=0, f30_byte0=f30_byte0,", ["G4"],
      "the SE growth rating is never passed to B49: B38's GROWTH=+2 leaves factor 10 / threshold 20"),

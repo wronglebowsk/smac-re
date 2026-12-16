@@ -22,6 +22,7 @@ import json
 import os
 import re
 import struct
+import sys
 
 from . import growth as sogrow
 from . import save as sosave
@@ -200,6 +201,30 @@ def save_se_state(soc, sv):
     return out
 
 
+def apply_round(doc, eff, bases, units, boxes, human=False):
+    """One faction's SE terms for a turn-loop round (pure: caller applies the state deltas).
+
+    bases = [{i, pop, facilities, cc}], units = [{home}], boxes = {base i: nutrient box}.
+    Returns (growth_rows, support {"rating","per_base","minerals"}, morale result dict).
+    The growth step is B49's FUN_004ee410; support is B50's #SOCSUPPORT charge;
+    morale is B50's #SOCMORALE lookup.  Caller order (declared): economy -> support ->
+    growth, storage floor 0 on the mineral debit (UNMODELED clamp).
+    """
+    grow = []
+    for b in bases:
+        term = growth_term(eff, b["pop"], human=human)
+        box = boxes.get(b["i"], 0)
+        kind, pop2, box2 = sogrow.step(b["pop"], box, b.get("cc", 0), term["factor"],
+                                       b.get("facilities", ()))
+        grow.append({"base": b["i"], "rating": term["rating"], "factor": term["factor"],
+                     "threshold": term["threshold"], "box_before": box,
+                     "cc": b.get("cc", 0), "kind": kind, "pop_before": b["pop"],
+                     "pop_after": pop2, "box_after": box2})
+    sup = support_term(doc, eff, [{"i": b["i"], "pop": b["pop"]} for b in bases], units)
+    mor = morale_term(doc, eff)
+    return grow, sup, mor
+
+
 # ---------------------------------------------------------------- gates
 def say(tag, text):
     LINES.append("%-4s %s" % (tag, text))
@@ -374,25 +399,24 @@ def g5():
 
 def g6():
     from . import headless as sohead
-    from . import map as somap
     sav = os.path.join(SAVE_DIR, "m54b_clean.SAV")
     mp = os.path.join(ROOT, "programs", "maps", "planet.MP")
     al = ALPHA_JSON
+    me = sys.modules[__name__]
     sv, eng, st0, blob0 = sohead.simulate(sav, mp, al, 2)
     sha0 = hashlib.sha256(blob0.encode()).hexdigest()[:16]
     svb, engb, st0b, blob0b = sohead.simulate(sav, mp, al, 2)
     sha0b = hashlib.sha256(blob0b.encode()).hexdigest()[:16]
-    sv1, eng1, st1, blob1 = sohead.simulate(sav, mp, al, 2, se=True)
+    sv1, eng1, st1, blob1 = sohead.simulate(sav, mp, al, 2, se=True, se_impl=me)
     sha1 = hashlib.sha256(blob1.encode()).hexdigest()[:16]
-    sv2, eng2, st1b, blob1b = sohead.simulate(sav, mp, al, 2, se=True)
+    sv2, eng2, st1b, blob1b = sohead.simulate(sav, mp, al, 2, se=True, se_impl=me)
     sha1b = hashlib.sha256(blob1b.encode()).hexdigest()[:16]
     rows0 = {(h["round"], r["faction"]): r for h in st0["history"] for r in h["economy"]}
     rows1 = {(h["round"], r["faction"]): r for h in st1["history"] for r in h["economy"]}
-    doc = json.load(open(al, encoding="utf-8"))
+    doc = se_doc_for(al)
     soc = sosocio.Socio()
     se_state = save_se_state(soc, sv)
     delta_bad, zero_bad, rec_bad = [], [], []
-    doc = se_doc_for(al)
     for k, r in rows1.items():
         fac = k[1]
         eff = se_state[fac]["effects"]
@@ -402,11 +426,18 @@ def g6():
             zero_bad.append(k)
         if r["se_energy"] != 0 and r["energy_after"] == rows0[k]["energy_after"]:
             rec_bad.append(k)
-    # se rows: 8 factions? only those with bases; every row's effects == the stored rebuild
     serows = [x for h in st1["history"] for x in h["se"]]
     se_ok = all(tuple(x["effects"]) == se_state[x["faction"]]["effects"] for x in serows)
-    delta_exact = all(economy_term(doc, tuple(x["effects"])[IDX["ECONOMY"]], x["n_bases"])["energy_delta"]
-                      == x["economy_energy"] for x in serows)
+    delta_exact = all(economy_term(doc, tuple(x["effects"])[IDX["ECONOMY"]], x["n_bases"],
+                                   n_hq=1, n_squares=0)["energy_delta"] == x["economy_energy"]
+                      for x in serows)
+    grow_rows = [g for x in serows for g in x["growth"]]
+    grow_moved = [g for g in grow_rows
+                  if (g["box_after"], g["pop_after"]) != (g["box_before"], g["pop_before"])]
+    app = [a for x in serows for a in x["support"]["applied"].values()]
+    debit_ok = all(a["minerals_after"] == max(0, a["minerals_before"] - a["charge"]) for a in app)
+    charged = [a for a in app if a["charge"] > 0]
+    mor_ok = all(x["morale"]["level"] == max(0, min(6, 1 + x["morale"]["mod"])) for x in serows)
     nz = [k for k, r in rows1.items() if r["se_energy"] != 0]
     moved = [k for k in rows1 if rows1[k]["energy_after"] != rows0[k]["energy_after"]]
     say("G6", "headless default sha x2 / se=True sha x2           %s %s / %s %s"
@@ -414,17 +445,22 @@ def g6():
     say("G6", "default == pinned B6/B48-unchanged digest          %s" % (sha0 == BASE_HEADLESS))
     say("G6", "(round,faction) rows with se_energy != 0            %s" % (nz,))
     say("G6", "rows whose energy_after moved vs baseline          %s" % (moved,))
-    say("G6", "se rows / effects==stored / zero-economy clean     %d / %s / %s"
-        % (len(serows), se_ok, not zero_bad))
-    for f in sorted(se_state):
-        eff = se_state[f]["effects"]
-        if eff[IDX["ECONOMY"]] != 0:
-            say("G6", "fac %d stored ECONOMY=%+d effects=%s" % (f, eff[IDX["ECONOMY"]], list(eff)))
+    say("G6", "se rows / effects==stored / delta exact             %d / %s / %s"
+        % (len(serows), se_ok, delta_exact))
+    say("G6", "growth rows / moved (box or pop)                   %d / %d"
+        % (len(grow_rows), len(grow_moved)))
+    say("G6", "support charges>0 / debit exact / morale ok        %d / %s / %s"
+        % (len(charged), debit_ok, mor_ok))
+    if charged:
+        say("G6", "sample charge                                      %s" % charged[0])
+    if grow_moved:
+        say("G6", "sample growth                                      %s" % grow_moved[0])
     ok = (sha0 == BASE_HEADLESS and sha0 == sha0b and sha1 == sha1b and sha0 != sha1
           and not delta_bad and not zero_bad and not rec_bad and se_ok and delta_exact
-          and len(serows) == len(rows0) and len(nz) > 0 and len(moved) == len(nz))
-    return ok, "turn-loop integration: se=True moves %d economy rows for nonzero stored ECONOMY; default digest pinned %s; deterministic twice" % (
-        len(nz), sha0)
+          and len(serows) == len(rows0) and len(nz) > 0 and len(moved) == len(nz)
+          and len(grow_moved) > 0 and debit_ok and len(charged) > 0 and mor_ok)
+    return ok, "turn-loop integration: economy moves %d rows; growth moves %d boxes; support debits %d bases; default sha %s" % (
+        len(nz), len(grow_moved), len(charged), sha0)
 
 
 def g7():

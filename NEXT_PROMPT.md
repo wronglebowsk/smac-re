@@ -125,4 +125,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13; P5 DONE.
 - B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.
-- B56 (s347-b44, P15): `PASS B56: 8/8 gates` `db783601e98496ac` (`evidence/b56_se.txt:49`); 9/9 NO-OP MU9 (`evidence/b56_mutate.txt:10`); `sim/se.py` SE state->terms.
+- B56 (s347-b44, P15): `PASS B56: 8/8 gates` `484499232196af3f` (`evidence/b56_se.txt:51`); 9/9 NO-OP MU9 (`evidence/b56_mutate.txt:10`); `sim/se.py` SE state->terms in turn loop.
