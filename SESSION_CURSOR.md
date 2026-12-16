@@ -8,3 +8,4 @@ B49 | `python3 -u -m sim.growth` -> `PASS B49: 7/7 gates  digest edd7dba239cd5db
 
 B47 PASS 9/9 digest 35b4451418c28f5f (`python3 -u -m sim.terrain`; evidence/b47_terrain.txt:39), 20 mutants + NO-OP MU10/MU11 (b47_mutate.txt:25): terrain yields + terraforming ladder | next: P8/B48
 B45 | `python3 -u -m sim.play --new --turns 50 --seed 137844099` -> `PASS B45: 9/9 gates  digest 00a3170639ff7812` (evidence/b45_play.txt:44), x2 identical (:41); `scripts/b45_mutate.py` 13/13 NO-OP MU11 (evidence/b45_mutate.txt:14) | sim.play golden-trace parity: SLICE SCORE --new 0 / --sav 3 vs m289 recording | next: P7/B47
+B51 | `python3 -u -m sim.diplo` -> `PASS B51: 7/7 gates  digest 5ead80dcdc5f76f7` (evidence/b51_diplo.txt:19); `scripts/b51_mutate.py` 12/12 NO-OP MU12 (evidence/b51_mutate.txt:13) | diplomacy action layer: stateful pair A/B/cell wiring B36-B40 | next: P11 DONE

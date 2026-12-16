@@ -1,0 +1,13 @@
+ok   MU1 reddens ['G0']   B's displacement off by one: the wiring pin G0 sees B_OFF - A_OFF != 0x20 and B_OFF != RA.WORD_B
+ok   MU2 reddens ['G0', 'G1', 'G5', 'G6']   pact's action mask becomes treaty: B36 transcript steps at pact and the G5 ladder stop at 0xe
+ok   MU3 reddens ['G1', 'G2', 'G5', 'G6']   the reverse word is dropped after a status write: transcript symmetry, host A pair and the expel A cell redden
+ok   MU4 reddens ['G2']   0x551d70's mode arg inverted: set-then-clear leaves 0x2 in B[4][5] instead of 0
+ok   MU5 reddens ['G0', 'G2', 'G3', 'G5', 'G6']   the lease arm value is 49 not 50 (LEASE_IMM literal in sim/diplo.py): cell 0x31, t29 cell 20, G5 arm cell 49
+ok   MU6 reddens ['G2']   the peace host's 0x2000000 guard dropped: the skip vector writes B 0x2000
+ok   MU7 reddens ['G3', 'G5', 'G6']   every tick clears 0x40 from A: the trace at t29 loses 0x40 and G5's mid-lease word reddens
+ok   MU8 reddens ['G4', 'G5', 'G6']   expel host and guest swapped: the B/A words land on the transposed cell in every scenario
+ok   MU9 reddens ['G4', 'G5', 'G6']   the expel host gets a fresh blank A matrix: S9's seeded A is lost and G5's ladder word is replaced
+ok   MU10 reddens ['G3', 'G5', 'G6']   every status write disarms the lease cell: t40 cell 0 not 39 and the host clears G5's cell
+ok   MU11 reddens ['G6']   the second anchor replay drops a group: the two replay digests disagree
+ok   MU12 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 12 mutants, NO-OP MU12

@@ -2106,3 +2106,38 @@ comparison is a whole-run stream, not per turn; the seed has no modeled effect; 
 recorded original run from the B41 post-founding state (the score 0 is the measured distance);
 new-game procedural planet / 2100 start (B41 UNMODELED); pod movement/MP and the AI choice policy
 (B44 UNMODELED). No box, no /proc, no gdb.
+
+**B51 (s346, slice P11) — DIPLOMACY ACTION LAYER: one stateful faction-pair model wiring the decoded
+relation laws** (`sim/diplo.py`; s346 lane b44 authors this rung, as B14-B50 did). B36 modelled word
+A's status transitions, B37 the 50-tick treaty lease, B39 the second word B and its four API entry
+points, B40 the expel host that writes both words. P11 puts them in ONE `Diplomacy` object per
+faction pair — `A` (0x94d448), `B` (0x94d468, +0x20), `cell` (0x94d4c8) — and executes the action
+layer over it: status/action masks through B36's writer on A, B-word writes through 0x551c40
+(symmetric) and 0x551d70 (one-direction OR/AND by mode), treaty lease arm through 0x551cf0 (0x40
+arms 50; B37 tick decrements and clears 0x40 at 0), the B39 peace host guard chain, and the B40
+expel host over the shared words. No new law is invented: the model imports the four rungs'
+constants and delegates each verb to its decoded law; the accept is a PARITY ORACLE against the
+recorded vectors in `evidence/b36_relations.txt`, `b37_treaty.txt`, `b39_relapi.txt`,
+`b40_expelhost.txt`, read at run time.
+
+`python3 -u -m sim.diplo` must print `PASS B51: <n>/<n> gates` and write
+`evidence/b51_diplo.txt`; `python3 -u scripts/b51_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`.
+Gates: **G0** wiring pins (offsets A/B/+0x20/lease, mask constants == the decoded modules' literals,
+pair independence); **G1** the 16-event B36 transcript replayed through `Diplomacy.act` on A —
+every post word, ladder and symmetry equal to the recorded lines; **G2** the B39 API + peace-host
+vectors (551c40 symmetric 0x2000; 0x2020 clears 0x40 and does not set 0x20; 551cf0 arms A with 0x40
+and cell 0x32; 551d70 set-then-clear; host pair/self/bit0-clear/skip truth table) equal to the
+recorded lines; **G3** the B37 lifecycle replay (arm t0, rearm t30, treaty status t40, run 120)
+matches the recorded trace and digest `a068538690fbe406`, expiry [79]; **G4** the 11 B40 expel
+scenarios through `Diplomacy.expel` equal the recorded table (S1-S10 counts, unit positions,
+A/B/cell words); **G5** integrated cross-law sequence on one stateful model (ladder actions + lease
+arm/tick + peace host + expel + expiry; pair independence and ordering); **G6** anchors twice from a
+fresh replay and the recorded evidence text carries every compared vector. Tier B glue over Tier A
+laws: mutants only for the V rows in `NAMED.md ## B51`.
+
+*DECLARED UNMODELED:* which live game event picks each action (the B36 UNMODELED caller census);
+the semantic noun of word B's bits and 0x2000; whether upkeep runs once per turn per pair (B37:
+modelled as one `tick()` = one pass); the expel host's helper oracles (B40: nearest-by-Manhattan
+base, ring geometry) and which caller fires it; the policy ordering of multiple actions in a turn
+(the model applies calls in the caller's order); save/UI integration and AI attitude use of B. No
+box, no /proc, no gdb.
