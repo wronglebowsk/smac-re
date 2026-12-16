@@ -125,3 +125,4 @@ B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates dige
 - B46 (s346): `sim/ui.py` `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 deterministic; 1,357 panes, router, PCX/FLIC/CVR; turn.flc is 20 frames not 19 — skill corrected).
 
 - P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE; B41/B46 landed; next P7/B47.
+- B43 (s346-b43) BLOCKED: P3 needs the attack-resolution law — 6 order transitions + alpha combat rows proved (`evidence/b43_blocked.txt:16`), but no recorded fight exists and smac_play.py has 0 `attack` order support; see SLICE_QUEUE P3 blocked_on.

@@ -1,1 +1,2 @@
 B46 PASS 8/8 digest 2aadba087d2ed01d (evidence/b46_ui.png + b46_ui.txt); B41 PASS 10/10 digest 77d48caeb9fe3213 (evidence/b41_newgame.txt); P0 DECISION s346 = BUILD on sim (docs/ADOPT-VS-BUILD.md; evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191) DONE | next: P7/B47
+B43 BLOCKED: P3 attack-resolution law has no recorded fight; probe PASS B43-PROBE 3/3 digest 38b534c38cbadbc0 (evidence/b43_blocked.txt:16), 11/11 mutants (evidence/b43_mutate.txt:12); next: answer P3 blocked_on
