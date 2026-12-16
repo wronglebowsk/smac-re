@@ -1,1 +1,1 @@
-B46 | `python3 -u -m sim.ui --shot` -> PASS B46: 8/8 gates digest 21f815a2a8b6387c, evidence/b46_ui.png + b46_ui.txt | UI skeleton: 1,357 Script.txt panes, menu router, PCX/FLIC/CVR decode, deterministic 1280x768 headless screen; b46_mutate 2/2 | next: P7/B47 terrain yields + terraforming
+B46 | `python3 -u -m sim.ui --shot` -> PASS B46: 8/8 gates digest 2aadba087d2ed01d, evidence/b46_ui.png + b46_ui.txt | UI skeleton: 1,357 Script.txt panes, menu router, PCX/FLIC/CVR decode, deterministic 1280x768 headless screen; b46_mutate 2/2 | next: P7/B47 terrain yields + terraforming

@@ -6,7 +6,7 @@ G4 PASS
 G5 PASS
 G6 PASS
 G7 PASS
-panes=1357 ids_upper_ok=True kinds=['button', 'caption', 'directive', 'itemlist', 'listbox']
+panes=1357 g0_ok=True kinds=['button', 'caption', 'directive', 'itemlist', 'listbox']
 topmenu_items=['START GAME', 'QUICK START', 'SCENARIO', 'LOAD GAME', 'MULTIPLAYER', 'VIEW CREDITS', 'EXIT GAME']
 chain WORLDSIZE caption='SELECT SIZE OF PLANET' match=True
 chain WORLDLAND caption='SELECT OCEAN COVERAGE' match=True
@@ -29,4 +29,4 @@ route SCENARIO -> SCENARIOMENU exists=True
 route START GAME -> WORLDSIZE exists=True
 items_covered=True rival_SCENARIO_MAPMENU=False
 png size=(1280, 768) distinct_colors=104671 deterministic=True bytes=459081 sha256=11154e5e39255bfc5201a5219a64e812
-digest 21f815a2a8b6387c
+digest 2aadba087d2ed01d

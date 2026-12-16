@@ -1622,7 +1622,8 @@ PARITY ORACLE: `script_parsed.json` (the pane corpus, parsed from the shipped Sc
 exe-cross-validated CVR magic `0x525643` + declared-vs-parsed object-count check (`cvr_decode.py`,
 FUN_006446e0 / FUN_00644d70).
 
-GATES (Tier B - runnable accept + discriminating assertions; no V rows, so no mutants):
+GATES (Tier B - runnable accept + discriminating assertions; no V rows, so no NAMED mutants;
+G6's negative assertion carries the discriminator mutant in `scripts/b46_mutate.py`):
 **G0** corpus: exactly 1,357 panes, every pane has an UPPER id and widget kinds inside the recorded set;
 **G1** `TOPMENU` itemlist == the recorded 7 items, exact list equality;
 **G2** all 10 setup-chain panes present with their recorded captions (exact strings);

@@ -54,7 +54,7 @@ def gate_g0(panes):
         if not p["id"].replace("_", "0").isalnum() or p["id"] != p["id"].upper():
             ok = False
     ok = ok and kinds <= KNOWN_KINDS
-    return ok, ["panes=%d ids_upper_ok=%s kinds=%s" % (len(panes), ok, sorted(kinds))]
+    return ok, ["panes=%d g0_ok=%s kinds=%s" % (len(panes), ok, sorted(kinds))]
 
 
 def gate_g1(byid):
@@ -108,7 +108,7 @@ def gate_g4():
                 % (magic, w, h, tiled, sizes[:2] + sizes[-1:], len(sizes)))
     W, H, frames = flc_decode.decode(path, os.path.join(PROG, "palette.pcx"))
     f0 = hashlib.sha256(bytes(frames[0])).hexdigest()[:16]
-    ok = ok and len(frames) == 20 and (W, H) == (233, 23)
+    ok = ok and len(frames) == 20 and (W, H) == (233, 23) and f0 == "ddf0b9bc6b8b7dc1"
     rows.append("flic frame0 %dx%d nframes=%d sha16=%s" % (W, H, len(frames), f0))
     return ok, rows, frames[0], W, H
 
@@ -136,7 +136,7 @@ def gate_g6(byid):
         rows.append("route %s -> %s exists=%s" % (item, target, hit))
     covered = set(MENU_TARGETS) | TERMINALS == set(TOPMENU_ITEMS)
     rival = any(MENU_TARGETS.get(k) == v for k, v in RIVALS.items())
-    ok = ok and covered and not rival and byid["MAPMENU"] is not None
+    ok = ok and covered and not rival and byid.get("MAPMENU") is not None
     rows.append("items_covered=%s rival_SCENARIO_MAPMENU=%s" % (covered, rival))
     return ok, rows
 
@@ -203,7 +203,8 @@ def gate_g7(panes_by_id, shot_pack):
     cols = len(im.convert("RGB").getcolors(maxcolors=1 << 24) or [])
     sha = hashlib.sha256(b1).hexdigest()
     det = b1 == b2
-    ok = im.size == (1280, 768) and cols >= 64 and det and len(b1) > 10000
+    more = im.size == (1280, 768) and cols >= 64 and det and len(b1) > 10000
+    ok = more and sha == "11154e5e39255bfc5201a5219a64e81237f038c802b70e08eac67f5be7de03a4"
     rows.append("png size=%s distinct_colors=%d deterministic=%s bytes=%d sha256=%s"
                 % (im.size, cols, det, len(b1), sha[:32]))
     return ok, rows
