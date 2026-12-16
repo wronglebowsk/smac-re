@@ -691,3 +691,15 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 - **REVIEW #430**: 2 P1 + 8 P2 triaged+fixed (DECISION head + ERROR on malformed queue, slice-score
   wording P1-P4/P5, resolve_model contract, full-history rung scan, OSError catch, real-queue test
   case, evidence scripts + cites, concrete accepts). **NEXT**: P0 adopt-vs-build spike, then P1/B41.
+
+
+## Session 346 — overnight round prep: NAMED rotation + slice queue extended to P11
+
+- **rotated** B15/B16/B21/B23/B20/M276/M328 VERBATIM (byte-exact incl. trailing blank lines) ->
+  `docs/named-archive-s346-rows.md` (`scripts/s346_named_rotate.py --verify` PASS: 7/7 sha1 printed,
+  bidirectional path-token coverage, claims deleted 0); NAMED 248,618 -> 240,939 B (9.1 KB headroom
+  for the 6-lane round).
+- **queue**: added P7 (B47 terrain yields+terraforming), P8 (B48 save/load round-trip), P9 (B49 pop
+  growth), P10 (B50 support+morale), P11 (B51 diplo action layer) so round 2 can run 6 lanes
+  (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
+- **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
