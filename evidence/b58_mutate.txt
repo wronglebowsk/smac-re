@@ -1,0 +1,11 @@
+B58 mutant harness: 9 mutants, NO-OP MU9
+MU1 reddens ['G0']  the census sha pin is off by one: G0's pin check reddens
+MU2 reddens ['G1']  the golden turn-1 bases_ours literal becomes 2: G1's state_after check reddens
+MU3 reddens ['G2']  the seed's human base count is read from faction 0 (0 bases): G2 sees 0 != 1
+MU4 reddens ['G3']  destroys are added to founds: net 9 != 5, PRE 18 + 9 != POST 23
+MU5 reddens ['G4']  the start image becomes the B41 POST image: sha/nb/diff all leave the turn-0 state
+MU6 reddens ['G5']  the first snapshot is dropped: turn stamps misalign and the score falls to 0
+MU7 reddens ['G5']  the score pin is one turn above the measured value: G5's pin gate reddens
+MU8 reddens ['G6']  the second run is given another seed: the trace header digest differs
+MU9 reddens []  NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 9 mutants, NO-OP MU9
