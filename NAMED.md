@@ -9,6 +9,17 @@
 | G5 determinism content digest 45267ddb7c5eca09 x2; ACCEPT digest c3443ba32d057216 | `evidence/b74_uiinput.txt:12-13` | V MU6 |
 | OPEN UNMODELED: pure coordinate->region mapping; widget rows only; un-routed panes action NONE; off-pane no feedback; UI not wired into sim.play | `evidence/b74_uiinput.txt:7` | OPEN |
 
+## B73 (s350-b41, P32, 6/6) — `sim.playcli` play CLI: new game + plan via sim.orders -> B44 loop -> HUD text + B8 image. `python3 -u -m sim.playcli` -> **`PASS B73: 6/6 gates`** `digest 73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut.
+| claim | ev | conf |
+|---|---|---|
+| G0 pins, plan 515732d2f8a128cd, ORDERS 0x18/4 | `evidence/b73_playcli.txt:5` | V MU1 |
+| G1 no-plan trace_digest 953df090e2ab3b41 == play --new pin | `evidence/b73_playcli.txt:8` | V MU2 |
+| G2 plan 6t 3 order+8 exec cid0(34,42) cid7(22,42) terra 0x109003 | `evidence/b73_playcli.txt:11` | V MU3 |
+| G3 HUD 50t 2200 23/1 122/9 119 0; plan 2156 18/1 118/6 75 0 | `evidence/b73_playcli.txt:14` | V MU4 |
+| G4 image 242539 B 2156 cid0/7 moved, 3 diffs x2 | `evidence/b73_playcli.txt:17` | V MU5 |
+| G5 state digest d1381b300aba68a5 x2 == sha16 file | `evidence/b73_playcli.txt:20` | V MU6 |
+| OPEN: UI issuer; image pass-through grid/bases/block-A; HUD text; AI pos | `evidence/b73_playcli.txt:21` | OPEN |
+
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
@@ -65,16 +76,16 @@
 | OPEN: caller modifiers (SE (SE+8)/16), all reactor 1, 7 blank-design + 1 retreat excluded | `evidence/b69_combatrecord.txt:18` | OPEN |
 
 
-## B68 (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B68: 7/7 gates`** `digest ddc72b9598435a01` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins 1357 panes; Icons.pcx 800x600 sha16 e1e7e213717bb350; fixtures 800x600 sha16 printed; 5 HUD panes Script.txt props/caption/text_lines; HUD_BUTTONS/RECTS/ROUTES agree; HUD_BAR (548,592); TC band (380,450) cy 416; 2101/11; plans 17+9=26 | `evidence/b68_uiwalk.txt:8` | V MU6 MU9 |
-| G1 26/26 coordinate hits, B62 15-screen path unchanged, HUD seq ->STATUSLABS->STATUSENERGY->STATUSCOMM->ENDYOURTURN->FINISHINGTURN->INGAME_HUD, faction 2 UNIV, toggle 3, turn 2 year 2102 | `evidence/b68_uiwalk.txt:9` | V MU5 MU9 MU11 |
-| G2 transcript 29 lines disk==mem sha pinned, replay 26/26; tampered step1 coord/target fail step1, HUD step18 fail step18 | `evidence/b68_uiwalk.txt:10` | V MU1 MU7 |
-| G3 21 fresh PNGs (14 1280x768 + 7 HUD 800x600) 21/21 unique combined sha; G5 INGAME_HUD sha + T1 rows + disk==render + icon sha + bar/top diff 1.000 + tc_cy 416 + fixtures bright bar/TC | `evidence/b68_uiwalk.txt:11,13` | V MU2 MU3 MU8 MU12 |
-| G4 controls trunc/rival/outside/HUD NOOP, TC band-offset y440 NOOP, ENERGY chip, FINISHINGTURN ok/cancel no-advance then ok advance | `evidence/b68_uiwalk.txt:12` | V MU4 MU12 |
-| G6 determinism content digest 70be6cfa5bb0caeb x2; ACCEPT digest ddc72b9598435a01 | `evidence/b68_uiwalk.txt:14-15` | V MU10 |
-| OPEN UNMODELED: HUD chrome rects declared (MENU/COMMLINK/HQ/status chips); Icons.pcx base only; PIL font; $subst raw; local turn counter not sim.play | `evidence/b68_uiwalk.txt:8` | OPEN |
+## B68 - ROTATED VERBATIM to `docs/named-archive-b73-b68-rows.md` (sha1 `d3a55335a7480ee1e765d0546c4734dd58895731`, 1783 B): (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over. One line per archived claim:
+- G0 pins 1357 panes; Icons.pcx 800x600 sha16 e1e7e213717bb350; fixtures 800x600 sha16 printed; 5 HUD panes Script.txt [V MU6 MU9]
+- G1 26/26 coordinate hits, B62 15-screen path unchanged, HUD seq [V MU5 MU9 MU]
+- G2 transcript 29 lines disk==mem sha pinned, replay 26/26; tampered step1 coord/target fail step1, HUD step18 fail [V MU1 MU7]
+- G3 21 fresh PNGs (14 1280x768 + 7 HUD 800x600) 21/21 unique combined sha; G5 INGAME_HUD sha + T1 rows + disk==render + [V MU2 MU3 MU]
+- G4 controls trunc/rival/outside/HUD NOOP, TC band-offset y440 NOOP, ENERGY chip, FINISHINGTURN ok/cancel no-advance [V MU4 MU12]
+- G6 determinism content digest 70be6cfa5bb0caeb x2; ACCEPT digest ddc72b9598435a01 [V MU10]
+- OPEN UNMODELED: HUD chrome rects declared (MENU/COMMLINK/HQ/status chips); Icons.pcx base only; PIL font; $subst raw; [OPEN]
+- path tokens: `sim/uiflow.py` `evidence/b68_uiwalk.txt:15` `evidence/b68_mutate.txt:14` `evidence/b68_uiwalk.txt:8` `evidence/b68_uiwalk.txt:9` `evidence/b68_uiwalk.txt:10` `evidence/b68_uiwalk.txt:11,13` `evidence/b68_uiwalk.txt:12` `evidence/b68_uiwalk.txt:14-15`
+
 ## B61 (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 (`evidence/b61_mutate.txt:16`).
 | claim | ev | conf |
 |---|---|---|
