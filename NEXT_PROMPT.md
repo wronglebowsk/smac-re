@@ -31,10 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s346 overnight round (worktrees ~/reverse/wt-p0, wt-b41, wt-b42, wt-b43, wt-b44, wt-b46; one cron
-  lane each)**: round 1 = P0 (decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46; round 2 = P5/B45 and
-  P7-B51 (P7 terrain yields, P8 save/load round-trip, P9 pop growth, P10 support+morale, P11 diplo layer).
-  NAMED headroom 0.9 KB (M354 b49; M373/M376/M285 b45); rotate a settled block at close.
+- **s347 round 2 (same 6 lanes/worktrees/cron jobs; each lane's kickoff file /home/paul/reverse/s346/lane-<lane>.md IS the current round)**: b43 answers P3's attack-resolution question then builds P3/B52; b41 P12/B53 pipeline, b42 P13/B54 orders, b46 P14/B55 UI flow, b44 P15/B56 SE settings, p0 P16/B57 AI diplomacy. NAMED headroom 2.8 KB - rotate if <3 KB at close.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
