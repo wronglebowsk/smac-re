@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s348 round 3 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: a score rise updates the pins you moved (sim/play.py, sim/pipeline.py) only for golden-confirmed turns. NAMED headroom ~2.8 KB: rotate a settled FULL block first.
+- **s348 round 3 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: score rises update pins only for golden-confirmed turns.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -65,7 +65,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **B1-B50 MERGED (B45 this PR)**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
   head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
   `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 249,064/250,000 (0.9k free - ROTATE FIRST; `b45_named_rotate*.py`).**
+- **DOC CAP: NAMED 250k; rotate first (`b61_named_rotate.py`).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -131,3 +131,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B52 (P3): `python3 -u -m sim.combat` PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56 (P15): PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
+- B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `34556db9fe114c72` (`evidence/b61_aicombat.txt:58`); 13/13 NO-OP MU10 (`evidence/b61_mutate.txt:14`); P20 DONE.
