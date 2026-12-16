@@ -474,3 +474,25 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 - round-2 prep: SLICE_QUEUE P3 rung -> B52; added P12/B53 (integrated pipeline + observables),
   P13/B54 (orders), P14/B55 (UI pane-flow), P15/B56 (SE in turn loop), P16/B57 (AI diplomacy);
   NEXT_PROMPT round bullet updated.
+
+## Session 347-p0 — B57: AI diplomacy wired into the AI turn loop (Tier B glue over B51/B36-B40, 8/8)
+
+- **BUILD** `python3 -u -m sim.aidiplo` -> `PASS B57: 8/8 gates  digest 821136c3437a6d58`
+  (`evidence/b57_aidiplo.txt:39`), digest twice + anchors (`:35`); `python3 -u scripts/b57_mutate.py`
+  -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b57_mutate.txt:11`).
+- **what**: `sim.ai.simulate` gained optional `diplo_hook`/`diplo_end` (None keeps B44). Declared
+  policy fixture: 6 base-holding AI factions [1,2,4,5,6,7] (human 3, fac0 no base), stable 50-tick
+  leases on pairs (1,2),(4,5),(6,7) armed t0 cell 50, 8-turn schedule contact/truce/treaty/pact/
+  vendetta/expel/contact, B40 expel fixture (guest unit on host land, guest base at 20,10), one B37
+  tick per turn.
+- **numbers**: 50 turns 2150->2200 (`:20`); 270 diplo actions, 45/actor (contact 13 truce 7 treaty 6
+  pact 6 vendetta 6 expel 6 lease 1), human 0 (`:20`); 0 law violations, max pact 12 / war 24
+  pairs (`:23`); diagonals A/B/C 0 on every snapshot, self_targets 0 (`:26`); 6 leases cell 50->0,
+  6 expiries t49 (`:29`); B44 base digest 4c5edb1a92011258 unchanged with/without hook (`:32`);
+  rivals: self diag 2148532504, tick-skip 0 expiries, silent 0 actions (`:38`).
+- **ROTATION**: NAMED 247,224 B (2.8 KB free, <3 KB rule) -> rotated `## B42` VERBATIM to
+  `docs/named-archive-b57-b42-rows.md` (`scripts/b57_named_rotate.py --verify` PASS sha1
+  `287bc43674c0159bcab785e5e6c91bf18d57c3c5`).
+- **UNMODELED**: live AI attitude/caller policy, B bit nouns, expel caller, B36 ladder body,
+  save/UI persistence; policy fixture is DECLARED.
+- **NEXT**: P16 DONE; next lane fire picks the next READY slice (P3 stays BLOCKED).
