@@ -1654,3 +1654,46 @@ markers, NOT appended to the written image's unit array; the 30-turn clock to th
 2180 belongs to B21 (composedrun), not this rung; unit/queue interiors of the founded bases
 (facilities, production) inherit the save's pass-through spans unchanged. No box time, no /proc,
 no gdb.
+**B46 — UI skeleton: Script.txt panes + decoded PCX/FLIC/CVR -> main menu -> new game screen (headless render)**
+
+DEFINITION: `sim/ui.py` models the shipped UI as (a) the pane corpus parsed from `programs/Script.txt`
+(`script_parsed.json`: 1,357 panes `{id, props{x,xs,y}, widgets[{kind in caption|directive|itemlist|
+button|listbox}], text_lines?}`), (b) a screen router over the recorded menu tree `TOPMENU` -> START GAME ->
+the new-game setup chain WORLDSIZE->WORLDLAND->WORLDTIDES->WORLDORBIT->WORLDCLOUDS->WORLDLIFE->DIFFICULTY->
+GENDER->NAME->FACTION (chain ORDER is a declared model choice - Script.txt carries no pane->pane edges), and
+(c) asset decode reused from repo root: PCX via Pillow (`openinga.pcx`, `monzoom2.pcx`), FLIC via
+`flc_decode.decode` (`turn.flc` frame 0, palette `programs/palette.pcx`), CVR via `cvr_decode.load` (`Ni.cvr`).
+`--shot` composites ONE 1280x768 PNG: left = main menu, right = new-game setup screen over the decoded PCX
+background, with FLIC frame-0 art blitted and the CVR summary as text.
+
+RUNNABLE ACCEPT: `python3 -u -m sim.ui --shot` prints `PASS B46: <n>/<n> gates  digest <hex>` and writes
+`evidence/b46_ui.png` + `evidence/b46_ui.txt` (one line per gate; cite that file `path:line`).
+
+PARITY ORACLE: `script_parsed.json` (the pane corpus, parsed from the shipped Script.txt); skill
+`ui-assets.md` recorded facts (1,357 panes; `turn.flc` 20 frames @128, sizes
+`1081+5x196+[132,120]+4x196+[120,132]+5x196+16` tile EOF - corrected, the earlier 18x196 figure was false);
+exe-cross-validated CVR magic `0x525643` + declared-vs-parsed object-count check (`cvr_decode.py`,
+FUN_006446e0 / FUN_00644d70).
+
+GATES (Tier B - runnable accept + discriminating assertions; no V rows, so no NAMED mutants;
+G6's negative assertion carries the discriminator mutant in `scripts/b46_mutate.py`):
+**G0** corpus: exactly 1,357 panes, every pane has an UPPER id and widget kinds inside the recorded set;
+**G1** `TOPMENU` itemlist == the recorded 7 items, exact list equality;
+**G2** all 10 setup-chain panes present with their recorded captions (exact strings);
+**G3** PCX: `openinga.pcx` and `monzoom2.pcx` decode via Pillow, 1024x768, palette present;
+**G4** FLIC: `turn.flc` size 4,473, magic 0xAF12, W x H = 233x23, 20 frames from @128 with sizes ==
+[1081] + 5x[196] + [132,120] + 4x[196] + [120,132] + 5x[196] + [16] tiling to EOF (the skill's
+"1081+18x196+16" figure is arithmetically false vs the bytes - corrected in skill/references/ui-assets.md),
+frame 0 decodes (pixel digest pinned);
+**G5** CVR: `Ni.cvr` loads: version 10.1, scene 'ACNISL.MAX', 5 objects (declared 5), 12 frames,
+'pile01' 22,550 voxels / 149 colors;
+**G6** router: TOPMENU SCENARIO->`SCENARIOMENU`, LOAD GAME->`LOADGAME`, MULTIPLAYER->`MULTIMENU`,
+START GAME->chain head (all targets exist); rival mapping SCENARIO->`MAPMENU` FAILS (discriminating);
+**G7** render: `evidence/b46_ui.png` re-opens as 1280x768 RGB, >= 64 distinct colors, two renders
+byte-identical (determinism), PNG sha256 pinned in the gate rows.
+
+DECLARED UNMODELED: pane->pane transitions in Script.txt (chain order + START GAME target are recorded
+convention/inference, not byte-derived); widget geometry beyond pane width `xs`; shipped Arial TTF text
+(PIL default bitmap font stands in); FLIC chunk types beyond turn.flc frame 0 (type-7 word-color semantics
+unresolved); CVR voxel rendering (parse+validate only, no isometric blit); `#wave` sounds; `$NAME123` /
+`$<n:a:b>` substitutions (rendered raw); every dialog pane not named by a gate. No box, no /proc, no gdb.
