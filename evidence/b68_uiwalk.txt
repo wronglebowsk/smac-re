@@ -1,0 +1,15 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+g0 pins panes=1357 icons=(800, 600) fixtures={'live_hud.png': ((800, 600), True), 'm37_recovered.png': ((800, 600), True)} hud_panes=True faction=True geo=True plans=(17,9,26) ok=True
+g1 walk steps=26 hits=26/26 ng_visited=15 hud_seq=1==True final=INGAME_HUD faction=2 rules=[3] hud=(turn 2, year 2102) ok=True
+g2 transcript lines=29 parsed=26 disk==mem=True sha=e899934ad9a4ef8d08d3ff8f3de30e87f6b9c87709d52ee201b0fb0501516320 pinned=e899934ad9a4ef8d08d3ff8f3de30e87f6b9c87709d52ee201b0fb0501516320 sha_ok=True replay=26/26 tamper=True fails=('step1(got=None cur=TOPMENU)','step1(got=0 cur=MAPMENU)','step18(got=None cur=INGAME_HUD)') first_fail=None
+g3 screens=21 (ng=14 hud=7) unique=21 bad=[] combined=f2e23c66bbf5a81b7e1b407c100692ce88e55590eb6d73b06306c21dce7084f6 pinned=f2e23c66bbf5a81b7e1b407c100692ce88e55590eb6d73b06306c21dce7084f6 combined_ok=True
+g4 controls trunc=True rival=True noop=True hud_noop=True band_offset_noop=True chip_energy=True(ENERGY,STATUSENERGY) no_adv_ok_cancel=(True,True,True) adv_ok=True ok=True
+g5 hud sha=b38c3c51f4b326d9df389f7c3d95068f5a0b3075d4b9b037afe54306d5d19e0e pinned=b38c3c51f4b326d9df389f7c3d95068f5a0b3075d4b9b037afe54306d5d19e0e sha_ok=True size=(800, 600) colors=808 state=['HUD TURN 1 YEAR 2101 ENERGY 11', 'HUD FACTION 2 UNIV', 'HUD SCREEN INGAME_HUD'] state_ok=True diff=(bar 1.000, top 1.000) tc_cy=416 geo_ok=True panes_bad=[] t2_distinct=True fixtures=[('live_hud.png', 0.1598, 0.2444, True), ('m37_recovered.png', 0.0622, 0.2292, True)] ok=True
+g6 determinism digest1=70be6cfa5bb0caeb digest2=70be6cfa5bb0caeb x2=True transcript_same=True png_same=True walk_same=True state_same=True ok=True
+digest a61942cb37f90de4

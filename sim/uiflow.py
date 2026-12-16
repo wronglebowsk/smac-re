@@ -69,6 +69,40 @@ ROUTES = {
     "NEWBASE": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD"},
 }
 
+# B68 in-game HUD model (recorded geometry facts: screen-read.md HUD_BAR=(548,592),
+# Mission/Year y567, Energy y582, TURN COMPLETE band 380..450 centre y~416;
+# UI_MAP.md live HUD MENU/COMMLINK/TURN COMPLETE + recorded new-game 2101 / Energy 11).
+HUD_W, HUD_H = 800, 600
+HUD_BAR = (548, 592)
+HUD_TC_BAND = (380, 450)
+HUD_TC_Y = 416
+HUD_YEAR = 2101
+HUD_ENERGY = 11
+HUD_BUTTON_RECTS = {
+    "MENU": (4, 2, 52, 22), "COMMLINK": (56, 2, 126, 22),
+    "HQ": (130, 2, 174, 22),
+    "TURN COMPLETE": (340, 402, 460, 430),
+    "LABS": (560, 562, 620, 578), "ENERGY": (624, 562, 692, 578),
+    "COMM": (696, 562, 756, 578),
+}
+HUD_BUTTONS = ["LABS", "ENERGY", "COMM", "TURN COMPLETE"]
+HUD_CHROME = ["MENU", "COMMLINK", "HQ"]
+HUD_ROUTES = {"LABS": "STATUSLABS", "ENERGY": "STATUSENERGY",
+              "COMM": "STATUSCOMM", "TURN COMPLETE": "ENDYOURTURN"}
+HUD_PANES = ["STATUSLABS", "STATUSENERGY", "STATUSCOMM", "ENDYOURTURN",
+             "FINISHINGTURN"]
+HUD_PANE_ROUTES = {
+    "STATUSLABS": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD"},
+    "STATUSENERGY": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD"},
+    "STATUSCOMM": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD",
+                   "buttons": {"Profile": "STATUSCOMM"}},
+    "ENDYOURTURN": {"ok": "FINISHINGTURN", "cancel": "INGAME_HUD"},
+    "FINISHINGTURN": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD"},
+}
+ROUTES = dict(ROUTES)
+ROUTES.update(HUD_PANE_ROUTES)
+ROUTES["INGAME_HUD"] = {"buttons": dict(HUD_ROUTES)}
+
 # Discriminating rivals that MUST NOT be the route (G3)
 RIVALS = [("TOPMENU", "SCENARIO", "MAPMENU"),
           ("TOPMENU", "START GAME", "INGAME_HUD"),
@@ -173,6 +207,73 @@ def build_model(pid, p, alpha):
     return m
 
 
+def hud_pane_model(pid, p, alpha):
+    """B68 in-game Script.txt pane layout: props{xs,x,y} geometry + caption +
+    text_lines rows + buttons + ok/cancel (B55 stacking convention)."""
+    props = p.get("props", {})
+    w = int(props.get("xs", 400))
+    capw = widget_of(p, "caption")
+    cap = capw.get("text") if capw else None
+    tls = list(p.get("text_lines") or [])
+    lb = widget_of(p, "listbox")
+    lbrows = list(lb.get("items", [])) if lb else []
+    btns = buttons_for(p)
+    h = (2 * PAD + (HDR if cap else 0) + len(tls) * ROW_H
+         + len(lbrows) * ROW_H + len(btns) * ROW_H + 2 * ROW_H)
+    x = props.get("x", ANCHOR)
+    y = props.get("y", ANCHOR)
+    x0 = (SCREEN_W - w) // 2 if x < 0 else int(x)
+    y0 = (SCREEN_H - h) // 2 if y < 0 else int(y)
+    cur = y0 + PAD
+    if cap:
+        cur += HDR
+    bx0, bx1 = x0 + PAD, x0 + w - PAD
+    text_r = []
+    for _ in range(len(tls)):
+        text_r.append((bx0, cur, bx1, cur + ROW_H - 2))
+        cur += ROW_H
+    lb_r = []
+    for _ in range(len(lbrows)):
+        lb_r.append((bx0, cur, bx1, cur + ROW_H - 2))
+        cur += ROW_H
+    btn_r = []
+    for _ in btns:
+        btn_r.append((bx0, cur, bx0 + min(160, w - 2 * PAD),
+                      cur + ROW_H - 4))
+        cur += ROW_H
+    ok_r = (bx0, cur, (bx0 + bx1) // 2 - 2, cur + ROW_H - 2)
+    cur += ROW_H
+    cancel_r = ((bx0 + bx1) // 2 + 2, cur, bx1, cur + ROW_H - 2)
+    rects = []
+    for i, b in enumerate(btns):
+        r = btn_r[i]
+        rects.append(("button", b, r[0], r[1], r[2], r[3]))
+    rects.append(("ok", None, ok_r[0], ok_r[1], ok_r[2], ok_r[3]))
+    rects.append(("cancel", None, cancel_r[0], cancel_r[1], cancel_r[2],
+                  cancel_r[3]))
+    for i, r in enumerate(lb_r):
+        rects.append(("listbox", i, r[0], r[1], r[2], r[3]))
+    return {"id": pid, "pane": pid, "rect": (x0, y0, x0 + w, y0 + h),
+            "caption": cap, "texts": tls, "text_r": text_r, "items": [],
+            "item_r": [], "listbox": lbrows, "lb_r": lb_r, "buttons": btns,
+            "btn_r": btn_r, "ok_r": ok_r, "cancel_r": cancel_r,
+            "rects": rects, "dialog": True, "xs": w}
+
+
+def build_hud_model():
+    rects, btn_r = [], []
+    for b in HUD_BUTTONS:
+        r = HUD_BUTTON_RECTS[b]
+        btn_r.append(r)
+        rects.append(("button", b, r[0], r[1], r[2], r[3]))
+    return {"id": "INGAME_HUD", "pane": "INGAME_HUD", "rect":
+            (0, 0, HUD_W, HUD_H), "caption": None, "texts": [], "text_r": [],
+            "items": [], "item_r": [], "listbox": [], "lb_r": [],
+            "buttons": list(HUD_BUTTONS), "btn_r": btn_r, "ok_r": None,
+            "cancel_r": None, "rects": rects, "dialog": False,
+            "xs": HUD_W}
+
+
 def hit_test(m, x, y):
     for kind, ident, a0, b0, a1, b1 in m["rects"]:
         if a0 <= x < a1 and b0 <= y < b1:
@@ -195,9 +296,18 @@ class UI:
         self.log = []
         self.rules = [False] * 18
         self.faction = None
+        self.hud_model = build_hud_model()
+        self.hud_models = {pid: hud_pane_model(pid, self.byid[pid], alpha)
+                           for pid in HUD_PANES if pid in self.byid}
+        self.hud = {"turn": 1, "year": HUD_YEAR, "energy": HUD_ENERGY}
 
     def model(self, pid=None):
-        return self.models[self.cur if pid is None else pid]
+        pid = self.cur if pid is None else pid
+        if pid == "INGAME_HUD":
+            return self.hud_model
+        if pid in self.hud_models:
+            return self.hud_models[pid]
+        return self.models[pid]
 
     def click(self, x, y):
         m = self.model()
@@ -244,6 +354,10 @@ class UI:
         elif kind == "cancel":
             target = r["cancel"]
         before = self.cur
+        if before == "FINISHINGTURN" and kind == "ok" \
+                and target == "INGAME_HUD":
+            self.hud["turn"] += 1
+            self.hud["year"] += 1
         out = "goto" if target in self.byid else "terminal"
         self.cur = target
         self.log.append((len(self.log) + 1, before, kind, ident, target, out))
