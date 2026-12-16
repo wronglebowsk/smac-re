@@ -137,12 +137,19 @@ def score(sim_obs, gold_obs, fields=FIELDS):
 
 
 def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
-         rules_path=DEFAULT_RULES, golden=None):
-    """Play `turns` rounds headless and return the canonical smac-sim-state/2 trace."""
+         rules_path=DEFAULT_RULES, golden=None, plan=None, human_hook=None):
+    """Play `turns` rounds headless and return the canonical smac-sim-state/2 trace.
+    `plan` (rung B67): optional smac-order-plan/1 dict driving the human slot through
+    sim.orderplay (None -> the shipped no-orders run, byte-identical to earlier digests).
+    `human_hook`: optional already-built hook (sim.orderplay.HumanOrders) overriding the
+    default plan hook; used by the B67 accept so a mutant copy of orderplay is the code under test."""
     sav_path = sav_path or DEFAULT_SAV
     golden = golden or load_golden(GOLDEN)
     ng, snaps, b41, img_sha = None, [], None, None
     from . import foundparity as sofp
+    if human_hook is None and plan is not None:
+        from . import orderplay as soop
+        human_hook = soop.make_hook(plan, turns=turns)
     if mode == "new":
         ng = sonew.build(sonew.DEFAULTS)
         start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)
@@ -154,11 +161,11 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                 fh.write(start_img)
             exp = sofp.recorded_expansion(p)   # B65: recorded m289 expansion for --new
             res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps,
-                                expansion=exp)
+                                expansion=exp, human_hook=human_hook)
     else:
         exp = sofp.recorded_expansion(sav_path)    # B59: recorded m289 expansion stream
         res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps,
-                            expansion=exp)
+                            expansion=exp, human_hook=human_hook)
     w = res["world"]
     human = w.sv.own_player
     for s in snaps:
@@ -187,6 +194,9 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                   "energy": w.energy, "techs": w.techs,
                   "econ_rows": len(res["econ"]), "research_rows": len(res["research"])},
     }
+    if plan is not None:
+        from . import orderplay as soop
+        trace["inputs"]["orders_plan"] = soop.plan_sha16(plan)
     blob = json.dumps(trace, sort_keys=True, separators=(",", ":"))
     return {"trace": trace, "digest": hashlib.sha256(blob.encode()).hexdigest()[:16],
             "blob": blob, "res": res, "snaps": snaps, "newgame": ng}
@@ -529,10 +539,27 @@ def main(argv=None):
     ap.add_argument("--rules", default=DEFAULT_RULES)
     ap.add_argument("--out", default=EVID)
     ap.add_argument("--trace", default=None, help="also write the primary mode's trace JSON here")
+    ap.add_argument("--orders-file", default=None,
+                    help="B67 smac-order-plan/1 JSON driving the human slot")
     args = ap.parse_args(argv)
     if not args.new and not args.sav:
         args.new = True
     sav = args.sav or DEFAULT_SAV
+    if args.orders_file:
+        from . import orderplay as soop
+        plan = soop.load_plan(args.orders_file)
+        mode = "sav" if args.sav and not args.new else "new"
+        r = play(mode, sav_path=sav, turns=args.turns, seed=args.seed,
+                 map_path=args.map_path, rules_path=args.rules, plan=plan)
+        if args.trace:
+            with open(args.trace, "w", encoding="utf-8") as fh:
+                fh.write(r["blob"] + "\n")
+            print("trace %s (%d B, digest %s)" % (args.trace, len(r["blob"]), r["digest"]))
+        hev = sum(1 for e in r["trace"]["events"]
+                  if e["faction"] == r["trace"]["start"]["own_player"])
+        print("orders %d  human events %d  digest %s"
+              % (len(plan["orders"]), hev, r["digest"]))
+        return 0
     if args.trace:
         mode = "sav" if args.sav and not args.new else "new"
         r = play(mode, sav_path=sav, turns=args.turns, seed=args.seed,
