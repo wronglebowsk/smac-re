@@ -121,4 +121,6 @@ Recent merges: B38 `sim/socio.py` (SE matrix), B39 `sim/relapi.py` (relation API
 M389-M393 (diplomacy mask verbs, 0x4dabb0 dead, 0xfaeef378 masks, UNINIT leg, agenda pair-2) are in
 `NAMED.md`; none of them is on the slice path unless a slice goes BLOCKED on it.
 
-- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P1/B41 is the MODE=BUILD head.
+B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates digest 77d48caeb9fe3213 (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`); NAMED ## B41; queue P1 DONE -> next P8/B48.
+
+- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE, B41 landed; next P8/B48.

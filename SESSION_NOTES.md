@@ -704,22 +704,29 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
 - **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
 
+## Session 346-b41 — B41: new game from scratch in sim (pods -> scan/dispatch/ledger -> write -> re-parse -> play)
+
+- **BUILD** `python3 -u -m sim.newgame` -> `PASS B41: 10/10 gates  digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two in-process builds identical, written-image sha `1be1d97caa11e29d`; `python3 -u scripts/b41_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU10` (`evidence/b41_mutate.txt:13`).
+- **what**: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 `save.parse` -> B6 `headless.simulate` 5 turns; 6 inputs sha256[:16]-pinned (m54b_clean.SAV, m289 log/census/trace, planet.MP, alpha.json).
+- **numbers**: pod round-trip 7/7; scan 7/7 esi==0 site val>0 ([12,11,6,1,1,1,15]); ungated rival loses fac1(27,29); op stream 9/9 pre-counts match, peak 24 end 23 == census POST 23; 5 surviving / 2 LIFO-destroyed foundings; image grew exactly 5 x 304 B to 244,059 B, tail identical; re-parse 23/23 records; play year 2150->2155, 7 factions x 5 rounds.
+- **UNMODELED**: procedural planet generation + pod placement (`FUN_0059ce10`); pods are scenario markers, not in the unit array; 30-turn clock to POST year 2180 belongs to B21; base unit/queue interiors pass through.
+- **DOCS**: NAMED ## B41 block at top; BUILD_SPINE B41 section; NEXT_PROMPT result line; SLICE_QUEUE P1 -> DONE; live skill rsynced (newer superset: slice-queue-rounds ref + slice-lane-kickoff template).
+- **REVIEW #432**: 10 findings triaged — fixed G2 events/golden tie + narrowed cnt claim, G4 ungated target-coordinate check (+MU12), G7 owner-qualified absent check, G8 history rounds/distinct factions, real second digest printed, build() do_print removed; dismissed P2s (NAMED shorthand = repo convention; golden parity constants = oracle values; LIFO identity structural).
+- **NEXT**: P8/B48 save/load round-trip.
+
 ## Session 346-p0 — P0 DECISION: adopt-vs-build verdict = BUILD on sim
 
-- **spike** (`evidence/p0_adopt_vs_build.txt`, numbered command log):
-  `apt-get install -y libsdl2-image-2.0-0 libglew2.2 libossp-uuid16 libyaml-cpp0.8` took
-  `ldd build/bin/GLSMAC | grep -c "not found"` from 4 to 0 (`:67-77`, `:95-103`); prebuilt
-  `GLSMAC v0.3-75cb87e` (`:143`) runs under `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run` (`--version`
-  exit 0; `--help` `:103-140`). No fresh source build needed.
-- **data load FAILS**: `--smacpath /home/paul/reverse/smac/programs --windowed --quickstart`
-  ran 40 s (exit 124) writing only accounts.yml (`:146-150`); Xvfb :98 screenshot OCR =
-  "Unable to find SMAC installation. Enter SMAC path:" (`:151-154`). Detection needs
-  terran.exe + terranx.exe + fonts + wav and ResolveBuiltins needs every one of 80 builtins;
-  programs/ has 56/80 (`:155-169`): missing terranx.exe, all 9 wav, arialb/i/r.ttf, 11 SMAX pcx.
-- **scripts** (`:171-186`): game+rules 952 lines; `research` 0 matches; no AI module
-  (Game.cpp:599 comment only); no save module and no .SAV reader; combat placeholder
-  (`move_unit.gls.js:86` "combat not implemented yet", `attack_unit.gls.js` TODOs);
-  `rules.gls.js` 4-line stub, `alpha.txt` never read.
-- **verdict**: `docs/ADOPT-VS-BUILD.md` -> BUILD on sim (decision rule branch 2: data coupling
-  blocks a solo game, 3/6 capabilities missing/placeholder). P0 flipped DONE in
-  `SLICE_QUEUE.md`; P1-P11 untouched. NEXT: P1/B41.
+- **spike** (`evidence/p0_adopt_vs_build.txt`): `apt-get install -y libsdl2-image-2.0-0 libglew2.2
+  libossp-uuid16 libyaml-cpp0.8` -> `ldd ... | grep -c "not found"` 4 (`evidence/p0_prescan_s345.txt:12`)
+  to 0 (`:67-77`, `:95-103`); prebuilt `GLSMAC v0.3-75cb87e` (`:142-144`) runs under
+  `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run` (`--help` `:103-140`), no fresh build needed.
+- **data load FAILS**: `--smacpath /home/paul/reverse/smac/programs --quickstart` ran 40 s (exit 124,
+  only accounts.yml, `:146-150`); Xvfb screenshot OCR "Unable to find SMAC installation. Enter SMAC
+  path:" (`:151-154`). Detection (`:166-170`) needs terranx.exe+fonts+wav and ResolveBuiltins needs
+  all 80 builtins; programs/ 56/80 (`:155-165`): no terranx.exe, 0 wav, no arialb/i/r.ttf, 11 SMAX pcx.
+- **scripts** (`:171-191`): 952 lines game+rules (`:177`); research 0 matches in scripts (`:178-179`)
+  and src/ (`:188-189`); no AI identifier (`:190-191`); no save module/.SAV (`:186`); combat
+  placeholder (`:183-184`); rules.gls.js 4-line stub, alpha.txt never read (`:180`).
+- **verdict**: `docs/ADOPT-VS-BUILD.md` -> BUILD on sim (data coupling blocks a solo game, 3/6
+  capabilities missing/placeholder); P0 DONE in SLICE_QUEUE.md. REVIEW #435 fixed: NAMED rows OPEN
+  (DECISION, no gate), cites split, src/ research+AI greps added, skill refs shipped.
