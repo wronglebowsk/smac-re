@@ -1,3 +1,13 @@
+## B66 (s349-b42, P25, 8/8 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `human_hook` + `sim.play` `human_model_fn`). `python3 -u -m sim.humanparity` -> **`PASS B66: 8/8 gates`** `digest f6d3159e570d500d` (`evidence/b66_humanparity.txt:34`), x2; `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b66_mutate.txt:11`).
+| claim | evidence | conf |
+|---|---|---|
+| G0-G2 pins/start 2150/18/human 3 base (28,42) pop 3 head 2 box 5 cc 0 c0 3 f0 3 d0 0; 6 units 5 homed; charge(5)=3; growth inert | `evidence/b66_humanparity.txt:7`, `:10`, `:13` | V MU1 MU2 MU3 |
+| G3 --sav 50t loop SCORE 30 == SCORE_SAV (div None), uo GOLDEN_UO 30/30, nb GOLDEN_NB; G4 --new uo 30/30, score 3, div t4 nb 20/18 | `evidence/b66_humanparity.txt:18`, `:22` | V MU4 MU5 MU6 MU7 |
+| G5 50t: 6 complete r23,28,32,37,41,46 (first 7+2-9->0, 52-B rec [28,42,2,3,0]) + 3 loss r17-19; loop == B60 standalone; final 9 | `evidence/b66_humanparity.txt:27` | V MU4 MU5 MU6 |
+| G6 rivals no-slot 17 / price+1 23 / produced-homed 28 / pod-scan 3 / idle 6; G7 digest x2 | `evidence/b66_humanparity.txt:30`, `:33` | V MU8 MU9 |
+| sim.play SCORE_SAV 17->30, --new uo 30/30; B45 9/9 digest 61ffb9c14bc893ee; B59 FOUND_SCORE 17; b45m 13/13 b59m 8/8 b58m 9/9 | `evidence/b45_play.txt:48` | V MU2 MU4 MU7 |
+| OPEN: loss target rule; produced +0x2e exempt; SE 0; price 9 parsed; --new n_bases B65; orders B67 | `:29` | OPEN |
+
 ## B61 (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 (`evidence/b61_mutate.txt:16`).
 | claim | ev | conf |
 |---|---|---|

@@ -104,8 +104,6 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393.
-
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
@@ -119,7 +117,6 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B45: PASS 9/9 `c3d0bb8416f0f16f` (evidence/b45_play.txt:44); 13/13 (B58 start parity).
 - B51: PASS 7/7 `5ead80dcdc5f76f7` (evidence/b51_diplo.txt:19); 12/12 NO-OP MU12 (evidence/b51_mutate.txt:13).
 - B54: PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8 (evidence/b54_mutate.txt:10).
-- P3-ANS: PASS 6/6 `440291e9f8cff72e` (evidence/p3_attack_law.txt:36), 9 mutants NO-OP.
 - B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
@@ -128,5 +125,5 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play SLICE SCORE --new 0->3 (50-turn, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.
 - B60 (P19): `python3 -u -m sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 NO-OP MU8 (`evidence/b60_mutate.txt:9`); human slot 6->3->5.
 - B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
-
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
+- B66 (P25): `python3 -u -m sim.humanparity` PASS 8/8 `f6d3159e570d500d` (`evidence/b66_humanparity.txt:34`); 9/9 NO-OP MU10; --sav SLICE SCORE 30, --new units_ours 30/30.

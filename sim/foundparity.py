@@ -53,6 +53,8 @@ EVID = os.path.join(ROOT, "evidence", "b59_foundparity.txt")
 TURNS = 30
 
 K_FEASIBLE = 11
+FOUND_SCORE = 17          # B59 expansion-only loop score (P19/B60's units_ours still open here;
+                          # sim.play.SCORE_SAV rose to 30 at P25/B66 when the slot closed)
 EARLIEST = [0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2,
             3, 6, 6, 6, 7, 8, 8, 8, 8, 8, 8, 9]
 PINS = {
@@ -308,7 +310,7 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     R.say("G4  SLICE SCORE=%d (sim.play.SCORE_SAV=%d, idle=%d) leading-matching=%d div=%s"
           % (sc, soplay.SCORE_SAV, soplay.IDLE_SCORE, lead, div))
     R.gate("G4 SLICE SCORE == leading golden-matching turns",
-           sc == lead and sc == soplay.SCORE_SAV and sc >= 17
+           sc == lead and sc == FOUND_SCORE and sc >= 17
            and sc > soplay.IDLE_SCORE and nb_all
            and (div is None or div["field"] != "n_bases")
            and (div == pin17) == (sc == 17),

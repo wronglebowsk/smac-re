@@ -32,8 +32,9 @@ MUTANTS = [
      "the golden-trace pin is broken: sha16(GOLDEN) != PINS[golden], so the pins gate reddens"),
     ("MU2", "GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]",
             "GOLDEN_UO = [6] * 18 + [4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]",
-            ["G1"],
-     "the Pinned units_ours series is shifted by one turn: the golden-structure gate reddens"),
+            ["G1", "G3", "G4"],
+     "the Pinned units_ours series is shifted by one turn: the golden-structure gate and the "
+     "B66 units_ours checks in G3/G4 redden"),
     ("MU3", 'SCHEMA = "smac-sim-state/2"', 'SCHEMA = "smac-sim-state/1"',
             ["G2"],
      "the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens"),
@@ -52,9 +53,9 @@ MUTANTS = [
      "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "
      "the rivals gate redden (the idle rival no longer differs either)"),
     ("MU7", '        "events": res["events"],', '        "events": [],',
-            ["G6"],
-     "the trace's event log is dropped: the event-log gate's per-turn consistency and "
-     "accounting checks redden"),
+            ["G2", "G6"],
+     "the trace's event log is dropped: the new-trace human-event count (G2) and the "
+     "event-log gate's per-turn consistency and accounting checks (G6) redden"),
     ("MU8", "IDLE_SCORE = 6 ", "IDLE_SCORE = 5 ",
             ["G7"],
      "the idle-rival score pin is moved to 5: the rivals gate reddens"),
@@ -63,8 +64,8 @@ MUTANTS = [
             ["G8"],
      "the canonical trace carries the run's object id: two builds no longer agree, so the "
      "determinism gate reddens"),
-    ("MU10", 'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"',
-             'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "0000000000000000"',
+    ("MU10", 'and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"',
+             'and tr["inputs"]["newgame_b41_digest"] == "0000000000000000"',
              ["G2"],
      "the B41 new-game digest pin is broken: the --new trace gate's B41-composition check reddens"),
     ("MU11", '"""sim.play - rung B45', '"""sim.play - rung B45 ',

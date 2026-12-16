@@ -1,26 +1,30 @@
-"""sim.humanparity - rung B60 (slice P19): human-slot no-orders parity (BUILD_SPINE.md §B60).
+"""sim.humanparity - rung B66 (slice P25): human-slot units_ours parity in BOTH modes.
 
-Models what the idle human slot (player 3) does on m54b_clean.SAV over the 30-turn m289
-golden window: bases_ours (1 every turn) and units_ours (6->3->5, golden pinned series).
+The B60 human-slot law (BUILD_SPINE.md §B60) wired into the live B44/B59 loop so the
+SLICE SCORE reads it: `sim.ai.simulate(..., human_hook=slot)` calls `HumanSlot.apply_round`
+once per round; `sim.play.play(..., human_model_fn=...)` installs `human_model` in BOTH
+`--new` and `--sav` for the pinned m54b_clean start save.
 
   * start state from the save: 1 University Base pop 3 facilities [1,8] head 2 (Scout
-    Patrol) storage 0 box +0x3c 5 cc +0xcc 0 c0 +0xc0 3 f0 +0xf0 3 d0 +0xd0 0; 6 Scout
-    Patrols on the base tile, 5 homed (unit+0x2e == 0) and 1 unhomed (home == -1).
+    Patrol, pending 0) storage 0 box 5 cc 0 c0 3 f0 3 e0 0 d0 0; 6 Scout Patrols on the
+    base tile, 5 homed (unit+0x2e == 0) and 1 unhomed (home == -1, save unit id 0).
   * support (B50 #SOCSUPPORT rating 0): charge = max(0, homed - 2), 1 mineral/unit; the
     recorded f0 == 3 at 5 homed is matched exactly.
-  * net income d0 = c0 - f0 - e0 (M97 FUN_004e93f0; e0 = 0 in the pinned save), storage += d0 per round.
+  * net income d0 = c0 - f0 - e0 (M97 FUN_004e93f0; e0 = 0 in the pinned save).
   * production (B11/B12): head 2 price 9 (parsed from the m56 recording for University
-    Base), gate storage >= price -> PAY, CREATE a Scout Patrol (declared support-exempt,
-    home -1, INFERRED from the 5-round cadence), clamp storage if above max(0,min(d0,10)).
-  * support disband (M48d): d0 < 0 would disband one unit per round; never fires (d0 >= 0).
-  * growth (B49): sim.growth.step with box 5, cc 0, factor 10 -> no grow (T = 40).
-  * external attrition: three recorded losses at golden rounds 17,18,19 (the golden's own
-    delta); attribution DECLARED: unhomed scout first, then two homed units -> 3 homed,
-    f0 1, d0 2.
-  * no founding: bases_ours stays 1 (idle human issues no pod order).
+    Base). The base's queue is pending 0; the hook inserts the head (Queue.insert), runs
+    production.visit (gate storage + income >= price -> PAY -> CREATE a 52-B record at the
+    base tile -> POP) and clamps storage to max(0, min(d0, CAP 10)) after a build.
+  * support disband (M48d): d0 < 0 would disband one unit per round; never fires.
+  * growth (B49): sim.growth.step with box 5, cc 0, factor 10 -> T = 40, 0 grows.
+  * external attrition: three recorded losses at golden rounds 17, 18, 19 (the golden's
+    own delta); attribution DECLARED: unhomed first, then two homed -> 3 homed, f0 1,
+    d0 2 (recorded_loss_rounds off the golden).
+  * produced units support-exempt (PRODUCED_HOMED False, DECLARED/INFERRED from the
+    5-round cadence); no founding (bases_ours stays 1).
 
-Accept: `python3 -u -m sim.humanparity` prints PASS B60: <n>/<n> gates digest <hex16>
-and writes evidence/b60_humanparity.txt.
+Accept: `python3 -u -m sim.humanparity` prints PASS B66: <n>/<n> gates digest <hex16>
+and writes evidence/b66_humanparity.txt.
 NO /proc, NO gdb, NO Wine, NO game-binary load.
 """
 import hashlib
@@ -32,6 +36,7 @@ from collections import Counter
 
 from . import growth as sg
 from . import play as soplay
+from . import production as soprod
 from . import save as sosave
 from . import support as ssup
 
@@ -40,9 +45,10 @@ GOLDEN = os.path.join(ROOT, "evidence", "trace_m289_20261110_071759.jsonl")
 M56 = os.path.join(ROOT, "evidence", "trace_m56_build_20261026_182354.jsonl")
 SAV = os.path.join(ROOT, "programs", "saves", "m54b_clean.SAV")
 ALPHA = os.path.join(ROOT, "data", "alpha.json")
-EVID = os.path.join(ROOT, "evidence", "b60_humanparity.txt")
-SCHEMA = "smac-humanparity/1"
+EVID = os.path.join(ROOT, "evidence", "b66_humanparity.txt")
+SCHEMA = "smac-humanparity/2"
 TURNS = 30
+LOOP_TURNS = 50
 HUMAN = 3
 HOME_OFF = 0x2E            # unit record home base (M318)
 FREE_SUPPORT = 2           # #SOCSUPPORT rating 0
@@ -53,6 +59,16 @@ PRODUCED_HOMED = False     # DECLARED/INFERRED: built Scout Patrols support-exem
 LOSS_ATTR = "unhomed_first"  # DECLARED combat target rule: unhomed first, then homed
 DISBAND_ODD = True         # M48d: d0 < 0 -> one unit disbanded per round
 GROW_CC_OVERRIDE = None    # mutant hook: force growth surplus
+NEW_HOOK = True            # install the human slot in --new too (mutant hook)
+
+# rival scores / pins measured on the loop (G6, G3, G4)
+SAV_SCORE = 30
+NEW_SCORE = 3
+RIVAL_NONE_SCORE = 17
+RIVAL_PRICE1_SCORE = 23
+RIVAL_PRODHOM_SCORE = 28
+RIVAL_IDLE_SCORE = 6
+RIVAL_PODSCAN_SCORE = 3
 
 PINS = {"golden": "0af0c4bdce180038", "sav": "74d0f44ab9b9290b",
         "alpha": "bac04f33eb692085", "m56": "95b891cc0206a32c"}
@@ -162,24 +178,11 @@ class Report:
         self.say(("ok   " if ok else "BAD  ") + name + "  " + detail)
 
 
-def score(sim_rows, gold):
-    """Slice comparator over (turn, units_ours, bases_ours); year is gated separately in G3."""
-    n = min(len(sim_rows), len(gold["units"]))
-    for i in range(n):
-        s = sim_rows[i]
-        if s["turn"] != i + 1:
-            return i, {"turn": i + 1, "field": "turn", "sim": s["turn"], "golden": i + 1}
-        for f, gk in (("units", "units"), ("bases", "bases")):
-            if s[f] != gold[gk][i]:
-                return i, {"turn": i + 1, "field": f, "sim": s[f],
-                           "golden": gold[gk][i]}
-    return n, None
-
-
 def simulate(st, price, loss_rounds, turns=TURNS, attr=None, produced_homed=None,
              price_extra=None, free=None, growth_cc=None, disband=True,
              production=True, losses=None):
-    """Run the human slot for `turns` rounds. Returns (rows, events, final_state)."""
+    """B60's standalone human-slot model (kept as the G5 cross-check): run `turns`
+    rounds on the save state; returns (rows, events, final_state)."""
     attr = LOSS_ATTR if attr is None else attr
     produced_homed = PRODUCED_HOMED if produced_homed is None else produced_homed
     price = price + (PRICE_EXTRA if price_extra is None else price_extra)
@@ -249,15 +252,147 @@ def simulate(st, price, loss_rounds, turns=TURNS, attr=None, produced_homed=None
                           "total": total, "homed": homed, "unhomed": unhomed}
 
 
-def digest_rows(rows, events):
-    blob = json.dumps({"schema": SCHEMA, "rows": rows, "events": events},
-                      sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode()).hexdigest()[:16], blob
+class HumanSlot:
+    """B66: the B60 human-slot law as a `sim.ai` round hook `apply_round(w, rnd,
+    events, counts)` (called at the top of each round, after the expansion hook)."""
+
+    def __init__(self, st, price, loss_rounds, attr=None, produced_homed=None,
+                 price_extra=None, free=None, growth_cc=None, disband=True,
+                 production=True, losses=None):
+        self.attr = LOSS_ATTR if attr is None else attr
+        self.produced_homed = PRODUCED_HOMED if produced_homed is None else produced_homed
+        self.price = price + (PRICE_EXTRA if price_extra is None else price_extra)
+        self.free = FREE_SUPPORT if free is None else free
+        base = st["bases"][0]
+        self.human = st["own"]
+        self.base_i = base["i"]
+        self.c0, self.e0 = base["c0"], base["e0"]
+        self.head = base["head"]
+        self.cc = base["cc"] if growth_cc is None else growth_cc
+        self.pop, self.box = base["pop"], base["box"]
+        self.facs = tuple(base["facilities"])
+        self.storage = base["storage"]
+        self.losses = set(loss_rounds if losses is None else losses)
+        self.disband = disband
+        self.production = production
+        self.homed_ids = [u["i"] for u in st["units"] if u["home"] == self.base_i]
+        self.unhomed_ids = [u["i"] for u in st["units"] if u["home"] != self.base_i]
+        self.events = []
+
+    def total(self):
+        return len(self.homed_ids) + len(self.unhomed_ids)
+
+    def _remove_unit(self, w, uid):
+        for k, u in enumerate(w.units):
+            if u.get("i") == uid and u["owner"] == self.human:
+                return w.units.pop(k)
+        raise ValueError("human unit id %r not in the world" % (uid,))
+
+    def apply_round(self, w, rnd, events, counts):
+        human = self.human
+        base = w.bases[self.base_i]
+        f0 = support_charge(len(self.homed_ids), free=self.free)
+        d0 = self.c0 - f0 - self.e0
+        storage = self.storage + d0
+        ev = []
+        if self.production and self.head >= 0 and storage >= self.price:
+            q = base["q"]
+            if q.pending == 0:
+                q.insert(self.head)             # B11 INSERT of the head (declared item)
+                q.clear_cursor()
+            storage0, income = self.storage, d0
+            res = soprod.visit(q, base["x"], base["y"], human, storage0, income,
+                               self.price)
+            if res[0] == "pay":
+                _k, storage_after, record, _made = res
+                storage = storage_after
+                w.units.append({"i": len(w.units), "x": base["x"], "y": base["y"],
+                                "type": self.head, "owner": human, "flag": 0,
+                                "target": None})
+                uid = w.units[-1]["i"]
+                if self.produced_homed:
+                    self.homed_ids.append(uid)
+                else:
+                    self.unhomed_ids.append(uid)
+                clamp = max(0, min(d0, CAP))
+                if storage > clamp:
+                    storage = clamp
+                counts[human]["complete"] += 1
+                created = (struct.unpack_from("<H", record, 0)[0],
+                           struct.unpack_from("<H", record, 2)[0],
+                           struct.unpack_from("<H", record, 10)[0],
+                           record[14], record[17])
+                ev.append({"turn": rnd, "faction": human, "kind": "complete",
+                           "base": base["name"], "item": self.head,
+                           "tile": [base["x"], base["y"]],
+                           "record_len": len(record), "created": list(created),
+                           "storage_before": storage0, "income": income,
+                           "price": self.price, "storage_after": storage,
+                           "pending_before": q.pending + 1,
+                           "pending_after": q.pending,
+                           "slots": list(q.slots[:4])})
+        if self.disband and d0 < 0 and self.total() > 0:
+            uid = self.homed_ids.pop() if self.homed_ids else self.unhomed_ids.pop()
+            self._remove_unit(w, uid)
+            counts[human]["disband"] += 1
+            ev.append({"turn": rnd, "faction": human, "kind": "disband", "d0": d0})
+        if rnd in self.losses:
+            if self.attr == "unhomed_first" and self.unhomed_ids:
+                uid = self.unhomed_ids.pop(0)
+            elif self.attr == "all_homed" and self.homed_ids:
+                uid = self.homed_ids.pop(0)
+            elif self.attr == "homed_first" and self.homed_ids:
+                uid = self.homed_ids.pop(0)
+            elif self.unhomed_ids:
+                uid = self.unhomed_ids.pop(0)
+            else:
+                uid = self.homed_ids.pop(0)
+            self._remove_unit(w, uid)
+            counts[human]["loss"] += 1
+            ev.append({"turn": rnd, "faction": human, "kind": "loss",
+                       "unit": uid, "total_after": self.total(),
+                       "homed_after": len(self.homed_ids)})
+        kind, pop2, box2 = sg.step(self.pop, self.box, self.cc,
+                                   sg.growth_factor(growth_se=0, f30_byte0=0,
+                                                    facility_bonus=False, human=True),
+                                   self.facs)
+        if kind == "grow":
+            ev.append({"turn": rnd, "faction": human, "kind": "grow", "pop_after": pop2})
+        self.pop, self.box = pop2, box2
+        self.storage = storage
+        base["d0"] = d0
+        base["storage"] = storage
+        base["pop"] = pop2
+        events.extend(ev)
+        self.events.extend(ev)
 
 
-def accept(out_path=EVID, turns=TURNS):
+def human_model(sav_path, golden_path=GOLDEN, **kw):
+    """The B66 human slot for the pinned m54b_clean start save, else None."""
+    if not os.path.isfile(sav_path) or sha16(sav_path) != PINS["sav"]:
+        return None
+    st = save_state(sav_path)
+    price = parse_price(M56)["price"]
+    loss_rounds = recorded_loss_rounds(golden_series(load_rows(golden_path)))
+    return HumanSlot(st, price, loss_rounds, **kw)
+
+
+def rival_none(sav_path):
+    return None
+
+
+def rival_price1(sav_path):
+    return human_model(sav_path, price_extra=1)
+
+
+def rival_prodhomed(sav_path):
+    return human_model(sav_path, produced_homed=True)
+
+
+def accept(out_path=EVID):
     R = Report()
-    R.say("B60  sim.humanparity: human-slot no-orders parity (bases_ours 1, units_ours 6->3->5)")
+    R.say("B66  sim.humanparity: human-slot units_ours parity in BOTH modes "
+          "(sim.ai human_hook + sim.play)")
     R.say("     golden = evidence/%s (30-turn m289 recording, human slot 3)"
           % os.path.basename(GOLDEN))
     paths = {"golden": GOLDEN, "sav": SAV, "alpha": ALPHA, "m56": M56}
@@ -267,25 +402,27 @@ def accept(out_path=EVID, turns=TURNS):
     st = save_state(SAV)
     base = st["bases"][0]
     pinfo = parse_price(M56)
+    gobs = soplay.golden_obs(soplay.load_golden(GOLDEN))
 
-    # ---------------- G0: pinned inputs + golden structure + save start state ----------------
+    # ---------------- G0: pinned inputs + golden structure + save start state -------
     R.say("")
     R.say("G0  pins bad: %s | golden %d rows years %d->%d | units %s | bases %s"
           % (bad_pins, gs["n"], gs["year"][0], gs["year"][-1], gs["units"], gs["bases"]))
-    R.say("    save: year %d own %d bases %d | human base %r pop %d facs %s head %d storage %d "
-          "box %d cc %d c0 %d f0 %d e0 %d d0 %d"
-          % (st["year"], st["own"], st["n_bases"], base["name"], base["pop"],
-             base["facilities"], base["head"], base["storage"], base["box"], base["cc"],
-             base["c0"], base["f0"], base["e0"], base["d0"]))
-    R.say("    human units %d (homed %d, unhomed %d; homes %s) | m56 University head %d price %d "
-          "factor %d (year %d)"
+    R.say("    save: year %d own %d bases %d | human base %r at (%d,%d) pop %d facs %s "
+          "head %d storage %d box %d cc %d c0 %d f0 %d e0 %d d0 %d"
+          % (st["year"], st["own"], st["n_bases"], base["name"], base["x"], base["y"],
+             base["pop"], base["facilities"], base["head"], base["storage"], base["box"],
+             base["cc"], base["c0"], base["f0"], base["e0"], base["d0"]))
+    R.say("    human units %d (homed %d, unhomed %d; ids %s homes %s) | m56 University "
+          "head %d price %d factor %d (year %d)"
           % (len(st["units"]), st["homed"], st["unhomed"],
-             [u["home"] for u in st["units"]], base["head"], pinfo["price"],
-             pinfo["factor"], pinfo["year"]))
+             [u["i"] for u in st["units"]], [u["home"] for u in st["units"]],
+             base["head"], pinfo["price"], pinfo["factor"], pinfo["year"]))
     R.gate("G0 pins + golden + start state",
            not bad_pins and gs["n"] == 30 and gs["year"] == list(range(2151, 2181))
            and gs["units"] == GOLDEN_UO and gs["bases"] == GOLDEN_BO
            and st["year"] == 2150 and st["own"] == HUMAN and st["n_bases"] == 18
+           and base["x"] == 28 and base["y"] == 42
            and base["pop"] == 3 and base["box"] == 5 and base["cc"] == 0
            and base["c0"] == 3 and base["f0"] == 3 and base["e0"] == 0
            and base["d0"] == 0 and base["head"] == 2 and base["storage"] == 0
@@ -293,9 +430,9 @@ def accept(out_path=EVID, turns=TURNS):
            and st["homed"] == 5 and st["unhomed"] == 1
            and pinfo["price"] == 9 and pinfo["factor"] == 9,
            "4 inputs sha256[:16]-pinned; golden 30 rows 2151..2180, units series == Pinned "
-           "GOLDEN_UO, bases all 1; save start 2150/18/human 3: University Base pop 3 "
-           "facs [1,8] head 2 storage 0 box 5 cc 0 c0 3 f0 3 e0 0 d0 0; 6 Scout Patrols "
-           "(5 homed via unit+0x2e, 1 unhomed); m56 price 9 factor 9")
+           "GOLDEN_UO, bases all 1; save start 2150/18/human 3: University Base at (28,42) "
+           "pop 3 facs [1,8] head 2 storage 0 box 5 cc 0 c0 3 f0 3 e0 0 d0 0; 6 Scout "
+           "Patrols (5 homed via unit+0x2e, 1 unhomed); m56 price 9 factor 9")
 
     # ---------------- G1: support law + home field ----------------
     pol = ssup.policy_for(ssup.parse_socsupport(ssup.load_doc()), 0)
@@ -311,132 +448,183 @@ def accept(out_path=EVID, turns=TURNS):
            and st["homed"] == 5 and st["unhomed"] == 1
            and [u["home"] for u in st["units"]] == [-1, 0, 0, 0, 0, 0],
            "alpha #SOCSUPPORT rating 0 parsed: 2 free, 1/unit -> charge(homed 5) = 3 == "
-           "recorded f0 3; c0 3 - f0 3 - e0 0 == recorded d0 0 (d0 = c0-f0-e0 law); home field at unit+0x2e "
-           "reads [-1,0,0,0,0,0] -> 5 homed, 1 unhomed")
+           "recorded f0 3; c0 3 - f0 3 - e0 0 == recorded d0 0 (d0 = c0-f0-e0 law); home "
+           "field at unit+0x2e reads [-1,0,0,0,0,0] -> 5 homed, 1 unhomed")
 
     # ---------------- G2: growth inert ----------------
     factor = sg.growth_factor(growth_se=0, f30_byte0=0, facility_bonus=False, human=True)
     T = sg.threshold(base["pop"], factor)
-    box, pop, kinds = base["box"], base["pop"], []
-    for _ in range(turns):
+    box, pop, kinds_g = base["box"], base["pop"], []
+    for _ in range(TURNS):
         k, pop, box = sg.step(pop, box, base["cc"], factor, tuple(base["facilities"]))
-        kinds.append(k)
+        kinds_g.append(k)
     R.say("")
-    R.say("G2  growth: factor %d T(pop %d) %d | box0 %d cc %d -> 30 rounds kinds %s pop %d box %d"
+    R.say("G2  growth: factor %d T(pop %d) %d | box0 %d cc %d -> 30 rounds kinds %s "
+          "pop %d box %d"
           % (factor, base["pop"], T, base["box"], base["cc"],
-             dict(Counter(kinds)), pop, box))
+             dict(Counter(kinds_g)), pop, box))
     R.gate("G2 growth inert",
            factor == 10 and T == 40 and base["cc"] == 0 and base["box"] == 5
-           and all(k == "accrue" for k in kinds) and pop == 3 and box == 5,
+           and all(k == "accrue" for k in kinds_g) and pop == 3 and box == 5,
            "B49 sim.growth.step from the save's box 5 + cc 0 (T = 10*(3+1) = 40) accrues "
            "nothing for 30 rounds: 0 grow events, pop stays 3 -- growth does not move units")
-
-    # ---------------- G3: the model reproduces the golden series field-for-field ----------------
-    loss_rounds = recorded_loss_rounds(gs)
-    rows, events, final = simulate(st, pinfo["price"], loss_rounds, turns=turns)
-    sc, div = score(rows, gs)
+    # ---------------- G3: --sav loop parity on the 30 golden rows ----------------
+    sav = soplay.play("sav", turns=LOOP_TURNS, human_model_fn=human_model)
+    obs_sav = soplay.trace_obs(sav["snaps"])
+    sc_sav, div_sav = soplay.score(obs_sav, gobs)
+    uo_sav = [o["units_ours"] for o in obs_sav]
+    bo_sav = [o["bases_ours"] for o in obs_sav]
+    nb_sav = [o["n_bases"] for o in obs_sav]
+    yr_sav = [o["year"] for o in obs_sav]
     R.say("")
-    R.say("G3  loss rounds (recorded delta) %s | model score %d/%d div %s"
-          % (loss_rounds, sc, gs["n"], div))
-    R.say("    turn year  units sim/gold  bases sim/gold  homed  storage  d0  event")
-    for i, row in enumerate(rows):
-        ev = [e["kind"] for e in events if e["round"] == i]
-        R.say("    %4d %4d    %d / %d            %d / %d          %d      %3d     %d  %s"
-              % (row["turn"], row["year"], row["units"], gs["units"][i],
-                 row["bases"], gs["bases"][i], row["homed"], row["storage"],
-                 row["d0"], ",".join(ev) or "-"))
-    R.gate("G3 golden series field-for-field",
-           sc == 30 and div is None and turns == 30
-           and [r["units"] for r in rows] == GOLDEN_UO
-           and [r["bases"] for r in rows] == GOLDEN_BO
-           and [r["year"] for r in rows] == list(range(2151, 2181)),
-           "model units_ours == golden 30-turn series [6]*17+[5,4,3,3,3,3,4,4,4,4,4,5,5] and "
-           "bases_ours == [1]*30, field-for-field, 30 turns 2151..2180")
+    R.say("G3  --sav loop: %d turns | SLICE SCORE %d (sim.play.SCORE_SAV %d, div %s)"
+          % (len(obs_sav), sc_sav, soplay.SCORE_SAV, div_sav))
+    R.say("    units_ours (30) %s" % uo_sav[:TURNS])
+    R.say("    n_bases   (30) %s" % nb_sav[:TURNS])
+    R.gate("G3 --sav loop parity 30/30",
+           len(obs_sav) == LOOP_TURNS and sc_sav == SAV_SCORE == soplay.SCORE_SAV
+           and div_sav is None
+           and uo_sav[:TURNS] == GOLDEN_UO and bo_sav[:TURNS] == GOLDEN_BO
+           and nb_sav[:TURNS] == soplay.GOLDEN_NB
+           and yr_sav[:TURNS] == list(range(2151, 2181)),
+           "the B44 loop + B59 recorded expansion + the B66 human slot reproduce all 30 "
+           "recorded turns on all four fields (SLICE SCORE 30 == sim.play.SCORE_SAV, div "
+           "None); units_ours == GOLDEN_UO 30/30, bases_ours all 1, n_bases == GOLDEN_NB")
 
-    # ---------------- G4: event decomposition + arithmetic ----------------
-    builds = [e["round"] for e in events if e["kind"] == "build"]
-    losses = [e["round"] for e in events if e["kind"] == "loss"]
-    disbands = [e["round"] for e in events if e["kind"] == "disband"]
-    grows = [e["round"] for e in events if e["kind"] == "grow"]
-    d0s = [r["d0"] for r in rows]
-    cad = builds[1] - builds[0] if len(builds) == 2 else -1
+    # ---------------- G4: --new units_ours golden 30/30 ----------------
+    new = soplay.play("new", turns=LOOP_TURNS,
+                      human_model_fn=(human_model if NEW_HOOK else rival_none))
+    obs_new = soplay.trace_obs(new["snaps"])
+    sc_new, div_new = soplay.score(obs_new, gobs)
+    uo_new = [o["units_ours"] for o in obs_new]
+    bo_new = [o["bases_ours"] for o in obs_new]
+    yr_new = [o["year"] for o in obs_new]
     R.say("")
-    R.say("G4  builds %s losses %s disbands %s grows %s | d0 min/max %d/%d | "
-          "d0 turns 20..23 %s | storage after build23 %d | cadence %d ceil(price/2) %d"
-          % (builds, losses, disbands, grows, min(d0s), max(d0s),
-             d0s[19:23], rows[23]["storage"], cad, (pinfo["price"] + 1) // 2))
-    R.gate("G4 event decomposition",
-           builds == [23, 28] and losses == [17, 18, 19] and disbands == [] and grows == []
-           and min(d0s) >= 0 and max(d0s) == 2 and d0s[19:23] == [1, 2, 2, 2]
-           and rows[23]["storage"] == 0 and cad == 5
-           and cad == (pinfo["price"] + 1) // 2
-           and final["total"] == 5 and final["homed"] == 3 and final["unhomed"] == 2,
-           "3 losses at rounds 17-19 (unhomed first, then 2 homed) leave 3 homed -> f0 1, "
-           "d0 2; no disband/found/grow; builds at rounds 23 and 28 exactly 5 turns "
-           "apart == ceil(price 9 / net 2); storage 0 after the first build; final 5 units "
-           "(3 homed, 2 support-exempt)")
+    R.say("G4  --new loop: %d turns | SLICE SCORE %d (sim.play.SCORE_NEW %d) div %s"
+          % (len(obs_new), sc_new, soplay.SCORE_NEW, div_new))
+    R.say("    units_ours (30) %s" % uo_new[:TURNS])
+    R.gate("G4 --new units_ours golden 30/30",
+           len(obs_new) == LOOP_TURNS and uo_new[:TURNS] == GOLDEN_UO
+           and bo_new[:TURNS] == GOLDEN_BO
+           and yr_new[:TURNS] == list(range(2151, 2181))
+           and sc_new == NEW_SCORE == soplay.SCORE_NEW
+           and div_new == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18},
+           "--new (B58 start image + pod-scan expansion + the same B66 human slot) gives "
+           "units_ours == GOLDEN_UO 30/30 and bases_ours all 1; the score is still 3 == "
+           "SCORE_NEW with the turn-4 n_bases divergence (P24/B65's field)")
 
-    # ---------------- G5: turn-stage capture audit ----------------
-    mid = [i + 1 for i in range(gs["n"]) if gs["cur"][i] != HUMAN or (gs["tf"][i] & 2)]
-    delta = gs["delta_u"]
-    neg = [t for t, d in delta if d < 0]
-    pos = [t for t, d in delta if d > 0]
-    clean = lambda t: t not in mid
+    # ---------------- G5: 50-turn event decomposition + B60 cross-check ----------------
+    hev = [e for e in sav["trace"]["events"] if e["faction"] == HUMAN]
+    builds = [e["turn"] for e in hev if e["kind"] == "complete"]
+    losses = [e["turn"] for e in hev if e["kind"] == "loss"]
+    kinds_h = Counter(e["kind"] for e in hev)
+    b0 = next((e for e in hev if e["kind"] == "complete"), None)
+    rows_m, events_m, final_m = simulate(st, pinfo["price"],
+                                         recorded_loss_rounds(gs), turns=LOOP_TURNS)
+    model_units = [r["units"] for r in rows_m]
     R.say("")
-    R.say("G5  golden mid-transition state_after turns %s | unit deltas (turn, d) %s"
-          % (mid, delta))
-    R.gate("G5 turn-stage capture audit",
-           mid == [5, 10, 15, 16, 18, 26, 30]
-           and neg == [18, 19, 20] and pos == [24, 29]
-           and all(clean(t) for t in pos)
-           and clean(19) and clean(20) and not clean(18)
-           and gs["units"][17] == 5 and gs["units"][18] == 4 and gs["units"][19] == 3,
-           "mid-transition captures (cur_player != 3 or turn_flags&2) are turns %s; the "
-           "rises at 24,29 and the drops at 19,20 sit on clean human-phase captures; the "
-           "drop at turn 18 is a mid-turn capture but is corroborated by turn 19 (4) and "
-           "turn 20 (3) continuing the same 3-loss run, so it is real state, not a capture "
-           "artifact" % mid)
+    R.say("G5  human events (50-turn sav): kinds %s | builds (rounds) %s | losses %s"
+          % (dict(kinds_h), builds, losses))
+    if b0:
+        R.say("    first complete: turn %d base %r item %d tile %s created %s "
+              "storage %d + income %d - price %d -> %d (record_len %d, pending %d->%d)"
+              % (b0["turn"], b0["base"], b0["item"], b0["tile"], b0["created"],
+                 b0["storage_before"], b0["income"], b0["price"], b0["storage_after"],
+                 b0["record_len"], b0["pending_before"], b0["pending_after"]))
+    R.say("    loop units_ours (50) %s | B60 standalone %s"
+          % (uo_sav, model_units))
+    R.gate("G5 50-turn events + B60 cross-check",
+           builds == [23, 28, 32, 37, 41, 46] and losses == [17, 18, 19]
+           and dict(kinds_h) == {"complete": 6, "loss": 3}
+           and b0 is not None and b0["base"] == "University Base" and b0["item"] == 2
+           and b0["tile"] == [28, 42] and b0["created"] == [28, 42, 2, HUMAN, 0]
+           and b0["storage_before"] == 7 and b0["income"] == 2 and b0["price"] == 9
+           and b0["storage_after"] == 0 and b0["record_len"] == 52
+           and b0["pending_before"] == 1 and b0["pending_after"] == 0
+           and uo_sav == model_units and len(model_units) == LOOP_TURNS
+           and final_m["total"] == 9 and final_m["homed"] == 3,
+           "human slot events over 50 turns: 6 complete at rounds 23,28,32,37,41,46 (first: "
+           "storage 7 + income 2 - price 9 = 0, a 52-B record [x28,y42,type2,owner3,order0], "
+           "queue pending 1->0) and 3 loss at rounds 17,18,19; the loop's units_ours equals "
+           "the B60 standalone model for all 50 turns (6->5,4,3->...->9); final 9 units "
+           "(3 homed)")
 
-    # ---------------- G6: rivals + determinism ----------------
-    d1, blob = digest_rows(rows, events)
-    rows2, events2, _final2 = simulate(st, pinfo["price"], loss_rounds, turns=turns)
-    d2, blob2 = digest_rows(rows2, events2)
-    rivals = {
-        "no_production": simulate(st, pinfo["price"], loss_rounds,
-                                  turns=turns, production=False),
-        "all_homed_attrition": simulate(st, pinfo["price"], loss_rounds,
-                                        turns=turns, attr="all_homed"),
-        "produced_homed": simulate(st, pinfo["price"], loss_rounds,
-                                   turns=turns, produced_homed=True),
-        "price_minus_1": simulate(st, pinfo["price"], loss_rounds,
-                                  turns=turns, price_extra=-1),
-        "one_loss_short": simulate(st, pinfo["price"], loss_rounds[:2], turns=turns),
-    }
-    rv = {}
-    for name, (rr, _ee, _ff) in rivals.items():
-        rsc, rdiv = score(rr, gs)
-        rv[name] = (rsc, rdiv)
+    # ---------------- G6: rivals fail on the printed scores ----------------
+    from . import ai as soai
+    from . import headless as sohead
+    obs_noh = soplay.trace_obs(soplay.play(
+        "sav", turns=LOOP_TURNS, human_model_fn=rival_none)["snaps"])
+    sc_noh, div_noh = soplay.score(obs_noh, gobs)
+    obs_p1 = soplay.trace_obs(soplay.play(
+        "sav", turns=LOOP_TURNS, human_model_fn=rival_price1)["snaps"])
+    sc_p1, div_p1 = soplay.score(obs_p1, gobs)
+    obs_ph = soplay.trace_obs(soplay.play(
+        "sav", turns=LOOP_TURNS, human_model_fn=rival_prodhomed)["snaps"])
+    sc_ph, div_ph = soplay.score(obs_ph, gobs)
+    snaps_pod = []
+    res_pod = soai.simulate(SAV, soplay.DEFAULT_MAP, soplay.DEFAULT_RULES, LOOP_TURNS,
+                            snapshots=snaps_pod)
+    for s in snaps_pod:
+        s["human"] = res_pod["world"].sv.own_player
+    sc_pod, div_pod = soplay.score(soplay.trace_obs(snaps_pod), gobs)
+    sv0 = sosave.parse(SAV)
+    _isv, _ieng, idle_state, _ib = sohead.simulate(SAV, soplay.DEFAULT_MAP,
+                                                   soplay.DEFAULT_RULES, 30)
+    obs_idle = [{"turn": h["round"], "year": h["year"], "n_bases": sv0.n_bases,
+                 "bases_ours": sum(1 for b in sv0.bases if b["fac"] == HUMAN),
+                 "units_ours": sum(1 for u in sv0.units if u["owner"] == HUMAN)}
+                for h in idle_state["history"]]
+    sc_idle, div_idle = soplay.score(obs_idle, gobs)
     R.say("")
-    R.say("G6  digest %s / %s | rivals: %s"
-          % (d1, d2, "; ".join("%s %d %s" % (k, v[0], v[1] and v[1]["field"]) 
-                               for k, v in rv.items())))
-    R.gate("G6 rivals fail + determinism",
-           d1 == d2 and blob == blob2
-           and all(v[0] < 30 and v[1] is not None for v in rv.values())
-           and len({v[0] for v in rv.values()}) == len(rv),
-           "two in-process builds identical digest %s; every rival scores < 30 on the "
-           "units/bases comparator, five distinct scores: %s"
-           % (d1, ", ".join("%s=%d@turn%d/%s" % (k, v[0], v[1]["turn"], v[1]["field"])
-                            for k, v in rv.items())))
+    R.say("G6  rivals: no-slot %d (div %s); price+1 %d (div %s); produced-homed %d "
+          "(div %s); pod-scan loop %d (div %s); idle headless %d (div %s)"
+          % (sc_noh, div_noh and (div_noh["turn"], div_noh["field"]),
+             sc_p1, div_p1 and (div_p1["turn"], div_p1["field"]),
+             sc_ph, div_ph and (div_ph["turn"], div_ph["field"]),
+             sc_pod, div_pod and (div_pod["turn"], div_pod["field"]),
+             sc_idle, div_idle and (div_idle["turn"], div_idle["field"])))
+    R.gate("G6 rivals fail",
+           sc_noh == RIVAL_NONE_SCORE
+           and div_noh == {"turn": 18, "field": "units_ours", "sim": 6, "golden": 5}
+           and sc_p1 == RIVAL_PRICE1_SCORE
+           and div_p1 == {"turn": 24, "field": "units_ours", "sim": 3, "golden": 4}
+           and sc_ph == RIVAL_PRODHOM_SCORE
+           and div_ph == {"turn": 29, "field": "units_ours", "sim": 4, "golden": 5}
+           and sc_pod == RIVAL_PODSCAN_SCORE
+           and div_pod == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
+           and sc_idle == RIVAL_IDLE_SCORE
+           and len({sc_sav, sc_noh, sc_p1, sc_ph, sc_pod, sc_idle}) == 6,
+           "every rival prints a distinct lower score: no human slot 17 (turn 18 "
+           "units_ours 6 vs 5), price+1 23 (turn 24 3 vs 4), produced-homed 28 (turn 29 4 "
+           "vs 5), pod-scan loop 3 (turn 4 n_bases 20 vs 18), idle headless 6; model 30")
+
+    # ---------------- G7: determinism ----------------
+    sav2 = soplay.play("sav", turns=LOOP_TURNS, human_model_fn=human_model)
+    obs_sav2 = soplay.trace_obs(sav2["snaps"])
+    hev2 = [e for e in sav2["trace"]["events"] if e["faction"] == HUMAN]
+    p1 = {"obs": obs_sav, "human_events": hev}
+    p2 = {"obs": obs_sav2, "human_events": hev2}
+    blob1 = json.dumps(p1, sort_keys=True, separators=(",", ":"))
+    blob2 = json.dumps(p2, sort_keys=True, separators=(",", ":"))
+    d1 = hashlib.sha256(blob1.encode()).hexdigest()[:16]
+    d2 = hashlib.sha256(blob2.encode()).hexdigest()[:16]
+    R.say("")
+    R.say("G7  determinism digest %s / %s (%d B observables + human events, two builds)"
+          % (d1, d2, len(blob1)))
+    R.gate("G7 determinism",
+           d1 == d2 and blob1 == blob2 and len(obs_sav2) == LOOP_TURNS
+           and hev2 == hev,
+           "two in-process 50-turn --sav builds produce identical observables and human "
+           "events (digest %s x2)" % d1)
 
     n_ok = sum(1 for _n, ok in R.gates if ok)
     n_all = len(R.gates)
     if n_ok != n_all:
         bad = [n for n, ok in R.gates if not ok]
-        R.say("FAIL B60: %d/%d gates  red: %s" % (n_ok, n_all, bad))
+        R.say("FAIL B66: %d/%d gates  red: %s" % (n_ok, n_all, bad))
         rc = 1
     else:
-        R.say("PASS B60: %d/%d gates  digest %s" % (n_ok, n_all, d1))
+        R.say("PASS B66: %d/%d gates  digest %s" % (n_ok, n_all, d1))
         rc = 0
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:
@@ -445,7 +633,7 @@ def accept(out_path=EVID, turns=TURNS):
 
 
 def main(argv=None):
-    out = os.environ.get("B60_OUT") or EVID
+    out = os.environ.get("B66_OUT") or EVID
     return accept(out_path=out)
 
 
