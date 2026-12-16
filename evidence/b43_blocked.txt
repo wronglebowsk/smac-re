@@ -9,9 +9,9 @@ what is proved: order bytes + alpha combat inputs; what is blocked: attack resol
 ok   G0 6/6 recorded transitions: key 'l' order 0->1 'sentry' verified; alpha #ORDERS[1] = ['Sentry/Board Transport', 'L'] hotkey 'L'
     #ORDERS=9 row1=['Sentry/Board Transport', 'L'] #MORALE=7 #WEAPONS=21 combat RULES rows=21 (indices 21..41)
 ok   G1 alpha combat inputs: ORDERS 9 (row1 ['Sentry/Board Transport', 'L']), MORALE 7, WEAPONS 21, combat RULES 21 rows == 21..41
-    smac_play.py lines=3066 attack-occurrences=0; jsonl with hp/damage/morale/fight=0/392; pick-archive:1288 combat quote=True; shard_012 FUN_004cffa0/FUN_004cdc70=True
-ok   G2 no fight oracle: smac_play attack occurrences 0 (expect 0), fight-outcome jsonl 0 (expect 0), pick-archive:1288 quote True, shard_012 names True
+    smac_play.py lines=3066 attack-occurrences=0 order-labels=51 bad-labels=[]; jsonl with hp/damage/morale/fight keys=0/392; pick-archive:1288 quote=True; shard_012 names present=True
+ok   G2 no fight oracle: smac_play attack occurrences 0 (expect 0), order-label attack/combat/fight=0 (expect 0), fight-key jsonl 0 (expect 0), pick-archive:1288 quote True, shard_012 names True
 
-digest 1277085b0f3e3042 / 1277085b0f3e3042
-PASS B43-PROBE: 3/3 gates  digest 1277085b0f3e3042
+digest 38b534c38cbadbc0 / 38b534c38cbadbc0
+PASS B43-PROBE: 3/3 gates  digest 38b534c38cbadbc0
 STATUS: BLOCKED - no recorded fight exists to pin attack resolution (see SLICE_QUEUE.md P3 blocked_on; rung B43 in BUILD_SPINE.md)

@@ -1605,9 +1605,9 @@ direct callers fires in a live game. No box time, no /proc, no gdb.
 **B43 — unit orders + combat: order bytes, attack resolution, damage/morale per alpha rules (slice P3, s346)**
 DEFINITION: the order layer every fight hangs off — (a) the alpha `#ORDERS` table as the order-value
 space (9 rows, order byte == row index; unit record `+17` carries it per `## B25`/NAMED registry), (b) the
-hotkey -> order engine, proven against the SIX recorded live transitions in
+hotkey -> order transitions as recorded in the SIX live traces
 `evidence/trace_m102hit{1,2,3}_r{0,1}_*.jsonl` (`key "l"`, `order_before 0 -> order_after 1`, name
-`sentry`, `verified true`), and (c) the combat-rule inputs the alpha file ships: the 17 `RULES` rows whose
+`sentry`, `verified true`), and (c) the combat-rule inputs the alpha file ships: the 21 `RULES` rows whose
 own comment names a "Combat" percent modifier (rows 21-41), the 7-row `#MORALE` ladder, and the 21-row
 `#WEAPONS` strength column (`fields[2]`).
 RUNNABLE ACCEPT: `python3 -u -m sim.combat` prints `PASS B43: <n>/<n> gates  digest <hex>` and writes
@@ -1617,8 +1617,9 @@ PARITY ORACLE: the six recorded order transitions above vs the alpha `#ORDERS` b
 artifacts must agree on `key -> order value -> table row`); the RULES/MORALE/WEAPONS gates compare the
 model's numbers to `data/alpha.json` field bytes.
 DECLARED UNMODELED: **attack resolution** — the hit-chance/damage/morale-loss law of terran.exe is NOT
-settled: `0x4cffa0 issue_attack_or_engage` and `0x4cdc70 exec_action_with_target` (shard_012) resolve
-TARGET SEARCH (range rings, unit/base adjacency scans), not damage arithmetic; `docs/pick-archive.md`
+settled: `0x4cffa0 issue_attack_or_engage` and `0x4cdc70 exec_action_with_target` (shard_012) are
+INFERRED to resolve TARGET SEARCH (range rings, unit/base adjacency scans; from the NAMED names, not
+gated), not damage arithmetic; `docs/pick-archive.md`
 ("Generate a combat/tech/victory pick before taking one: no footing exists") and no fight outcome is
 recorded anywhere in `evidence/` (the `m102hit*` logs are rebuild-store "hits", not combat; the six
 `trace_m102hit*` runs record order sets only); `scripts/smac_play.py` (3066 lines) has NO attack-order
@@ -1628,6 +1629,7 @@ support, so the Wine recording that would settle it must first add one — the r
 hp/morale deltas; the RULES row semantics beyond their own comments (how each percent is APPLIED);
 the noun of unit-record hp/defense bytes. STATUS: BLOCKED on the resolution law (see `SLICE_QUEUE.md`
 P3 `blocked_on`). No box time, no /proc, no gdb in this fire.
-BLOCKED PROOF (s346-b43): `scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates` `1277085b0f3e3042`
-(`evidence/b43_blocked.txt:16`; digest `:15`, rerun identical) + `scripts/b43_mutate.py` -> 4/4
-(`evidence/b43_mutate.txt:5`). No `sim.combat` exists; the slice stays BLOCKED.
+BLOCKED PROOF (s346-b43): `scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0`
+(`evidence/b43_blocked.txt:16`; digest `:15` over the rendered gate lines, artifacts read twice and
+identical) + `scripts/b43_mutate.py` -> 11/11 mutants + NO-OP MU4 (`evidence/b43_mutate.txt:12`).
+No `sim.combat` exists; the slice stays BLOCKED.
