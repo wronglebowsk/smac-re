@@ -1,0 +1,10 @@
+B75 mutant harness: 8 mutants, NO-OP MU8
+ok   MU1 reddens ['G0']   the golden sha pin is broken: G0's pins check reddens
+ok   MU2 reddens ['G1']   the live action counts gain a phantom found: G1's counts == event-kind tallies check reddens (resume ignores counts, so the trace still matches)
+ok   MU3 reddens ['G2', 'G4', 'G5', 'G6']   restore_run zeroes the faction energy block: the resumed trace diverges from the uninterrupted run at the splice, reddening G2/G4/G5/G6 (G3's score fields exclude energy)
+ok   MU4 reddens ['G3']   the resumed-trace observable reader reports units_ours 0: the Tier-A golden parity gate G3 reddens (score stops at turn 1)
+ok   MU5 reddens ['G4']   a checkpoint at N=45 records next_round 46: resume skips round 45, G4's alt-N splice reddens (N=20 and N=1 unchanged)
+ok   MU6 reddens ['G5']   the loader silently repairs an unknown schema: the malformed-schema tamper control no longer rejects, G5 reddens
+ok   MU7 reddens ['G6']   the checkpoint payload carries a per-process nonce: two independent writes differ, G6's payload sha equality reddens (resume ignores the extra key)
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 8 mutants, NO-OP MU8

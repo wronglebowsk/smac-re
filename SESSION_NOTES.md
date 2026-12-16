@@ -241,6 +241,16 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
 - **MERGE**: resolved conflicts vs B64/B67 (origin first): kept both human_hook (B67) + recorded expansion (B65) in sim/play.py --new; re-ran B65 7/7 05d26b780c6ecb14, play B45 9/9 4549ce44f7dbe3a7, pipeline B53 8/8 e29afba1c1377442, startparity B58 7/7 4549ce44f7dbe3a7.
 - **NEXT**: P24 DONE; track_mode -> next READY slice on origin/main.
 
+## Session 350-b44 — B75: mid-run checkpoint/resume determinism (7/7, 8 mutants NO-OP MU8)
+
+- **PICK**: P34/B75 READY on origin/main 5aa9c49; branch `milestone/b75`; spine §B75 authored first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.checkpoint` -> `PASS B75: 7/7 gates  digest 953df090e2ab3b41` (`evidence/b75_checkpoint.txt:22`); `python3 -u scripts/b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b75_mutate.txt:10`): MU1 G0; MU2 G1; MU3 G2+G4+G5+G6; MU4 G3; MU5 G4; MU6 G5; MU7 G6; MU8 NO-OP.
+- **CHANGE**: `sim/checkpoint.py` = `smac-sim-checkpoint/1` capture/restore (World bases+queues+units+faction-block fields, counts, events/econ/research, engine year/cur/tf, HumanSlot state, prefix snaps) and the B75 Tier-A accept; `sim/ai.py simulate(..., resume=None, on_round=None)` restores via `checkpoint.restore_run` and starts at `next_round`, default None keeps B44-B67 digests; `sim/play.py` CLI `--checkpoint F --at N` (runs N turns, writes live state) and `--resume F` (continues to `--turns`, emits full trace prefix+tail).
+- **NUMBERS**: live @N=20 both modes: year 2170, nb 22, uo 3, events 140, slot 3, checkpoint payload sha `51df62d24fc029a7` x2; resumed 50-turn digest == uninterrupted x2: `--new 953df090e2ab3b41`, `--sav cacf0e33cf43875d`, blob byte-equal (`:9`); Tier A resumed SCORE 30 div None, nb/uo 30/30, comps [23,28,32,37,41,46], losses [17,18,19] (`:12`); alt N=1/45 same sav digest (`:15`); tamper energy+1 `2613708fe34e6e5d`, snap+1 `e24306a6dba838a4`, schema/mode/sav-sha rejected, noop == digest (`:18`).
+- **ROTATION**: none; NAMED 247,654 B + ~1 KB block < 250,000 fail cap.
+- **UNMODELED**: checkpoint is a sim-side JSON (no .SAV rewrite, no order-plan human_hook/combat/diplo hook state, no UI/netcode); recorded expansion stream re-derived on resume; seed/turns header-only; RNG absent.
+- **NEXT**: P34 DONE; track_mode -> next READY slice on origin/main.
+
 ## Session 349-B46 — B68: UI in-game HUD step
 
 - `python3 -u -m sim.uiwalk` -> `PASS B68: 7/7 gates  digest ddc72b9598435a01`, writes `evidence/b68_uiwalk.txt`, `evidence/b68_uiwalk_transcript.txt` (29 lines: 2 header + 26 steps + final), 14 new-game PNGs `evidence/b68_uiwalk_00_TOPMENU.png`..`_13_NEWBASE.png` (1280x768) and 7 HUD PNGs `evidence/b68_uiwalk_14_INGAME_HUD.png`..`_20_INGAME_HUD_T2.png` (800x600: INGAME_HUD, STATUSLABS, STATUSENERGY, STATUSCOMM, ENDYOURTURN, FINISHINGTURN, INGAME_HUD_T2). `python3 -u scripts/b68_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU13` (`evidence/b68_mutate.txt:14`).
