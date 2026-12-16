@@ -220,7 +220,8 @@ def snapshot(w, eng, rnd, events):
 
 
 def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
-             hooks=None, diplo_hook=None, diplo_end=None, expansion=None):
+             hooks=None, diplo_hook=None, diplo_end=None, combat_hook=None,
+             expansion=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
     `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
@@ -229,6 +230,8 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     `diplo_hook` / `diplo_end` (rung B57): optional callables — per AI faction phase after
     RESEARCH `(world, faction, turn, counts, events)` and once per round after the phases
     `(world, turn)` (both None keep the B44/B45 runs byte-identical).
+    `combat_hook` (rung B61): optional callable — per AI faction phase AFTER the diplo hook
+    `(world, faction, turn, counts, events)` (None keeps every earlier digest identical).
     `expansion` (rung B59): optional object with `apply_round(w, rnd, events, counts)`,
     called once per round before the AI phases; it replaces the B44 pod-scan/walk
     EXPANSION block with the recorded m289 stream (sim.foundparity.RecordedExpansion).
@@ -381,6 +384,9 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
             # 4. DIPLOMACY (rung B57): optional hook, one call per AI faction phase
             if diplo_hook is not None:
                 diplo_hook(w, f, rnd, counts, events)
+            # 5. COMBAT (rung B61): optional hook, one call per AI faction phase
+            if combat_hook is not None:
+                combat_hook(w, f, rnd, counts, events)
         if hooks and hooks.get("round_end"):
             hooks["round_end"](w, rnd, events, counts)
         # ---- the round ends: optional diplomacy upkeep tick (B57), then B4/B29 economy

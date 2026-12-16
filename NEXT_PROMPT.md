@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s348 round 3 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: a score rise updates the pins you moved (sim/play.py, sim/pipeline.py) only for golden-confirmed turns. NAMED headroom ~2.8 KB: rotate a settled FULL block first.
+- **s348 round 3**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: a score rise updates the pins you moved (sim/play.py, sim/pipeline.py) only for golden-confirmed turns. NAMED headroom ~2.8 KB: rotate a settled FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -104,8 +104,7 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393 — all in
-`NAMED.md`; none on the slice path.
+Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393.
 
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
@@ -128,4 +127,6 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B62 (P21): `python3 -u -m sim.uiwalk` PASS 7/7 `a9f7770701159c28` (`evidence/b62_uiwalk.txt:15`); 15 PNG screens + transcript; 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).
 - B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play SLICE SCORE --new 0->3 (50-turn, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.
 - B60 (P19): `python3 -u -m sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 NO-OP MU8 (`evidence/b60_mutate.txt:9`); human slot 6->3->5.
+- B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
+
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
