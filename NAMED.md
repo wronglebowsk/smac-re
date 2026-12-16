@@ -1,3 +1,12 @@
+## B62 (s348-b46, P21, Tier B 7/7, 10 mutants NO-OP MU11) — UI full new-game walkthrough (`sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B62: 7/7 gates`** `digest c4d482c296b93240` (`evidence/b62_uiwalk.txt:15`); 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).
+| claim | evidence | conf |
+|---|---|---|
+| G0-G1 pins 1357 panes/15 screens/17 steps/alpha lists; 17 coordinate clicks hit 17/17, 15-screen path TOPMENU..INGAME_HUD, faction 2 UNIV, toggle 3 | `evidence/b62_uiwalk.txt:8-9` | V MU5 MU6 MU9 |
+| G2 transcript 20 lines disk==mem sha pinned, replay 17/17, tamper caught | `evidence/b62_uiwalk.txt:10` | V MU1 MU7 |
+| G3 15 PNG screens 1280x768 15/15 unique, combined sha pinned; G5 HUD sha + state ['FACTION 2 UNIV','RULES TOGGLED 1 [3]'] | `evidence/b62_uiwalk.txt:11,13` | V MU2 MU3 MU8 MU9 |
+| G4 controls: truncated stops NEWBASE rejected; rival SCENARIO->ST_TERM rejected; outside NOOP; row+20 got 3 detected | `evidence/b62_uiwalk.txt:12` | V MU4 |
+| G6 determinism transcript/png/walk/state x2; ACCEPT 7/7 digest c4d482c296b93240 x2 | `evidence/b62_uiwalk.txt:14-15` | V MU10 |
+| OPEN UNMODELED: declared monospace render no PCX/animation/sound; HUD terminal mock; non-canonical branches in B55 G5; no persistence | `evidence/b62_uiwalk.txt:8` | OPEN |
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
 |---|---|---|
@@ -23,19 +32,19 @@
 | maxHP 10*clamp(reactor,1,3); psi hit=reactor; HP<=0 dies; no 0x93329c store; winner +1 <6, >2 50% | `:25-34` | V MU5 MU6 MU9 |
 | OPEN: modifiers, stacks/retreat/artillery; no oracle | `docs/attack-resolution-law.md:174` | OPEN |
 
-## B57 (s347-p0, P16, 8/8, 12 mutants NO-OP MU10) — AI diplomacy in the B44 50-turn loop: B51 pair model A/B/cell over B36-B40 laws (`sim/aidiplo.py`, `sim/ai.py` diplo_hook/diplo_end), declared policy fixture (6 base-holding AI factions, stable 50-tick leases (1,2),(4,5),(6,7), 8-turn ladder, B40 expel fixture, one B37 tick/turn). `python3 -u -m sim.aidiplo` -> **`PASS B57: 8/8 gates`** `digest 53c80686f54baf50` (`evidence/b57_aidiplo.txt:41`); 12/12 (`evidence/b57_mutate.txt:13`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins A/B/cell/lease/actions/schedule + save 2150/human 3/actors [1,2,4,5,6,7] + unhooked B44 digest 4c5edb1a92011258 | `evidence/b57_aidiplo.txt:8` | V MU1 |
-| G1 50-turn run 2150->2200, 270 diplo actions (45/actor), human 0, 50 ticks; hook fired 350 times in B3 order [4,5,6,7,0,1,2]; trace == schedule+partner formula | `evidence/b57_aidiplo.txt:22` | V MU2 MU3 MU5 MU6 MU11 MU12 |
-| G2 every-snapshot + final law checks 0 violations; pinned max pact 12 / war 24 pairs, final war 12 / pact 0 | `evidence/b57_aidiplo.txt:25` | V MU2 MU3 MU7 MU11 |
-| G3 no self-pair writes: diagonals A/B/C 0 at 320 snapshots (trace+ticks), self_targets 0, 36 expels distinct | `evidence/b57_aidiplo.txt:28` | V MU2 |
-| G4 B37 lease tick: 6 arms cell 50 -> 0 over 50 ticks, 0x40 held then cleared, 6 expiries t49; 3200 pair checks (50x64), nonlease max 0 | `evidence/b57_aidiplo.txt:31` | V MU4 MU5 |
-| G5 B44 parity: observable blob + 50 snapshots identical with/without hook (4c5edb1a92011258), world_mutations 0 on 400 calls | `evidence/b57_aidiplo.txt:34` | V MU1 |
-| G6 determinism + anchors twice, digest e309f628c0c0e92a | `evidence/b57_aidiplo.txt:37` | V MU2-MU8 MU11 MU12 |
-| G7 rivals pinned exact: self-target diag 2148532504 / self_targets 300, tick-skip 0 ticks/expiries, silent 0 actions | `evidence/b57_aidiplo.txt:40` | V MU3 MU6 MU7 MU9 |
-| POLICY DECLARED actors [1,2,4,5,6,7] from save, human 3 excluded, schedule literal; live AI attitude/caller UNMODELED | `evidence/b57_aidiplo.txt:4` | OPEN |
-| ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) | `evidence/b57_mutate.txt:13` | V MU1-MU12 |
+## B57 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `0eb63c9901ef0272acff5c5f8f4f88436860a5c5`, 2161 B): (s347-p0, P16, 8/8, 12 mutants NO-OP MU10) — AI diplomacy in the B44 50-turn loop: B51 pair model A/B/cell over B36-B40. One line per archived claim:
+- G0 pins A/B/cell/lease/actions/schedule + save 2150/human 3/actors [1,2,4,5,6,7] + unhooked B44 digest 4c5edb1a92011258 [V MU1]
+- G1 50-turn run 2150->2200, 270 diplo actions (45/actor), human 0, 50 ticks; hook fired 350 times in B3 order [V MU2 MU3 MU]
+- G2 every-snapshot + final law checks 0 violations; pinned max pact 12 / war 24 pairs, final war 12 / pact 0 [V MU2 MU3 MU]
+- G3 no self-pair writes: diagonals A/B/C 0 at 320 snapshots (trace+ticks), self_targets 0, 36 expels distinct [V MU2]
+- G4 B37 lease tick: 6 arms cell 50 -> 0 over 50 ticks, 0x40 held then cleared, 6 expiries t49; 3200 pair checks (50x64), [V MU4 MU5]
+- G5 B44 parity: observable blob + 50 snapshots identical with/without hook (4c5edb1a92011258), world_mutations 0 on 400 [V MU1]
+- G6 determinism + anchors twice, digest e309f628c0c0e92a [V MU2-MU8 MU]
+- G7 rivals pinned exact: self-target diag 2148532504 / self_targets 300, tick-skip 0 ticks/expiries, silent 0 actions [V MU3 MU6 MU]
+- POLICY DECLARED actors [1,2,4,5,6,7] from save, human 3 excluded, schedule literal; live AI attitude/caller UNMODELED [OPEN]
+- ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) [V MU1-MU12]
+- path tokens: `sim/aidiplo.py` `sim/ai.py` `evidence/b57_aidiplo.txt:41` `evidence/b57_mutate.txt:13` `evidence/b57_aidiplo.txt:8` `evidence/b57_aidiplo.txt:22` `evidence/b57_aidiplo.txt:25` `evidence/b57_aidiplo.txt:28` `evidence/b57_aidiplo.txt:31` `evidence/b57_aidiplo.txt:34` `evidence/b57_aidiplo.txt:37` `evidence/b57_aidiplo.txt:40` `evidence/b57_aidiplo.txt:4`
+
 ## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`), on-disk PNG 1280x768 sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531` (`evidence/b55_uiflow.txt:49`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 | claim | evidence | conf |
 |---|---|---|
@@ -484,25 +493,9 @@ shipped map/save. | V (shard body + disasm cache + file census) | scripts/m281_r
 - Command: `python3 -m sim.selftest --b9 programs/saves/m54b_clean.SAV` -> `PASS B9: 7/7 gates`
   (`evidence/b9_golden_parity.txt`); `python3 -m sim.parity` CLI exit 0.
 
-## M282 (s225, 7/7 static) - AI bases are founded by the SAME function as the player's; FUN_004e47d0 is the only live base-array creator
-- BASE ARRAY = DAT_0095da10, record stride 0x130 (304 B, = the .SAV 304-B stride), count
-  DAT_00985af4, cap 0x200 (512 slots). FOUNDER = FUN_004e47d0(faction,x,y): guard
-  `count < 0x200`, `count = count + 1` @0x4e484a, writes new record at
-  &DAT_0095da10 + old*0x130 (x short +0, y +2, faction bytes +4/+5), faction base counter
-  DAT_0094e488[faction*0x82f] += 1 (0x82f*4 = 0x20bc = faction-record stride, M280).
-- CALLERS (exactly 3): FUN_004cca50 (LIVE: player 'b' hotkey case 0x62 -> FUN_004d1280;
-  action dispatcher FUN_0052bce0 case 0x4408; AI hub FUN_0055f650), FUN_0059ce10 (new-game
-  placement, sole caller FUN_005a0fa0), FUN_0059ec90 (faction-create, via FUN_005a0aa0
-  called by AI mover FUN_00585720 / step exec FUN_00502cd0 / energy FUN_005208f0).
-- COUNT WRITERS = 12 sites / 11 funcs: +1 idiom ONLY in the founder (0x4e484a) and the
-  load-time scenario-table rebuild FUN_0059b830 (0x59b842/0x59b8c3); -1 ONLY 0x4e515d
-  (FUN_004e4e10 destroy+compact, moves LAST record into freed slot = m46e reorder); all
-  other sites store 0 (0x52283f prelude `xor eax,eax` verified from exe bytes).
-- B9 FRONTIER EXPLAINED: sim has no founder and no case-0x4408 leg -> n_bases stays const
-  at the save's 18 while the real game grows to 26. Models replay TURN-COMPLETE presses
-  only; a colony-pod founding leg does not exist in B3.
-- ACCEPTANCE: `python3 scripts/m282_base_founder.py` -> SUMMARY M282: 7/7 gates PASS
-  (evidence/m282_base_founder.txt).
+## M282 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `c366f6084af0be744bc8a716a2503afda4db6455`, 1599 B): (s225, 7/7 static) - AI bases are founded by the SAME function as the player's; FUN_004e47d0 is the only live base-array. One line per archived claim:
+- path tokens: `scripts/m282_base_founder.py` `evidence/m282_base_founder.txt`
+
 ## M283 (s227, PASS 17/17) - decode_save --sections walks 64x64 saves; the coarse-region-map length is dims-derived, not a hardcoded 80x80 128 — FULL rows VERBATIM at `docs/named-archive-m380-m283-rows.md` (sha1 `884865b302388a067d768cdb8959d5d7ca439907`, 1106 B); this stub governs.
 ## M284
 - **LIVE HALF INSTRUMENT-INVALID (s240/M293):** the SITE guard
@@ -526,27 +519,8 @@ chooser/menu path (untestable in this save: empty queue opens no chooser).
 ## M285 - ROTATED VERBATIM to `docs/named-archive-b45-m285-rows.md` (sha1 `139a3e4207847bd2c458b9b6fea05cf7c137402f`, 1740 B): M285 = the MEASURED-NEGATIVE production-chooser identity w/ falsifier (s229, static 5/5). One line per archived claim:
 - tokens: `evidence/m285_chooser_dispatch.txt` `scripts/m285_chooser_dispatch.py`
 
-## B11 (s230, BUILD, production-queue mechanics leg - R2's "build" slice) 13/13
-- sim/queue.py: the M68-M72 queue law executable. INSERT = queue[pos]=item with pos = the
-  queue widget's cursor row (shift min(9,max(pending+1,cursor))..cursor+1 up one, store at the
-  ORIGINAL cursor, pending++ only when pending<9, enqueue tail parks cursor at rows+1, 0x4d00
-  zeroes it). Duplicate id refused. Negative slot = the TYPE's (195->-3, 196->-6 verbatim;
-  mapping rule OPEN). Head sentinel 0xffffffd9 = -39 (NOT -38). POP = ONE item, for k in
-  range(pending): slots[k]=slots[k+1], pending-=1 -> queue[pending] keeps its STALE id
-  (measured [2,193,192,0]->[193,192,192,0]). Affordability = the visitor's OWN edi at 0x4efa5e
-  (head 193 wants 27, price_of says 18).
-- PASS: python3 -m sim.selftest --b11 programs/saves/m54b_clean.SAV -> 13/13
-  (evidence/b11_queue_mechanics.txt; sha256 29753b325093c6e1). Replays the game's OWN
-  m69_cursor.jsonl (poked cursor 4, INSERT 0 -> [4,0], p4->5, stale 193->5, cursor 6),
-  m70_cursor_events.jsonl (rowclick 3->1; insert193@1 p1 cur2; insert192@2 p2 cur3; 0x4d00->0),
-  m71pop_seq/m71pop3_seq, m72gate4 (18 vs 27 BAILS x2) + m72gate5 (27 PAYS) - byte-for-byte.
-- RIVALS fail the same fit: shift-left-by-K -> [193,192,0..]; price_of 18 pays (game bails).
-- WRITE: queue_bytes() composes pending@0x4c + slots@0x50..0x77 into a 304-B base record;
-  savewriter lift patches exactly those dwords, tail byte-exact, decode_save re-reads
-  pending 1 head 988, section walk rc 0. B8/B9/B10 regressions green.
-- FRONTIER (declared): the M282 G5 found-event SCHEDULING (which turns found/write) is NOT
-  modeled - B11 replays recorded queue states only. OPEN: cursor-vs-pending store order on the
-  write side; negative-id table stride (-v)*48 vs *16 (M70).
+## B11 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `fa9434eb13cc232a8630a3d27614c01e1a92562f`, 1788 B): (s230, BUILD, production-queue mechanics leg - R2's "build" slice) 13/13. One line per archived claim:
+- path tokens: `sim/queue.py:` `evidence/b11_queue_mechanics.txt`
 
 ## M286 — VERBATIM at `docs/named-archive-m376-rows.md` (sha1 `25eb67cd987ee7825bf1f90568f4b056ebae42c9`, 1465 B); this stub governs: the REALLYQUIT message dialog is family 0x67164c but does NOT dispatch +0x4c on clicks (static 5/5); the LIVE half is INSTRUMENT-INVALID per M293
 
@@ -1219,25 +1193,23 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - OPEN: what `+0x2d` means; what the game validates on LOAD; `m112poke.SAV` is a byte-copy of `m54b_clean.SAV` (4 saves = 3 states) [lead]
 - tokens: `evidence/m327_mutate.txt:29` `evidence/m327_typeband_census.txt:769` `scripts/m327_mutate.py` `scripts/m327_typeband_census.py` `sim/save.py:53`
 
-## M329 (s307, pick (viii), STATIC, zero box; ACCEPT `python3 -u scripts/m329_scratchtree.py` -> 13/13, digest `757e40a7ed04abda`, 2 runs byte-identical; harness `scripts/m329_mutate.py` 26/26, base reddened `[]`) - `FUN_0041a8f0` = `ui_governor_options_pane(widget, page)`. FULL-LENGTH TABLE VERBATIM at `docs/named-archive-m329-rows.md:5` (sha1 `ccee72a56f16b4b4`); this stub governs, one line per claim
+## M329 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `b8ba260e42db4957be2ee907f914e75284ea6f1b`, 2070 B): (s307, pick (viii), STATIC, zero box; ACCEPT `python3 -u scripts/m329_scratchtree.py` -> 13/13, digest `757e40a7ed04abda. One line per archived claim:
+- # [conf]
+- 1 [V]
+- 2 [V]
+- 3 [V]
+- 4 [V]
+- 5 [V]
+- 6 [V]
+- 7 [V]
+- 8 [V]
+- 9 [V]
+- 10 [V]
+- 11 [OPEN]
+- 12 [meta]
+- 13 [meta]
+- path tokens: `scripts/m329_mutate.py` `docs/named-archive-m329-rows.md:5` `evidence/m329_` `docs/named-archive-m329-rows.md`
 
-| # | claim (one line) | conf |
-|---|---|---|
-| 1 | `FUN_0041a8f0` (1,403 B) is a thiscall member of the widget singleton `0x6a9480` (`mov edi,ecx`) | V |
-| 2 | exactly 4 direct `e8` call sites / 4 owners (`0x41e3bd`, `0x49b306`, `0x4a9e0e`, +1) | V |
-| 3 | naming basis: the only `push imm32>=0x400000` in frame = `0x6899ec`='GOVOPTIONS' @`0x41aba5` -> save writer `0x6267a5` | V |
-| 4 | 3 chains in the frame fold to stride 304 = the own-faction base array `304*idx+0x95da10` | V |
-| 5 | `ds:0x99aa38` = the pack staging dword: 20 stores, 19 legs, 19 distinct record masks | V |
-| 6 | write-back: of the 19 legs, 11 resolve to a direct `or mask @addr` on the record | V |
-| 7 | `0x94d600`-field census: exactly 8 refs, 3 writers (2 textual forms of one site) | V |
-| 8 | `[rec+0x38]` bit `0x40` = the ARRIVAL test @`0x41ade4`, after the publish, arg==0 phase only | V |
-| 9 | 6 rivals refuted on the printed numbers (free function / cursor-driven / unit array / dword overwrite / ...) | V |
-| 10 | mutant sets MEASURED (`M329_MUT_MEASURE=1`): 25 scored + 1 NO-OP, every gate covered | V |
-| 11 | OPEN: what the 19 record bits MEAN (4 published, 15 stay); who fills the scratch `+0x00..+0x18` in other frames | OPEN |
-| 12 | REVIEW meta: this rotation family (`m329_named_rotate*.py`) already moved two settled blocks out of NAMED.md | meta |
-| 13 | REVIEW box time: ZERO - everything is `scratch/m574/text.txt` + `ghidra_out/index.csv` | meta |
-
-Every `V` row above is the archived row's verdict verbatim: its mutant (MU1-MU25) and its `evidence/m329_*.txt:line` cites stay in `docs/named-archive-m329-rows.md` (same row order), so no V row here is unattested.
 ## B27 (s309 BUILD, zero box) - ROTATED VERBATIM to `docs/named-archive-b27-rows.md` (sha1 `c327508bcd76be48c18eb6cb3a59c48819082acb`): the ENERGY round EXECUTABLE and CARRIED (`sim/energy.py` = the law, `sim/composedenergy.py` = the run; spine §B27). One line per claim; `:N` = a line of `evidence/b27_selftest.txt`.
 - THE CONTAINER CARRIES THE LEDGER: ENERGY `[10,28,112,69,229,60,102,37]`, `+300 [0,1,1,0,1,0,1,1]`, `+224` all 0, both offset tables == the M325/M326/M330 censuses' printed rows - V; MU8 MU9 (`:14-18`, gate `:70`)
 - THE LEDGER LAW holds 8/8 + 8/8 predicted through `sim.energy.ledger`; three rivals 1/3/1 of 8 - V; MU1 MU2 (`:20-21`, gate `:71`)

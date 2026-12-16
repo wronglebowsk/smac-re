@@ -358,3 +358,12 @@ Older sessions: `docs/sessions/sessions-342-343.md` (8 sessions: Session 342-cha
   P19/B60 human-slot no-orders parity (units_ours 6->3->5); P20/B61 combat in the AI loop; P21/B62 UI
   new-game walkthrough; P22/B63 `sim.board` campaign board; score-ratchet convention written in the queue
   header; NEXT_PROMPT round bullet replaced.
+
+## Session 348-b46 — B62: UI full new-game walkthrough (7/7, 10 mutants)
+
+- **MODE**: P21/B62 READY on origin/main ae2cfac; branch `milestone/b62`; spine §B62 authored first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.uiwalk` -> `PASS B62: 7/7 gates  digest c4d482c296b93240` (`evidence/b62_uiwalk.txt:15`), shell rerun identical; `python3 -u scripts/b62_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b62_mutate.txt:12`), every gate G0-G6 reddened (MU1/MU7 G2, MU2/MU8 G3, MU3 G5, MU4 G4, MU5 G1, MU6 G0, MU9 G1+G5, MU10 G6).
+- **MODEL** `sim/uiwalk.py` over `sim/uiflow.py`: PLAN 17 coordinate clicks (`UI.click` via hit_test) `TOPMENU>MAPMENU>WORLDSIZE>WORLDLAND>WORLDTIDES>WORLDORBIT>WORLDCLOUDS>WORLDLIFE>DIFFICULTY>USERULES>RULES(toggle 3 + Standard Rules)>USERULES>FACTION(select row 2 UNIV)>PLANETFALL>NEWBASE>INGAME_HUD`; visits 15 distinct screens, 17/17 hits (`evidence/b62_uiwalk.txt:9`); transcript 20 lines (2 header + 17 steps + footer), replay 17/17, tampered coord/target caught (`:10`); 15 per-screen PNGs 1280x768 unique (combined sha `a69fa55b...` at `:11`), HUD sha `dfbe6716...` + state FACTION 2 UNIV / RULES TOGGLED 1 [3] (`:13`); G4 negative controls truncated->NEWBASE rejected, rival SCENARIO->ST_TERM rejected, outside NOOP, row+20 got 3 (`:12`); G6 determinism x2 (`:14`); G0 pins (`:8`).
+- **ROTATION**: NAMED 249,850 B (150 B free) -> rotated `## B57` (2161 B, sha1 `0eb63c9901ef0272acff5c5f8f4f88436860a5c5`) plus `## M329`/`## B11`/`## M282` VERBATIM to `docs/named-archive-b62-b57-rows.md` via `scripts/b62_named_rotate.py --verify` PASS (tokens lost 0 invented 0); NAMED 246,554 B after B62 block.
+- **UNMODELED**: declared monospace pane render (no PCX chrome/font/animation/sound), INGAME_HUD terminal mock carrying faction+toggle only, non-canonical branches covered only by B55 G5, no persistence/server.
+- **NEXT**: P21 DONE; lane b46 stops (next fire picks P22/B63).
