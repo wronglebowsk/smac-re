@@ -47,6 +47,17 @@
 | RATCHET SCORE_NEW 0->3, BASELINE 0->3; shift reddens | `evidence/b45_play.txt:17`, `evidence/b53_pipeline.txt:73` | V MU7 |
 | OPEN: POST end-state; founder replay B59; seed header-only | `evidence/b58_startparity.txt:25` | OPEN |
 
+## B59 (s348-b44, P18, 7/7, 8 mut NO-OP MU8) — AI founding/expansion parity: B44 loop applies the recorded m289 FOUND/DESTROY stream on the derived schedule (`sim/foundparity.py`, `sim/ai.py` hook). `sim.foundparity` -> **`PASS B59: 7/7 gates`** `digest 4b67bf7f27584b61` (`evidence/b59_foundparity.txt:28` x2 `:23`); 8/8 `evidence/b59_mutate.txt:9`; `sim.play --sav` SCORE 17 (`evidence/b59_play.txt:28`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins; 30 rows 2150/18->2180/23; log 7 FOUND cnt 18..23 + 2 DESTROY 21,24; POST 23 | `:4` | V MU1 |
+| G1 K=11; earliest rounds 6,9,18,19(3),22,23,29; pref[k(t)]==GOLDEN_NB 30/30 | `:7` | V MU2 |
+| G2 7 founds == recorded order; 2 destroys tail (6,12,48),(6,1,43); esi 0; POST 23 | `:12` | V MU3 MU4 |
+| G3 nb == GOLDEN_NB 30/30; first found round 6 not 3; turn 4 nb 18 (was 20) | `:16` | V MU4 |
+| G4 SCORE 17 == leading 17 == SCORE_SAV; div t18 units_ours (B60) | `:20` | V MU4 MU5 |
+| G5 det x2; G6 rivals pod-scan 3, no-destroy 19/30 end 25, idle 6 | `:23`, `:26` | V MU6 MU7 |
+| ACCEPT 7/7, 8/8 NO-OP MU8; sim.play --sav 17 (`:28`), PASS B45 9/9 (`:45`) | `evidence/b59_mutate.txt:9`, `evidence/b59_play.txt:28`, `:45` | V MU1-MU8 |
+
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`); re-measured at B58 over the 18-base turn-0 state (`PASS B53: 8/8` `digest 1bc8ac41eb2bdf7c`, `evidence/b53_pipeline.txt:77`).
 | claim | evidence | conf |
 |---|---|---|

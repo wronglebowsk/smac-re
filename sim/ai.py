@@ -220,7 +220,8 @@ def snapshot(w, eng, rnd, events):
 
 
 def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
-             hooks=None, diplo_hook=None, diplo_end=None, combat_hook=None):
+             hooks=None, diplo_hook=None, diplo_end=None, combat_hook=None,
+             expansion=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
     `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
@@ -230,7 +231,11 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     RESEARCH `(world, faction, turn, counts, events)` and once per round after the phases
     `(world, turn)` (both None keep the B44/B45 runs byte-identical).
     `combat_hook` (rung B61): optional callable — per AI faction phase AFTER the diplo hook
-    `(world, faction, turn, counts, events)` (None keeps every earlier digest identical)."""
+    `(world, faction, turn, counts, events)` (None keeps every earlier digest identical).
+    `expansion` (rung B59): optional object with `apply_round(w, rnd, events, counts)`,
+    called once per round before the AI phases; it replaces the B44 pod-scan/walk
+    EXPANSION block with the recorded m289 stream (sim.foundparity.RecordedExpansion).
+    None keeps the B44 run (and its digest 4c5edb1a92011258) byte-identical."""
     sav_path = sav_path or DEFAULT_SAV
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
@@ -255,53 +260,57 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     for rnd in range(turns):
         if hooks and hooks.get("round_start"):
             hooks["round_start"](w, rnd, events, counts)
+        if expansion is not None:
+            # B59: the recorded expansion stream (replaces the B44 pod scan/walk block)
+            expansion.apply_round(w, rnd, events, counts)
         # ---- the AI phases of this round
         for f in phase:
             if f == human:
                 continue                           # the human takes NO actions
             # 1. EXPANSION: every colony pod of this faction scans, dispatches, walks/founds
-            occ = w.occupants()
-            pods = [u for u in w.units if u["owner"] == f
-                    and w.type_name(u["type"]) == "Colony Pod"]
-            for u in pods:
-                if u.get("target") is not None and \
-                        (u["x"], u["y"]) == u["target"]:
-                    u["target"] = None                 # the walk order arrived
-                esi = sops.scan_esi(w.grid, u["x"], u["y"], occ)
-                leg = None
-                if esi is not None:
-                    flag = sops.msg_gate(0, f, human)   # ds:0x920434 = 0 in solo (B14 G9)
-                    leg = sops.dispatch_leg(esi, flag)
-                if leg is not None and leg[0] == "found":
-                    rec = sohub.pod_record(f, u["x"], u["y"], u["type"])
-                    res = sohub.dispatch(rec, target=(u["x"], u["y"]),
-                                         auto_build_flag=flag)
-                    if res[0] == "found":
-                        _k, fac, x, y = res
-                        events.append({"turn": rnd, "faction": f, "kind": "found",
-                                       "x": x, "y": y, "esi": esi,
-                                       "unit_type": w.type_name(u["type"]),
-                                       "count_before": len(w.bases)})
-                        w.bases.append(w.new_base(fac, x, y))
-                        occ.add((x, y))
-                        w.units.remove(u)
-                        counts[f]["found"] += 1
-                        continue
-                elif leg is not None and leg[0] == "walk":
-                    u["target"] = sops.walk_target(u["x"], u["y"], esi, w.W, w.H)
-                    counts[f]["walk"] += 1
-                    events.append({"turn": rnd, "faction": f, "kind": "walk",
-                                   "x": u["x"], "y": u["y"], "esi": esi,
-                                   "target": list(u["target"])})
-                elif leg is not None and leg[0] == "continue":
-                    counts[f]["continue"] += 1     # keep the order already issued
-                elif leg is not None:
-                    counts[f]["msg"] += 1
-                if u.get("target") is not None:
-                    tx, ty = u["target"]
-                    _step_pod(u, tx, ty, w.W, w.H)
-                    if (u["x"], u["y"]) == (tx, ty):
-                        u["target"] = None
+            if expansion is None:
+                occ = w.occupants()
+                pods = [u for u in w.units if u["owner"] == f
+                        and w.type_name(u["type"]) == "Colony Pod"]
+                for u in pods:
+                    if u.get("target") is not None and \
+                            (u["x"], u["y"]) == u["target"]:
+                        u["target"] = None                 # the walk order arrived
+                    esi = sops.scan_esi(w.grid, u["x"], u["y"], occ)
+                    leg = None
+                    if esi is not None:
+                        flag = sops.msg_gate(0, f, human)   # ds:0x920434 = 0 in solo (B14 G9)
+                        leg = sops.dispatch_leg(esi, flag)
+                    if leg is not None and leg[0] == "found":
+                        rec = sohub.pod_record(f, u["x"], u["y"], u["type"])
+                        res = sohub.dispatch(rec, target=(u["x"], u["y"]),
+                                             auto_build_flag=flag)
+                        if res[0] == "found":
+                            _k, fac, x, y = res
+                            events.append({"turn": rnd, "faction": f, "kind": "found",
+                                           "x": x, "y": y, "esi": esi,
+                                           "unit_type": w.type_name(u["type"]),
+                                           "count_before": len(w.bases)})
+                            w.bases.append(w.new_base(fac, x, y))
+                            occ.add((x, y))
+                            w.units.remove(u)
+                            counts[f]["found"] += 1
+                            continue
+                    elif leg is not None and leg[0] == "walk":
+                        u["target"] = sops.walk_target(u["x"], u["y"], esi, w.W, w.H)
+                        counts[f]["walk"] += 1
+                        events.append({"turn": rnd, "faction": f, "kind": "walk",
+                                       "x": u["x"], "y": u["y"], "esi": esi,
+                                       "target": list(u["target"])})
+                    elif leg is not None and leg[0] == "continue":
+                        counts[f]["continue"] += 1     # keep the order already issued
+                    elif leg is not None:
+                        counts[f]["msg"] += 1
+                    if u.get("target") is not None:
+                        tx, ty = u["target"]
+                        _step_pod(u, tx, ty, w.W, w.H)
+                        if (u["x"], u["y"]) == (tx, ty):
+                            u["target"] = None
             # 2. BUILD: every base of this faction queues (if empty) and visits
             for b in w.bases:
                 if b["owner"] != f:
