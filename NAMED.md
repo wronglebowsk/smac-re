@@ -1,14 +1,14 @@
-## B54 (s347-b42, P13, 6/6, 8 mutants NO-OP MU8) — unit orders (`sim/orders.py`): alpha `#ORDERS` 9 rows mapped to issuer law + order byte on top of B25 move + B43 order bytes; terraform family `#TERRAIN+4`; turn loop applies each byte per round. `python3 -u -m sim.orders` -> **`PASS B54: 6/6 gates`** `digest d6aacd4ad0caf9f3` (`evidence/b54_orders.txt:20`); 8/8 (`evidence/b54_mutate.txt:9`).
+## B54 (s347-b42, P13, 6/6, 9 mutants NO-OP MU8) — unit orders (`sim/orders.py`): alpha `#ORDERS` 9 rows mapped to model order bytes on top of B25 move + B43 order bytes; terraform family `#TERRAIN+4`; turn loop applies each byte per round. `python3 -u -m sim.orders` -> **`PASS B54: 6/6 gates`** `digest 275acfd0f4fd3856` (`evidence/b54_orders.txt:21`); 9/9 (`evidence/b54_mutate.txt:10`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 alpha #ORDERS 9 rows mapped 9/9 (rows 0-3 bytes 0-3; 4->0x18,5->0x19,6->byte0\|0x4000,7->0x1b,8->0x1c); rows 4..8 byte!=row-index; mapping digest 2dd5732812916f28 | `evidence/b54_orders.txt:4` | V MU1 MU2 |
+| G0 alpha `#ORDERS` menu table 9 rows mapped 9/9 to model bytes (rows 0-3 bytes 0-3; 4->0x18,5->0x19,6->byte0\|0x4000,7->0x1b,8->0x1c); rows 4..8 byte!=row-index; mapping digest 2dd5732812916f28; issuer FUNs are ORDERS.md docs not gated | `evidence/b54_orders.txt:4` | V MU1 MU2 |
 | G1 331 recorded verified transitions (sentry key l 0->1 291, hold h 0->2 3, move-to-base g 0->0x18 37) 0 mismatches | `evidence/b54_orders.txt:6` | V MU1 MU2 |
-| G2 terraform bytes mode+4 20/20; recorded m39a 0x9/m41a 0xa/m38a 0x14/m37b 0xe; save +17 census legal, 0x58=0x18\|0x40 DECLARED | `evidence/b54_orders.txt:8` | V MU3 |
-| G3 m37-m41 ladder parity via order executor: raise m38 10 events 4..24, m37 5, road 2 -> 0x108006, magtube 4 -> 0x10800e | `evidence/b54_orders.txt:13` | V MU3 MU4 |
-| G4 turn loop: idle/sentry/hold/convoy stay; move 2 steps/round 6 MP arrives clears; parity mismatch never arrives; wrap 0->78; explore; road terraform 4 work 2 rounds | `evidence/b54_orders.txt:15` | V MU1 MU2 MU3 MU4 MU5 MU6 |
-| G5 anchors twice 4496796b663d140b | `evidence/b54_orders.txt:17` | V MU3 MU4 MU7 |
-| ACCEPT digest d6aacd4ad0caf9f3; 8/8 NO-OP MU8 (`scripts/b54_mutate.py`) | `evidence/b54_mutate.txt:9` | V MU1-MU8 |
-| OPEN: sentry patrol, convoy/road-to/tube-to execution, explore target policy, 0x40 order bit (0x58), +28 hold sub-mode, AI/UI order choice; no box/proc/gdb | `evidence/b54_orders.txt:20` | OPEN |
+| G2 terraform bytes mode+4 20/20 + issue() 20/20; recorded m39a 0x9/m41a 0xa/m38a 0x14/m37b 0xe; save +17 census 269 bytes/269 units over 4 saves, 0x58=0x18\|0x40 DECLARED | `evidence/b54_orders.txt:8` | V MU3 MU9 |
+| G3 m37-m41 ladder parity via executor with gated counts/ranges: raise m38 10 events 4..24, m37 5 events 14..24, road 2 -> 0x108006, magtube 4 -> 0x10800e | `evidence/b54_orders.txt:13` | V MU3 MU4 |
+| G4 turn loop: idle/sentry/hold/convoy stay; move 2 steps/round 6 MP arrives clears; parity mismatch never arrives; wrap 0->78 + seam 76->4 round 2; explore clears flag; new issue clears explore flag; road terraform 4 work 2 rounds | `evidence/b54_orders.txt:15` | V MU1 MU2 MU3 MU4 MU5 MU6 |
+| G5 raw recorded events+tiles anchor 75c70f4ec74e58a7 == pinned literal x2 + gate rows digest 575f5ec4fd547725 second replay | `evidence/b54_orders.txt:18` | V MU3 MU4 MU7 |
+| ACCEPT digest 275acfd0f4fd3856; 9/9 NO-OP MU8 (`scripts/b54_mutate.py`) | `evidence/b54_mutate.txt:10` | V MU1-MU9 |
+| OPEN: sentry patrol, convoy/road-to/tube-to execution, explore target policy, 0x40 order bit (0x58), +28 hold sub-mode, flags reset on issue, AI/UI order choice; no box/proc/gdb | `evidence/b54_orders.txt:22` | OPEN |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
@@ -758,11 +758,10 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 | FIT (M295-inversion) | `python3 scripts/m296_argmax_fit.py` -> `evidence/m296_argmax_fit.txt:2-10` **PASS M296: 9/9**: val>best 2321/2321; best==max(init,prior accepts) 2321/2321; GROW best replay 25650/25650; case-8 leg 1/1; rivals (low 105, cat 98, full 0, b8hi 0 of 2321) and `value>=best` never observed (0 of 2321 rows has val==best; 5721 static tie candidates corroborate); bypass law 61/61 + 0 GDEEP rows at/over cap. Pool 8482: **6048 explained as val<=best skips** (5721 ties; 904 via the 0x1000 zero), 2434 = live-mutation class; static val coverage 1931/2321 (390 rows = LIVE byte2 mutation, 9 tiles w/ 2+ machine-attested vals) | `evidence/m296_argmax_fit.txt` | V (leg FITTED); the 2434 + M295 P1c share ONE closer: the live-map flag-matched census - LEAD |
 
 ## B17 - ROTATED VERBATIM to `docs/named-archive-b54-b17-rows.md` (sha1 `f2affa291ef08f7f6c6ab80a4fa06ac311063265`, 1248 B): (s248, BUILD 10/10) - the pod-scan DECISION CORE composed executable (sim/scanleg.py). One line per archived claim:
-- the whole leg chain is ONE replay: model best_init (M296 law; save record read only on case-8 legs) -> per-slot gt.price_gate over [V]
-- NEW parity: GROW WIN column = last accepted slot (strict argmax, ties keep the earlier) replays 25650/25650 next to best; predicte [V]
-- accept funnel from the REPLAYED best: 260/260 GACC slots; bypass 61 / value 4 / bases 192 / mult0 2 / case8open 1; 0 GDEEP at/over [V]
-- best_init law-vs-machine 990/1026 (the zero-leg `cmp esi,8` needs NO unit record; 362 scans name post-save units, never graded as  [V chain; OPEN va]
-- path tokens: `evidence/b17_scanleg_chain.txt:1-11`
+- the whole leg chain is ONE replay: model best_init (M296 law; save record read only on case-8 legs) -> per-slot gt.price_gate over RECORDED machine val/gate bytes -> accept store (0x563caa) moves best AND winner -> 25-slot trajectory; reproduces every m294 window row incl. the S2 incoming-best check 2321/2321 | evidence/b17_scanleg_chain.txt:1-11 [V]
+- NEW parity: GROW WIN column = last accepted slot (strict argmax, ties keep the earlier) replays 25650/25650 next to best; predicted final winner == DISP esi 201/201 | b17_scanleg_chain.txt G3/G4/G6 [V]
+- accept funnel from the REPLAYED best: 260/260 GACC slots; bypass 61 / value 4 / bases 192 / mult0 2 / case8open 1; 0 GDEEP at/over cap | b17_scanleg_chain.txt G5 [V]
+- best_init law-vs-machine 990/1026 (the zero-leg `cmp esi,8` needs NO unit record; 362 scans name post-save units, never graded as saved state - Greptile #261 P2); m2b class 36 = 3 save-recorded (u=45 machine-5 vs save-dest -1; 2 save-invisible dests) + 33 unit-not-in-save; the u=45 value leg STAYS OPEN (live-map census) | b17_scanleg_chain.txt G2 [V chain; OPEN value leg]
 
 ## M297 (s249) - LIVE-MAP flag-matched census: residue CLOSED, no-go INERT live, u=45 DEST-MOVED; strict row law 2102/2321 = the finding
 | claim | evidence | conf |

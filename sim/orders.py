@@ -56,6 +56,7 @@ STEP_TABLE = ((1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -
 RECORDED_ORDER_BYTES = {5: 0x9, 6: 0xA, 10: 0xE, 16: 0x14}
 LEGAL_BYTE = set((0, 1, 2, 3, 0x18, 0x19, 0x1B, 0x1C)) | set(range(4, 0x18))
 EXTRA_BYTE = 0x58          # 0x18 | 0x40, observed on a move-ordered native-life unit (UNMODELED)
+SAVE_UNITS = 269           # measured +17 census: 68+67+67+67 unit records over the 4 tracked saves
 
 
 def _digest(rows):
@@ -84,7 +85,12 @@ class OrderUnit(U.Unit):
         self.tile = tile if tile is not None else T.Tile()
 
     def issue(self, kind, **kw):
-        """Issue an order from the alpha menu: sets the byte/flags/legs the live key writes."""
+        """Issue an order from the alpha menu: sets the byte/flags/legs the live key writes.
+
+        An explicit order replaces the previous order state, so the explore flag (0x4000)
+        does not survive a new issue (model: byte-clearing on arrival must not re-enter
+        explore; DECLARED in the rung)."""
+        self.flags = 0
         if kind == "terraform":
             tile = kw.get("tile", self.tile)
             mode = T.remap_issue(kw["mode"], tile, kw.get("techs", ("Magnets", "EcoEng2")))
@@ -92,7 +98,7 @@ class OrderUnit(U.Unit):
             self.tile, self.accum, self.last = tile, 0, mode
             return self.byte
         if kind == "explore":
-            self.byte, self.flags = 0, self.flags | EXPLORE_FLAG
+            self.byte, self.flags = 0, EXPLORE_FLAG
         elif kind == "move_to":
             self.byte, self.legs = ORDER_BYTE["move_to"], [tuple(kw["dest"])]
         elif kind == "move":
@@ -101,20 +107,26 @@ class OrderUnit(U.Unit):
             self.byte = ORDER_BYTE[kind]
         return self.byte
 
+    def _dist(self, x, y, tx, ty):
+        """Wrapped-x Manhattan distance (the map's x axis is cyclic; y is not)."""
+        dx = abs(x - tx)
+        dx = min(dx, self.width - dx)
+        return dx + abs(y - ty)
+
     def _walk(self, dest):
         tx, ty = dest
         moved = []
         while self.can_act():
             if (self.x, self.y) == (tx, ty):
                 break
-            cur = abs(self.x - tx) + abs(self.y - ty)
+            cur = self._dist(self.x, self.y, tx, ty)
             best = None
             for dx, dy in STEP_TABLE:
                 nx = U.wrap_x(self.x + dx, self.width)
                 ny = self.y + dy
                 if not U.y_in_bounds(ny, self.height):
                     continue
-                d = abs(nx - tx) + abs(ny - ty)
+                d = self._dist(nx, ny, tx, ty)
                 if best is None or d < best[0]:
                     best = (d, nx, ny)
             if best is None or best[0] >= cur:
@@ -263,24 +275,27 @@ def gate_g2():
         all(v == (k + TERRAFORM_BASE) & 0xFF for k, v in rec.items())
     issued_ok = all(OrderUnit(0, 0, 0).issue("terraform", mode=m, tile=T.Tile()) == (m + TERRAFORM_BASE) & 0xFF
                     for m in range(20))
-    census = {}
+    census, tot_units, tot_bytes = {}, 0, 0
     bad_vals = Counter()
     for p in sorted(glob.glob(SAVES)):
         sv = sosave.parse(p)
         vals = Counter(sv.data[sv.units_off + i * 52 + 17] for i in range(sv.n_units))
         census[os.path.basename(p)] = {str(k): v for k, v in sorted(vals.items())}
+        tot_units += sv.n_units
+        tot_bytes += sum(vals.values())
         for v in vals:
             if v not in LEGAL_BYTE:
                 bad_vals[v] += vals[v]
     unknown_ok = set(bad_vals) <= {EXTRA_BYTE}
-    ok = formula and rec_ok and issued_ok and unknown_ok and bool(census)
+    census_ok = (len(census) == 4 and tot_units == SAVE_UNITS and tot_bytes == SAVE_UNITS)
+    ok = formula and rec_ok and issued_ok and unknown_ok and census_ok
     rows = [
-        "    terraform modes 0..19 bytes %s..0x%x (mode+4=%s); recorded %s; saves %s; unknown %s (0x58==0x18|0x40 %s)" % (
+        "    terraform modes 0..19 bytes %s..0x%x (mode+4=%s); recorded %s; saves %s; units %d bytes %d (want %d); unknown %s (0x58==0x18|0x40 %s)" % (
             hex(min(modes)), max(modes), [hex(b) for b in modes[:4]] + ["..."], rec,
-            census, dict(bad_vals), EXTRA_BYTE == (0x18 | 0x40)),
+            census, tot_units, tot_bytes, SAVE_UNITS, dict(bad_vals), EXTRA_BYTE == (0x18 | 0x40)),
         _line(ok, "G2", "order-byte enum: terraform family 4..0x17 == #TERRAIN index+4 (issue() 20/20=%s), "
-              "recorded bytes m39a 0x9/m41a 0xa/m38a 0x14/m37b 0xe equal mode+4, save +17 census legal "
-              "(0x58 DECLARED)" % issued_ok),
+              "recorded bytes m39a 0x9/m41a 0xa/m38a 0x14/m37b 0xe equal mode+4, save +17 census "
+              "%d bytes from %d units over 4 saves legal (0x58 DECLARED)" % (issued_ok, tot_bytes, tot_units)),
     ]
     return ok, rows
 
@@ -313,34 +328,41 @@ def gate_g3():
     lad = {fn: T._parse_ladders(fn) for fn in T._LADDER_FILES}
     tiles = {fn: T._tile_states(fn) for fn in T._TILE_FILES}
     rows, oks = [], []
-    # raise 5->6: m38run2 (16,45,7) 10 events; raise 4->5: m37c2 (16,45,7)
-    for fn, key, want in (
-            ("evidence/m38run2_exec41.json", (16, 45, 7), None),
-            ("evidence/m37c2_exec41.json", (16, 45, 7), None)):
+    # raise 5->6: m38run2 (16,45,7) 10 events; raise 4->5: m37c2 (16,45,7) 5 events
+    for fn, key, n_exp, old_exp in (
+            ("evidence/m38run2_exec41.json", (16, 45, 7), 10, 4),
+            ("evidence/m37c2_exec41.json", (16, 45, 7), 5, 14)):
         evs = lad[fn].get(key, [])
         ts = tiles[fn]
-        want = want or ts[-1]
+        want = ts[-1]
         ok, u, issued = _replay_ladder(evs, T.Tile(elev=ts[0][0], mask=ts[0][1]), 16, want)
+        chain_ok = (len(evs) == n_exp and evs[0]["old"] == old_exp and evs[-1]["new"] == 24
+                    and evs[-1]["thr"] == 24 and evs[-1]["complete"] is True)
+        ok = ok and chain_ok
         oks.append(ok)
-        rows.append("    %s mode 16 events=%d old->new=%s..%s issued=0x%x ok=%s final elev=%d mask=0x%x" % (
+        rows.append("    %s mode 16 events=%d old->new=%s..%s issued=0x%x chain_ok=%s ok=%s final elev=%d mask=0x%x" % (
             fn, len(evs), evs[0]["old"] if evs else "-", evs[-1]["new"] if evs else "-",
-            issued, ok, u.tile.elev, u.tile.mask))
+            issued, chain_ok, ok, u.tile.elev, u.tile.mask))
     # road m39a (5,45,7) 2 events
     road = lad["evidence/m39a_gdb.log"].get((5, 45, 7), [])
     ts39 = tiles["evidence/m39a_issue.json"]
     want39 = (ts39[-1][0], T._tile_mask_hex("evidence/m39a_issue.json"))
     ok3, u3, i3 = _replay_ladder(road, T.Tile(elev=ts39[0][0], class5=1, mask=ts39[0][1]), 5, want39)
+    chain3 = (len(road) == 2 and road[-1]["new"] == 4 and road[-1]["thr"] == 4 and road[-1]["complete"] is True)
+    ok3 = ok3 and chain3
     oks.append(ok3)
-    rows.append("    road m39a mode 5 events=%d issued=0x%x ok=%s mask 0x%x->0x%x (want 0x%x)" % (
-        len(road), i3, ok3, ts39[0][1], u3.tile.mask, want39[1]))
+    rows.append("    road m39a mode 5 events=%d issued=0x%x chain_ok=%s ok=%s mask 0x%x->0x%x (want 0x%x)" % (
+        len(road), i3, chain3, ok3, ts39[0][1], u3.tile.mask, want39[1]))
     # mag tube m41a + m41b (6,45,7) 4 events
     mag = lad["evidence/m41a_gdb.log"].get((6, 45, 7), []) + lad["evidence/m41b_gdb.log"].get((6, 45, 7), [])
     ts41 = tiles["evidence/m41a_issue.json"]
     want41 = tiles["evidence/m41b_exec41.json"][-1]
     ok4, u4, i4 = _replay_ladder(mag, T.Tile(elev=ts41[0][0], class5=1, mask=ts41[0][1]), 6, want41)
+    chain4 = (len(mag) == 4 and mag[-1]["new"] == 8 and mag[-1]["thr"] == 8 and mag[-1]["complete"] is True)
+    ok4 = ok4 and chain4
     oks.append(ok4)
-    rows.append("    magtube m41a+m41b mode 6 events=%d issued=0x%x ok=%s mask 0x%x->0x%x (want 0x%x)" % (
-        len(mag), i4, ok4, ts41[0][1], u4.tile.mask, want41[1]))
+    rows.append("    magtube m41a+m41b mode 6 events=%d issued=0x%x chain_ok=%s ok=%s mask 0x%x->0x%x (want 0x%x)" % (
+        len(mag), i4, chain4, ok4, ts41[0][1], u4.tile.mask, want41[1]))
     ok = all(oks) and len(road) == 2 and len(mag) == 4
     rows.append(_line(ok, "G3", "m37-m41 terraform ladder parity through the order executor: "
                       "mode+4 byte issued, +2 work/round, threshold and final tile equal the records"))
@@ -360,6 +382,10 @@ def _loop_setup():
     u.issue("terraform", mode=5, tile=u.tile); us.append(u)
     u = OrderUnit(8, 0, 42); u.issue("move_to", dest=(78, 42)); us.append(u)
     u = OrderUnit(9, 10, 42); u.issue("move", dir=1); us.append(u)
+    # cross-seam route: wrapped shortest path 76->78->0->2->4 needs 4 steps; direct path 36 steps
+    u = OrderUnit(10, 76, 42); u.issue("move_to", dest=(4, 42)); us.append(u)
+    # explore then move_to: the explore flag must not survive the new issue and re-activate on arrival
+    u = OrderUnit(11, 30, 44); u.issue("explore"); u.issue("move_to", dest=(32, 44)); us.append(u)
     return us
 
 
@@ -396,6 +422,15 @@ def gate_g4():
     if not ([tuple(r[0:2]) for r in s[9]] == [(14, 42), (18, 42), (22, 42), (26, 42)]
             and all(r[5] == 6 for r in s[9])):
         ok = False
+    # cross-seam wrapped route: round 0 ends at (0,42) (2 steps), round 1 arrives at (4,42)
+    if not (s[10][0][0:2] == (0, 42) and s[10][0][2] == 0x18 and s[10][0][5] == 6 and not s[10][0][6]
+            and s[10][1][0:2] == (4, 42) and s[10][1][2] == 0 and s[10][1][6]
+            and all(s[10][r][0:2] == (4, 42) for r in (2, 3))):
+        ok = False
+    # explore flag cleared by a new issue: move_to arrives (32,44), later rounds stay there
+    if not (s[11][0][0:2] == (32, 44) and s[11][0][2] == 0 and s[11][0][3] == 0
+            and all(s[11][r][0:2] == (32, 44) and s[11][r][3] == 0 for r in (1, 2, 3))):
+        ok = False
     if any(r[5] > U.MP_PER_TURN for i in s for r in s[i]):
         ok = False
     for i in s:
@@ -404,30 +439,61 @@ def gate_g4():
             ok = False
     d = _digest(["%d:%s" % (i, s[i]) for i in sorted(s)])
     rows = [
-        "    units=%d rounds=%d move3-step=%s parity-unit=%s explore=%s terr-mask=0x%x dir=%s trace-digest=%s" % (
+        "    units=%d rounds=%d move3-step=%s parity-unit=%s explore=%s terr-mask=0x%x dir=%s seam=%s stale=%s trace-digest=%s" % (
             len(us), len(tr), [(s[4][r][0:2], s[4][r][5], s[4][r][6]) for r in range(2)],
             [(s[5][r][0:2], s[5][r][6]) for r in (0, 3)], s[6][0][0:2], u7.tile.mask,
-            [tuple(s[9][r][0:2]) for r in range(4)], d),
+            [tuple(s[9][r][0:2]) for r in range(4)],
+            [tuple(s[10][r][0:2]) for r in range(2)],
+            [(s[11][r][0:2], s[11][r][3]) for r in (0, 1)], d),
         _line(ok, "G4", "turn loop: idle/sentry/hold/convoy stay; move-to-base 2 steps/round (6 MP) "
-              "arrives round 2 clears; odd-parity dest never arrives; wrap x 0->78; explore reaches+clears; "
-              "terraform road 2 work/round completes at 4 work -> mask 0x108006; parity + budget held"),
+              "arrives round 2 clears; odd-parity dest never arrives; wrap x 0->78 and seam route 76->4 "
+              "round 2; explore reaches+clears; new issue clears the explore flag; terraform road "
+              "2 work/round completes at 4 work -> mask 0x108006; parity + budget held"),
     ]
     return ok, rows
+
+
+G5_ANCHOR = "75c70f4ec74e58a7"  # pinned digest of the raw recorded ladder events + tile states (see _raw_anchor)
+
+
+def _raw_anchor():
+    """Independent anchor: raw recorded ladder events + tile states, parsed straight from evidence."""
+    lad = {fn: T._parse_ladders(fn) for fn in T._LADDER_FILES}
+    tiles = {fn: T._tile_states(fn) for fn in T._TILE_FILES}
+    items = []
+    for fn, key in (("evidence/m38run2_exec41.json", (16, 45, 7)),
+                    ("evidence/m37c2_exec41.json", (16, 45, 7)),
+                    ("evidence/m39a_gdb.log", (5, 45, 7)),
+                    ("evidence/m41a_gdb.log", (6, 45, 7)),
+                    ("evidence/m41b_gdb.log", (6, 45, 7))):
+        evs = lad.get(fn, {}).get(key, [])
+        items.append("%s|%s|%s" % (fn, key, [(e["old"], e["new"], e["thr"], e["complete"]) for e in evs]))
+    for fn in T._TILE_FILES:
+        items.append("%s|%s" % (fn, tiles.get(fn)))
+    return _digest(items), items
 
 
 def gate_g5():
     ok_a, rows_a = gate_g3()
     rows_b = gate_g3()[1]
+    a1, items = _raw_anchor()
+    a2, _ = _raw_anchor()
     da, db = _digest(rows_a), _digest(rows_b)
-    ok = ok_a and rows_a == rows_b and da == db
+    ok = ok_a and rows_a == rows_b and da == db and a1 == a2 == G5_ANCHOR
     rows = [
+        "    raw anchor digest %s / %s pinned %s items=%d (recorded events + tile states)" % (
+            a1, a2, G5_ANCHOR, len(items)),
         "    anchors digest %s / %s rows=%d" % (da, db, len(rows_a)),
-        _line(ok, "G5", "anchor replay digest %s reproduced on a second fresh ladder replay" % da),
+        _line(ok, "G5", "raw recorded ladder anchor %s == pinned literal (read twice) and gate rows "
+              "digest %s reproduced on a second fresh replay" % (a1, da)),
     ]
     return ok, rows
 
 
 HEAD = ["B54  unit orders - alpha #ORDERS set applied by the turn loop (B25 move + B43 order bytes)"]
+DECLARED = ("DECLARED UNMODELED: sentry patrol, convoy/road-to/tube-to execution beyond issue, "
+            "explore target policy, 0x40 order bit (0x58), +28 hold sub-mode, flags reset on issue, "
+            "AI/UI order choice")
 GATES = (("G0", gate_g0), ("G1", gate_g1), ("G2", gate_g2), ("G3", gate_g3),
          ("G4", gate_g4), ("G5", gate_g5))
 
@@ -455,6 +521,7 @@ def main(argv=None):
         "PREVIOUS DIGEST %s" % d2,
         ("PASS B54: %d/%d gates  digest %s" if pass_ok else "FAIL B54: %d/%d gates  digest %s")
         % (n_ok if same else 0, n_all, d1),
+        DECLARED,
     ]
     if not os.environ.get("B54_NOEVID"):
         os.makedirs(EVID, exist_ok=True)

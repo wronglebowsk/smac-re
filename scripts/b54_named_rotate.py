@@ -20,7 +20,8 @@ NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b54-b17-rows.md")
 TAGS = ["B17"]
 HEADER = ("# NAMED.md blocks B17 - ROTATED VERBATIM (byte-exact) by scripts/b54_named_rotate.py\n\n")
-PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
+PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?"
+                     r"|(?<![/\w])[A-Za-z0-9][A-Za-z0-9_./-]*\.(?:txt|log|json|jsonl|gdb|png|csv)(?::[0-9,-]+)?")
 
 
 def sha1(s):
@@ -49,10 +50,11 @@ def make_stub(tag, body, digest):
         l = ln.rstrip()
         if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
             cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0][:130] if cells else ""
-            conf = cells[-1][:16] if len(cells) >= 3 else ""
+            claim = cells[0] if cells else ""
+            ev = cells[1] if len(cells) >= 3 else ""
+            conf = cells[-1] if len(cells) >= 3 else ""
             if claim:
-                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+                out.append("- " + claim + ((" | " + ev) if ev else "") + ((" [" + conf + "]" if conf else "")))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):
@@ -68,8 +70,23 @@ def make_stub(tag, body, digest):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--restub", action="store_true")
     a = ap.parse_args(argv)
     named = open(NAMED, encoding="utf-8").read()
+    if a.restub:
+        arch0 = open(ARCHIVE, encoding="utf-8").read()
+        for tag in TAGS:
+            m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch0, re.S)
+            if not m:
+                print("FAIL: no archive body for %s" % tag); return 1
+            body = m.group(1)
+            _s, stub = find_block(named, tag)
+            if stub is None:
+                print("FAIL: no %s block in NAMED" % tag); return 1
+            named = named.replace(stub, make_stub(tag, body, sha1(body)), 1)
+        open(NAMED, "w", encoding="utf-8").write(named)
+        print("RESTUB %s: NAMED %d B" % (",".join(TAGS), len(named.encode())))
+        return 0
     if a.verify:
         arch = open(ARCHIVE, encoding="utf-8").read()
         ok = True

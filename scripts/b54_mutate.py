@@ -44,6 +44,8 @@ MUTANTS = [
      "the second anchor replay drops a row: the two replay digests disagree"),
     ("MU8", '"""sim.orders - rung B54', '"""sim.orders -  rung B54', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
+    ("MU9", 'for i in range(sv.n_units))', 'for i in range(0))', ["G2"],
+     "the save +17 census reads zero unit records: the non-empty/269-unit count assertion reddens G2"),
 ]
 
 
@@ -75,7 +77,9 @@ def main(argv):
         red = sorted(set(m for s, m in GATE_RE.findall(out) if s == "BAD"))
         if "Traceback" in out:
             fails.append(mid)
-            print("BAD  %s crashed (traceback) - a crash is not a red gate" % mid)
+            missing = [g for g in want if g not in red]
+            print("BAD  %s crashed (traceback) - expected %s red, got %s, missing %s; a crash is not a red gate"
+                  % (mid, sorted(want), red, missing))
             continue
         if "PASS B54" in out and not want:
             noop = mid

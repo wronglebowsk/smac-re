@@ -6,4 +6,5 @@ ok   MU5 reddens ['G4']   move budget 9 MP not 6: the 3-step route lands in roun
 ok   MU6 reddens ['G4']   step table parity broken: the odd-parity dest (28,42) becomes reachable
 ok   MU7 reddens ['G5']   the second anchor replay drops a row: the two replay digests disagree
 ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 8 mutants, NO-OP MU8
+ok   MU9 reddens ['G2']   the save +17 census reads zero unit records: the non-empty/269-unit count assertion reddens G2
+RUN PASS 9 mutants, NO-OP MU8
