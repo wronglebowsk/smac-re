@@ -786,3 +786,13 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   slot-0x58 note. **REVIEW #436**: 6 findings triaged and fixed in commit 2 (human leg refused +
   MU10, rescale floor shape + MU11, pick-round message, empty-mask leaf law, ledger timing
   declared). **NEXT**: `track_mode.py` -> P9/B49 on the next lane tick.
+
+## Session 346-b43 — B50: unit support + morale (alpha #SOCSUPPORT/#SOCMORALE/#MORALE, 7/7)
+
+- **PICK**: lane B43, slice P10 (`SLICE_QUEUE.md` P10 READY on origin/main; P3 BLOCKED). Rung B50 authored in `BUILD_SPINE.md` first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.support` -> `PASS B50: 7/7 gates  digest d0d6b42d5ba206d4` (`evidence/b50_support.txt:10`), two runs identical (`:8-9`); `python3 -u scripts/b50_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b50_mutate.txt:9`), 7 killers cover G0-G6.
+- **LAWS**: `#SOCSUPPORT` 8 rows -4..3 parsed from text: free/cost 0/2,0/1,1/1,1/1,2/1,3/1,4/1, rating 3 4-or-base-pop (`:2`); `#RULES` has exactly one support row, row 10 specialists -> per-unit law is NOT in `#RULES` (`:2`); `#SOCMORALE` 9 rows -4..4 mods -3..+3 def +2/+3 at 2/3 and `#MORALE` 7 levels (`:3`); `#UNITS` 14 rows, type id = 0-based row, recorded `q50=2` = Scout Patrol (`:4`, `evidence/m52b_watch.log:388`); charge sweep + rating3 base-size + morale clamp (`:5`).
+- **PARITY**: m44d 12 idle rounds our faction 0 bases charge 0 energy 15; m45f 10 rounds 1 base pop4 nmine 1->6, support charge sum 17 minerals while energy stays flat 19 (`:6`); m46e 2 rounds 1 base pop4 nmine6 -> 4 minerals/round energy 19 (`:7`). Support is a MINERALS charge from the home base, not energy.
+- **ROTATION**: NAMED headroom was 2,218 B (<3 KB); rotated settled ## B43 verbatim to `docs/named-archive-s346-rows.md` via `scripts/b50_named_rotate.py` (sha1 661c41e2..., 945 B; `--verify` PASS, 0 lost/invented tokens).
+- **UNMODELED**: disband path (m56/m78 qualitative, no pinned cadence); per-faction SE rating not decoded from save; promotions; defense-bonus arithmetic; government/trait modifiers; energy-ledger integration.
+- **NEXT**: P10 DONE; next lane fire picks the next READY slice from SLICE_QUEUE.
