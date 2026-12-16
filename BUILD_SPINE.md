@@ -1801,14 +1801,18 @@ rounds); unit-name map from `evidence/m52b_watch.log:388` (q50=2 -> Scout Patrol
 DECLARED UNMODELED: the Operations Director disband path when a base's minerals cannot pay the
 support charge (recorded qualitatively m56/m78: "The minerals output of ... is not sufficient to
 support ... The unit has been disbanded", d0<0 -> one unit per round; no recorded per-round
-popup/cadence hook is pinned, so no disband is simulated); which SE setting each faction holds at
-a given round (the model takes the rating as an argument - the recorded idle rounds are read at
-the zero/default rating and the per-faction rating is not decoded from the save); unit morale
-promotions/bonus sources beyond the SE modifier (default base level 1 = "Green" is INFERRED from
-the recorded HUD text in named-archive-m32-m84e.md:252/254); the defense bonus arithmetic beyond
-storing the table's two numbers; government/faction-trait modifiers to support or morale; live
-energy-ledger integration of the charge (no recorded round isolates it in energy). No box, no
-/proc, no gdb.
+popup/cadence hook is pinned, so no disband is simulated); GARRISON IDENTITY - the idle-round
+parity uses the recorded faction unit count `nmine` (scripts/m44_idle.py docstring: "our unit
+count") as the garrison, assuming every unit is homed at the faction's single recorded base (no
+per-unit home-base field is decoded from the .SAV for these traces) and the support charge is a
+model output (no recorded mineral delta isolates it; the only recorded bytes in the parity are
+the unit counts and the flat energy); which SE setting each faction holds at a given round (the
+model takes the rating as an argument - the recorded idle rounds are read at the zero/default
+rating and the per-faction rating is not decoded from the save); unit morale promotions/bonus
+sources beyond the SE modifier (default base level 1 = "Green" is INFERRED from the recorded HUD
+text in named-archive-m32-m84e.md:252/254); the defense bonus arithmetic beyond storing the
+table's two numbers; government/faction-trait modifiers to support or morale; live energy-ledger
+integration of the charge. No box, no /proc, no gdb.
 GATES (7): G0 input identity + digest-twice; G1 `#SOCSUPPORT` 8-row law + the `#RULES` negative;
 G2 `#SOCMORALE`/`#MORALE` law; G3 `#UNITS` id map vs recorded q50=2; G4 support-charge and
 morale-level sweep incl. the rating-3 base-size rule; G5 recorded-idle-round parity (energy

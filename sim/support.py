@@ -88,9 +88,15 @@ def parse_socmorale(doc):
     out = []
     for row in doc["SOCMORALE"]:
         rating = int(row["fields"][0])
-        low = row["fields"][1].lower()
+        text = row["fields"][1]
+        low = text.lower()
         m = re.search(r"([+-]\d+)\s*morale", low)
-        mod = int(m.group(1)) if m else 0
+        if m:
+            mod = int(m.group(1))
+        elif "normal morale" in low:
+            mod = 0
+        else:
+            raise ValueError("#SOCMORALE row %r matches no modifier" % text)
         d = re.search(r"\(([+-]\d+) on defense\)", low)
         out.append({"rating": rating, "mod": mod, "def_mod": int(d.group(1)) if d else 0})
     return out
@@ -231,15 +237,18 @@ def g3():
     assert len(us) == 14, "unit rows %d" % len(us)
     assert us[0]["name"] == "Colony Pod" and us[2]["name"] == "Scout Patrol", "unit names"
     log = open(os.path.join(EVID, "m52b_watch.log"), encoding="utf-8", errors="replace").read()
-    m = re.search(r"EDI_QGATE 75 .*q50=(\d+)", log)
-    assert m and int(m.group(1)) == 2, "recorded q50=2 not found"
+    qline = [i + 1 for i, ln in enumerate(log.splitlines())
+             if "EDI_QGATE 75" in ln and "q50=2" in ln]
+    assert qline == [388], "recorded q50=2 line %s != 388" % qline
     docline = open(DOCS_UNIT_ID, encoding="utf-8").read()
+    dlines = [i + 1 for i, ln in enumerate(docline.splitlines())
+              if 'live 2 = unit type 2 "' in ln]
+    assert len(dlines) == 1, "recorded live type-2 line %s" % dlines
     m2 = re.search(r'live 2 = unit type 2 "([^"]+)"', docline)
     assert m2, "recorded live type-2 name not found"
-    assert us[int(m.group(1))]["name"] == m2.group(1), "id %d name %r != recorded %r" % (
-        int(m.group(1)), us[2]["name"], m2.group(1))
-    return "14 unit rows; recorded q50=2 (m52b_watch.log:388) -> id 2 = %r == recorded %r" % (
-        us[2]["name"], m2.group(1))
+    assert us[2]["name"] == m2.group(1), "id 2 name %r != recorded %r" % (us[2]["name"], m2.group(1))
+    return "14 unit rows; recorded q50=2 at m52b_watch.log:%d (measured) -> id 2 = %r == recorded %r at named-archive-m32-m84e.md:%d (measured)" % (
+        qline[0], us[2]["name"], m2.group(1), dlines[0])
 
 
 def g4():
@@ -261,7 +270,12 @@ def g4():
     assert morale_for(t, -4)["name"] == "Very Green", "morale -4 clamp"
     assert morale_for(t, 4, base_level=6)["name"] == "Elite", "morale clamp hi"
     assert morale_for(t, 2)["def_mod"] == 2 and morale_for(t, 3)["def_mod"] == 3, "def mods"
-    return "sweep %d charges ok; rating3 base-size checks ok; morale r0 Green, mods clamp 0..6" % len(cases)
+    p3 = policy_for(p, 3)
+    assert free_for(p3, 2) == 4 and free_for(p3, 6) == 6, "free_for base-size"
+    per = faction_support(p, 3, [{"i": 1, "pop": 2}, {"i": 2, "pop": 6}],
+                          [{"home": 1}] * 5 + [{"home": 2}] * 1 + [{"home": 99}])
+    assert per == {1: 1, 2: 0}, "faction_support home split %s" % per
+    return "sweep %d charges ok; rating3 base-size + home split {1:1,2:0} ok; morale r0 Green, mods clamp 0..6" % len(cases)
 
 
 def _charge_round(pol, bases, pop, nmine):
@@ -302,7 +316,7 @@ def g5():
     last = d45c["rounds"][-1]
     assert last["energy"][str(OWN)] == 19 and last["owners"][str(OWN)]["bases"] == 1, "m45c end"
     assert r45[0]["year"] == last["year"] == 2320, "m45c->m45f continuity"
-    return "m44d 12 rounds 0 bases charge 0 energy 15; m45f 10 rounds charge sum %d minerals energy %s -> %s" % (
+    return "m44d 12 rounds 0 bases model charge 0 recorded energy 15; m45f 10 rounds model charge sum %d minerals (garrison = recorded nmine, all at the single base ASSUMED), recorded energy %s -> %s" % (
         sum(charges), en[0], en[-1])
 
 
@@ -310,7 +324,7 @@ def g6():
     t = tables(load_doc())
     pol = policy_for(t["socsupport"], 0)
     d = json.load(open(os.path.join(EVID, "m46e_econ.json")))
-    rows = []
+    rows, es, ups = [], [], []
     for r in d["rounds"]:
         ours = [b for b in r["bases"] if b["owner"] == OWN]
         assert len(ours) == 1, "m46e our bases %d" % len(ours)
@@ -320,14 +334,19 @@ def g6():
         assert up["support_minerals"] == base_charge(pol, nmine, pop) == 4, "m46e support %s" % up
         assert up["energy_delta"] == 0 and up["mineral_delta"] == -4, "m46e deltas"
         rec_e = r["fac"][str(OWN)][0]
-        assert rec_e + up["energy_delta"] == rec_e == 19, "m46e energy %s" % rec_e
+        es.append(rec_e)
+        ups.append(up)
         rows.append((r["year"], nmine, pop, up["support_minerals"], rec_e))
+    assert es == [19, 19], "m46e recorded energy %s" % es
+    assert es[0] + ups[0]["energy_delta"] == es[1], "m46e modeled %d != recorded %d" % (
+        es[0] + ups[0]["energy_delta"], es[1])
     bases = [{"i": 10, "pop": 4}, {"i": 11, "pop": 3}]
     units = [{"home": 10}] * 5 + [{"home": 11}] * 1
     up = round_upkeep(t, 2, bases, units, facility_energy_upkeep=3)
     assert up["support_by_base"] == {10: 1, 11: 0} and up["support_minerals"] == 1, "split %s" % up
     assert up["energy_delta"] == -3 and up["mineral_delta"] == -1, "comp energy %s" % up
-    return "m46e both rounds %s; split (rating2 free4) bases {10:1,11:0} energy_delta -3 mineral -1" % rows
+    return "m46e 2 rounds recorded energy %s, modeled %d + energy_delta 0 == recorded %d; model support_minerals 4 (garrison=recorded nmine); split (rating2 free4) bases {10:1,11:0} energy_delta -3 mineral -1" % (
+        es, es[0], es[1])
 
 
 def main():

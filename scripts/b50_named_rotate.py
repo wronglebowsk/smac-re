@@ -45,8 +45,8 @@ def make_stub(tag, body, digest):
         l = ln.rstrip()
         if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
             cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0][:130] if cells else ""
-            conf = cells[-1][:16] if len(cells) >= 3 else ""
+            claim = cells[0] if cells else ""
+            conf = cells[-1] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
@@ -64,9 +64,28 @@ def make_stub(tag, body, digest):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--restub", action="store_true")
     a = ap.parse_args(argv)
     named = open(NAMED, encoding="utf-8").read()
     arch = open(ARCHIVE, encoding="utf-8").read()
+
+    if a.restub:
+        new_named = named
+        for tag in TAGS:
+            m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch, re.S)
+            if not m:
+                print("FAIL: archive has no %s sentinel pair" % tag)
+                return 1
+            body = m.group(1)
+            _s, old = find_block(new_named, tag)
+            if old is None:
+                print("FAIL: no %s block in NAMED" % tag)
+                return 1
+            stub = make_stub(tag, body, sha1(body))
+            new_named = new_named.replace(old, stub, 1)
+            print("restubbed %s: %d B (was %d B)" % (tag, len(stub.encode()), len(old.encode())))
+        open(NAMED, "w", encoding="utf-8").write(new_named)
+        return 0
 
     if a.verify:
         ok = True
@@ -87,13 +106,17 @@ def main(argv):
             got = sha1(body)
             btok, stok = set(PATH_RE.findall(body)), set(PATH_RE.findall(stub))
             lost, invented = sorted(btok - stok), sorted(stok - btok)
-            print("%s: archived %d B sha1 %s match=%s tokens body %d stub %d lost %d invented %d"
-                  % (tag, len(body.encode()), got, got == want, len(btok), len(stok), len(lost), len(invented)))
+            brow = [[c.strip() for c in ln.strip("|").split("|")] for ln in body.splitlines()
+                    if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---")]
+            rows_ok = all((r[0] in stub) and (len(r) < 3 or r[-1] in stub) for r in brow)
+            print("%s: archived %d B sha1 %s match=%s tokens body %d stub %d lost %d invented %d rows %d preserved=%s"
+                  % (tag, len(body.encode()), got, got == want, len(btok), len(stok), len(lost), len(invented),
+                     len(brow), rows_ok))
             if lost:
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
-            ok = ok and got == want and not lost and not invented
+            ok = ok and got == want and not lost and not invented and rows_ok
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 

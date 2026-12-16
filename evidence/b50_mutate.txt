@@ -1,6 +1,6 @@
 ok   MU1 reddens ['G0']   the alpha sha pin mistyped: the recorded dump no longer matches its pinned identity
 ok   MU2 reddens ['G1', 'G4']   rating 3's 'OR up to base size' clause dropped: free stays 4 for a pop-6 base
-ok   MU3 reddens ['G2', 'G4']   the rating-0 'Normal Morale' row given +1: the table's zero row and default unit become Disciplined
+ok   MU3 reddens ['G2', 'G4']   the rating-0 'Normal Morale' row given +1: the mods list and the default morale level (Green->Disciplined) redden
 ok   MU4 reddens ['G3']   the unit id map off by one: recorded q50=2 reads Transport Foil, not Scout Patrol
 ok   MU5 reddens ['G4']   the base-size branch removed from free_for: rating 3 pop-6 base now supports only 4 free
 ok   MU6 reddens ['G5', 'G6']   support charged to ENERGY: the recorded idle-round energy flat 19/19 and m46e energy 19 redden
