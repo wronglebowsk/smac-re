@@ -1,0 +1,11 @@
+B70 probe: fresh 50-turn recording vs the m289 golden prefix (P29 BLOCKED)
+
+G0  pins {'g50': '7e9a0c60b2b30c43', 'm289': '0af0c4bdce180038', 'retry': 'c9fb2a5304c06642', 'sav': '74d0f44ab9b9290b'} bad [] | seeds g50 1610377107/1610377107 retry 310993344/310993344 m289 137844099/137844099 | g50 rows 50 turns 50 start 2150/18/6 | m289 rows 30 | retry rows 8 start 2150/18/6
+ok   G0 pins + trace shape  4 inputs sha256[:16]-pinned (sav bytes gated); run seeds g50 1610377107 / retry 310993344 / m289 137844099; 50-row trace years 2151..2200 (6th turn = year 2156) from 2150/18/pl3/1/6; m289 30 rows; retry 8 rows from the same start
+G1  prefix vs m289: full rows equal 10/30, mismatched k [6, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]; first diff k=6 trace_turn=5 year=2156 b70=(5, 2156, 19, 1, 6) m289=(5, 2156, 18, 1, 6); per-field {'year_after': (30, None, None, None, None), 'n_bases': (14, 6, 2156, 19, 18), 'bases_ours': (30, None, None, None, None), 'units_ours': (17, 10, 2160, 7, 6)}
+ok   G1 30-turn prefix differs from m289  10/30 full rows equal; first mismatch 6th turn (year 2156, trace turn 5): b70 n_bases 19 vs m289 18; n_bases 14/30 equal; units_ours first mismatch 10th turn (year 2160): b70 7 vs m289 6 (17/30 equal); year 30/30, bases_ours 30/30
+G2  retry vs m289: 6/8 rows equal, first diff k=7 trace_turn=6 year=2157 retry=(6, 2157, 18, 1, 6) m289=(6, 2157, 19, 1, 6) | retry vs b70: 5/8 equal, first diff k=6 trace_turn=5 year=2156 retry=(5, 2156, 18, 1, 6) b70=(5, 2156, 19, 1, 6)
+ok   G2 fresh launch diverges (non-deterministic original)  same save + command: retry matches m289 rows through the 6th turn, first mismatch 7th turn (year 2157, trace turn 6): retry n_bases 18 vs m289 19; vs b70 first mismatch 6th turn (year 2156, trace turn 5): retry n_bases 18 vs b70 19 -> three trajectories
+G3  sim vs fresh 50-turn trace {'new': (5, {'turn': 6, 'field': 'n_bases', 'sim': 18, 'golden': 19}), 'sav': (5, {'turn': 6, 'field': 'n_bases', 'sim': 18, 'golden': 19})} | sim vs m289 {'new': (30, None), 'sav': (30, None)}
+ok   G3 score impact (m289 30/30 would fall to 5)  sim --new/--sav score 5 vs fresh trace (div turn 6 = 6th turn, year 2156, n_bases sim 18 vs golden 19), 30/30 vs m289; adopting it as the 50-turn golden drops the scoreboard 30 -> 5
+PASS B70-PROBE: 4/4 gates  digest d495ef0d17ab2fa8

@@ -1,0 +1,9 @@
+ok   MU1 red ['G0']  g50 sha16 pin off by one: G0 pins redden
+ok   MU2 red ['G1']  expected equal prefix rows 11 not 10: G1 reddens
+ok   MU3 red ['G1']  first-mismatch m289 n_bases 19 not 18: G1 reddens
+ok   MU4 red ['G2']  retry-vs-m289 first-mismatch k 6 not 7: G2 reddens
+ok   MU5 red ['G2']  retry-vs-b70 first-mismatch k 5 not 6: G2 reddens
+ok   MU6 red ['G3']  sim --new score pin 6 not 5: G3 reddens
+ok   MU7 red []  NO-OP: one extra space in a printed line changes nothing, every gate stays green
+ok   MU8 red ['G0']  sav sha16 pin off by one: sha16(SAV) compared against PINS reddens G0 (sav bytes gated)
+RUN PASS 7 mutants, NO-OP MU7
