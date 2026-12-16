@@ -120,3 +120,4 @@ Recent merges: B38 `sim/socio.py` (SE matrix), B39 `sim/relapi.py` (relation API
 `sim/expelhost.py` (expel host: counter-gated 0x2/0x100000 tail) — all 9-12/12, mutants per gate;
 M389-M393 (diplomacy mask verbs, 0x4dabb0 dead, 0xfaeef378 masks, UNINIT leg, agenda pair-2) are in
 `NAMED.md`; none of them is on the slice path unless a slice goes BLOCKED on it.
+- B43 (s346-b43) BLOCKED: P3 needs the attack-resolution law — 6 order transitions + alpha combat rows proved (`evidence/b43_blocked.txt:16`), but no recorded fight exists and smac_play.py has 0 `attack` order support; see SLICE_QUEUE P3 blocked_on.

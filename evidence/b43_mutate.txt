@@ -1,0 +1,5 @@
+ok   MU1 reddens ['G0']   the recorded transition target changed to 2: the six traces all measure order_after 1, so G0 reddens
+ok   MU2 reddens ['G1']   the #ORDERS row count changed to 8: alpha.json ships 9 rows, so G1 reddens
+ok   MU3 reddens ['G2']   the no-attack expectation flipped: smac_play.py has 0 attack occurrences, so G2 reddens
+ok   MU4 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 4 mutants, NO-OP MU4

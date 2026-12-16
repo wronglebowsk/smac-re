@@ -703,3 +703,11 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   growth), P10 (B50 support+morale), P11 (B51 diplo action layer) so round 2 can run 6 lanes
   (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
 - **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
+
+## Session 346-b43 — B43: BLOCKED on the attack-resolution law (order half proved)
+
+- **PICK**: lane B43, slice P3 (`SLICE_QUEUE.md` P3 READY on origin/main); rung B43 authored in `BUILD_SPINE.md` first. No box/proc/gdb.
+- **BLOCKED**: P3's accept needs recorded fight outcomes; none exists: `python3 -u scripts/b43_probe.py` G2 -> `scripts/smac_play.py` 3066 lines, 0 `attack` occurrences; 0/392 `evidence/*.jsonl` carry hp/damage/morale/fight; `docs/pick-archive.md:1288` "Generate a combat/tech/victory pick before taking one: no footing exists" (`evidence/b43_blocked.txt:12-13`). Needed: an attack order in `smac_play.py`, then preflight + `smac_play.py --turns 3 --orders-per-turn 1 --tag b43fight` to record one fight.
+- **PROVED**: `python3 -u scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates  digest 1277085b0f3e3042` (`evidence/b43_blocked.txt:16`; rerun `cmp` identical). G0: all 6 `evidence/trace_m102hit*` runs record key `l` -> order byte 0->1 `sentry`, `verified true`, units 2/6/10/13/5/18, matching `#ORDERS[1]` Sentry/Board Transport key L (`:3-9`). G1: alpha `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES `Combat ...` rows are exactly indices 21..41 (`:10-11`). `python3 -u scripts/b43_mutate.py` -> `RUN PASS 4 mutants, NO-OP MU4` (`evidence/b43_mutate.txt:5`).
+- **UNMODELED**: attack resolution (hit chance/damage/morale loss); `0x4cffa0`/`0x4cdc70` (shard_012:2203/1122) are target/action dispatch, not a damage law.
+- **NEXT**: P3 BLOCKED on the recorded question; next lane fire picks P10/B50.
