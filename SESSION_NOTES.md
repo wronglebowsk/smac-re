@@ -286,3 +286,14 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
   2151/18 bases seed 915003633; m292 26t 2162/19 bases; m294 24t 2188/26 bases); P31/B72 orders batch 2
   (construction/founding); P32/B73 `sim.playcli` scripted end-to-end loop; P33/B74 `sim.uiinput` click
   dispatch; P34/B75 mid-run checkpoint/resume determinism.
+
+## Session 350-b43 — B70: P29 BLOCKED (50-turn recording does not reproduce the m289 prefix)
+
+- **PICK**: P29/B70 READY on origin/main 5aa9c49; branch `milestone/b70`; spine §B70 authored first. Box n100 (only lane b43).
+- **RECORD**: `SMAC_SAVE=Z:\home\n100\reverse\smac\programs\saves\m54b_clean.SAV python3 scripts/m54a_load.py --relaunch` -> HUD live; `python3 scripts/smac_play.py --turns 50 --timeout 300 --no-escape 4000 --tag b70 --no-orders --no-verify --verbose` -> 50 rows 2150->2200, trace committed `evidence/trace_b70_50t.jsonl` (31,354 B, sha16 `7e9a0c60b2b30c43`, seed 1610377107, start 2150/18/pl3/1/6). Box cleaned: driver exited, gdb none.
+- **FINDING**: the fresh 50-turn run does NOT carry the m289 30-turn prefix: 10/30 full rows equal; first divergence turn 6 `n_bases` 19 vs 18; `units_ours` 7 vs 6 at turn 10; year/bases_ours 30/30 (`evidence/b70_blocked.txt:5-6`). A second fresh launch from the same save with the same command (8 turns, `evidence/trace_b70_retry_8t.jsonl`, sha16 `c9fb2a5304c06642`) matches m289 rows through turn 6 then differs at turn 7 (nb 18 vs 19) and differs from the b70 run at turn 6 (nb 18 vs 19) -> the original is run-to-run non-deterministic; no fresh run can guarantee the m289 prefix (`:7-8`).
+- **IMPACT**: `sim.play.play` vs the fresh 50-turn trace scores **5** in both modes (div turn 6 n_bases 18 vs 19) while still 30/30 vs m289 (`:9-10`); adopting it as the 50-turn golden would drop the maxed scoreboard 30->5.
+- **ACCEPT**: `python3 -u scripts/b70_probe.py` -> `PASS B70-PROBE: 4/4 gates  digest 5e85e4eeaba7fd1d` (`evidence/b70_blocked.txt:11`), x2; `python3 -u scripts/b70_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b70_mutate.txt:8`). Slice accept `sim.golden50` NOT written (prefix gate cannot pass).
+- **BLOCKED**: P29 set `BLOCKED`, blocked_on: original non-deterministic — should the 50-turn golden be a fresh independent run (re-scoring the 30/30 scoreboard, measured 5), or must the horizon be extended from an m289 turn-30 state?
+- **PITFALL**: `ssh host 'cat file' > local` captured only the file when the remote command had extra prints; re-copy cleanly.
+- **NEXT**: answer P29 blocked_on (ANALYSE fire).

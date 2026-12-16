@@ -43,16 +43,15 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 ## THE INSTRUMENTS (run FIRST)
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
-2. `scripts/sim_preflight`-free sim work needs no box. **Box runs only** (parity recordings): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE,
-   harness uid 1000 — skill `wine-operations.md`).
+2. Sim work needs no box. **Box runs only**: `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`;
+   ptrace law s211 (yama PRE, uid 1000 — skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
 
 ## LIVE FACTS / KIT
 
-- **BOX**: UP per s344 only as last seen — RE-CHECK `accept_ready.py` + `smac_preflight.py` before arming.
+- **BOX**: re-check `accept_ready.py` + `smac_preflight.py` before arming.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
   faction fields = `docs/field-atlas-faction.md` (§M297 first — the 0x94d104 phrasing is WRONG).
@@ -60,8 +59,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   turn (B3), economy+base (B4, B27-B30), savewriter (B8), units/movesim (B7, B25), headless (B6),
   basefound/hubfound/podscan (B10/B13/B14/B35), queue/production (B11/B12), **play (B45) = end-to-end
   entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
-- **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
-  `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
+- **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL s241 text: `docs/pick-archive.md` §s242-traps; laws: skill `instrument-laws.md`,
 `wine-pitfalls.md`, `wine-operations.md`)
@@ -131,3 +129,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
+- B70 (P29) BLOCKED: fresh 50-turn trace misses m289 prefix (10/30 rows, t6 n_bases 19/18); retry diverges t6 -> non-deterministic; probe 4/4 `5e85e4eeaba7fd1d` (`evidence/b70_blocked.txt:11`).

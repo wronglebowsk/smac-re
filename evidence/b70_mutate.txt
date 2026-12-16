@@ -1,0 +1,8 @@
+ok   MU1 red ['G0']  g50 sha16 pin off by one: G0 pins redden
+ok   MU2 red ['G1']  expected equal prefix rows 11 not 10: G1 reddens
+ok   MU3 red ['G1']  first-divergence golden value 19 not 18: G1 reddens
+ok   MU4 red ['G2']  retry-vs-m289 divergence turn 6 not 7: G2 reddens
+ok   MU5 red ['G2']  retry-vs-b70 divergence turn 5 not 6: G2 reddens
+ok   MU6 red ['G3']  sim --new score pin 6 not 5: G3 reddens
+ok   MU7 red []  NO-OP: one extra space in a printed line changes nothing, every gate stays green
+RUN PASS 6 mutants, NO-OP MU7
