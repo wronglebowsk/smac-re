@@ -1,16 +1,20 @@
-"""sim.board - rung B63 (slice P22): the campaign board (BUILD_SPINE.md §B63).
+"""sim.board - rung B64 (slice P23): board health + live worklist (BUILD_SPINE.md §B64).
 
-`sim.board` runs the B45 play loop in BOTH modes (--new = B41 new-game state + B44 AI loop;
---sav = m54b_clean.SAV + B44 AI loop), puts the per-turn observables (sim.play.trace_obs) next to
-the recorded golden rows (sim.play.golden_obs) for every turn x field, and prints the diff table,
-the first divergence with its owning slice, a per-field summary and the WORKLIST for the next
-round.  Every score, divergence and per-field first turn comes from `sim.play.score` (B45
-comparator) - no new scoring law.  Writes evidence/b63_board.txt and evidence/b63_board.json.
+`sim.board` runs the B45 play loop in BOTH modes (--new = B58 start image + B44 AI loop;
+--sav = m54b_clean.SAV + B59 recorded expansion + B44 AI loop), puts the per-turn observables
+(sim.play.trace_obs) next to the recorded golden rows (sim.play.golden_obs) for every turn x
+field, and prints the diff table, the first divergence with its owning slice, a per-field
+summary and the regenerated WORKLIST.  Every board pin is DERIVED from sim.play.SCORE_NEW /
+SCORE_SAV + the B45 comparator (sim.play.score): no frozen 0/3-era divergence, worklist or
+digest literals.  The comparator self-test uses synthetic observable boards, and a negative
+control proves a one-cell perturbation of the live board is rejected.  Writes
+evidence/b64_board.txt and evidence/b64_board.json.
 
-  python3 -u -m sim.board   ->  PASS B63: <n>/<n> gates  digest <hex16>
+  python3 -u -m sim.board   ->  PASS B64: <n>/<n> gates  digest <hex16>
 Zero box, zero /proc, zero gdb.
 """
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -20,41 +24,37 @@ import sys
 from . import play as sop
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EVID_TXT = os.path.join(ROOT, "evidence", "b63_board.txt")
-EVID_JSON = os.path.join(ROOT, "evidence", "b63_board.json")
+EVID_TXT = os.path.join(ROOT, "evidence", "b64_board.txt")
+EVID_JSON = os.path.join(ROOT, "evidence", "b64_board.json")
 SCHEMA = "smac-board/1"
 FIELDS = sop.FIELDS
 MODES = ("new", "sav")
 BOARD_TURNS = 30
-PINS_SCORE = {"new": sop.SCORE_NEW, "sav": sop.SCORE_SAV}
 
-# owning-slice attribution (routing label, declared in BUILD_SPINE §B63)
+
+def score_pin(mode):
+    """The live SLICE SCORE ratchet pin from sim.play (the only score pin)."""
+    return sop.SCORE_NEW if mode == "new" else sop.SCORE_SAV
+
+
+# owning-slice attribution (routing label, declared in BUILD_SPINE §B64: live entries route
+# to the current round's slices P24/B65 and P25/B66)
 OWNER_SLICE = {
-    "new": {"year": "B3", "n_bases": "P17/B58", "bases_ours": "P19/B60",
-            "units_ours": "P19/B60", "turn": "B45"},
+    "new": {"year": "B3", "n_bases": "P24/B65", "bases_ours": "P19/B60",
+            "units_ours": "P25/B66", "turn": "B45"},
     "sav": {"year": "B3", "n_bases": "P18/B59", "bases_ours": "P19/B60",
-            "units_ours": "P19/B60", "turn": "B45"},
+            "units_ours": "P25/B66", "turn": "B45"},
 }
 SLICE_TITLE = {
+    "P24/B65": "--new n_bases timeline parity (AI expansion schedule follows the recorded m289 GOLDEN_NB)",
+    "P25/B66": "human-slot units_ours parity (turn 18 in both modes; golden units_ours series)",
     "P17/B58": "golden start-state parity (--new begins at the 18-base m289 turn-0 state)",
     "P18/B59": "AI founding stream parity (--sav founds in the recorded m289 order)",
     "P19/B60": "human-slot no-orders parity (units_ours 6->3->5, bases_ours all 1)",
     "B3": "year edge (sim.turn)",
     "B45": "trace alignment (sim.play)",
 }
-OWNER_TEXT = {
-    "year": "year edge - B3 (sim.turn)",
-    "n_bases": "base count - B41 founder ledger (applies the recorded foundings up front) / "
-               "B44 expansion timing (policy fixture)",
-    "bases_ours": "human base count - human phase idle (B44 zero player input)",
-    "units_ours": "human unit count - B44 production.visit / B12 (combat B43 is BLOCKED)",
-    "turn": "trace alignment - the snapshot's own turn stamp (sim.play indexing)",
-}
-DIGEST_PIN = "0f45f952cd24ddef"
-PINS_DIV = {
-    "new": (0, {"turn": 1, "field": "n_bases", "sim": 23, "golden": 18}),
-    "sav": (3, {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}),
-}
+OWNER_TEXT = dict(sop.OWNER)
 
 
 def cell_ok(a, b):
@@ -91,7 +91,7 @@ def board_of(mode, sim_obs, gold_obs):
                    "slice": slice_for(mode, f), "owner": OWNER_TEXT[f]}
     return {"mode": mode, "n_turns": len(turns), "cells": sum(len(t["cells"]) for t in turns),
             "turns": turns, "mismatched_cells": mm, "score": sc,
-            "score_pin": PINS_SCORE[mode], "first_divergence": div,
+            "score_pin": score_pin(mode), "first_divergence": div,
             "first_divergence_str": sop.div_str(div), "fields": fsum}
 
 
@@ -114,6 +114,165 @@ def build_worklist(modes):
     for i, e in enumerate(out, 1):
         e["rank"] = i
     return out
+
+
+def _first_from_cells(b, field):
+    rows = b.get("turns") or []
+    for i, row in enumerate(rows):
+        c = (row.get("cells") or {}).get(field)
+        if c is None or c.get("sim") != c.get("golden"):
+            return i
+    return len(rows)
+
+
+def derive_from_cells(b):
+    """Recompute (score, first divergence, mismatched cells, per-field summary) from the
+    board's own printed turn x field cells - the independent check of stored summaries."""
+    rows = b.get("turns") or []
+    n = len(rows)
+    fields, mm = {}, 0
+    for f in FIELDS:
+        i = _first_from_cells(b, f)
+        for row in rows:
+            c = (row.get("cells") or {}).get(f)
+            if c is None or c.get("sim") != c.get("golden"):
+                mm += 1
+        if i < n:
+            c = rows[i]["cells"][f]
+            fields[f] = {"matches": i, "first_turn": i + 1, "sim": c.get("sim"),
+                         "golden": c.get("golden")}
+        else:
+            fields[f] = {"matches": n, "first_turn": None, "sim": None, "golden": None}
+    score, div = n, None
+    for i, row in enumerate(rows):
+        cells = row.get("cells") or {}
+        bad = [f for f in FIELDS
+               if f not in cells or cells[f].get("sim") != cells[f].get("golden")]
+        if bad:
+            f = bad[0]
+            c = cells.get(f) or {}
+            score = i
+            div = {"turn": i + 1, "field": f, "sim": c.get("sim"), "golden": c.get("golden")}
+            break
+    return score, div, mm, fields
+
+
+def live_check(mode, b, obs, gold_obs, pin):
+    """Validate a live mode board from raw trace observables + golden rows through the B45
+    comparator and the sim.play score pin.  Returns (ok, info)."""
+    n = min(len(obs), len(gold_obs))
+    rows = b.get("turns") or []
+    shape = (b.get("n_turns") == n and b.get("cells") == n * len(FIELDS)
+             and len(rows) == n and [r.get("turn") for r in rows] == list(range(1, n + 1))
+             and all(set(r.get("cells") or {}) == set(FIELDS) for r in rows))
+    vals = okf = True
+    for i in range(min(n, len(rows))):
+        cells = rows[i].get("cells") or {}
+        for f in FIELDS:
+            c = cells.get(f)
+            if c is None or c.get("sim") != obs[i][f] or c.get("golden") != gold_obs[i][f]:
+                vals = False
+            if c is None or c.get("ok") != (c.get("sim") == c.get("golden")):
+                okf = False
+    sc, div = sop.score(obs, gold_obs)
+    score_c, div_c, mm_c, fields_c = derive_from_cells(b)
+    fld_ok = True
+    for f in FIELDS:
+        c2, d2 = sop.score(obs, gold_obs, fields=(f,))
+        fs = (b.get("fields") or {}).get(f) or {}
+        dc = fields_c[f]
+        if not (fs.get("matches") == c2 == dc["matches"]
+                and fs.get("first_turn") == (d2["turn"] if d2 else None) == dc["first_turn"]
+                and fs.get("sim") == (d2["sim"] if d2 else None) == dc["sim"]
+                and fs.get("golden") == (d2["golden"] if d2 else None) == dc["golden"]
+                and fs.get("slice") == slice_for(mode, f) and fs.get("owner") == OWNER_TEXT[f]):
+            fld_ok = False
+    leading_ok = True
+    for i in range(min(sc, len(rows))):
+        cells = rows[i].get("cells") or {}
+        for f in FIELDS:
+            c = cells.get(f)
+            if c is None or c.get("ok") is not True or c.get("sim") != c.get("golden"):
+                leading_ok = False
+    score_ok = b.get("score") == pin == sc == score_c and b.get("score_pin") == pin
+    div_ok = b.get("first_divergence") == div == div_c
+    mm_ok = b.get("mismatched_cells") == mm_c
+    ok = bool(shape and vals and okf and fld_ok and leading_ok and score_ok and div_ok and mm_ok)
+    return ok, {"shadow": shape, "vals": vals, "okf": okf, "fld_ok": fld_ok,
+                "leading_ok": leading_ok, "score_ok": score_ok, "div_ok": div_ok,
+                "mm_ok": mm_ok, "score": sc, "pin": pin, "div": div, "mm": mm_c,
+                "fields": fields_c, "score_cells": score_c, "div_cells": div_c}
+
+
+def comparator_worklist(obs_by_mode, gold_obs):
+    """Worklist recomputed directly from the comparator over raw observables/golden."""
+    agg = {}
+    for m in MODES:
+        for f in FIELDS:
+            _c, d = sop.score(obs_by_mode[m], gold_obs, fields=(f,))
+            if not d:
+                continue
+            sl = slice_for(m, f)
+            e = agg.setdefault((f, sl), {"field": f, "slice": sl,
+                                         "title": SLICE_TITLE.get(sl, ""),
+                                         "owner": OWNER_TEXT[f], "first_turn": d["turn"],
+                                         "by_mode": {}})
+            e["by_mode"][m] = {"turn": d["turn"], "sim": d["sim"], "golden": d["golden"]}
+            e["first_turn"] = min(e["first_turn"], d["turn"])
+    out = sorted(agg.values(), key=order_key)
+    for i, e in enumerate(out, 1):
+        e["rank"] = i
+    return out
+
+
+def cells_worklist(modes):
+    """Worklist regenerated from the board's own printed cells (not the stored summary)."""
+    syn = {}
+    for m in MODES:
+        _s, _d, _mm, fields_c = derive_from_cells(modes[m])
+        syn[m] = {"fields": {f: dict(fields_c[f], slice=slice_for(m, f), owner=OWNER_TEXT[f])
+                             for f in FIELDS}}
+    return build_worklist(syn)
+
+
+SYN_ROWS = [{"turn": i + 1, "year": 110 + i, "n_bases": 5 + i, "bases_ours": 2 + i,
+             "units_ours": 9 - i} for i in range(6)]
+
+
+def _pert(rows, idx, field, delta):
+    out = [dict(r) for r in rows]
+    out[idx][field] = out[idx][field] + delta
+    return out
+
+
+def synthetic_selftest():
+    """Comparator self-test on SYNTHETIC observable boards (never the live golden data)."""
+    syn = SYN_ROWS
+    pin = len(syn)
+    s0 = board_of("new", syn, syn)
+    s0["score_pin"] = pin
+    s1 = board_of("new", _pert(syn, 2, "n_bases", 1), syn)
+    s2 = board_of("sav", _pert(syn, 0, "year", 1), syn)
+    s3 = board_of("new", _pert(syn, 4, "units_ours", -1), syn)
+    d1 = {"turn": 3, "field": "n_bases", "sim": syn[2]["n_bases"] + 1,
+          "golden": syn[2]["n_bases"]}
+    d2 = {"turn": 1, "field": "year", "sim": syn[0]["year"] + 1, "golden": syn[0]["year"]}
+    d3 = {"turn": 5, "field": "units_ours", "sim": syn[4]["units_ours"] - 1,
+          "golden": syn[4]["units_ours"]}
+    ok = (s0["score"] == pin and s0["first_divergence"] is None and s0["mismatched_cells"] == 0
+          and all(s0["fields"][f]["first_turn"] is None and s0["fields"][f]["matches"] == pin
+                  for f in FIELDS)
+          and s1["score"] == 2 and s1["first_divergence"] == d1 and s1["mismatched_cells"] == 1
+          and s1["fields"]["n_bases"]["first_turn"] == 3
+          and s2["score"] == 0 and s2["first_divergence"] == d2 and s2["mismatched_cells"] == 1
+          and s3["score"] == 4 and s3["first_divergence"] == d3 and s3["mismatched_cells"] == 1
+          and s3["fields"]["units_ours"]["first_turn"] == 5)
+    clean_ok, _ = live_check("new", s0, syn, syn, pin)
+    bad = copy.deepcopy(s0)
+    bad["turns"][3]["cells"]["n_bases"]["sim"] += 1
+    bad_ok, _ = live_check("new", bad, syn, syn, pin)
+    neg_ok = clean_ok and not bad_ok
+    return ok, neg_ok, (s0, s1, s2, s3, d1, d2, d3)
 
 
 def build_board(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAULT_MAP,
@@ -193,20 +352,7 @@ class Report:
         self.say(("ok   " if ok else "BAD  ") + name + "  " + detail)
 
 
-def _check_mode(R, name, mode, b, want_score, want_div, want_mm, want_fields, lead3=False):
-    cells_ok = (all(c["ok"] == (c["sim"] == c["golden"]) for t in b["turns"]
-                    for c in t["cells"].values())
-                and all(set(t["cells"]) == set(FIELDS) for t in b["turns"])
-                and [t["turn"] for t in b["turns"]] == list(range(1, 31)))
-    fld_ok = all(b["fields"][f]["first_turn"] == want_fields[f][0]
-                 and b["fields"][f]["sim"] == want_fields[f][1]
-                 and b["fields"][f]["golden"] == want_fields[f][2]
-                 and b["fields"][f]["slice"] == want_fields[f][3] for f in FIELDS)
-    lead = all(c["ok"] for t in b["turns"][:3] for c in t["cells"].values())
-    ok = (b["n_turns"] == 30 and b["cells"] == 120 and cells_ok and fld_ok
-          and b["score"] == want_score and b["score_pin"] == want_score
-          and b["first_divergence"] == want_div and b["mismatched_cells"] == want_mm
-          and (lead if lead3 else b["fields"]["year"]["matches"] == 30))
+def _report_live(R, name, mode, b, ok, info):
     R.say("")
     R.say("%s  mode %s: %d rows x %d fields, %d mismatched cells, SLICE SCORE=%d (pin %d)"
           % (name, mode, b["n_turns"], len(FIELDS), b["mismatched_cells"],
@@ -217,17 +363,21 @@ def _check_mode(R, name, mode, b, want_score, want_div, want_mm, want_fields, le
                                           b["fields"][f]["sim"], b["fields"][f]["golden"],
                                           b["fields"][f]["slice"]) for f in FIELDS))
     R.gate(name, ok,
-           "30 rows x 4 cells consistent (%s), %d mismatched, score %d == pin %d, divergence %s, "
-           "per-field first turns %s, slice attribution %s"
-           % (cells_ok, b["mismatched_cells"], b["score"], b["score_pin"],
-              b["first_divergence"], [b["fields"][f]["first_turn"] for f in FIELDS],
+           "derived live board: %d rows x %d cells, shape %s, cell values == obs/golden %s, "
+           "ok flags %s, per-field summaries %s, leading rows ok %s, score %d == pin %d == "
+           "comparator %d == cell-derived %d, divergence %s, mismatched %d == cell-derived %d, "
+           "per-field first turns %s, slices %s"
+           % (b["n_turns"], b["cells"], info["shadow"], info["vals"], info["okf"],
+              info["fld_ok"], info["leading_ok"], b["score"], info["pin"], info["score"],
+              info["score_cells"], b["first_divergence"], b["mismatched_cells"], info["mm"],
+              [b["fields"][f]["first_turn"] for f in FIELDS],
               sorted({b["fields"][f]["slice"] for f in FIELDS})))
 
 
 def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAULT_MAP,
              rules_path=sop.DEFAULT_RULES):
     R = Report()
-    R.say("B63  sim.board: the campaign board - turn x field sim vs golden, both modes")
+    R.say("B64  sim.board: board health + live worklist - turn x field sim vs golden, both modes")
     R.say("     comparator = sim.play.score (B45), no new scoring law; golden = evidence/%s"
           % os.path.basename(sop.GOLDEN))
     board, traces, gobs, g = build_board(turns=turns, seed=seed, sav_path=sav_path,
@@ -235,6 +385,7 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
     R.say("")
     for ln in fmt_lines(board):
         R.say(ln)
+    obs_by_mode = {m: sop.trace_obs(traces[m]["snaps"]) for m in MODES}
     # G0: B45 pins
     paths = {"golden": sop.GOLDEN, "log": sop.GOLDEN_LOG, "census": sop.CENSUS,
              "sav": sav_path or sop.DEFAULT_SAV, "map": map_path, "rules": rules_path}
@@ -247,8 +398,9 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
                 and ti["sav"]["save"] == os.path.basename(sav_path or sop.DEFAULT_SAV)
                 and ti["sav"]["map"] == os.path.basename(map_path)
                 and ti["sav"]["rules"] == os.path.basename(rules_path))
-    g0 = (not bad and paths_ok and len(g["rows"]) == 30 and g["seed"] == 137844099
-          and g["turns"] == 30 and FIELDS == ("year", "n_bases", "bases_ours", "units_ours"))
+    g0 = (not bad and paths_ok and len(g["rows"]) == BOARD_TURNS and g["seed"] == 137844099
+          and g["turns"] == BOARD_TURNS
+          and FIELDS == ("year", "n_bases", "bases_ours", "units_ours"))
     R.say("")
     R.say("G0  pins bad %s observed %s expected %s; golden %d rows seed %d turns %d; fields %s; "
           "run inputs ok %s (%s)"
@@ -259,111 +411,94 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
            "runs consumed map %s / rules %s / save %s and B41 digest 77d48caeb9fe3213; golden 30 "
            "rows seed 137844099; 4 compared fields == sim.play.FIELDS"
            % (bad, ti["new"]["map"], ti["new"]["rules"], ti["sav"]["save"]))
-    # G1/G2: the two mode boards
-    _check_mode(R, "G1 new board", "new", board["modes"]["new"], sop.SCORE_NEW,
-                {"turn": 1, "field": "n_bases", "sim": 23, "golden": 18}, 43,
-                {"year": (None, None, None, "B3"), "n_bases": (1, 23, 18, "P17/B58"),
-                 "bases_ours": (None, None, None, "P19/B60"),
-                 "units_ours": (18, 6, 5, "P19/B60")})
-    _check_mode(R, "G2 sav board", "sav", board["modes"]["sav"], sop.SCORE_SAV,
-                {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}, 34,
-                {"year": (None, None, None, "B3"), "n_bases": (4, 20, 18, "P18/B59"),
-                 "bases_ours": (None, None, None, "P19/B60"),
-                 "units_ours": (18, 6, 5, "P19/B60")}, lead3=True)
-    # G3: board == B45 comparator (no new scoring law) + self-test
+    # G1/G2: the two live mode boards, every pin derived from SCORE_NEW/SAV + comparator
+    for name, mode in (("G1 new board", "new"), ("G2 sav board", "sav")):
+        b = board["modes"][mode]
+        ok, info = live_check(mode, b, obs_by_mode[mode], gobs, score_pin(mode))
+        _report_live(R, name, mode, b, ok, info)
+    # G3: comparator identity + synthetic-board selftest + one-cell live negative control
     mism = []
     for m in MODES:
-        obs = sop.trace_obs(traces[m]["snaps"])
-        sc, dv = sop.score(obs, gobs)
+        fresh = board_of(m, obs_by_mode[m], gobs)
         b = board["modes"][m]
-        if (sc, dv) != PINS_DIV[m] or (sc, dv) != (b["score"], b["first_divergence"]):
-            mism.append(m)
-        for f in FIELDS:
-            c, d = sop.score(obs, gobs, fields=(f,))
-            fs = b["fields"][f]
-            want = (c, d["turn"] if d else None, d["sim"] if d else None,
-                    d["golden"] if d else None)
-            if (fs["matches"], fs["first_turn"], fs["sim"], fs["golden"]) != want:
-                mism.append("%s.%s" % (m, f))
-
-    def pert(idx, f, delta):
-        rows = [dict(x) for x in gobs]
-        rows[idx][f] += delta
-        return rows
-
-    s0 = board_of("new", gobs, gobs)
-    s1 = board_of("new", pert(10, "n_bases", 1), gobs)
-    s2 = board_of("new", pert(5, "year", 1), gobs)
-    s3 = board_of("new", pert(17, "units_ours", -1), gobs)
-    selft = (s0["score"] == 30 and s0["first_divergence"] is None and s0["mismatched_cells"] == 0
-             and s0["fields"]["n_bases"]["first_turn"] is None
-             and s1["score"] == 10 and s1["first_divergence"] == {"turn": 11, "field": "n_bases",
-                                                                  "sim": 21, "golden": 20}
-             and s1["fields"]["n_bases"]["first_turn"] == 11
-             and s2["score"] == 5 and s2["first_divergence"] == {"turn": 6, "field": "year",
-                                                                 "sim": 2157, "golden": 2156}
-             and s3["score"] == 17 and s3["first_divergence"] == {"turn": 18, "field": "units_ours",
-                                                                  "sim": 4, "golden": 5})
+        for k in ("mode", "n_turns", "cells", "turns", "mismatched_cells", "score",
+                  "score_pin", "first_divergence", "first_divergence_str", "fields"):
+            if b.get(k) != fresh.get(k):
+                mism.append("%s.%s" % (m, k))
+    selft_ok, syn_neg_ok, syn = synthetic_selftest()
+    live_neg_ok = True
+    for m in MODES:
+        good, _ = live_check(m, board["modes"][m], obs_by_mode[m], gobs, score_pin(m))
+        badb = copy.deepcopy(board["modes"][m])
+        badb["turns"][2]["cells"]["n_bases"]["sim"] += 1
+        bad_ok, _ = live_check(m, badb, obs_by_mode[m], gobs, score_pin(m))
+        live_neg_ok = live_neg_ok and good and not bad_ok
     R.say("")
-    R.say("G3  comparator identity mismatches %s (pinned divergences %s) | self-test: "
-          "golden-vs-golden %d/%s/%d, "
-          "nb@10 -> %d %s, year@5 -> %d %s, uo@17 -> %d %s"
-          % (mism, PINS_DIV, s0["score"], s0["first_divergence"], s0["mismatched_cells"],
-             s1["score"], s1["first_divergence"], s2["score"], s2["first_divergence"],
-             s3["score"], s3["first_divergence"]))
-    R.gate("G3 comparator-derived board", not mism and selft,
-           "2 modes x (score, divergence) + 8 per-field summaries equal sim.play.score exactly; "
-           "golden-vs-golden 30/None/0 cells; single-cell perturbations stop at turn 11 n_bases, "
-           "turn 6 year, turn 18 units_ours")
-    # G4: worklist
+    R.say("G3  comparator identity mismatches %s | synthetic self-test: %s (identity %d/%s/%d, "
+          "nb@2 -> %d %s, year@0 -> %d %s, uo@4 -> %d %s) | negative controls: synthetic %s, "
+          "live one-cell %s"
+          % (mism, selft_ok, syn[0]["score"], syn[0]["first_divergence"],
+             syn[0]["mismatched_cells"], syn[1]["score"], syn[1]["first_divergence"],
+             syn[2]["score"], syn[2]["first_divergence"], syn[3]["score"],
+             syn[3]["first_divergence"], syn_neg_ok, live_neg_ok))
+    R.gate("G3 comparator-derived board", not mism and selft_ok and syn_neg_ok and live_neg_ok,
+           "2 live boards equal sim.play.score/board_of exactly; synthetic-board selftest "
+           "(6-turn synthetic obs, not the golden scoreboard) stops at turn 3 n_bases / turn 1 "
+           "year / turn 5 units_ours; a one-cell perturbation of a clean board fails live_check "
+           "(synthetic %s, live %s)" % (syn_neg_ok, live_neg_ok))
+    # G4: worklist regenerated from the comparator (no frozen wl_want)
     wl = board["worklist"]
-    wl_want = [("n_bases", "P17/B58", 1), ("n_bases", "P18/B59", 4), ("units_ours", "P19/B60", 18)]
-    want_titles = ["golden start-state parity (--new begins at the 18-base m289 turn-0 state)",
-                   "AI founding stream parity (--sav founds in the recorded m289 order)",
-                   "human-slot no-orders parity (units_ours 6->3->5, bases_ours all 1)"]
-    text_ok = (OWNER_TEXT == sop.OWNER and SLICE_TITLE["P17/B58"] == want_titles[0]
-               and SLICE_TITLE["P18/B59"] == want_titles[1]
-               and SLICE_TITLE["P19/B60"] == want_titles[2]
-               and all(e["owner"] == OWNER_TEXT[e["field"]] for e in wl)
-               and [e["title"] for e in wl] == want_titles)
-    wl_ok = (len(wl) == 3 and [(e["field"], e["slice"], e["first_turn"]) for e in wl] == wl_want
-             and [e["rank"] for e in wl] == [1, 2, 3]
-             and wl[0]["by_mode"] == {"new": {"turn": 1, "sim": 23, "golden": 18}}
-             and wl[1]["by_mode"] == {"sav": {"turn": 4, "sim": 20, "golden": 18}}
-             and wl[2]["by_mode"] == {"new": {"turn": 18, "sim": 6, "golden": 5},
-                                      "sav": {"turn": 18, "sim": 6, "golden": 5}}
-             and build_worklist(board["modes"]) == wl
-             and text_ok
-             and wl == sorted(wl, key=lambda e: (e["first_turn"], e["field"], e["slice"])))
+    wl_comp = comparator_worklist(obs_by_mode, gobs)
+    wl_cells = cells_worklist(board["modes"])
+    wl_build = build_worklist(board["modes"])
+    wl_ok = (wl == wl_comp == wl_cells == wl_build
+             and [e["rank"] for e in wl] == list(range(1, len(wl) + 1))
+             and wl == sorted(wl, key=order_key)
+             and OWNER_TEXT == sop.OWNER
+             and all(e["owner"] == OWNER_TEXT[e["field"]]
+                     and e["title"] == SLICE_TITLE.get(e["slice"], "") for e in wl)
+             and all(e["first_turn"] == min(v["turn"] for v in e["by_mode"].values())
+                     for e in wl)
+             and all(set(e["by_mode"]) <= set(MODES) for e in wl))
     R.say("")
-    R.say("G4  worklist %s"
-          % [(e["rank"], e["slice"], e["field"], e["first_turn"], sorted(e["by_mode"])) for e in wl])
+    R.say("G4  worklist %s (comparator-derived %s, cells-derived %s, board-summary %s)"
+          % ([(e["rank"], e["slice"], e["field"], e["first_turn"], sorted(e["by_mode"]))
+              for e in wl], wl == wl_comp, wl == wl_cells, wl == wl_build))
     R.gate("G4 worklist generator", wl_ok,
-           "3 entries ranked 1..3 = n_bases/P17/B58@1, n_bases/P18/B59@4, units_ours/P19/B60@18; "
-           "by_mode divergence dicts equal the comparator; year/bases_ours (no divergence) absent; "
-           "sorted ascending; owner text == sim.play.OWNER")
-    # G5: JSON artifact (schema + round-trip + digest)
+           "%d entries regenerated from the comparator over the live boards (ranked 1..%d, "
+           "sorted ascending, first_turn = min over modes, by_mode == comparator divergences, "
+           "owner text == sim.play.OWNER, titles == SLICE_TITLE); board worklist == "
+           "comparator worklist == cells-derived worklist == summary-derived worklist"
+           % (len(wl), len(wl)))
+    # G5: JSON artifact (schema + round-trip + derived digest)
     blob = blob_of(board)
     digest = digest_of(board)
     want_digest = hashlib.sha256(blob.encode()).hexdigest()[:16]
     rt = json.loads(blob)
+    fresh_modes = {m: board_of(m, obs_by_mode[m], gobs) for m in MODES}
+    json_keys = ("mode", "n_turns", "cells", "turns", "mismatched_cells", "score",
+                 "score_pin", "first_divergence", "first_divergence_str", "fields")
     j_ok = (rt == board and rt["schema"] == SCHEMA == "smac-board/1"
-            and set(rt["modes"]) == {"new", "sav"}
-            and rt["modes"]["new"]["score"] == sop.SCORE_NEW
-            and rt["modes"]["sav"]["score"] == sop.SCORE_SAV
-            and len(rt["worklist"]) == 3
+            and set(rt["modes"]) == set(MODES)
+            and all(rt["modes"][m]["score"] == score_pin(m) for m in MODES)
+            and all(rt["modes"][m].get(k) == fresh_modes[m][k]
+                    for m in MODES for k in json_keys)
+            and rt["worklist"] == wl_comp
             and rt["comparator"].startswith("sim.play.score")
-            and sum(len(rt["modes"][m]["turns"]) for m in MODES) == 60
-            and digest == want_digest == DIGEST_PIN and bool(re.fullmatch(r"[0-9a-f]{16}", digest))
+            and sum(len(rt["modes"][m]["turns"]) for m in MODES)
+            == sum(len(obs_by_mode[m]) for m in MODES)
+            and rt.get("inputs", {}).get("golden_sha16") == sop.PINS["golden"]
+            and digest == want_digest and bool(re.fullmatch(r"[0-9a-f]{16}", digest))
             and hashlib.sha256(blob_of(board).encode()).hexdigest()[:16] == digest)
     R.say("")
     R.say("G5  JSON %s schema %s round-trip %s digest %s (%d B)"
           % (os.path.basename(EVID_JSON), SCHEMA, rt == board, digest, len(blob)))
     R.gate("G5 JSON artifact", j_ok,
            "canonical blob %d B parses back to the board; schema smac-board/1; both modes with "
-           "pinned scores and 30-turn tables; 3 worklist entries; digest = sha256(blob)[:16]"
-           % len(blob))
-    # G6: determinism + table shape
+           "scores == sim.play pins and contents == fresh board_of(obs, golden); worklist == "
+           "comparator worklist (%d entries); digest = sha256(blob)[:16]"
+           % (len(blob), len(wl_comp)))
+    # G6: determinism + table shape (counts derived, no frozen digest literal)
     board2, _t2, _g2, _gg = build_board(turns=turns, seed=seed, sav_path=sav_path,
                                         map_path=map_path, rules_path=rules_path)
     txt = "\n".join(fmt_lines(board))
@@ -372,19 +507,23 @@ def evaluate(turns=BOARD_TURNS, seed=sop.SEED, sav_path=None, map_path=sop.DEFAU
     stars = {m: len(re.findall(r"\d+/\d+\*", next((x for x in parts if x.startswith(m + ":")), "")))
              for m in MODES}
     want_stars = {m: board["modes"][m]["mismatched_cells"] for m in MODES}
-    det = (blob_of(board2) == blob and digest_of(board2) == digest == DIGEST_PIN
-           and rows == 60 and stars == want_stars
-           and txt.count("MODE ") == 2 and txt.count("first divergence:") == 2
-           and txt.count("first turn ") == 3)
+    want_rows = sum(len(board["modes"][m]["turns"]) for m in MODES)
+    want_wl = len(board["worklist"])
+    det = (blob_of(board2) == blob and digest_of(board2) == digest == want_digest
+           and rows == want_rows and stars == want_stars
+           and txt.count("MODE ") == len(MODES)
+           and txt.count("first divergence:") == len(MODES)
+           and txt.count("first turn ") == want_wl)
     R.say("")
-    R.say("G6  determinism: blob identical %s digest %s / %s (pin %s); txt %d data rows, "
-          "star cells %s, %d MODE headers, %d worklist lines"
-          % (blob_of(board2) == blob, digest, digest_of(board2), DIGEST_PIN, rows, stars,
+    R.say("G6  determinism: blob identical %s digest %s / %s; txt %d data rows, star cells %s, "
+          "%d MODE headers, %d worklist lines"
+          % (blob_of(board2) == blob, digest, digest_of(board2), rows, stars,
              txt.count("MODE "), txt.count("first turn ")))
     R.gate("G6 determinism + table shape", det,
-           "two in-process builds of both modes give the identical blob and digest %s == pin %s; "
-           "txt has 60 data rows, 2 MODE headers, 2 first-divergence lines, 3 worklist lines and "
-           "the printed * cells equal the mismatch counts %s" % (digest, DIGEST_PIN, stars))
+           "two in-process builds of both modes give the identical blob and digest %s "
+           "(= sha256(blob)[:16]); txt has %d data rows, %d MODE headers, %d first-divergence "
+           "lines, %d worklist lines and the printed * cells equal the mismatch counts %s"
+           % (digest, want_rows, len(MODES), len(MODES), want_wl, stars))
     return board, digest, R
 
 
@@ -396,10 +535,10 @@ def accept(out_path=EVID_TXT, json_path=EVID_JSON, turns=BOARD_TURNS, seed=sop.S
     n_all = len(R.gates)
     if n_ok != n_all:
         bad = [n for n, ok in R.gates if not ok]
-        R.say("FAIL B63: %d/%d gates  red: %s" % (n_ok, n_all, bad))
+        R.say("FAIL B64: %d/%d gates  red: %s" % (n_ok, n_all, bad))
         rc = 1
     else:
-        R.say("PASS B63: %d/%d gates  digest %s" % (n_ok, n_all, digest))
+        R.say("PASS B64: %d/%d gates  digest %s" % (n_ok, n_all, digest))
         rc = 0
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:

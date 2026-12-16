@@ -1,0 +1,110 @@
+B64  sim.board: board health + live worklist - turn x field sim vs golden, both modes
+     comparator = sim.play.score (B45), no new scoring law; golden = evidence/trace_m289_20261110_071759.jsonl
+
+MODE new: turns 30  SLICE SCORE=3 (pin 3)  mismatched cells 34/120  trace 9520e72351a92fa1
+  first divergence: turn 4: n_bases sim 20 != golden 18  [owner: base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)]
+  turn  year s/g   nb s/g    bo s/g    uo s/g    diff
+     1  2151/2151   18/18     1/1       6/6       -
+     2  2152/2152   18/18     1/1       6/6       -
+     3  2153/2153   18/18     1/1       6/6       -
+     4  2154/2154   20/18*    1/1       6/6       n_bases
+     5  2155/2155   21/18*    1/1       6/6       n_bases
+     6  2156/2156   23/18*    1/1       6/6       n_bases
+     7  2157/2157   24/19*    1/1       6/6       n_bases
+     8  2158/2158   24/19*    1/1       6/6       n_bases
+     9  2159/2159   24/19*    1/1       6/6       n_bases
+    10  2160/2160   24/20*    1/1       6/6       n_bases
+    11  2161/2161   24/20*    1/1       6/6       n_bases
+    12  2162/2162   24/20*    1/1       6/6       n_bases
+    13  2163/2163   24/20*    1/1       6/6       n_bases
+    14  2164/2164   24/20*    1/1       6/6       n_bases
+    15  2165/2165   24/20*    1/1       6/6       n_bases
+    16  2166/2166   24/20*    1/1       6/6       n_bases
+    17  2167/2167   24/20*    1/1       6/6       n_bases
+    18  2168/2168   24/20*    1/1       6/5*      n_bases,units_ours
+    19  2169/2169   24/21*    1/1       6/4*      n_bases,units_ours
+    20  2170/2170   24/22*    1/1       6/3*      n_bases,units_ours
+    21  2171/2171   24/22*    1/1       6/3*      n_bases,units_ours
+    22  2172/2172   24/22*    1/1       6/3*      n_bases,units_ours
+    23  2173/2173   24/23*    1/1       6/3*      n_bases,units_ours
+    24  2174/2174   24/24     1/1       6/4*      units_ours
+    25  2175/2175   24/24     1/1       6/4*      units_ours
+    26  2176/2176   24/24     1/1       6/4*      units_ours
+    27  2177/2177   24/24     1/1       6/4*      units_ours
+    28  2178/2178   24/24     1/1       6/4*      units_ours
+    29  2179/2179   24/24     1/1       6/5*      units_ours
+    30  2180/2180   24/23*    1/1       6/5*      n_bases,units_ours
+  field        first  sim  golden  slice     owner
+  year         none     -       -  B3        year edge - B3 (sim.turn)
+  n_bases         4    20      18  P24/B65   base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)
+  bases_ours   none     -       -  P19/B60   human base count - human phase idle (B44 zero player input)
+  units_ours     18     6       5  P25/B66   human unit count - P19/B60 human-slot no-orders parity (B44 production.visit / B12 while the human is idle)
+
+MODE sav: turns 30  SLICE SCORE=17 (pin 17)  mismatched cells 13/120  trace f925b4ad7adf355a
+  first divergence: turn 18: units_ours sim 6 != golden 5  [owner: human unit count - P19/B60 human-slot no-orders parity (B44 production.visit / B12 while the human is idle)]
+  turn  year s/g   nb s/g    bo s/g    uo s/g    diff
+     1  2151/2151   18/18     1/1       6/6       -
+     2  2152/2152   18/18     1/1       6/6       -
+     3  2153/2153   18/18     1/1       6/6       -
+     4  2154/2154   18/18     1/1       6/6       -
+     5  2155/2155   18/18     1/1       6/6       -
+     6  2156/2156   18/18     1/1       6/6       -
+     7  2157/2157   19/19     1/1       6/6       -
+     8  2158/2158   19/19     1/1       6/6       -
+     9  2159/2159   19/19     1/1       6/6       -
+    10  2160/2160   20/20     1/1       6/6       -
+    11  2161/2161   20/20     1/1       6/6       -
+    12  2162/2162   20/20     1/1       6/6       -
+    13  2163/2163   20/20     1/1       6/6       -
+    14  2164/2164   20/20     1/1       6/6       -
+    15  2165/2165   20/20     1/1       6/6       -
+    16  2166/2166   20/20     1/1       6/6       -
+    17  2167/2167   20/20     1/1       6/6       -
+    18  2168/2168   20/20     1/1       6/5*      units_ours
+    19  2169/2169   21/21     1/1       6/4*      units_ours
+    20  2170/2170   22/22     1/1       6/3*      units_ours
+    21  2171/2171   22/22     1/1       6/3*      units_ours
+    22  2172/2172   22/22     1/1       6/3*      units_ours
+    23  2173/2173   23/23     1/1       6/3*      units_ours
+    24  2174/2174   24/24     1/1       6/4*      units_ours
+    25  2175/2175   24/24     1/1       6/4*      units_ours
+    26  2176/2176   24/24     1/1       6/4*      units_ours
+    27  2177/2177   24/24     1/1       6/4*      units_ours
+    28  2178/2178   24/24     1/1       6/4*      units_ours
+    29  2179/2179   24/24     1/1       6/5*      units_ours
+    30  2180/2180   23/23     1/1       6/5*      units_ours
+  field        first  sim  golden  slice     owner
+  year         none     -       -  B3        year edge - B3 (sim.turn)
+  n_bases      none     -       -  P18/B59   base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)
+  bases_ours   none     -       -  P19/B60   human base count - human phase idle (B44 zero player input)
+  units_ours     18     6       5  P25/B66   human unit count - P19/B60 human-slot no-orders parity (B44 production.visit / B12 while the human is idle)
+
+WORKLIST (next round; generated from the board)
+  1. P24/B65  n_bases  first turn 4  (new turn 4 sim 20 golden 18)  --new n_bases timeline parity (AI expansion schedule follows the recorded m289 GOLDEN_NB)
+  2. P25/B66  units_ours  first turn 18  (new turn 18 sim 6 golden 5; sav turn 18 sim 6 golden 5)  human-slot units_ours parity (turn 18 in both modes; golden units_ours series)
+
+G0  pins bad [] observed {'golden': '0af0c4bdce180038', 'log': 'c92c5073f1ba9275', 'census': 'efdd3dd06ed336e9', 'sav': '74d0f44ab9b9290b', 'map': '24b1a6b018f0aadd', 'rules': 'bac04f33eb692085'} expected {'golden': '0af0c4bdce180038', 'log': 'c92c5073f1ba9275', 'census': 'efdd3dd06ed336e9', 'sav': '74d0f44ab9b9290b', 'map': '24b1a6b018f0aadd', 'rules': 'bac04f33eb692085'}; golden 30 rows seed 137844099 turns 30; fields ['year', 'n_bases', 'bases_ours', 'units_ours']; run inputs ok True ({'new': {'golden': 'trace_m289_20261110_071759.jsonl', 'golden_seed': 137844099, 'save': None, 'map': 'planet.MP', 'rules': 'alpha.json', 'newgame_b41_digest': '77d48caeb9fe3213', 'newgame_image_sha': '74d0f44ab9b9290b', 'newgame_post_image_sha': '1be1d97caa11e29d'}, 'sav': {'golden': 'trace_m289_20261110_071759.jsonl', 'golden_seed': 137844099, 'save': 'm54b_clean.SAV', 'map': 'planet.MP', 'rules': 'alpha.json', 'newgame_b41_digest': None, 'newgame_image_sha': None, 'newgame_post_image_sha': None}})
+ok   G0 pins + golden parse  6 B45 inputs sha256[:16] observed == sim.play.PINS (bad []); trace headers show the runs consumed map planet.MP / rules alpha.json / save m54b_clean.SAV and B41 digest 77d48caeb9fe3213; golden 30 rows seed 137844099; 4 compared fields == sim.play.FIELDS
+
+G1 new board  mode new: 30 rows x 4 fields, 34 mismatched cells, SLICE SCORE=3 (pin 3)
+    first divergence: turn 4: n_bases sim 20 != golden 18  [owner: base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)]
+    per-field: year None sim None golden None -> B3 | n_bases 4 sim 20 golden 18 -> P24/B65 | bases_ours None sim None golden None -> P19/B60 | units_ours 18 sim 6 golden 5 -> P25/B66
+ok   G1 new board  derived live board: 30 rows x 120 cells, shape True, cell values == obs/golden True, ok flags True, per-field summaries True, leading rows ok True, score 3 == pin 3 == comparator 3 == cell-derived 3, divergence {'turn': 4, 'field': 'n_bases', 'sim': 20, 'golden': 18}, mismatched 34 == cell-derived 34, per-field first turns [None, 4, None, 18], slices ['B3', 'P19/B60', 'P24/B65', 'P25/B66']
+
+G2 sav board  mode sav: 30 rows x 4 fields, 13 mismatched cells, SLICE SCORE=17 (pin 17)
+    first divergence: turn 18: units_ours sim 6 != golden 5  [owner: human unit count - P19/B60 human-slot no-orders parity (B44 production.visit / B12 while the human is idle)]
+    per-field: year None sim None golden None -> B3 | n_bases None sim None golden None -> P18/B59 | bases_ours None sim None golden None -> P19/B60 | units_ours 18 sim 6 golden 5 -> P25/B66
+ok   G2 sav board  derived live board: 30 rows x 120 cells, shape True, cell values == obs/golden True, ok flags True, per-field summaries True, leading rows ok True, score 17 == pin 17 == comparator 17 == cell-derived 17, divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5}, mismatched 13 == cell-derived 13, per-field first turns [None, None, None, 18], slices ['B3', 'P18/B59', 'P19/B60', 'P25/B66']
+
+G3  comparator identity mismatches [] | synthetic self-test: True (identity 6/None/0, nb@2 -> 2 {'turn': 3, 'field': 'n_bases', 'sim': 8, 'golden': 7}, year@0 -> 0 {'turn': 1, 'field': 'year', 'sim': 111, 'golden': 110}, uo@4 -> 4 {'turn': 5, 'field': 'units_ours', 'sim': 4, 'golden': 5}) | negative controls: synthetic True, live one-cell True
+ok   G3 comparator-derived board  2 live boards equal sim.play.score/board_of exactly; synthetic-board selftest (6-turn synthetic obs, not the golden scoreboard) stops at turn 3 n_bases / turn 1 year / turn 5 units_ours; a one-cell perturbation of a clean board fails live_check (synthetic True, live True)
+
+G4  worklist [(1, 'P24/B65', 'n_bases', 4, ['new']), (2, 'P25/B66', 'units_ours', 18, ['new', 'sav'])] (comparator-derived True, cells-derived True, board-summary True)
+ok   G4 worklist generator  2 entries regenerated from the comparator over the live boards (ranked 1..2, sorted ascending, first_turn = min over modes, by_mode == comparator divergences, owner text == sim.play.OWNER, titles == SLICE_TITLE); board worklist == comparator worklist == cells-derived worklist == summary-derived worklist
+
+G5  JSON b64_board.json schema smac-board/1 round-trip True digest 1069dfa3c5a25bd6 (15620 B)
+ok   G5 JSON artifact  canonical blob 15620 B parses back to the board; schema smac-board/1; both modes with scores == sim.play pins and contents == fresh board_of(obs, golden); worklist == comparator worklist (2 entries); digest = sha256(blob)[:16]
+
+G6  determinism: blob identical True digest 1069dfa3c5a25bd6 / 1069dfa3c5a25bd6; txt 60 data rows, star cells {'new': 34, 'sav': 13}, 2 MODE headers, 2 worklist lines
+ok   G6 determinism + table shape  two in-process builds of both modes give the identical blob and digest 1069dfa3c5a25bd6 (= sha256(blob)[:16]); txt has 60 data rows, 2 MODE headers, 2 first-divergence lines, 2 worklist lines and the printed * cells equal the mismatch counts {'new': 34, 'sav': 13}
+PASS B64: 7/7 gates  digest 1069dfa3c5a25bd6

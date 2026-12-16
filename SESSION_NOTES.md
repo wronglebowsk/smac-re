@@ -310,3 +310,11 @@ Older sessions: `docs/sessions/sessions-342-346.md` (7 sessions: Session 342-cha
   (evidence/b59_foundparity.txt:28), B60 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57), B61
   `849cb36490d8aa38` (evidence/b61_aicombat.txt:58), B62 `a9f7770701159c28` (evidence/b62_uiwalk.txt), B63
   `0f45f952cd24ddef` (evidence/b63_board.txt:111); live scores --new 3 / --sav 17 (evidence/b45_play.txt).
+
+## Session 349-p0 — B64: board health + live worklist (derived pins, synthetic selftest, live mutants)
+
+- **PICK**: P23/B64 READY on origin/main 47a1f0e; branch `milestone/b64`; spine §B64 first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.board` -> `PASS B64: 7/7 gates  digest 1069dfa3c5a25bd6` (`evidence/b64_board.txt:110`), rerun byte-identical; `python3 -u scripts/b64_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b64_mutate.txt:10`). Live: --new score 3 == pin, 34 mismatched, div t4 n_bases 20/18 P24/B65 (`:92`); --sav score 17 == pin, 13 mismatched, div t18 units_ours 6/5 P25/B66 (`:97`); worklist n_bases@4 --new + units_ours@18 both (`:83-84`,`:103`).
+- **CHANGE** `sim/board.py`: removed PINS_DIV/DIGEST_PIN/wl_want/s3==17; G1/G2 validate cells against raw obs/golden via sop.score + SCORE pins; G3 board == fresh board_of + 6-turn synthetic selftest (6/None/0; nb@2->t3, year@0->t1, uo@4->t5) + one-cell negative control; G4 worklist == comparator == cells == summary, routing P24/B65/P25/B66, owner == sop.OWNER; G5 JSON contents == fresh board_of + comparator worklist + digest def; G6 determinism + derived txt counts. Defaults evidence/b64_board.{txt,json}.
+- **MUTANTS**: MU1 new-cell -> [G1,G3,G4,G5]; MU2 sav-cell -> [G2,G3,G4,G5]; MU3 golden-row-cell -> [G1,G2,G3,G5]; MU4 second-build-cell -> [G6]; MU5 PINS zero -> [G0]; MU6 cell_ok True -> [G1,G2,G3]; MU7 wl first_turn +1 -> [G4,G5]; MU8 salted digest -> [G5,G6]; MU9 NO-OP -> none (`evidence/b64_mutate.txt:1-10`).
+- **NOTES**: sim.play pins untouched (3/17); b63 evidence untouched; P24/B65/P25/B66 routing declared. NAMED block added, no rotation (244,796 B start). NEXT_PROMPT B64 line + old trims <=12,000; cursor one 300 B line. **NEXT**: P24/B65, P25/B66.
