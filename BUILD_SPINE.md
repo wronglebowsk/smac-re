@@ -1817,3 +1817,53 @@ table (offset `units_pred - 30720`, stride 52) name "Colony Pod"; the threshold 
 `FUN_005aab70` after a discovery (the carried threshold is reused and the next tech is tech+1); the
 new base's `+0xfc` income and its queue/storage (composed as 0); combat, diplomacy and terraform
 actions (P3/P11/B47). No box time, no /proc, no gdb, no game-binary load.
+
+**B49 — POPULATION GROWTH: the nutrient box, the threshold, the pop caps and the base-record +7 countdown**
+(`sim/growth.py` = the laws and their gates; s346 lane b42 authors this rung, P9). A base grows when its
+nutrient box (`base+0x3c`, int32) reaches `T = factor * (pop + 1)`, where `factor` is FUN_004e40a0's
+rate (`shard_012.c:13798-13893`, `evidence/m52a_fn4e40a0_disasm.txt`): human rate 10 rescaled by the
+difficulty scalars (`0x92a290`/`0x92ada8`: 1 -> *9/10, 0 -> *8/10), AI rate from the difficulty table
+`0x68cbb8[0x985aec]` (UNMODELED, modeled 9 = the recorded AI growth threshold), then
+`score = clamp(SE_GROWTH + 2*(base+0x30 byte0 & 4) + 2*(arg2 && facility), -2, 5)`,
+`factor = (rate * (10 - score) + 9)//10`. Per round FUN_004ee410 (`evidence/b49_disasm.txt`,
+`evidence/m52a_fn4ee410_disasm.txt`): box < 0 starves (pop--, box := cc); box < T accrues
+`box += cc` (`base+0xcc` nutrient income, store 0x4ee8c7); box >= T and pop allowed grows (box := 0,
+pop++, recompute, then accrual -> box = cc_new, store 0x4ee869/0x4ee87a); box >= T at the cap stores
+`trunc(T/2) + cc` (0x4ee82f, the POPULATIONLIMIT branch); the pop caps are alpha RULES rows 12/13
+(7 w/o Hab Complex, 14 w/o Hab Dome) with facility item ids 24 (0x18) and 25 (0x19) raising them
+(`allowed(pop, fac) = (pop<7 or 24 in fac) and (pop<14 or 25 in fac)`). The base-record byte `+7`
+is NOT the growth box: it is the capture/assimilation countdown - set to 0x32 (50) on capture when
+the old owner (`+5`) differs from the new owner (`+4`) (0x4f3a72-0x4f3a8e), ticked once per round
+in 0x4f5a70's tail (0x4f5f1b-0x4f5f59): `if g7: g7 -= 1; if owner==prev and g7: g7 -= 1;
+if g7 == 0: prev = owner`; `+8` ticks -1.
+RUNNABLE ACCEPT: `python3 -u -m sim.growth` prints `PASS B49: 7/7 gates  digest <hex>` and writes
+`evidence/b49_growth.txt`.
+PARITY ORACLE: (a) the recorded live log `evidence/m52a_watch.log:329` (box store 0x4ee82f:
+`old=500 new=40 pop=7 scale=10 ada8=2 fac17=0 f30b=0`) and the accrual series `m52a_watch.log:337,608`
++ `m51f_watch.log:238,509,777` (40 -> 37 -> 34 -> 31 at cc = -3); (b) the recorded saves
+`programs/saves/auto/Alpha Centauri Autosave 5..1.SAV` (years 2208..2212, 29 bases, mtime order
+5 -> 4 -> 3(+10) -> 2 -> 1): 116 same-owner base transitions, 6 growths predicted by box >= 9*(pop+1)
+with box_new == cc_new (House of Martyrs 36/36, Fallow Time 47/45, Valley of the Faithful 27/27,
+The Lord's Truth 18/18, Terrible Swift Sword 28/27, The Lord's Gift 36/36), 0 false/missed; the
+countdown series (U.N. Court of Justice 16..12, Morgan Processing 39..35, Virgin Soil 3,2,1,0) and
+the 10-year `m54b_clean.SAV` -> `m112auto1.SAV` deltas (Gaia's Landing 11->1, U.N. HQ 48->38);
+(c) the alpha numbers `data/alpha.json` RULES rows 1/5/12/13 = 2/10/7/14, SOCGROWTH 10 rows, DIFF
+6 difficulty names; (d) the disasm constants in `evidence/b49_disasm.txt` (0x32 capture, tick bytes,
+threshold/store/accrual). G0 alpha numbers; G1 factor/threshold (live 40 at pop 7 factor 10, score
+clamp, shape); G2 accrual box += cc (live series 4 points + recorded 96/110 non-growth pairs);
+G3 growth event on the recorded chain (6/6 predicted growths, box reset == cc_new, 0 false);
+G4 countdown tick on the recorded saves (chains + invariant g7>0 => prev != owner);
+G5 capture setter + tick bytes read from the disasm excerpt (0x32, double-decrement when prev==owner);
+G6 caps (pop 7 base People's Endeavor [fac 6] refused; 24/25 facility gates; no base above 7
+without Hab Complex in any recorded save). Each gate G0-G6 has ONE named killer mutant in
+`scripts/b49_mutate.py` plus a NO-OP control; digests twice.
+DECLARED UNMODELED: the AI rate table `0x68cbb8[0x985aec]` (modeled as 9 for every AI faction, the
+value the recorded AI growths fit; human rate 10 is live-recorded); the pop-boom leg (0x4ee5d9:
+`DAT_008f0c48 >= 6 && cc >= 0x92a27c` -> pop++ with clamp; the one recorded double-growth
+Morgan Industries 4->6 at 2208->2209 matches it, left out of G3); the `[0x927a80 + owner*0x59c]`
+and `2*(owner(base[0x985b9c])==owner)` terms in the cap check (modeled 0); the starvation branch's
+0x59a3e0 gate (modeled: pop-- unless pop<=1 -> destroy) - recorded Fallow Time box -1 at 2212 is
+the live witness of the negative box; CHANGECONQUEST's 0x14 (20) countdown set (0x41dd84);
+who recomputes `base+0xcc` from the tile yields (a P7 terrain slice); the 2209->2210 autosave
+box residues (8 bases' box fell while their mineral storage changed - an unexplained same-round
+residue, reported not gated). No box time, no /proc, no gdb, no game-binary load.
