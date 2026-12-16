@@ -1,0 +1,14 @@
+ok   MU1 reddens ['G5']   the pinned anchor digest is off by one: G5's anchor check reddens
+ok   MU2 reddens ['G0']   the unhooked B44 parity pin is off by one: G0's digest pin reddens
+ok   MU3 reddens ['G5', 'G6']   target choice ignores distance (first enemy in world order): the run and every rival number move, while the law/movement/world invariants still hold
+ok   MU4 reddens ['G4', 'G5', 'G6']   unarmed units (Colony Pod, Formers, Artifact) issue attack orders: G4's unarmed invariant counts them and the run moves
+ok   MU5 reddens ['G3', 'G5', 'G6']   a fight resolves from ring distance before the order arrives: G3 sees fights with no matching arrived move_to order and fights at the wrong tile
+ok   MU6 reddens ['G2', 'G5', 'G6']   winner promotion is skipped: G2's auto-promote rule (effective morale <= 2 must promote) reddens, the run moves
+ok   MU7 reddens ['G4', 'G5', 'G6']   the loser is never removed from the world: G4's accounting and dead_present invariants redden
+ok   MU8 reddens ['G4', 'G5', 'G6']   the enemy-only target filter is dropped: same-faction fights fire in the main run (G4 friendly), the run moves
+ok   MU9 reddens ['G1', 'G4', 'G5', 'G6']   the human slot's units get attack orders: G1/G4 human-action invariants redden
+ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+ok   MU11 reddens ['G2', 'G5', 'G6']   the attacker is built one morale point high: the recorded A disagrees with the strength recomputed from the stored params (G2 law)
+ok   MU12 reddens ['G3', 'G5', 'G6']   the unit starts the round with extra MP: it can take 3 steps (spent 9 > 6, steps > 2) and the fresh-order replay disagrees (G3)
+ok   MU13 reddens ['G6']   the friendly-fire rival number pin is off by one: only G6 reddens
+RUN PASS 13 mutants, NO-OP MU10
