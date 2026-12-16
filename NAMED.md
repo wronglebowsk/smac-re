@@ -1,3 +1,15 @@
+## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 5b91160cb632d9d9` (`evidence/b55_uiflow.txt:50`), writes the PNG (1280x768, sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531`, `evidence/b55_uiflow.txt:48`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 corpus 1,357 panes; 19 reachable routed; every target exists | `evidence/b55_uiflow.txt:8` | V MU1 |
+| G1 hit-test geometry: TOPMENU row centers, header/outside NO-OP, ROW_H=20 HDR=30 | `evidence/b55_uiflow.txt:9` | V MU2 MU3 |
+| G2 exe/alpha parity: FUN_0057c550 literals asc + FUN_005b2970 call; alpha WORLDSIZE/DIFF/FACTIONS | `evidence/b55_uiflow.txt:13` | V MU4 MU5 |
+| G3 route coverage + rivals refused (SCENARIO->SCENARIOMENU, START->MAPMENU, PLANET->DIFFICULTY) | `evidence/b55_uiflow.txt:36` | V MU6 MU7 |
+| G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD | `evidence/b55_uiflow.txt:40` | V MU5 MU8 |
+| G5 branches/cancels/QUICK START bypass(NO-OP caption click) | `evidence/b55_uiflow.txt:42` | V MU3 MU5 MU6 MU7 MU8 MU9 MU10 |
+| G6 render 1280x768 5609 colors deterministic, sha256 pinned | `evidence/b55_uiflow.txt:48` | V MU11 MU12 |
+| OPEN: widget coords, chrome OK/Cancel, worldgen chain order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain | `evidence/b55_uiflow.txt:50` | OPEN |
+
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
@@ -85,15 +97,14 @@ ROTATED: M373 sha1 `834ab179e0272a9c0623e0017d3ed94398f7d935` -> `docs/named-arc
 | G7 m289 post-founding parity: count 23, 5 survivors present, 2 destroyed absent, 7 factions | `:45` | V MU3/MU4/MU5 |
 | G8 B6 plays the re-parsed image 5 turns 2150->2155, validate 4/4, 7x5 rounds | `:46` | V MU8 |
 | G9 determinism: digest 77d48caeb9fe3213 x2, image sha 1be1d97caa11e29d x2 | `:47` | V MU11 |
-## B46 (s346, BUILD Tier B 8/8, no V rows) — UI skeleton: `sim/ui.py` routes the Script.txt pane corpus -> main menu -> new-game setup screen with decoded PCX/FLIC/CVR, headless render. `python3 -u -m sim.ui --shot` -> **`PASS B46: 8/8 gates`** `2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes a 1280x768 PNG, 104,671 colors, deterministic, gate row `evidence/b46_ui.txt:31`); discriminating rival mutant `scripts/b46_mutate.py` 2/2 incl. NO-OP (`evidence/b46_mutate.txt:2`), MU1 fails G6 (`evidence/b46_mutate.txt:3`).
-| claim | evidence | conf |
-|---|---|---|
-| corpus 1,357 panes, ids upper, kinds in {caption,directive,itemlist,button,listbox} | `evidence/b46_ui.txt:9` | B G0 |
-| TOPMENU itemlist == 7 recorded items; 10 setup-chain captions exact | `evidence/b46_ui.txt:10`, `evidence/b46_ui.txt:11` | B G1-G2 |
-| PCX openinga/monzoom2 1024x768 P+palette via Pillow | `evidence/b46_ui.txt:21`, `evidence/b46_ui.txt:22` | B G3 |
-| turn.flc 4,473 B 233x23 **20 frames** @128, sizes 1081+5x196+[132,120]+4x196+[120,132]+5x196+16 tile EOF; frame0 sha16 ddf0b9bc6b8b7dc1 (corrects skill 18x196 arithmetic) | `evidence/b46_ui.txt:23`, `evidence/b46_ui.txt:24` | B G4 |
-| Ni.cvr v10.1 scene ACNISL.MAX 5/5 objs 12 frames pile01 22,550 voxels 149 colors | `evidence/b46_ui.txt:25` | B G5 |
-| routes SCENARIO/LOADGAME/MULTIMENU/WORLDSIZE exist; SCENARIO->MAPMENU rival fails (MU1) | `evidence/b46_ui.txt:26`, `evidence/b46_ui.txt:30` | B G6 |
+## B46 - ROTATED VERBATIM to `docs/named-archive-s347-rows.md` (sha1 `f20fe58dbed57c6ed248680df8d9aaaa275fdeb6`, 1448 B): (s346, BUILD Tier B 8/8, no V rows) — UI skeleton: `sim/ui.py` routes the Script.txt pane corpus -> main menu -> new-game setup screen with. One line per archived claim:
+- corpus 1,357 panes, ids upper, kinds in {caption,directive,itemlist,button,listbox} [B G0]
+- TOPMENU itemlist == 7 recorded items; 10 setup-chain captions exact [B G1-G2]
+- PCX openinga/monzoom2 1024x768 P+palette via Pillow [B G3]
+- turn.flc 4,473 B 233x23 **20 frames** @128, sizes 1081+5x196+[132,120]+4x196+[120,132]+5x196+16 tile EOF; frame0 sha16 ddf0b9bc6b8b7dc1 (corrects skill 18x196 arithmetic) [B G4]
+- Ni.cvr v10.1 scene ACNISL.MAX 5/5 objs 12 frames pile01 22,550 voxels 149 colors [B G5]
+- routes SCENARIO/LOADGAME/MULTIMENU/WORLDSIZE exist; SCENARIO->MAPMENU rival fails (MU1) [B G6]
+- path tokens: `evidence/b46_ui.txt:32` `evidence/b46_ui.txt:31` `scripts/b46_mutate.py` `evidence/b46_mutate.txt:2` `evidence/b46_mutate.txt:3` `evidence/b46_ui.txt:9` `evidence/b46_ui.txt:10` `evidence/b46_ui.txt:11` `evidence/b46_ui.txt:21` `evidence/b46_ui.txt:22` `evidence/b46_ui.txt:23` `evidence/b46_ui.txt:24` `evidence/b46_ui.txt:25` `evidence/b46_ui.txt:26` `evidence/b46_ui.txt:30`
 
 ## B43 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `661c41e206f7c27dab2bf34605972dd62cf88523`, 945 B): (s346-b43, BLOCKED — no fight oracle) — probe only, NOT the P3 accept: `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0` (. One line per archived claim:
 - 6 live traces: key `l` order 0->1 `sentry` verified (units 2/6/10/13/5/18); `#ORDERS[1]` Sentry/Board Transport key L [V MU1 MU5 G0]

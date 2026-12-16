@@ -1,0 +1,14 @@
+ok   MU1 reddens ['G0']   CUSTOMNAMES ok route names a pane absent from corpus and terminals: G0 bad_targets
+ok   MU2 reddens ['G1']   row pitch 18 (console-bar spacing) instead of the recorded 20: G1 layout pin fails
+ok   MU3 reddens ['G1', 'G5']   hit-test falls back to item row 0 inside the pane rect: header/caption clicks stop being NO-OPs
+ok   MU4 reddens ['G2']   FACTION listbox rows swapped vs alpha #FACTIONS order: G2 alpha parity fails
+ok   MU5 reddens ['G2', 'G4', 'G5', 'G6']   USERULES item 2 (Customize Rules) routed to FACTION, item 0 to RULES: G2 mapping + walk + S1 fail (G6 trace changes)
+ok   MU6 reddens ['G3', 'G5']   TOPMENU SCENARIO routed to rival MAPMENU (B46's false edge): G3 rival + S4 scenario fail
+ok   MU7 reddens ['G3', 'G5']   MAPMENU drops the 5th item route (LOAD MAP FILE): G3 items_len + S4 loadmap fail
+ok   MU8 reddens ['G4', 'G5', 'G6']   DIFFICULTY items routed back to MAPMENU: the coordinate walk (G4), setup branches (G5) and trace render (G6) fail
+ok   MU9 reddens ['G5']   Escape from RULES goes to TOPMENU instead of USERULES: G5 S1 escape check fails
+ok   MU10 reddens ['G5']   QUICK START routed to MAPMENU instead of the live-recorded PLANETFALL bypass: G5 S3 fails
+ok   MU11 reddens ['G6']   pinned PNG sha256 mistyped: G6 sha_ok fails
+ok   MU12 reddens ['G6']   render returns two different byte strings: G6 deterministic fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 12 mutants, NO-OP MU13

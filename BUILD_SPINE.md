@@ -2141,3 +2141,78 @@ modelled as one `tick()` = one pass); the expel host's helper oracles (B40: near
 base, ring geometry) and which caller fires it; the policy ordering of multiple actions in a turn
 (the model applies calls in the caller's order); save/UI integration and AI attitude use of B. No
 box, no /proc, no gdb.
+
+**B55 — UI pane-flow: headless event dispatch over Script.txt panes/geometry (slice P14, s347)**
+
+DEFINITION: `sim/uiflow.py` turns the shipped dialog corpus (`script_parsed.json`, 1,357 panes) into
+a headless event dispatcher. (a) GEOMETRY: each pane gets a rect on the 800x600 dialog screen from its
+`props` (`xs` width; x/y = -5 anchors center; explicit x/y used as-is for NEWBASE), widgets are stacked
+by the declared layout rule (caption header 30, itemlist rows 20 each, listbox rows 20 each, pane
+`button` bars 20 each, then the chrome OK/Cancel bars every dialog carries — `FUN_004b0a30` returns the
+dialog result `local_3994`: 0 OK, 1 cancel, -1 Escape — item menus TOPMENU/MAPMENU/SCENARIOMENU/MULTIMENU
+carry no OK/Cancel and dispatch on the item index directly). (b) EVENT DISPATCH: `UI.click(x, y)`
+hit-tests the current pane's widget rects top-down (buttons, listbox rows, itemlist rows, header) and
+returns a step (pane_before, widget, row, pane_after, outcome); `UI.key("Enter"|"Escape")` drives the
+chrome bars; a click in the header or outside all rects is a NO-OP (pane unchanged). (c) ROUTES: the
+new-game pane graph from the exe's screen funcs — `FUN_0057f740` (TOPMENU -> `FUN_0057e890` on START
+GAME/QUICK START; SCENARIO -> `SCENARIOMENU`), `FUN_0057e890` (MAPMENU; items 0/1 -> `FUN_0057e420`
+world-gen, items 2/3 -> map file load then `FUN_0057c550`, then `FUN_0057c550` for all), map selection
+= `FUN_0057e420`/`FUN_0057d850` (WORLDSIZE literal at `57e489`; the rest of the WORLDLAND..WORLDLIFE
+chain order is the Script.txt declaration order + B46's declared chain, NOT byte-derived), the setup
+chain = `FUN_0057c550` (DIFFICULTY -> USERULES -> [RULES on result>=2, cancel returns to USERULES] ->
+FACTION -> [CUSTOMNAMES/RELOADFAC loops] -> newgame `FUN_005b2970` at `0x57d2a5`), and the live landing
+sequence PLANETFALL -> NEWBASE -> in-game HUD (UI_MAP.md:236-239 Wine recording: QUICK START ->
+PLANETFALL intro -> base-name pane -> live HUD). WORLDSIZE items = alpha `#WORLDSIZE` rows 1..5
+(`Tiny/Small/Standard/Large/Huge planet`, fixed after the `5` count row); DIFFICULTY items = alpha
+`#DIFF` rows 0..5 (`Citizen..Transcend`, matches 57c550's 6-iteration loop); FACTION listbox rows =
+alpha `#FACTIONS` 7 rows; RULES items = the 18 Script itemlist rows.
+
+RUNNABLE ACCEPT: `python3 -u -m sim.uiflow` prints `PASS B55: <n>/<n> gates  digest <hex>`, writes
+`evidence/b55_uiflow.png` (1280x768 deterministic flow diagram + dispatched trace) and
+`evidence/b55_uiflow.txt` (gate PASS/FAIL lines, rows, digest). `python3 -u scripts/b55_mutate.py`
+reddens each discriminating gate with its named mutant + NO-OP control.
+
+PARITY ORACLE: `script_parsed.json` (the pane corpus and itemlist/button/listbox widgets);
+`data/alpha.json` `#WORLDSIZE`/`#DIFF`/`#FACTIONS` rows; `ghidra_out/shard_014.c` static literals and
+call order in FUN_0057f740 / FUN_0057e890 / FUN_0057e420 / FUN_0057c550 (line-number order inside each
+function); `UI_MAP.md` live recording lines 236-239.
+
+GATES (Tier B; discriminating negatives carry named mutants in `scripts/b55_mutate.py`):
+**G0** corpus + geometry: 1,357 panes; all 19 reachable panes and every route target exist in the
+corpus; every reachable pane has a positive rect inside 800x600 and every clickable widget rect lies
+inside its pane rect; **G1** hit-test geometry: TOPMENU's 7 item centers each hit their own itemlist row
+(and only that row), the header/caption band hits nothing, a point 1px outside the pane hits nothing,
+ROW_H==20/HDR==30 pinned, widget rects pairwise disjoint; **G2** exe/alpha parity: in
+`ghidra_out/shard_014.c` FUN_0057c550 contains the literals DIFFICULTY, USERULES, RULES, FACTION,
+CUSTOMNAMES, RELOADFAC in ascending line order and calls FUN_005b2970 after FACTION; FUN_0057f740
+contains TOPMENU+MULTIMENU+SCENARIOMENU; FUN_0057e890 contains MAPMENU; FUN_0057e420 contains
+WORLDSIZE; model chain tail order equals that literal order; WORLDSIZE items == alpha 5 names,
+DIFFICULTY items == alpha 6 names, FACTION rows == alpha 7 names; **G3** route coverage: every
+reachable pane has a route, every clickable widget/row on it maps to a target (pane or terminal), the
+19-pane reachable set equals the pinned set, every TOPMENU/MAPMENU item is routed, and rivals FAIL:
+SCENARIO->MAPMENU, START GAME->direct in-game, MAPMENU THE MAP OF PLANET->WORLDSIZE; **G4** the
+main walk by coordinates only (every step must hit a widget; visited list pinned): TOPMENU START GAME ->
+MAPMENU MAKE RANDOM MAP -> WORLDSIZE -> WORLDLAND -> WORLDTIDES -> WORLDORBIT -> WORLDCLOUDS ->
+WORLDLIFE -> DIFFICULTY -> USERULES -> FACTION -> PLANETFALL -> NEWBASE -> in-game HUD (terminal);
+**G5** branches + negatives: USERULES Customize Rules -> RULES -> Standard Rules button -> USERULES,
+RULES item click toggles and stays, Escape from RULES -> USERULES, USERULES Current Rules -> FACTION,
+FACTION listbox pick + Custom Name -> CUSTOMNAMES -> Restore Defaults stays -> Escape -> FACTION, Help
+-> terminal HELP, Load -> RELOADFAC -> Escape -> FACTION; MAPMENU THE MAP OF PLANET -> DIFFICULTY (no
+worldgen), LOAD MAP FILE -> terminal; QUICK START -> PLANETFALL (bypass, live recording); SCENARIO ->
+SCENARIOMENU, MULTIPLAYER -> MULTIMENU, LOAD GAME -> LOADGAME -> Enter terminal / Escape TOPMENU,
+VIEW CREDITS / EXIT GAME terminals; caption-area click on WORLDSIZE is a NO-OP; **G6** render +
+determinism: `evidence/b55_uiflow.png` 1280x768 RGB >= 64 distinct colors, two renders byte-identical,
+sha256 pinned; txt rows recomputed twice give the same digest.
+
+DECLARED UNMODELED: widget coordinates inside a pane (Script.txt carries none — the stacking rule with
+ROW_H 20 from the recorded menu row spacing UI_MAP.md:264-269 and HDR 30 is the model); chrome
+OK/Cancel bars (dialog chrome, not in Script.txt widgets; result codes from FUN_004b0a30/`local_3994`);
+world-gen chain order after WORLDSIZE (Script.txt declaration order; only the WORLDSIZE literal is in
+FUN_0057e420, the customize dialogs 57d850 build their pane names dynamically); cancel targets from the
+decompile's exception-teardown flow (model: Escape from setup returns MAPMENU, from RULES/CUSTOMNAMES
+returns its parent, from TOPMENU exits); GENDER/NAME panes are NOT on this exe chain (no static
+reference; B46's chain placement is withdrawn as UI flow); HELP pane absent from script_parsed (route
+target is a terminal token); the LOADGAME confirm pane's file-dialog continuation (terminal);
+multiplayer/scenario sub-flows (terminal tokens); dynamic dialog text substitution ($NAME etc.), sounds
+(`#wave`), text rendering (PIL default font), procedural map/world generation, the in-game HUD chrome
+(CPane code, not a Script pane — terminal INGAME_HUD). No box, no /proc, no gdb, no game-binary load.

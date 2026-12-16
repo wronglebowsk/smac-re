@@ -115,14 +115,15 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 `NAMED.md`; none on the slice path unless a slice goes BLOCKED on it.
 
 - B41 (s346, P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`); P1 DONE.
-- B46 (s346): `sim/ui.py` `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 deterministic; 1,357 panes, router, PCX/FLIC/CVR; turn.flc is 20 frames not 19 — skill corrected).
+- B46 (s346): `sim/ui.py` `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 deterministic; 1,357 panes, router, PCX/FLIC/CVR).
 - B47 (s346, P7): `python3 -u -m sim.terrain` -> `PASS B47: 9/9 gates  35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); 20 mutants NO-OP MU10/11 (`evidence/b47_mutate.txt:25`); queue P7 DONE.
-- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE; B41/B46 landed; next P7/B47.
+- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC runs but 56/80 builtins (no terranx.exe) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE; B41/B46 landed; next P7/B47.
 - B43: P3 BLOCKED — no recorded fight; probe `PASS B43-PROBE: 3/3` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`); see SLICE_QUEUE P3 blocked_on.
 - B42 (s346-b42): `PASS B42: 7/7` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); mutants 11/11 (`evidence/b42_mutate.txt:12`).
 - B44 DONE (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest 4c5edb1a92011258; 50 turns 2150->2200 (6 founds / 52 completions / 6 discoveries; human 0); mutants 10/10 (`evidence/b44_mutate.txt:11`).
-- B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates  digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); `python3 -u scripts/b48_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU11` (`evidence/b48_mutate.txt:12`); `sim/headless.simulate` gained `energy0=`; queue P8 DONE.
+- B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates  digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); mutants 11/11 NO-OP MU11 (`evidence/b48_mutate.txt:12`); queue P8 DONE.
 - B50 (s346-b43): `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
+- B55 (s347-b46, P14): `python3 -u -m sim.uiflow` -> `PASS B55: 7/7 gates  digest 5b91160cb632d9d9` (`evidence/b55_uiflow.txt:50`); mutants 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13; P5 DONE.
 - B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.

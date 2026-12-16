@@ -1,0 +1,50 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+g0 corpus panes=1357 reachable=19 missing=[] bad_targets=[] geo_bad=[]
+g1 layout ROW_H=20 HDR=30 PAD=8 screen=800x600
+g1 topmenu_rows=7 all_centers_hit_own_row=True rows=[(400, 240), (400, 260), (400, 280), (400, 300), (400, 320), (400, 340), (400, 360)]
+g1 header_click=(400,226) hit=None outside_click=(611,240) hit=None
+g1 rects=7 overlaps=[]
+g2 c550 lit_lines={'s_DIFFICULTY_': 23060, 's_USERULES_': 23173, 's_RULES_': 23303, 's_FACTION_': 23386, 's_RELOADFAC_': 23477, 's_CUSTOMNAMES_': 23785} core_asc=True after_faction=True newgame_call=23521
+g2 f740={'s_MULTIMENU_': 25407, 's_TOPMENU_': 25409, 's_SCENARIOMENU_': 25493} e890={'s_MAPMENU_': 24608} e420={'s_WORLDSIZE_': 24402}
+g2 setup_tail=['DIFFICULTY', 'USERULES', 'RULES', 'FACTION'] userules_items=['Play With Standard Rules', 'Play With Current Rules', 'Customize Rules'] routes=['FACTION', 'FACTION', 'RULES']
+g2 alpha WORLDSIZE=['Tiny planet', 'Small planet', 'Standard planet', 'Large planet', 'Huge planet'] DIFFICULTY=['Citizen', 'Specialist', 'Talent', 'Librarian', 'Thinker', 'Transcend'] FACTIONS=['GAIANS', 'HIVE', 'UNIV', 'MORGAN', 'SPARTANS', 'BELIEVE', 'PEACE'] match=True
+g3 TOPMENU OK
+g3 MAPMENU OK
+g3 SCENARIOMENU OK
+g3 MULTIMENU OK
+g3 LOADGAME OK
+g3 WORLDSIZE OK
+g3 WORLDLAND OK
+g3 WORLDTIDES OK
+g3 WORLDORBIT OK
+g3 WORLDCLOUDS OK
+g3 WORLDLIFE OK
+g3 DIFFICULTY OK
+g3 USERULES OK
+g3 RULES OK
+g3 FACTION OK
+g3 CUSTOMNAMES OK
+g3 RELOADFAC OK
+g3 PLANETFALL OK
+g3 NEWBASE OK
+g3 rival TOPMENU/SCENARIO -> SCENARIOMENU rival=MAPMENU refused=True
+g3 rival TOPMENU/START GAME -> MAPMENU rival=INGAME_HUD refused=True
+g3 rival MAPMENU/THE MAP OF PLANET -> DIFFICULTY rival=WORLDSIZE refused=True
+g3 reachable_panes=19 set=TOPMENU,MAPMENU,SCENARIOMENU,MULTIMENU,LOADGAME,WORLDSIZE,WORLDLAND,WORLDTIDES,WORLDORBIT,WORLDCLOUDS,WORLDLIFE,DIFFICULTY,USERULES,RULES,FACTION,CUSTOMNAMES,RELOADFAC,PLANETFALL,NEWBASE
+g4 walk visited=TOPMENU>MAPMENU>WORLDSIZE>WORLDLAND>WORLDTIDES>WORLDORBIT>WORLDCLOUDS>WORLDLIFE>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD
+g4 steps=14 misses=0 faction=2 final=INGAME_HUD ok=True
+g5 S1_rules_cycle PASS userules=True rules=True toggle3=True stdbtn->userules=True esc->userules=True cur_rules->faction=True ok->planetfall=True
+g5 S2_faction_branches PASS map->difficulty=True ->faction=True select=True customname=True restore=True esc->faction=True help->HELP=True
+g5 S2b_load PASS load->RELOADFAC=True esc->faction=True ok->planetfall=True
+g5 S3_quick_start PASS quick_start->PLANETFALL
+g5 S4_menus PASS scenario=SCENARIOMENU loadST_TERM multi=MU_TERM loadgame-enter=LOAD_DIALOG esc=TOPMENU credits=CREDITS exit=EXIT topmenu-esc=EXIT loadmap=FILE_DIALOG
+g5 S5_noop PASS topmenu_header+outside=True worldsize_caption_click=True cur=WORLDSIZE
+g6 png size=(1280, 768) distinct_colors=5609 deterministic=True bytes=107213 sha256=ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531 pinned=ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531 sha_ok=True
+determinism rerun digest_same=True digest=9ad9760e015a8290
+digest 5b91160cb632d9d9
