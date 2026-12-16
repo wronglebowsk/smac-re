@@ -56,11 +56,16 @@ def main():
             print("%s %s -> %s" % ("ok  " if ok else "BAD ", name, out.splitlines()[0][:110]))
             if not ok:
                 fails.append(name)
-    # the SHIPPED queue: its actual head must be the open decision (P0), parsed without error
+    # the SHIPPED queue: its actual head (s347: P3 BLOCKED -> ANALYSE with its question) must parse
+    # cleanly and name the head slice, the question and the rung derived from merged history
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines and lines[0].startswith("MODE=DECISION ") and "slice=P0" in lines[0]
-          and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out and "next_rung=B40" not in out
+    ok = (rc == 0 and lines and lines[0].startswith("MODE=ANALYSE ")
+          and "slice=P3 " in lines[0] and "next_rung=B52 " in lines[0]
+          and 'question="What is terran.exe' in lines[0]
+          and "attack-resolution law" in lines[0]
+          and "MODE=BUILD" not in out
+          and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
           and "next_rung=B?" not in out)
     print("%s real-queue -> %s" % ("ok  " if ok else "BAD ", lines[0][:110] if lines else "<no output>"))
     if not ok:
