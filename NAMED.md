@@ -10,6 +10,20 @@
 | sha pins + two-decode digest `2804e61b635aa40d` | `evidence/b50_support.txt:1` | V MU1 G0 |
 | OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED | `evidence/b50_support.txt:10` | OPEN |
 
+## B45 (s346, slice P5, BUILD 9/9, 13 mutants: 12 killers + NO-OP MU11; every gate G0-G8 has a named killer, some shared) — `sim.play`: golden-trace parity + SLICE SCORE (`smac-sim-state/2`); golden = m289 recording (30 turns, seed 137844099, 2150->2180). `python3 -u -m sim.play --new --turns 50 --seed 137844099` -> **`PASS B45: 9/9 gates`** `digest 00a3170639ff7812` (`evidence/b45_play.txt:44`), twice (`:41`); harness 13/13 (`evidence/b45_mutate.txt:14`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins 6 inputs sha256[:16]; golden 30 rows seed 137844099 start 18 bases; m289 log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; census POST 23 | `evidence/b45_play.txt:6` | V MU1 |
+| G1 golden series: nb_after 18->23, bases_ours all 1, units_ours 6->3->5, continuity | `:10` | V MU2 |
+| G2 --new = B41 image (year 2150, nb 23, 7 factions) + B44 loop 50 turns 2150->2200, human 0 actions, B41 digest 77d48caeb9fe3213, header seed == requested == golden | `:14` | V MU3/MU4/MU10/MU12 |
+| G3 --new SLICE SCORE=0: turn 1 n_bases 23 vs golden 18 (B41 ledger up front) | `:17` | V MU4/MU5/MU6 |
+| G4 --sav SLICE SCORE=3: turns 1-3 equal all 4 fields; turn 4 n_bases 20 vs 18 (B44 founds turn 3) | `:27` | V MU6 |
+| G5 comparator: golden self 30; nb@10->10, year@5->5, bo@20->20, uo@17->17; dropped field -> 30; dropped turn 1 -> field turn | `:30` | V MU6/MU13 |
+| G6 event log well formed + accounting exact; recorded stream matched prefix 0 of 7 ops ((6,20,48,18) vs sim (6,24,56,18)) | `:36` | V MU7 |
+| G7 rivals idle 6 / no-nb 17 / yr+bo 30 (inflated) vs loop 3; seed+1 obs identical, header only; G8 digest 00a3170639ff7812 x2 | `:39`, `:43` | V MU6/MU8/MU9/MU12 |
+
+ROTATED: M373 sha1 `834ab179e0272a9c0623e0017d3ed94398f7d935` -> `docs/named-archive-b45-m373-rows.md` (`b45_named_rotate2.py`), M376 sha1 `f71dc6a4edc760dc956f886bbd3152e32ade6b23`, M285 sha1 `139a3e4207847bd2c458b9b6fea05cf7c137402f` (`b45_named_rotate3/4.py --verify` PASS); M354 is archived on main by B49 (`docs/named-archive-b49-m354-rows.md`).
+
 ## B48 (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a named killer, some shared) — save/load round-trip: `sim/roundtrip.py` runs 8-turn `sim.headless` direct, then 3 turns -> `savewriter.build_image(year/cur/tf)` -> `sim.save.parse` -> 5 turns with carried energy == direct tail. `python3 -u -m sim.roundtrip` -> **`PASS B48: 10/10 gates`** `digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`), two builds identical; second shell run `evidence/b48_shell_twice.txt:2`; harness 11/11 (`evidence/b48_mutate.txt:12`).
 | claim | evidence | conf |
 |---|---|---|
@@ -458,27 +472,9 @@ screen, not a Script.txt dialog class; the family dispatcher must sit on the Scr
 chooser/menu path (untestable in this save: empty queue opens no chooser).
 
 
-## M285 (s229, MEASURED-NEGATIVE w/ falsifier, static 5/5) - the REAL Script.txt production chooser is class 0x672298 (NOT family) and its clicks dispatch +0x4c through none of the 12 sites; the family +0x4c dispatcher lives on other dialogs (OK/CANCEL 0x67164c x7 live, menus, REALLYQUIT)
-- **LIVE HALF INSTRUMENT-INVALID (s240/M293):** the SITE guard
-  `if $reg >= 0x1000000` excluded every image-range vtable (the five family
-  vtables 0x67164c/0x6717cc/0x6728c0/0x675cc4/0x6776c8 are all < 0x1000000),
-  so a real family dispatch printed NOTHING: the live 0-fired rows here are
-  instrument-silence, RETRACTED as evidence (static claims stand; guard now
-  >= 0x400000; a re-armed census is an open lead).
+## M285 - ROTATED VERBATIM to `docs/named-archive-b45-m285-rows.md` (sha1 `139a3e4207847bd2c458b9b6fea05cf7c137402f`, 1740 B): M285 = the MEASURED-NEGATIVE production-chooser identity w/ falsifier (s229, static 5/5). One line per archived claim:
+- tokens: `evidence/m285_chooser_dispatch.txt` `scripts/m285_chooser_dispatch.py`
 
-- evidence/m285_chooser_dispatch.txt; scripts/m285_chooser_dispatch.py (--static 5/5, --live STATE 4).
-- New settled fact: the production item chooser's class vptr 0x672298 (M53g) has
-  +0x4c = 0x404ed0 (return-0 stub), +0xa8 = 0x496950 (the M53g bar switch) - it is a
-  distinct dialog class, NOT one of the 5 family vtables, so its bar/cell clicks cannot
-  dispatch the family +0x4c by construction.
-- Live: chooser opened for real (INSERT landed item 193 at minerals 0/credit 0), the
-  click-time dialog object was 0x6a9e9c with vptr 0x672298, family vptr occurrences
-  live (0x67164c x7), yet 0/12 sites fired, FUN_005f6aa3 never entered, pump 0x5f1394
-  never ran - with 6 wndproc-delivered clicks. STATE 4 measured-negative.
-- Consequence: M284's "base display is CPane" + M285's "production chooser is 0x672298"
-  push the family dispatcher to the remaining Script.txt dialog paths: the message
-  OK/CANCEL dialog (FUN_005f1394's own class 0x67164c - its instances are the x7 live),
-  menu panes, or the REALLYQUIT prompt.
 ## B11 (s230, BUILD, production-queue mechanics leg - R2's "build" slice) 13/13
 - sim/queue.py: the M68-M72 queue law executable. INSERT = queue[pos]=item with pos = the
   queue widget's cursor row (shift min(9,max(pending+1,cursor))..cursor+1 up one, store at the
@@ -1663,21 +1659,25 @@ ROTATED VERBATIM to `docs/named-archive-m345-rows.md` (sha1 `907d07053aedb079`);
 | bit23: 0x59ef11 five rand fields + 0x5a1446 pairing arm; bit24: 0x5a1150 12-slot assignment (stride 0x59c, 8 factions) | `:29-41` | V MU7-MU10 MU16 MU17 |
 | script keys are PE strings RULES/AIEDITOR/AIEDITOR2/SCENRULES; FUN_004dc5f0 pushes RULES @0x4dc6fb | `:43-49` | V MU18 |
 | OPEN: the 12 slots' identity (SE-choice/agenda grid, INF); bit position 23/24 cause | - | INF |
-## M376 (s339-c2, STATIC 29/29) — `0x92babc` = alpha `#SOCIO` 4x4x11 SE-effect matrix; bit-24's "12 slots" = 11 effect columns + a 12-dword used-pair registry. ACCEPT `scripts/m376_socio_grid.py` -> **`PASS M376: 29/29`** `f22d2b46cc7e9507` (`evidence/m376_socio_grid.txt:115`, x2 sha1 `ac23fc9540f7715`); harness **33/33** (`evidence/m376_mutate.txt:36`). `:N` = acceptance line.
-| GEOMETRY (emu of 0x5a11ca..f3): `0x92babc + 0xd4*a + 0x2c*b`; cell = 11 dwords (@0x52b822/0x5a1203/0x57ab94); rows `0x350/0xd4`=4, cells `0xb0/0x2c`=4 (exact `add esi,0x..` shape + divisibility); header `lea-0x92ba98`=0x24 | `:14-33` | V MU1-MU9 MU30 MU31 |
-| SOURCE FUN_0057a070 = alpha `#SOCIO`: 11 keywords into 0x9270c0 (capacity `(0x927538-0x9270c0)/0x68` from the compare/stride insns), 4 categories, 16 choices; col i = `strcmp(token,0x9270c0+i*0x68)`, +/- count ADDED (@0x57abd2/d6, 0x57abf8). Grid is **BSS**: 0x92babc is past .data's file-backed end 0x6a9000 => parser-built | `:29,79` | V MU10-MU12 MU32 MU26 |
-| COMPUTED: 4 EMPTY cells = choice 0 (Frontier/Simple/Survival/None); the other 12 each have a first POSITIVE column (Police State -> SUPPORT) | `:38-41` | V MU11 MU12 ALGO1 |
-| CONSUMER bit24: registry idx `3a+b` (12 dwords), a=`rand%3`, b=`rand%3+1` from **rand 0x64c6f0** (both cdq/idiv legs), first `>0`; 8 rec x 0x59c (base derived `0x927b2c-0x59c`=0x927590, walk end 0x92a270); +0x584 cat / +0x58c choice / +0x594 first-positive | `:42-57` | V MU13-MU20 MU27 MU28 |
-| READER 0x4a66d9: cat -> `[0x92ba98+d*0xd4]` NAME, choice -> `[0x92baac+d*0xd4+e*4]` NAME (row+0x14); both via formatter 0x4237c0 = `push 0x997120` (@0x4237cd), category call 0x4a66e6 before choice 0x4a6707 | `:74-75` | V MU22-MU24 MU29 MU33 |
-| RIVALS FAIL: 11 columns != 7 #FACTIONS `:81`; cell stride 0x2c = 11 dwords, not 12 `:82`; row 3 (Future Society) never sampled `:83` | `:81-83` | V MU7 MU13 MU25 |
-| OPEN: rows 0..2 only (INF: agendas are Politics/Economics/Values); 8th write 0x92a7fc is 0x58c past block end 0x92a270; +0x594 consumption | `:60-61` | OPEN |
-## M373 (s338-chain1, STATIC 19/19) — the PENDING-VENDETTA consumer: FUN_005551e0 clears 0x80000000 under a bit-13 exception; **bit 27 is not a gate there** (the pick's premise refuted). ACCEPT `python3 -u scripts/m373_pending_vendetta.py` -> `PASS M373: 19/19` `4fd02c603e36c69c` x2 (`evidence/m373_pending_vendetta.txt:165`); harness 16/16 (`evidence/m373_mutate.txt:20`). `:N` = a line of the evidence.
-| CONSUMER: 6 bit-31 touch points — READ 0x55573c, CLEAR 0x555750 + store 0x555758 (own), CLEAR 0x55578a + store 0x555792 (mirror), ARM `push 0x80000000`@0x5558da -> setter 0x551a20 @0x5558e1 (target AND call site asserted) | `:12-19` | V MU1,5,13,14 |
-| GUARD: conditional — `je 0x555809`@0x555741 (not pending) and `jne 0x555809`@0x55574a (bit13 set) both reach `and ah,0xdf`@0x555809, a ONE-SHOT protector that scrubs bit 13 in the same pass; **M381 pins the pair**: the bit-13 read is the byte form `test ah,0x20`@0x555747, the skipped clear is `and eax,0x7fffffff`@0x555750 | `:35-43` | V MU2,3,15,16 |
-| BIT 27: ZERO immediates inside the pass; 5 word-form `test` reads in 4 fns (0x5230f0/0x532a2c/0x54687b/0x5526ce+0x55278f); STICKY — set only by request mask 0x88000008, cleared by no setter mask | `:48-55,73` | V MU8 |
-| STORES: 41 register stores (+0 `and/or/xor [word],imm`, +0 `mov [word],imm32` shapes) — 33 cannot clear bit 31, the ONLY 2 literal clears are the pass's own, 3 caller-mask, 3 opaque; G4c ties the sim's 3 masks to the dump's bytes | `:76-121` | V MU6,7,11,12 |
-| SECOND CLEARER: FUN_005518f0 (`not edx`) / FUN_00551cf0 (4th arg 0) clear a CALLER mask — 66 sites, 46 with a contiguous >=3-push run / 35 literal (20 undecoded, disclosed); `0x9000ff48`@0x59f176 (FUN_0059ec90 sweep) is the only LITERAL mask carrying bit 31 | `:124-132` | V MU9 |
-| UNRESOLVED: ~~the noun of bit 13 (0x2000)~~ **ANSWERED by `## M381`** (0x2000 = PEACE, two setters); 0xdd9bc3c0@0x4da404 (flag = caller's ebx) and the 20 undecoded call sites could clear bit 31; which live event fires the ARM | `:132` | OPEN MU10 |
+## M376 - ROTATED VERBATIM to `docs/named-archive-b45-m376-rows.md` (sha1 `f71dc6a4edc760dc956f886bbd3152e32ade6b23`, 2051 B): 0x92babc = the alpha #SOCIO SE-effect matrix, one word table (s339-c2 STATIC 29/29). One line per archived claim:
+- GEOMETRY (emu of 0x5a11ca..f3): `0x92babc + 0xd4*a + 0x2c*b`; cell = 11 dwords (@0x52b822/0x5a1203/0x57ab94); rows `0x350/0xd4`=4, [V MU1-MU9 MU30 MU31]
+- SOURCE FUN_0057a070 = alpha `#SOCIO`: 11 keywords into 0x9270c0 (capacity `(0x927538-0x9270c0)/0x68` from the compare/stride insns [V MU10-MU12 MU32 MU26]
+- COMPUTED: 4 EMPTY cells = choice 0 (Frontier/Simple/Survival/None); the other 12 each have a first POSITIVE column (Police State - [V MU11 MU12 ALGO1]
+- CONSUMER bit24: registry idx `3a+b` (12 dwords), a=`rand%3`, b=`rand%3+1` from **rand 0x64c6f0** (both cdq/idiv legs), first `>0`; [V MU13-MU20 MU27 MU28]
+- READER 0x4a66d9: cat -> `[0x92ba98+d*0xd4]` NAME, choice -> `[0x92baac+d*0xd4+e*4]` NAME (row+0x14); both via formatter 0x4237c0 = [V MU22-MU24 MU29 MU33]
+- RIVALS FAIL: 11 columns != 7 #FACTIONS `:81`; cell stride 0x2c = 11 dwords, not 12 `:82`; row 3 (Future Society) never sampled `:8 [V MU7 MU13 MU25]
+- OPEN: rows 0..2 only (INF: agendas are Politics/Economics/Values); 8th write 0x92a7fc is 0x58c past block end 0x92a270; +0x594 con [OPEN]
+- tokens: `evidence/m376_mutate.txt:36` `evidence/m376_socio_grid.txt:115` `scripts/m376_socio_grid.py`
+
+## M373 - ROTATED VERBATIM to `docs/named-archive-b45-m373-rows.md` (sha1 `834ab179e0272a9c0623e0017d3ed94398f7d935`, 2043 B): the pending-vendetta consumer FUN_005551e0, bit 31 not gated once bit 13 is set (s338-chain1 STATIC 19/19). One line per archived claim:
+- CONSUMER: 6 bit-31 touch points — READ 0x55573c, CLEAR 0x555750 + store 0x555758 (own), CLEAR 0x55578a + store 0x555792 (mirror),  [V MU1,5,13,14]
+- GUARD: conditional — `je 0x555809`@0x555741 (not pending) and `jne 0x555809`@0x55574a (bit13 set) both reach `and ah,0xdf`@0x55580 [V MU2,3,15,16]
+- BIT 27: ZERO immediates inside the pass; 5 word-form `test` reads in 4 fns (0x5230f0/0x532a2c/0x54687b/0x5526ce+0x55278f); STICKY  [V MU8]
+- STORES: 41 register stores (+0 `and/or/xor [word],imm`, +0 `mov [word],imm32` shapes) — 33 cannot clear bit 31, the ONLY 2 literal [V MU6,7,11,12]
+- SECOND CLEARER: FUN_005518f0 (`not edx`) / FUN_00551cf0 (4th arg 0) clear a CALLER mask — 66 sites, 46 with a contiguous >=3-push  [V MU9]
+- UNRESOLVED: ~~the noun of bit 13 (0x2000)~~ **ANSWERED by `## M381`** (0x2000 = PEACE, two setters); 0xdd9bc3c0@0x4da404 (flag = c [OPEN MU10]
+- tokens: `evidence/m373_mutate.txt:20` `evidence/m373_pending_vendetta.txt:165` `scripts/m373_pending_vendetta.py`
+
 ## M378 (s340-c1) — 0x800 = TREATY IN FORCE, 0x20000 = an OUTSTANDING request; FUN_00552970 is NOT a 0x800 setter. ACCEPT `scripts/m378_bit_nouns.py` **`PASS 45/45`** `b841021cb7b0f4b8` (`evidence/m378_bit_nouns.txt:115`; x2 in SESSION_NOTES), 17 mutants (`evidence/m378_mutate.txt:19`). `:N` = evidence line.
 | claim | ev | conf/mutant |
 |---|---|---|

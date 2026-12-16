@@ -199,8 +199,30 @@ def new_counts():
     return [Counter() for _ in range(8)]
 
 
-def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
-    """Play `turns` rounds with no player input. Returns a result dict."""
+def snapshot(w, eng, rnd, events):
+    """rung B45: the per-turn observable record (sim/play.py): one dict per round, taken
+    AFTER the round's AI phases + economy and the B3 press (so year is the next year).
+    Pure reader of the world state - it changes nothing the run computes."""
+    facs = {}
+    for f in range(8):
+        facs[str(f)] = {
+            "energy": w.energy[f],
+            "bases": sum(1 for b in w.bases if b["owner"] == f),
+            "units": sum(1 for u in w.units if u["owner"] == f),
+            "techs": w.techs[f], "tech": w.tech[f],
+            "queues": {b["name"]: {"pending": b["q"].pending, "head": b["q"].head(),
+                                   "live": b["q"].live()}
+                       for b in w.bases if b["owner"] == f},
+        }
+    return {"turn": rnd, "year": eng.year, "cur": eng.cur, "tf": eng.tf,
+            "factions": facs,
+            "events": [e for e in events if e["turn"] == rnd]}
+
+
+def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None):
+    """Play `turns` rounds with no player input. Returns a result dict.
+    `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
+    Default None keeps the B44 run (and its digest) unchanged."""
     sav_path = sav_path or DEFAULT_SAV
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
@@ -353,6 +375,8 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
         # ---- the B3 round walk
         seq = eng.press()
         phases_per_round.append(sorted(set(s[0] for s in seq)))
+        if snapshots is not None:
+            snapshots.append(snapshot(w, eng, rnd, events))
     res = {"world": w, "counts": counts, "events": events, "econ": econ_log,
            "research": research_log, "engine": eng, "price": price,
            "alpha_price0": p0, "turns": turns, "energy0": energy0,

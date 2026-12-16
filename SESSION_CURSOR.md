@@ -7,3 +7,4 @@ B50 | `python3 -u -m sim.support` -> `PASS B50: 7/7 gates  digest a030db9cfbe73b
 B49 | `python3 -u -m sim.growth` -> `PASS B49: 7/7 gates  digest edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); `scripts/b49_mutate.py` 10/10 NO-OP MU8 (`evidence/b49_mutate.txt:11`) | pop growth: nutrient box +0x3c += cc, T=factor*(pop+1), caps 7/14, +7 capture countdown; autosave 5->1 parity 6 growths | next: track_mode.py
 
 B47 PASS 9/9 digest 35b4451418c28f5f (`python3 -u -m sim.terrain`; evidence/b47_terrain.txt:39), 20 mutants + NO-OP MU10/MU11 (b47_mutate.txt:25): terrain yields + terraforming ladder | next: P8/B48
+B45 | `python3 -u -m sim.play --new --turns 50 --seed 137844099` -> `PASS B45: 9/9 gates  digest 00a3170639ff7812` (evidence/b45_play.txt:44), x2 identical (:41); `scripts/b45_mutate.py` 13/13 NO-OP MU11 (evidence/b45_mutate.txt:14) | sim.play golden-trace parity: SLICE SCORE --new 0 / --sav 3 vs m289 recording | next: P7/B47
