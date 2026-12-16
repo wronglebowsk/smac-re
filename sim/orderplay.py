@@ -37,10 +37,10 @@ ALLOWED_ORDERS = ("move_to", "terraform")
 HUMAN_TILE = (28, 42)
 PINS = {"sav": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd",
         "rules": "bac04f33eb692085", "golden": "0af0c4bdce180038"}
-B45_NEW_PIN = "c3d0bb8416f0f16f"      # shipped --new 50-turn trace (evidence/b59_play.txt:44)
-B45_SAV_PIN = "2d24f3c11964dcc9"      # shipped --sav 50-turn trace (evidence/b59_play.txt:42)
+B45_NEW_PIN = "4549ce44f7dbe3a7"      # shipped --new 50-turn trace (B65; evidence/b65_play.txt:45)
+B45_SAV_PIN = "490d0b1322ac7835"      # shipped --sav 50-turn trace (B65; evidence/b65_play.txt:42)
 B44_PIN = "4c5edb1a92011258"          # unhooked B44 50-turn simulate digest (sim.ai)
-ANCHOR_PLAN = "795cce4643ae1a80"      # pinned digest of the PLAN run on --sav (G5)
+ANCHOR_PLAN = "db2b8b76add606fb"      # pinned digest of the PLAN run on --sav (G5, B65 trace)
 PLAN_PIN = "f4253de71d44f5c8"         # canonical plan sha256[:16] (G0)
 PLAN = {"schema": SCHEMA, "orders": [
     {"turn": 0, "unit": 0, "order": "move_to", "dest": [36, 42]},
