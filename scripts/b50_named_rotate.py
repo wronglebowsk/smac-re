@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-s346-rows.md")
-TAGS = ["B43"]
+TAGS = ["B43", "B24"]
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_/-]+(?:\.[A-Za-z0-9_/-]+)*(?::[0-9,-]+)?")
 
 
@@ -120,20 +120,26 @@ def main(argv):
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
-    if "~~~%s\n" % TAGS[0] in arch:
-        print("already rotated; run --verify")
-        return 0
     new_named, parts = named, []
     for tag in TAGS:
+        if "~~~%s\n" % tag in arch:
+            print("skip %s (already archived)" % tag)
+            continue
         _s, blk = find_block(new_named, tag)
         if blk is None:
             print("skip %s (no block)" % tag)
+            continue
+        if "ROTATED VERBATIM to" in blk.splitlines()[0]:
+            print("skip %s (already a stub)" % tag)
             continue
         digest = sha1(blk)
         stub = make_stub(tag, blk, digest)
         parts.append("~~~%s\n" % tag + blk + "~~~%s\n" % tag)
         new_named = new_named.replace(blk, stub, 1)
         print("rotated %s: %d B -> %d B stub, sha1 %s" % (tag, len(blk.encode()), len(stub.encode()), digest))
+    if not parts:
+        print("nothing to rotate (run --verify)")
+        return 0
     open(ARCHIVE, "w", encoding="utf-8").write(arch + "".join(parts))
     open(NAMED, "w", encoding="utf-8").write(new_named)
     print("NAMED.md %d B (was %d B)" % (len(new_named.encode()), len(named.encode())))

@@ -1771,6 +1771,110 @@ row-0 drop; slot 0x58 is outside the modeled candidate set (elig false) - UNMODE
 completion-check timing relative to each round's lab income (and the rate-0 degenerate case) is not
 pinned by the M90 trace, which records completion rounds and not lab income; `choose()` refuses a
 human faction unless a human callback is supplied because FUN_00625af1 is UNMODELED.
+**B44 — THE AI TURN LOOP: expansions, builds and research run 50 headless turns with no player input**
+(`sim/ai.py` = the loop and its gates; s346 lane b44 authors this rung, as B14-B35 did). P4 is the
+first capability slice that puts the settled legs behind a turn loop: the B3 round walk drives the
+8 faction phases; the human phase (slot 3) takes NO orders; every AI faction expands (B14 pod scan +
+B13 hubfound dispatch + B10 ledger + B35 founder facility grant), builds (B11 queue + B12 completion
+CREATE + B30/B34/B35 facility bitmap) and researches (the M99 per-base `+0x104` accrual into the
+faction block's advance accumulator `+0x3c8` against its threshold `+0x3d0`).
+`python3 -u -m sim.ai` must print `PASS B44: 9/9 gates  digest <hex>` and write `evidence/b44_ai.txt`,
+and the 50-turn run must print the per-faction action-count table.
+**G0** the recorded oracles parse: `evidence/m30_turn_trace.jsonl` 67 rows, the `m289` golden 7
+foundings with pre-op counts `[18,19,20,20,21,22,23]`, the m56 head-2 recorded price 9, `m44d` 12
+idle rounds, the save is year 2150 with 18 bases and the design table's slot 0 is "Colony Pod";
+**G1** the round walk: the recorded `evidence/m30_turn_trace.jsonl` replayed through `sim.turn` is
+matched 67/67 as an ordered subsequence, and the 50-turn run is 50 presses, year 2150 -> 2200,
+ending in the human phase `(3, 0)`, 8 phases per round; **G2** human idle: the human faction (3) has
+ZERO actions over all 50 turns while every AI faction with bases gets actions (the discriminating
+assertion: an action credited to the human reddens it); **G3** expansion law: every founding in the
+run is a B13 `dispatch` that returns `("found", fac, x, y)` at the pod's OWN tile (the pod record's
+fields, never a scanned target), the site is `podscan.scan_esi == 0` on the grown occupancy, the
+ledger count rises by exactly 1, the founded record carries the B35 founder facility signature
+{1,3,6,7,26}, and the recorded `evidence/m289_gdb_raw.log` 7 foundings replay self-argmax 7/7
+count-strict on the pre-op counts [18,19,20,20,21,22,23] with the ledger ending at 23 (the parity oracle); a non-self-argmax pod cannot found (rival); **G4** build
+law: the recorded `evidence/trace_m56_build_20261026_145157.jsonl` still reproduces the r0 arrival
+`(29,42,2,3,0)` and no r1..r9 arrival, the price used is the RECORDED per-visit price parsed from
+that trace (head 2 = 9, never a recomputed price_of), and every completion in the run pays only when
+`storage + income >= price`, leaves `storage + income - price`, pops ONE item keeping the stale tail
+(B11) and appends the new 52-B unit record at the base tile (B12) whose bytes re-decode to the base tile/head/owner/order 0; **G5** research law: per faction
+the M99 accrual `param_2 = ((clamp(mult,-5,5)+10) * raw * 10 + rem) // 100` with `raw = SUM base
++0x104` and the `rem` at block `+0x3d8` feeds the accumulator `+0x3c8`; a discovery fires iff
+`threshold (+0x3d0) >= 0 and acc >= threshold` (a -1 memo from the M98 invalidation suppresses it), zeroes the acc, advances the tech index (`+0x1ac`) and is counted; the
+run records at least one discovery and no discovery occurs with acc < threshold; **G6** economy law:
+every round for every faction `energy_next = max(0, energy + gross - upkeep)` with `gross = SUM
+base+0xfc` and upkeep from the B29-derived item table (B4's law), the initial energy read from the
+faction block (`block_A + 0x220`), **G7** rivals fail on printed numbers (a loop that founds on `esi >= 9`, one that pays
+without the income term, one that grants a discovery below threshold, one that lets the human act);
+**G8** determinism: the run twice yields identical event-log digests and the evidence file pins them.
+Each gate G0-G8 has a named killer mutant in `scripts/b44_mutate.py` (10 mutants: 9 killers + NO-OP MU10).
+DECLARED UNMODELED: pod MOVEMENT (the walk target is B14's wrapped ring sum, but the per-turn move
+is a declared 2-tile step; terrain/road movement costs, the M27 6-MP budget and the order-0x62
+execution are B25/P7's); the AI's CHOICE policy (which base queues which item, which unit scans) -
+the sim's policy is a declared fixture: every base with an empty queue queues item 2 (the recorded
+m56 head) and pop-1 bases queue item 0 (Colony Pod); pod identity = the save's own 512x52 design
+table (offset `units_pred - 30720`, stride 52) name "Colony Pod"; the threshold recompute
+`FUN_005aab70` after a discovery (the carried threshold is reused and the next tech is tech+1); the
+new base's `+0xfc` income and its queue/storage (composed as 0); combat, diplomacy and terraform
+actions (P3/P11/B47). No box time, no /proc, no gdb, no game-binary load.
+**B48 (s346, slice P8) — SAVE/LOAD ROUND-TRIP: the `sim.headless` state written through `sim.savewriter`, reloaded through `sim.save`, and the run continues identically (`sim/roundtrip.py`).**
+
+*Definition.* The rung closes the save half of the sim loop. Starting from the recorded save
+`programs/saves/m54b_clean.SAV` (64x64 embedded grid, 18 bases over 7 factions, 67 units, year 2150,
+human 3, 242,539 B; content pinned sha256[:16]) + `programs/maps/planet.MP` + `data/alpha.json`, it
+runs a DIRECT 8-turn `sim.headless.simulate` (B6). Independently it runs the first SPLIT=3 turns,
+takes the engine's boundary state `(year, cur, tf)` and the per-faction energy ledger, writes an
+image with `sim.savewriter.build_image(sv, year=, cur=, tf=)` (B8), reloads that image with
+`sim.save.parse` (B2), and continues the remaining 5 turns (`sim.headless.simulate(..., energy0=)`)
+from the reloaded image. The continuation must equal the direct run's tail exactly. A second
+write/reload edge at round 5 then checks that recomposition from a re-parsed image is the same
+bytes as building from the original. Tier A: every gate reads bytes/trace/numbers and has a named
+mutant in `scripts/b48_mutate.py` plus a NO-OP control.
+
+*Accept (runnable).* `python3 -u -m sim.roundtrip` prints
+`PASS B48: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; two shell
+runs recorded in `evidence/b48_shell_twice.txt:1-2`, both the same PASS line) and writes
+`evidence/b48_roundtrip.txt` with gates G0-G9:
+**G0** the 3 recorded inputs sha256[:16]-pinned; **G1** the direct run: 8 turns, year 2150 -> 2158,
+B6 validate 4/4 BY NAME (year-increments-per-B3, ends-in-human-phase,
+economy-every-round-per-faction, energy-floor-zero), 7 factions x 8 rounds, history length 8; **G2** the split prefix (3 turns)
+matches direct history[0:3] byte-for-byte (canonical JSON sha) and ends year 2153 with energy equal
+to direct round 2; **G3** the written image: size 242,539 B, every differing byte inside the B8
+modeled spans and the differing offsets are EXACTLY literal `[84]` (seed byte 0x66 -> 0x69 at
+offset 84, high byte 0x08 unchanged; year 2150 -> 2153 pinned literally), the tail after the base
+array byte-identical to the original
+tail, image sha differs from the original; **G4** the reload through `sim.save.parse`: year ==
+2153, cur word == 3, tf model bit == 0 (all three pinned literally), n_bases 18, n_units 67,
+dims 64x64, tail_len 10,800, the FULL unit+base record byte slices equal the seed; **G5** the continuation: 5 turns from the reloaded image
+with the carried energy ledger has history == direct history[3:8] (canonical JSON byte-identical,
+sha printed), final year == 2158, final energy ledger == direct final, B6 validate 4/4;
+**G6 (discriminating)** the energy carry is load-bearing: the same continuation WITHOUT the
+carried ledger (energies re-zeroed) differs from the direct tail on a measured count of
+(round, faction) economy rows AND only in `energy_before`/`energy_after` (clock, engine states,
+gross/upkeep/net equal); **G7 (discriminating)** the clock carry is load-bearing: 5 turns
+from the ORIGINAL save (year 2150, no reload) ends 2155 != the direct 2158, while the reloaded
+image's year drives the continuation to 2158; **G8** a second write/reload edge at round 5
+(play 2 -> write image2 from the re-parsed image -> reload -> play 3) equals direct history[5:8],
+and image2 is byte-identical to `build_image(sv, year=third.year, cur=third.cur, tf=third.tf)`;
+**G9** determinism: two in-process builds: identical digest, written-image sha AND image bytes,
+canonical continuation JSON and final state.
+
+*Parity oracle.* The direct 8-turn `sim.headless.simulate` run on the same pinned inputs is the
+oracle for the round-tripped run (continuation history + final state). Rival legs that FAIL the
+same fit: no energy carry (energies re-zeroed at reload), no clock write (year not modeled in the
+image), continuation from the original image instead of the written one.
+
+*Mutants (Tier-A gates).* `python3 -u scripts/b48_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>`
+— one named killer per load-bearing gate (pin break, dropped year, dropped energy carry, rival
+carry that makes G6 non-discriminating, truncated continuation, second-edge skipped, ...) plus a
+NO-OP control; every V row in `NAMED.md ## B48` names its MU.
+
+*DECLARED UNMODELED:* the per-faction energy ledger is carried across the reload as a side channel
+(caller-supplied `energy0=` to `sim.headless.simulate`) because the .SAV faction-energy field is
+not pinned by a trace (B6 ASSUMED); cur/tf round-trip only at the boundary state the headless
+engine stops in (cur == human, tf == 0); only fields `sim.savewriter` already models are exercised
+(year@84, cur@800, tf bit 1@60, counts, own player, dims, unit x/y); no mid-round save; no box
+time, no /proc, no gdb.
 
 **B50 — unit support + morale: the alpha `#SOCSUPPORT`/`#SOCMORALE`/`#MORALE` law, the unit id
 map, and the mineral support charge applied in the per-round upkeep** (s346 lane B43, slice P10).
@@ -1778,13 +1882,13 @@ map, and the mineral support charge applied in the per-round upkeep** (s346 lane
 DEFINITION. Support is a MINERALS charge from the unit's HOME base, not an energy charge:
 `#SOCSUPPORT` has 8 rows keyed by the faction's SUPPORT rating -4..3 - ratings -4/-3 read "Each
 unit costs N to support" (2, then 1; no free units), ratings -2..2 read "Support N unit(s) free
-per base" (1,1,2,3,4 free, cost 1 beyond), rating 3 reads "Support 4 units OR up to base size for
-free" (free = max(4, base pop)). Per base: charge = cost * max(0, garrison - free(policy, pop)),
-where garrison is the count of units whose home base (unit+0x2e, M318) is that base. `#SOCMORALE`
-has 9 rows keyed by the SE MORALE rating -4..4 mapping to level modifiers (-3,-2,-1,-1,0,+1,+1,
-+2,+3; ratings 2/3 also carry +2/+3 on defense), and `#MORALE` lists the 7 level names (Very
-Green .. Elite): unit morale level = clamp(base level + modifier, 0, 6). `#UNITS` has 14 unit rows
-(row 0 is the count); the runtime unit TYPE id is the 0-based row index: recorded live
+per base" (1,1,2,3,4 free, cost 1 beyond), rating 3 reads "Support 4 units OR up to the base size
+for free" (free = max(4, base pop)). Per base: charge = cost * max(0, garrison - free(policy,
+pop)), where garrison is the count of units whose home base (unit+0x2e, M318) is that base.
+`#SOCMORALE` has 9 rows keyed by the SE MORALE rating -4..4 mapping to level modifiers (-3,-2,-1,
+-1,0,+1,+1,+2,+3; ratings 2/3 also carry +2/+3 on defense), and `#MORALE` lists the 7 level names
+(Very Green .. Elite): unit morale level = clamp(base level + modifier, 0, 6). `#UNITS` has 14 unit
+rows (row 0 is the count); the runtime unit TYPE id is the 0-based row index: recorded live
 `base+0x50 = 2` is unit type 2 "Scout Patrol" (`evidence/m52b_watch.log:388`, id-to-name in
 named-archive-m32-m84e.md:312). `#RULES`' 59 rows contain exactly one row naming "support" - row
 10 "Minimum base size to support specialists" - so the per-unit support law is NOT in `#RULES`.
