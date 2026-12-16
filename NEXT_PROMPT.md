@@ -39,7 +39,6 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   self-test if it branches.
 - **PARKED** (reopen only as a BLOCKED slice naming the need): bit archaeology M364-M393 family;
   netcode completion; UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
-- Old pick material (`docs/pick-archive.md`) is reference only.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -128,4 +127,4 @@ audit the NAMED registry by heading identity after the merge).
 - B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
-- B67 (s349-b41): `python3 -u -m sim.orderplay` PASS `ca60add8a8c05917` (evidence/b67_orderplay.txt:25).
+- B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).

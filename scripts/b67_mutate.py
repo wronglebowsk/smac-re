@@ -36,8 +36,9 @@ MUTANTS = [
     ("MU4", '        ou.spent = 0\n        fx, fy, b0 = ou.x, ou.y, ou.byte',
      '        ou.spent = 3\n        fx, fy, b0 = ou.x, ou.y, ou.byte',
      ["G3", "G5"],
-     "one MP is already spent when the round starts (1 step/round): the cid 0/7 arrival turns "
-     "miss the pinned trajectories (G3) and the plan run digest moves off its anchor (G5)"),
+     "the hook's MP refresh leaves 3 MP already spent (driver defect, 1 step/round): the "
+     "cid 0/7 arrival turns miss the pinned trajectories (G3) and the plan run digest moves "
+     "off its anchor (G5)"),
     ("MU5", '        ev = ou.apply_round()\n        out_move = ev.get("moved", [])',
      '        ev = ou.apply_round()\n        if kind == "terraform":\n'
      '            ev = ou.apply_round()\n        out_move = ev.get("moved", [])',
@@ -60,6 +61,16 @@ MUTANTS = [
     ("MU10", '    want0 = [(0, [28, 42], [32, 42], [[30, 42], [32, 42]], 24, 24, 6, False),',
      '    want0 = [(0, [28, 42], [32, 42], [[30, 42], [31, 42]], 24, 24, 6, False),',
      ["G3"], "the cid 0 pinned moved path is off by one cell: only G3 reddens"),
+    ("MU11", '        for cid in sorted(list(self.state)):\n'
+             '            self.execute(w, rnd, cid, counts, events)',
+     '        for cid in sorted(list(self.state)):\n'
+     '            self.execute(w, rnd, cid, counts, events)\n'
+     '        w.units.append({"i": 9000 + rnd, "x": 28, "y": 42, "type": 2,\n'
+     '                        "owner": self.human, "flag": 0, "target": None})',
+     ["G5"],
+     "the hook appends a phantom human unit at (28,42) every round: units_ours observables "
+     "drift from the no-plan run and the final-position/anchor checks fail (G5 only; the "
+     "issue-only rival's extra units still sit at (28,42) so G6 stays green)"),
 ]
 
 

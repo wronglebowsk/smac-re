@@ -39,6 +39,7 @@ PINS = {"sav": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd",
         "rules": "bac04f33eb692085", "golden": "0af0c4bdce180038"}
 B45_NEW_PIN = "c3d0bb8416f0f16f"      # shipped --new 50-turn trace (evidence/b59_play.txt:44)
 B45_SAV_PIN = "2d24f3c11964dcc9"      # shipped --sav 50-turn trace (evidence/b59_play.txt:42)
+B44_PIN = "4c5edb1a92011258"          # unhooked B44 50-turn simulate digest (sim.ai)
 ANCHOR_PLAN = "795cce4643ae1a80"      # pinned digest of the PLAN run on --sav (G5)
 PLAN_PIN = "f4253de71d44f5c8"         # canonical plan sha256[:16] (G0)
 PLAN = {"schema": SCHEMA, "orders": [
@@ -260,7 +261,8 @@ def accept(out_path=EVID, turns=50):
     say("B67  human order injection in sim.play - smac-order-plan/1 through sim.orders")
     say("     plan fixture evidence/b67_plan.json; human slot = own_player 3; "
         "no-orders runs pinned to the shipped B45/B59 traces")
-    _write_plan_file(PLAN_EVID)
+    if not os.path.exists(PLAN_EVID):
+        _write_plan_file(PLAN_EVID)
 
     # ---------------- G0: pins, start human units, plan fixture ----------------
     paths = {"sav": P.DEFAULT_SAV, "map": P.DEFAULT_MAP, "rules": P.DEFAULT_RULES,
@@ -272,8 +274,9 @@ def accept(out_path=EVID, turns=50):
     t0 = tile_at(tw.sv, HUMAN_TILE[0], HUMAN_TILE[1], human)
     alpha = json.load(open(P.DEFAULT_RULES, encoding="utf-8"))["ORDERS"]
     rows_ok = (len(alpha) == len(O.ROWS) == 9
-               and any(r["fields"][0] == "Move to" for r in alpha))
-    plan_ok = plan_sha16(PLAN) == PLAN_PIN and load_plan(PLAN_EVID) == PLAN
+               and [r["fields"][0] for r in alpha] == [nm for nm, _hk, _k, _b in O.ROWS])
+    plan_file_ok = os.path.exists(PLAN_EVID) and load_plan(PLAN_EVID) == PLAN
+    plan_ok = plan_sha16(PLAN) == PLAN_PIN and plan_file_ok
     say("")
     say("G0  pins bad: %s | human=%d units %d cids %s at %s type %s | tile(%d,%d) mask 0x%x | "
         "alpha ORDERS rows %d move_to=0x%x TERR_BASE=%d | plan sha %s orders %d"
@@ -301,15 +304,15 @@ def accept(out_path=EVID, turns=50):
     nohook_same = (d0 == d1 and b0 == b1)
     say("")
     say("G1  no-orders: --new digest %s (pin %s) human events %d; --sav digest %s (pin %s) "
-        "human events %d; simulate no-arg vs human_hook=None: %s (%s)"
+        "human events %d; unhooked simulate digest %s / %s (B44 pin %s, equal %s)"
         % (new["digest"], B45_NEW_PIN, hev_new, sav["digest"], B45_SAV_PIN, hev_sav,
-           nohook_same, d0))
+           d0, d1, B44_PIN, nohook_same))
     gate("G1", new["digest"] == B45_NEW_PIN and sav["digest"] == B45_SAV_PIN
-         and hev_new == 0 and hev_sav == 0 and nohook_same,
+         and hev_new == 0 and hev_sav == 0 and d0 == B44_PIN and d1 == B44_PIN,
          "the no-orders run is byte-identical to today's trace: --new %s == pin %s and --sav %s "
-         "== pin %s, 0 human events in both, and an explicit human_hook=None simulate call is "
-         "digest-identical to the default call (%s)" % (new["digest"], B45_NEW_PIN,
-                                                          sav["digest"], B45_SAV_PIN, d0))
+         "== pin %s, 0 human events in both, and the unhooked 50-turn simulate digest is the "
+         "pinned B44 digest %s both with the argument omitted and with human_hook=None"
+         % (new["digest"], B45_NEW_PIN, sav["digest"], B45_SAV_PIN, B44_PIN))
 
     # ---------------- G2: the plan drives the human slot ----------------
     hook = make_hook(PLAN, turns=turns)
@@ -437,19 +440,22 @@ def accept(out_path=EVID, turns=50):
         (2, 4, 4, 4, 6, 8, 0x101003, 0x101003, False),
         (3, 4, 0, 6, 0, 8, 0x101003, 0x109003, True),
     ]
-    tile_ok = all(e["mask_before"] is None and e["mask_after"] is None
-                  for e in execs if e["order"] != "terraform")
+    terra_cids = sorted({e["unit"] for e in execs if e["order"] == "terraform"})
+    grid_same = bytes(plan_sav["res"]["world"].sv.data) == bytes(tw.sv.data)
     n_done = sum(1 for e in terra if e["completed"])
     say("")
-    say("G4  terraform cid3 mode 0 execs %d completions %d: %s; non-terra execs untouched %s"
+    say("G4  terraform cid3 mode 0 execs %d completions %d: %s; terra cids %s; save grid "
+        "bytes unchanged %s"
         % (len(terra), n_done,
            [(r[0], hex(r[1]), hex(r[2]), r[3], r[4], r[5], hex(r[6]), hex(r[7]), r[8])
-            for r in series3], tile_ok))
-    gate("G4", series3 == want3 and len(terra) == 4 and n_done == 1 and tile_ok,
+            for r in series3], terra_cids, grid_same))
+    gate("G4", series3 == want3 and len(terra) == 4 and n_done == 1
+         and terra_cids == [3] and grid_same,
          "terraform follows the B47/B54 ladder: issued byte 4 (mode 0 + base 4), threshold 8 "
          "on tile mask 0x101003, +2 work/round accum 0->2->4->6 -> complete at turn 3 "
-         "(mask 0x101003 -> 0x109003, byte 4 -> 0), exactly one completion, non-terraform "
-         "execs carry no tile mask")
+         "(mask 0x101003 -> 0x109003, byte 4 -> 0), exactly one completion, only cid 3 "
+         "terraforms and the save grid bytes are unchanged (tile edits stay on the OrderUnit "
+         "model, DECLARED UNMODELED)")
 
     # ---------------- G5: determinism + plan isolation ----------------
     plan_sav2 = P.play("sav", turns=turns, plan=PLAN, human_hook=make_hook(PLAN, turns=turns))
@@ -463,15 +469,18 @@ def accept(out_path=EVID, turns=50):
     want_pos = {0: (36, 42), 3: (28, 42), 7: (22, 42), 11: (28, 42), 15: (28, 42),
                 21: (28, 42)}
     base_pos_ok = len(pos_base) == 6 and all(v == HUMAN_TILE for v in pos_base.values())
+    blob_sha = hashlib.sha256(plan_sav["blob"].encode("utf-8")).hexdigest()[:16]
+    blob_sha2 = hashlib.sha256(plan_sav2["blob"].encode("utf-8")).hexdigest()[:16]
     say("")
-    say("G5  digest %s / %s anchor %s (blob equal %s); --new plan digest %s human events %d; "
-        "observables equal no-plan %s; final human positions %s (baseline all (28,42) %s); "
-        "plan != baseline %s"
-        % (plan_sav["digest"], plan_sav2["digest"], ANCHOR_PLAN,
+    say("G5  digest %s / %s anchor %s, raw blob sha %s / %s (blobs equal %s); --new plan "
+        "digest %s human events %d; observables equal no-plan %s; final human positions %s "
+        "(baseline all (28,42) %s); plan != baseline %s"
+        % (plan_sav["digest"], plan_sav2["digest"], ANCHOR_PLAN, blob_sha, blob_sha2,
            plan_sav["blob"] == plan_sav2["blob"], plan_new["digest"], hev_new_plan, obs_eq,
            sorted(pos.items()), base_pos_ok, plan_sav["digest"] != sav["digest"]))
     gate("G5", plan_sav["digest"] == plan_sav2["digest"]
          and plan_sav["blob"] == plan_sav2["blob"] and plan_sav["digest"] == ANCHOR_PLAN
+         and blob_sha == blob_sha2 == ANCHOR_PLAN
          and hev_new_plan > 0 and obs_eq and pos == want_pos and base_pos_ok
          and plan_sav["digest"] != sav["digest"],
          "two in-process plan runs give identical blob/digest %s == anchor; --new plan also "
