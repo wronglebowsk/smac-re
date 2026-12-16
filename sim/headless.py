@@ -36,13 +36,17 @@ ASSUMED = [
 ]
 
 
-def simulate(sav_path, map_path, rules_path, turns):
+def simulate(sav_path, map_path, rules_path, turns, energy0=None):
+    """`energy0` (rung B48): seed the model-side per-faction energy ledger from a
+    continuation (the .SAV faction-energy field is not a pinned save field - B6 ASSUMED);
+    default None keeps the original all-zero start and the unchanged state document."""
     sv = sosave.parse(sav_path)
     mp = somap.parse(map_path)
     rules = sorules.load(rules_path)
     table = soecon.upkeep_table(rules)
     bases = sobase.from_save(sv)
-    energy = {f: 0 for f in sorted({b["owner"] for b in bases})}
+    energy = {f: (0 if energy0 is None else int(energy0.get(f, 0)))
+              for f in sorted({b["owner"] for b in bases})}
     eng = soturn.Engine(sv.year, human=sv.own_player)
     spent = {u["i"]: 0 for u in sv.units}
     history = []

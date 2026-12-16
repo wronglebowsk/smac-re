@@ -1817,3 +1817,61 @@ table (offset `units_pred - 30720`, stride 52) name "Colony Pod"; the threshold 
 `FUN_005aab70` after a discovery (the carried threshold is reused and the next tech is tech+1); the
 new base's `+0xfc` income and its queue/storage (composed as 0); combat, diplomacy and terraform
 actions (P3/P11/B47). No box time, no /proc, no gdb, no game-binary load.
+**B48 (s346, slice P8) — SAVE/LOAD ROUND-TRIP: the `sim.headless` state written through `sim.savewriter`, reloaded through `sim.save`, and the run continues identically (`sim/roundtrip.py`).**
+
+*Definition.* The rung closes the save half of the sim loop. Starting from the recorded save
+`programs/saves/m54b_clean.SAV` (64x64 embedded grid, 18 bases over 7 factions, 67 units, year 2150,
+human 3, 242,539 B; content pinned sha256[:16]) + `programs/maps/planet.MP` + `data/alpha.json`, it
+runs a DIRECT 8-turn `sim.headless.simulate` (B6). Independently it runs the first SPLIT=3 turns,
+takes the engine's boundary state `(year, cur, tf)` and the per-faction energy ledger, writes an
+image with `sim.savewriter.build_image(sv, year=, cur=, tf=)` (B8), reloads that image with
+`sim.save.parse` (B2), and continues the remaining 5 turns (`sim.headless.simulate(..., energy0=)`)
+from the reloaded image. The continuation must equal the direct run's tail exactly. A second
+write/reload edge at round 5 then checks that recomposition from a re-parsed image is the same
+bytes as building from the original. Tier A: every gate reads bytes/trace/numbers and has a named
+mutant in `scripts/b48_mutate.py` plus a NO-OP control.
+
+*Accept (runnable).* `python3 -u -m sim.roundtrip` prints
+`PASS B48: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; two shell
+runs recorded in `evidence/b48_shell_twice.txt:1-2`, both the same PASS line) and writes
+`evidence/b48_roundtrip.txt` with gates G0-G9:
+**G0** the 3 recorded inputs sha256[:16]-pinned; **G1** the direct run: 8 turns, year 2150 -> 2158,
+B6 validate 4/4 BY NAME (year-increments-per-B3, ends-in-human-phase,
+economy-every-round-per-faction, energy-floor-zero), 7 factions x 8 rounds, history length 8; **G2** the split prefix (3 turns)
+matches direct history[0:3] byte-for-byte (canonical JSON sha) and ends year 2153 with energy equal
+to direct round 2; **G3** the written image: size 242,539 B, every differing byte inside the B8
+modeled spans and the differing offsets are EXACTLY literal `[84]` (seed byte 0x66 -> 0x69 at
+offset 84, high byte 0x08 unchanged; year 2150 -> 2153 pinned literally), the tail after the base
+array byte-identical to the original
+tail, image sha differs from the original; **G4** the reload through `sim.save.parse`: year ==
+2153, cur word == 3, tf model bit == 0 (all three pinned literally), n_bases 18, n_units 67,
+dims 64x64, tail_len 10,800, the FULL unit+base record byte slices equal the seed; **G5** the continuation: 5 turns from the reloaded image
+with the carried energy ledger has history == direct history[3:8] (canonical JSON byte-identical,
+sha printed), final year == 2158, final energy ledger == direct final, B6 validate 4/4;
+**G6 (discriminating)** the energy carry is load-bearing: the same continuation WITHOUT the
+carried ledger (energies re-zeroed) differs from the direct tail on a measured count of
+(round, faction) economy rows AND only in `energy_before`/`energy_after` (clock, engine states,
+gross/upkeep/net equal); **G7 (discriminating)** the clock carry is load-bearing: 5 turns
+from the ORIGINAL save (year 2150, no reload) ends 2155 != the direct 2158, while the reloaded
+image's year drives the continuation to 2158; **G8** a second write/reload edge at round 5
+(play 2 -> write image2 from the re-parsed image -> reload -> play 3) equals direct history[5:8],
+and image2 is byte-identical to `build_image(sv, year=third.year, cur=third.cur, tf=third.tf)`;
+**G9** determinism: two in-process builds: identical digest, written-image sha AND image bytes,
+canonical continuation JSON and final state.
+
+*Parity oracle.* The direct 8-turn `sim.headless.simulate` run on the same pinned inputs is the
+oracle for the round-tripped run (continuation history + final state). Rival legs that FAIL the
+same fit: no energy carry (energies re-zeroed at reload), no clock write (year not modeled in the
+image), continuation from the original image instead of the written one.
+
+*Mutants (Tier-A gates).* `python3 -u scripts/b48_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>`
+— one named killer per load-bearing gate (pin break, dropped year, dropped energy carry, rival
+carry that makes G6 non-discriminating, truncated continuation, second-edge skipped, ...) plus a
+NO-OP control; every V row in `NAMED.md ## B48` names its MU.
+
+*DECLARED UNMODELED:* the per-faction energy ledger is carried across the reload as a side channel
+(caller-supplied `energy0=` to `sim.headless.simulate`) because the .SAV faction-energy field is
+not pinned by a trace (B6 ASSUMED); cur/tf round-trip only at the boundary state the headless
+engine stops in (cur == human, tf == 0); only fields `sim.savewriter` already models are exercised
+(year@84, cur@800, tf bit 1@60, counts, own player, dims, unit x/y); no mid-round save; no box
+time, no /proc, no gdb.
