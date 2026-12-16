@@ -312,11 +312,14 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     R.gate("G4 SLICE SCORE == leading golden-matching turns",
            sc == lead and sc == FOUND_SCORE and sc >= 17
            and sc > soplay.IDLE_SCORE and nb_all
+           and all(o["units_ours"] == 6 for o in obs)
            and (div is None or div["field"] != "n_bases")
            and (div == pin17) == (sc == 17),
            "score %d equals the leading golden-matching turns (not a skip); n_bases matches "
-           "the golden 30/30; divergence %s (n_bases no longer diverges; next is P19/B60's "
-           "units_ours)" % (sc, div))
+           "the golden 30/30; the expansion-only loop carries NO human slot (units_ours "
+           "constant 6 all 30 turns, so B66's default slot did not leak in: run_loop calls "
+           "sim.ai.simulate directly, no human_hook); divergence %s (n_bases no longer "
+           "diverges; next is P19/B60's units_ours)" % (sc, div))
 
     # ---------------- G5: determinism ----------------
     res2, snaps2, exp2 = run_loop("recorded", TURNS, sav_path, map_path, rules_path,

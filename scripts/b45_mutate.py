@@ -79,6 +79,13 @@ MUTANTS = [
              ["G5"],
      "the comparator's turn-alignment check is dropped: a dropped first snapshot re-aligns "
      "instead of reporting field turn, so the comparator gate reddens"),
+    ("MU14", 'and len(human_ev) == 9 and human_kinds == {"complete": 6, "loss": 3}',
+             'and len(human_ev) == 10 and human_kinds == {"complete": 6, "loss": 3}',
+             ["G2"],
+     "the B66 human-event count pin is 10 not the measured 9 (6 complete + 3 loss): the "
+     "--new trace gate's human-slot event check reddens"),
+    ("MU15", 'NO_HUMAN_SCORE = 17  #', 'NO_HUMAN_SCORE = 16  #', ["G7"],
+     "the no-slot rival score pin is moved to 16: the rivals gate reddens"),
 ]
 
 

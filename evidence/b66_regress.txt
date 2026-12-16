@@ -1,0 +1,13 @@
+# B66 regression re-measure (s349 lane b42): B59/B58 accepts + b45/b59/b58 mutant harnesses at B66
+## python3 -u -m sim.foundparity
+ok   G4 SLICE SCORE == leading golden-matching turns  score 17 equals the leading golden-matching turns (not a skip); n_bases matches the golden 30/30; the expansion-only loop carries NO human slot (units_ours constant 6 all 30 turns, so B66's default slot did not leak in: run_loop calls sim.ai.simulate directly, no human_hook); divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5} (n_bases no longer diverges; next is P19/B60's units_ours)
+PASS B59: 7/7 gates  digest 4b67bf7f27584b61
+## B58_NOEVID=1 python3 -u -m sim.startparity
+ok   G5 --new golden turn-1 row + score pin  --new (50-turn sim.play window) begins at the turn-0 state and holds the golden turn-1 row (18/1/6); score 3 == pin 3 (turn 4: nb 20 != 18 - B44 AI founds at turn 3, B59 owns the stream); the old POST-image start scores 0 (turn 1: 23 != 18)
+PASS B58: 7/7 gates  digest 61ffb9c14bc893ee
+## python3 -u scripts/b45_mutate.py
+RUN PASS 15 mutants, NO-OP MU11
+## python3 -u scripts/b59_mutate.py
+RUN PASS 8 mutants, NO-OP MU8
+## python3 -u scripts/b58_mutate.py
+RUN PASS 9 mutants, NO-OP MU9

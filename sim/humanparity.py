@@ -61,9 +61,7 @@ DISBAND_ODD = True         # M48d: d0 < 0 -> one unit disbanded per round
 GROW_CC_OVERRIDE = None    # mutant hook: force growth surplus
 NEW_HOOK = True            # install the human slot in --new too (mutant hook)
 
-# rival scores / pins measured on the loop (G6, G3, G4)
-SAV_SCORE = 30
-NEW_SCORE = 3
+# rival scores measured on the loop (G6); the score pins live in sim.play
 RIVAL_NONE_SCORE = 17
 RIVAL_PRICE1_SCORE = 23
 RIVAL_PRODHOM_SCORE = 28
@@ -266,6 +264,7 @@ class HumanSlot:
         base = st["bases"][0]
         self.human = st["own"]
         self.base_i = base["i"]
+        self.bname, self.bx, self.by = base["name"], base["x"], base["y"]
         self.c0, self.e0 = base["c0"], base["e0"]
         self.head = base["head"]
         self.cc = base["cc"] if growth_cc is None else growth_cc
@@ -283,14 +282,26 @@ class HumanSlot:
         return len(self.homed_ids) + len(self.unhomed_ids)
 
     def _remove_unit(self, w, uid):
-        for k, u in enumerate(w.units):
-            if u.get("i") == uid and u["owner"] == self.human:
-                return w.units.pop(k)
-        raise ValueError("human unit id %r not in the world" % (uid,))
+        hits = [k for k, u in enumerate(w.units)
+                if u.get("i") == uid and u["owner"] == self.human]
+        if len(hits) != 1:
+            raise ValueError("human unit id %r matches %d world units" % (uid, len(hits)))
+        return w.units.pop(hits[0])
+
+    def _anchor(self, w):
+        """B66: the slot stays anchored to its own base record (tile/name/owner)."""
+        if not (0 <= self.base_i < len(w.bases)):
+            raise ValueError("human base index %d out of range" % self.base_i)
+        base = w.bases[self.base_i]
+        if (base["owner"] != self.human or base["name"] != self.bname
+                or base["x"] != self.bx or base["y"] != self.by):
+            raise ValueError("human base record moved/changed: %r at (%r,%r) owner %r"
+                             % (base["name"], base["x"], base["y"], base["owner"]))
+        return base
 
     def apply_round(self, w, rnd, events, counts):
         human = self.human
-        base = w.bases[self.base_i]
+        base = self._anchor(w)
         f0 = support_charge(len(self.homed_ids), free=self.free)
         d0 = self.c0 - f0 - self.e0
         storage = self.storage + d0
@@ -306,10 +317,13 @@ class HumanSlot:
             if res[0] == "pay":
                 _k, storage_after, record, _made = res
                 storage = storage_after
-                w.units.append({"i": len(w.units), "x": base["x"], "y": base["y"],
+                uid = max([u.get("i", -1) for u in w.units] + [-1]) + 1
+                if any(u.get("i") == uid for u in w.units):
+                    raise ValueError("human unit id %r collides" % (uid,))
+                w.units.append({"i": uid, "x": base["x"], "y": base["y"],
                                 "type": self.head, "owner": human, "flag": 0,
-                                "target": None})
-                uid = w.units[-1]["i"]
+                                "target": None,
+                                "home": self.base_i if self.produced_homed else -1})
                 if self.produced_homed:
                     self.homed_ids.append(uid)
                 else:
@@ -482,7 +496,7 @@ def accept(out_path=EVID):
     R.say("    units_ours (30) %s" % uo_sav[:TURNS])
     R.say("    n_bases   (30) %s" % nb_sav[:TURNS])
     R.gate("G3 --sav loop parity 30/30",
-           len(obs_sav) == LOOP_TURNS and sc_sav == SAV_SCORE == soplay.SCORE_SAV
+           len(obs_sav) == LOOP_TURNS and sc_sav == soplay.SCORE_SAV == 30
            and div_sav is None
            and uo_sav[:TURNS] == GOLDEN_UO and bo_sav[:TURNS] == GOLDEN_BO
            and nb_sav[:TURNS] == soplay.GOLDEN_NB
@@ -507,7 +521,7 @@ def accept(out_path=EVID):
            len(obs_new) == LOOP_TURNS and uo_new[:TURNS] == GOLDEN_UO
            and bo_new[:TURNS] == GOLDEN_BO
            and yr_new[:TURNS] == list(range(2151, 2181))
-           and sc_new == NEW_SCORE == soplay.SCORE_NEW
+           and sc_new == soplay.SCORE_NEW == 3
            and div_new == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18},
            "--new (B58 start image + pod-scan expansion + the same B66 human slot) gives "
            "units_ours == GOLDEN_UO 30/30 and bases_ours all 1; the score is still 3 == "
@@ -522,17 +536,28 @@ def accept(out_path=EVID):
     rows_m, events_m, final_m = simulate(st, pinfo["price"],
                                          recorded_loss_rounds(gs), turns=LOOP_TURNS)
     model_units = [r["units"] for r in rows_m]
+    m_builds = [(e["round"], e["storage_after"], e["d0"])
+                for e in events_m if e["kind"] == "build"]
+    l_builds = [(e["turn"], e["storage_after"], e["income"])
+                for e in hev if e["kind"] == "complete"]
+    m_losses = [(e["round"], e["total_after"], e["homed_after"])
+                for e in events_m if e["kind"] == "loss"]
+    l_losses = [(e["turn"], e["total_after"], e["homed_after"])
+                for e in hev if e["kind"] == "loss"]
     R.say("")
-    R.say("G5  human events (50-turn sav): kinds %s | builds (rounds) %s | losses %s"
+    R.say("G5  human events (50-turn sav): kinds %s | builds (0-based rounds) %s | losses %s"
           % (dict(kinds_h), builds, losses))
     if b0:
-        R.say("    first complete: turn %d base %r item %d tile %s created %s "
+        R.say("    first complete: round %d base %r item %d tile %s created %s "
               "storage %d + income %d - price %d -> %d (record_len %d, pending %d->%d)"
               % (b0["turn"], b0["base"], b0["item"], b0["tile"], b0["created"],
                  b0["storage_before"], b0["income"], b0["price"], b0["storage_after"],
                  b0["record_len"], b0["pending_before"], b0["pending_after"]))
     R.say("    loop units_ours (50) %s | B60 standalone %s"
           % (uo_sav, model_units))
+    R.say("    builds (round, storage_after, income/d0) loop %s == standalone %s | "
+          "losses (round, total, homed) loop %s == standalone %s"
+          % (l_builds, m_builds, l_losses, m_losses))
     R.gate("G5 50-turn events + B60 cross-check",
            builds == [23, 28, 32, 37, 41, 46] and losses == [17, 18, 19]
            and dict(kinds_h) == {"complete": 6, "loss": 3}
@@ -542,12 +567,14 @@ def accept(out_path=EVID):
            and b0["storage_after"] == 0 and b0["record_len"] == 52
            and b0["pending_before"] == 1 and b0["pending_after"] == 0
            and uo_sav == model_units and len(model_units) == LOOP_TURNS
+           and l_builds == m_builds and l_losses == m_losses
            and final_m["total"] == 9 and final_m["homed"] == 3,
-           "human slot events over 50 turns: 6 complete at rounds 23,28,32,37,41,46 (first: "
-           "storage 7 + income 2 - price 9 = 0, a 52-B record [x28,y42,type2,owner3,order0], "
-           "queue pending 1->0) and 3 loss at rounds 17,18,19; the loop's units_ours equals "
-           "the B60 standalone model for all 50 turns (6->5,4,3->...->9); final 9 units "
-           "(3 homed)")
+           "human slot events over 50 turns: 6 complete at 0-based rounds 23,28,32,37,41,46 "
+           "(first: storage 7 + income 2 - price 9 = 0, a 52-B record [x28,y42,type2,owner3,"
+           "order0], queue pending 1->0) and 3 loss at rounds 17,18,19 (0-based; 1-based "
+           "turns 18-20, 24,29,33,38,42,47); the loop matches the B60 standalone model on "
+           "units_ours 50/50, per-build (round, storage_after, d0) and per-loss (round, "
+           "total_after, homed_after); final 9 units (3 homed)")
 
     # ---------------- G6: rivals fail on the printed scores ----------------
     from . import ai as soai

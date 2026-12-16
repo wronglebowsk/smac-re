@@ -467,10 +467,12 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
            and matched == 7 and len(rec_stream) == 7 and rec_stream[0] == (6, 20, 48, 18)
            and sim_stream == rec_stream and len(sim_stream) == 7
            and d_cnts == [21, 24] and len(comp_f) > 0,
-           "events well formed (%d kinds, %d events), accounting exact (bases delta == "
-           "founds - destroys, units delta == completes - losses, discovers == techs); "
-           "recorded m289 founding stream matched 7 of 7 in log order (first (6,20,48,18)) "
-           "with destroy pre-counts %s" % (len(kinds), len(ev), d_cnts))
+           "events well formed (%d kinds, %d events), accounting exact for this loop (bases "
+           "delta == founds - destroys, units delta == completes - loss events; the only "
+           "losses in the B44/B59 loop are the 3 declared human attrition events, no AI "
+           "unit-loss path, discovers == techs); recorded m289 founding stream matched 7 of "
+           "7 in log order (first (6,20,48,18)) with destroy pre-counts %s"
+           % (len(kinds), len(ev), d_cnts))
 
     # ---------------- G7: rivals fail on the printed numbers ----------------
     from . import humanparity as sohp
