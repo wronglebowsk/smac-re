@@ -7,6 +7,7 @@ Accept: python3 -u -m sim.uiwalk -> PASS B62: <n>/<n> gates  digest <hex>
         + 15 PNG screens evidence/b62_uiwalk_NN_<PANE>.png. No box, no /proc, no gdb.
 """
 import hashlib
+import json
 import os
 import re
 import sys
@@ -318,34 +319,41 @@ def gate_g0(panes, alpha, ui):
     for p in [PLAN[0][0]] + [s[3] for s in PLAN]:
         if p not in seq:
             seq.append(p)
-    screens_ok = all(p in ui.byid or p in u.TERMINALS for p in SCREENS)
-    hud_term = "INGAME_HUD" in u.TERMINALS and "INGAME_HUD" not in ui.byid
-    ws = [r["fields"][0].split("|")[0].strip() for r in alpha["WORLDSIZE"][1:6]]
+    pane_screens = all(p in ui.byid for p in SCREENS[:-1])
+    hud_term = (SCREENS[-1] == "INGAME_HUD" and "INGAME_HUD" in u.TERMINALS
+                and "INGAME_HUD" not in ui.byid)
+    ws_rows = alpha["WORLDSIZE"][1:]
+    ws = [r["fields"][0].split("|")[0].strip() for r in ws_rows]
     df = [r["fields"][0] for r in alpha["DIFF"][:6]]
-    fc = [r["fields"][0] for r in alpha["FACTIONS"][:7]]
-    am = (ui.model("WORLDSIZE")["items"] == ws
+    fc_rows = alpha["FACTIONS"]
+    fc = [r["fields"][0] for r in fc_rows]
+    am = (len(alpha["WORLDSIZE"]) == 6 and len(ws_rows) == 5
+          and len(alpha["DIFF"]) >= 6 and len(fc_rows) == 7
+          and ui.model("WORLDSIZE")["items"] == ws
           and ui.model("DIFFICULTY")["items"] == df
           and ui.model("FACTION")["listbox"] == fc)
-    ok = (len(panes) == PANES_PIN and screens_ok and hud_term
+    ok = (len(panes) == PANES_PIN and pane_screens and hud_term
           and len(SCREENS) == 15 and len(set(SCREENS)) == 15
           and len(PLAN) == STEPS_PIN and seq == SCREENS and am
           and 0 <= FACTION_PIN < len(fc) and 0 <= TOGGLE_IDX_PIN < 18)
     rows = ["g0 pins panes=%d screens=%d unique=%s steps=%d seq_ok=%s "
-            "hud_terminal=%s alpha_match=%s"
+            "pane_split=%s hud_terminal=%s counts=(%d,%d,%d) alpha_match=%s"
             % (len(panes), len(SCREENS), len(set(SCREENS)) == 15, len(PLAN),
-               seq == SCREENS, hud_term, am)]
+               seq == SCREENS, pane_screens, hud_term, len(ws), len(df),
+               len(fc), am)]
     return ok, rows
 
 
 def gate_g1(ui, steps):
     visited = visited_screens(steps)
     toggles = [i for i, v in enumerate(ui.rules) if v]
-    ok = (walk_ok(steps) and len(steps) == STEPS_PIN and visited == SCREENS
-          and ui.cur == "INGAME_HUD" and ui.faction == FACTION_PIN
-          and toggles == [TOGGLE_IDX_PIN])
+    hits = sum(1 for s in steps if s["hit"])
+    ok = (walk_ok(steps) and hits == STEPS_PIN and len(steps) == STEPS_PIN
+          and visited == SCREENS and ui.cur == "INGAME_HUD"
+          and ui.faction == FACTION_PIN and toggles == [TOGGLE_IDX_PIN])
     rows = ["g1 walk steps=%d hits=%d/%d visited=%d=%s final=%s faction=%r "
             "rules_toggled=%r ok=%s"
-            % (len(steps), sum(1 for s in steps if s["hit"]), len(steps),
+            % (len(steps), hits, len(steps),
                len(visited), visited == SCREENS, ui.cur, ui.faction, toggles, ok)]
     return ok, rows
 
@@ -361,20 +369,22 @@ def gate_g2(panes, alpha, ui, steps):
     t1[0]["x"] += 500
     t2 = parse_transcript(disk)
     t2[0]["target"] = "SCENARIOMENU"
-    o1, _, _ = replay(panes, alpha, t1)
-    o2, _, _ = replay(panes, alpha, t2)
-    tamper = (not o1) and (not o2)
+    o1, _, f1 = replay(panes, alpha, t1)
+    o2, _, f2 = replay(panes, alpha, t2)
+    tamper = ((not o1) and str(f1).startswith("step1")
+              and (not o2) and str(f2).startswith("step1"))
     ok = (disk == text and sha == TRANSCRIPT_SHA
           and nlines == TRANSCRIPT_LINES_PIN and len(rows_p) == STEPS_PIN
-          and r_ok and good == STEPS_PIN and tamper)
+          and r_ok and good == STEPS_PIN and first is None and tamper)
     rows = ["g2 transcript lines=%d parsed=%d disk==mem=%s sha=%s pinned=%s "
-            "sha_ok=%s replay=%d/%d tamper_caught=%s first_fail=%r"
+            "sha_ok=%s replay=%d/%d tamper_caught=%s tamper_fails=(%r,%r) "
+            "first_fail=%r"
             % (nlines, len(rows_p), disk == text, sha, TRANSCRIPT_SHA,
-               sha == TRANSCRIPT_SHA, good, STEPS_PIN, tamper, first)]
+               sha == TRANSCRIPT_SHA, good, STEPS_PIN, tamper, f1, f2, first)]
     return ok, rows
 
 
-def gate_g3(panes, alpha, ui, steps, screens):
+def gate_g3(panes, alpha, ui, steps):
     from PIL import Image
     shas, bad = [], []
     for pid in SCREENS:
@@ -383,10 +393,7 @@ def gate_g3(panes, alpha, ui, steps, screens):
         im = Image.open(path)
         im.load()
         cols = len(im.convert("RGB").getcolors(maxcolors=1 << 24) or [])
-        if pid != "INGAME_HUD":
-            ren = screens.get(pid)
-        else:
-            ren = screens.get(pid)
+        ren = render_screen(panes, alpha, ui, pid, steps)
         if (im.size != (1280, 768) or cols < 24 or len(disk) < 5000
                 or disk != ren):
             bad.append(pid)
@@ -426,11 +433,13 @@ def gate_g4(panes, alpha):
     r = m4["item_r"][2]
     cx, cy = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2 + u.ROW_H
     o4, t4, got4 = ui4.click(cx, cy)
-    c_off = (str(got4) != "2")
+    c_off = (o4 != "NOOP" and str(got4) == "3" and ui4.cur == "WORLDLAND")
     ok = c_trunc and c_rival and c_noop and c_off
     rows = ["g4 controls truncated_stops=%s rejected=%s | rival_final=%s "
-            "path_rejected=%s | outside_noop=%s | offset_got=%s detected=%s ok=%s"
-            % (ui.cur, c_trunc, ui2.cur, c_rival, c_noop, got4, c_off, ok)]
+            "path_rejected=%s | outside_noop=%s | offset_got=%s cur=%s "
+            "detected=%s ok=%s"
+            % (ui.cur, c_trunc, ui2.cur, c_rival, c_noop, got4, ui4.cur,
+               c_off, ok)]
     return ok, rows
 
 
@@ -449,10 +458,11 @@ def gate_g5(panes, alpha, ui, steps):
                        .hexdigest())
     lines = hud_state_lines(alpha, ui)
     fname = alpha["FACTIONS"][FACTION_PIN]["fields"][0]
+    model_name = ui.model("FACTION")["listbox"][FACTION_PIN]
     toggles = [i for i, v in enumerate(ui.rules) if v]
     state_ok = (lines[0] == "FACTION %d %s" % (FACTION_PIN, fname)
                 and lines[1] == "RULES TOGGLED 1 [%d]" % TOGGLE_IDX_PIN
-                and toggles == [TOGGLE_IDX_PIN])
+                and model_name == fname and toggles == [TOGGLE_IDX_PIN])
     ok = (sha == HUD_SHA and im.size == (1280, 768) and cols >= 24
           and sha not in others and state_ok)
     rows = ["g5 hud sha=%s pinned=%s sha_ok=%s size=%s colors=%d distinct=%s "
@@ -471,16 +481,29 @@ def collect(panes, alpha):
     return ui, steps, tr, screens
 
 
+def _content_digest(c):
+    ui, steps, tr, screens = c
+    h = hashlib.sha256()
+    h.update(tr.encode())
+    for pid in SCREENS:
+        h.update(hashlib.sha256(screens[pid]).digest())
+    h.update(json.dumps(steps, sort_keys=True).encode())
+    return h.hexdigest()[:16]
+
+
 def gate_g6(c1, c2):
+    d1 = _content_digest(c1)
+    d2 = _content_digest(c2)
     same_tr = c1[2] == c2[2]
     same_png = c1[3] == c2[3]
     same_walk = c1[1] == c2[1]
     same_state = (c1[0].cur == c2[0].cur and c1[0].faction == c2[0].faction
                   and c1[0].rules == c2[0].rules)
-    ok = same_tr and same_png and same_walk and same_state
-    rows = ["g6 determinism transcript_same=%s png_same=%s walk_same=%s "
-            "state_same=%s ok=%s"
-            % (same_tr, same_png, same_walk, same_state, ok)]
+    ok = (d1 == d2 and same_tr and same_png and same_walk and same_state)
+    rows = ["g6 determinism digest1=%s digest2=%s x2=%s transcript_same=%s "
+            "png_same=%s walk_same=%s state_same=%s ok=%s"
+            % (d1, d2, d1 == d2, same_tr, same_png, same_walk, same_state,
+               ok)]
     return ok, rows
 
 
@@ -503,7 +526,7 @@ def main(argv):
     gates.append(("G1", ok)); rows += r
     ok, r = gate_g2(panes, alpha, ui, steps)
     gates.append(("G2", ok)); rows += r
-    ok, r = gate_g3(panes, alpha, ui, steps, screens)
+    ok, r = gate_g3(panes, alpha, ui, steps)
     gates.append(("G3", ok)); rows += r
     ok, r = gate_g4(panes, alpha)
     gates.append(("G4", ok)); rows += r

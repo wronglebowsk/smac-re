@@ -2402,24 +2402,27 @@ walk's faction and toggle state.
 `evidence/b62_uiwalk_transcript.txt`, and 15 PNG screens
 `evidence/b62_uiwalk_00_TOPMENU.png` ... `evidence/b62_uiwalk_14_INGAME_HUD.png`, with gates G0-G6:
 **G0** pinned inputs: corpus 1357 panes, the 15 screens exist (14 panes + INGAME_HUD
-terminal), alpha lists 5 world sizes / 6 difficulties / 7 factions match the model, plan has
-17 steps, screen list ordered/unique; **G1** scripted walk: every step's coordinate click
-hits its named widget (`got == ident`, non-NOOP), visited pane sequence equals the declared
-walk (15 distinct screens, 17 steps), misses 0, final `INGAME_HUD`, selected faction 2, rule
-toggle 3 carried True; **G2** transcript: on-disk transcript equals the in-process step log
-byte-for-byte (17 step lines + header/footer), digest sha256 pinned, and replaying every
-recorded coordinate on a fresh UI reproduces its recorded pane target 17/17 (tampered line
-fails replay = discriminating control); **G3** renders: 15 PNGs on disk, each 1280x768 with
->= 24 distinct colours, 15/15 unique sha256 (per-screen artifact), in-process re-render of
-each screen equals disk bytes, combined per-screen digest pinned; **G4** negative controls
-(discriminating assertions): a truncated plan stops at NEWBASE (not INGAME_HUD) and the walk
-check rejects it; a rival step (TOPMENU SCENARIO -> SCENARIOMENU -> ST_TERM) is rejected as
-a different path; an outside-pane click is NOOP with state unchanged; a row-center offset by
-one row pitch hits a different widget and fails the step check; **G5** game pane: the
+terminal, pane-split asserted), alpha row counts 5 world-size / >=6 DIFF (first 6 named) / 7
+factions match the model, plan has 17 steps, screen list ordered/unique; **G1** scripted walk:
+every step's coordinate click hits its named widget (`got == ident`, non-NOOP), hits == 17/17,
+visited pane sequence equals the declared walk (15 distinct screens, 17 steps), misses 0,
+final `INGAME_HUD`, selected faction 2, rule toggle 3 carried True; **G2** transcript: on-disk
+transcript equals the in-process step log byte-for-byte (17 step lines + header/footer),
+digest sha256 pinned, and replaying every recorded coordinate on a fresh UI reproduces its
+recorded pane target 17/17 (tampered coord and tampered target each fail replay at step1 =
+discriminating control); **G3** renders: 15 PNGs on disk, each 1280x768 with
+>= 24 distinct colours, 15/15 unique sha256 (per-screen artifact), a FRESH
+`render_screen` call per screen equals disk bytes, combined per-screen digest pinned;
+**G4** negative controls (discriminating assertions): a truncated plan stops at NEWBASE (not
+INGAME_HUD) and the walk check rejects it; a rival step (TOPMENU SCENARIO -> SCENARIOMENU ->
+ST_TERM) is rejected as a different path; an outside-pane click is NOOP with state unchanged;
+a row-center offset by one row pitch hits row 3, non-NOOP, state WORLDLAND and fails the
+planned-step identity; **G5** game pane: the
 INGAME_HUD PNG exists, sha pinned, distinct from the 14 pane screens, and the HUD state
-lines carry the walked faction name (`alpha FACTIONS[2]`) and the toggled rule index;
-**G6** determinism: two full in-process runs (walk + renders + transcript) produce identical
-transcript bytes, identical PNG bytes and identical digest.
+lines carry the walked faction name (exact alpha `FACTIONS[2]` raw cell == model row) and
+the toggled rule index; **G6** determinism: two full in-process runs (walk + renders +
+transcript) produce identical transcript bytes, identical PNG bytes, identical content
+digest `43a8953c4d341b91` x2 and identical digest.
 
 *Parity oracle.* B55's recorded pane/route facts (`evidence/b55_uiflow.txt:13-47`:
 `script_parsed.json` 1357 panes, 19 reachable panes, exe literals and alpha list order) and

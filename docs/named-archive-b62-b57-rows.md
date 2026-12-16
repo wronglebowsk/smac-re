@@ -15,27 +15,6 @@
 | POLICY DECLARED actors [1,2,4,5,6,7] from save, human 3 excluded, schedule literal; live AI attitude/caller UNMODELED | `evidence/b57_aidiplo.txt:4` | OPEN |
 | ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) | `evidence/b57_mutate.txt:13` | V MU1-MU12 |
 ~~~B57
-~~~M329
-## M329 (s307, pick (viii), STATIC, zero box; ACCEPT `python3 -u scripts/m329_scratchtree.py` -> 13/13, digest `757e40a7ed04abda`, 2 runs byte-identical; harness `scripts/m329_mutate.py` 26/26, base reddened `[]`) - `FUN_0041a8f0` = `ui_governor_options_pane(widget, page)`. FULL-LENGTH TABLE VERBATIM at `docs/named-archive-m329-rows.md:5` (sha1 `ccee72a56f16b4b4`); this stub governs, one line per claim
-
-| # | claim (one line) | conf |
-|---|---|---|
-| 1 | `FUN_0041a8f0` (1,403 B) is a thiscall member of the widget singleton `0x6a9480` (`mov edi,ecx`) | V |
-| 2 | exactly 4 direct `e8` call sites / 4 owners (`0x41e3bd`, `0x49b306`, `0x4a9e0e`, +1) | V |
-| 3 | naming basis: the only `push imm32>=0x400000` in frame = `0x6899ec`='GOVOPTIONS' @`0x41aba5` -> save writer `0x6267a5` | V |
-| 4 | 3 chains in the frame fold to stride 304 = the own-faction base array `304*idx+0x95da10` | V |
-| 5 | `ds:0x99aa38` = the pack staging dword: 20 stores, 19 legs, 19 distinct record masks | V |
-| 6 | write-back: of the 19 legs, 11 resolve to a direct `or mask @addr` on the record | V |
-| 7 | `0x94d600`-field census: exactly 8 refs, 3 writers (2 textual forms of one site) | V |
-| 8 | `[rec+0x38]` bit `0x40` = the ARRIVAL test @`0x41ade4`, after the publish, arg==0 phase only | V |
-| 9 | 6 rivals refuted on the printed numbers (free function / cursor-driven / unit array / dword overwrite / ...) | V |
-| 10 | mutant sets MEASURED (`M329_MUT_MEASURE=1`): 25 scored + 1 NO-OP, every gate covered | V |
-| 11 | OPEN: what the 19 record bits MEAN (4 published, 15 stay); who fills the scratch `+0x00..+0x18` in other frames | OPEN |
-| 12 | REVIEW meta: this rotation family (`m329_named_rotate*.py`) already moved two settled blocks out of NAMED.md | meta |
-| 13 | REVIEW box time: ZERO - everything is `scratch/m574/text.txt` + `ghidra_out/index.csv` | meta |
-
-Every `V` row above is the archived row's verdict verbatim: its mutant (MU1-MU25) and its `evidence/m329_*.txt:line` cites stay in `docs/named-archive-m329-rows.md` (same row order), so no V row here is unattested.
-~~~M329
 ~~~B11
 ## B11 (s230, BUILD, production-queue mechanics leg - R2's "build" slice) 13/13
 - sim/queue.py: the M68-M72 queue law executable. INSERT = queue[pos]=item with pos = the
@@ -81,3 +60,40 @@ Every `V` row above is the archived row's verdict verbatim: its mutant (MU1-MU25
 - ACCEPTANCE: `python3 scripts/m282_base_founder.py` -> SUMMARY M282: 7/7 gates PASS
   (evidence/m282_base_founder.txt).
 ~~~M282
+~~~M288
+## M288 (s233, static 5/5, merged PR pending submit) - +0x4c CLOSED (s240: stands on STATIC evidence alone - the four live click-path legs M284-M287 are instrument-invalid); neither dialog CREATE-time nor the Return-key path dispatches the family +0x4c slot; FUN_005f6aa3 is reachable only through a live family +0x4c dispatch, and NO reachable path takes it
+- FUN_005f6aa3 (the family +0x4c slot target = dialog row-click dispatcher:
+  FUN_005e7917 row finder + [ecx+0xa8] row-cb): ZERO direct callers image-
+  wide; its only 5 data refs are the 5 family vtables' +0x4c entries
+  (FAMILY[i]+0x4c = 0x671698/0x671818/0x67290c/0x675d10/0x677714).
+- CREATE-time: 466 family-vptr install sites in 72 owner functions; install-
+  owner set INTERSECT site-owner set EMPTY.  The 0x67164c installer
+  FUN_00405ef0 and its callees FUN_005ee350/FUN_005f6b8c contain no +0x4c
+  call and no 0x5f6aa3 ref.  A vptr install never dispatches the slot.
+- Return-key: WM_KEYDOWN(0x100) -> FUN_005d1576 -> vtable +0x12c (all 5
+  family vtables = 0x5d629d hotkey dispatcher) -> FUN_005cf43a -> vtable
+  +0x60; WM_CHAR -> FUN_005d15d5; WM_SYSKEYDOWN -> FUN_005d1601; pump
+  FUN_005f1394 (INLINE row cb, M286).  NONE of the six contains a +0x4c CALL
+  dispatch (M284 forms; the one data load 0x5d632d `mov eax,[edx+0x4c]`
+  feeds FUN_00631070(hotkey-table+0x4c) - a hotkey binding read, not a
+  dispatch).  Family +0x12c==0x5d629d all 5.
+- Key-chain slots dispatch +0x12c/+0x60; the row callback lives INLINE in the
+  pump (M286).  Closing the M284-M287 series: +0x4c never dispatches on any
+  click, key or create path.  Acceptance: STATIC PASS 5/5 (one invocation).
+~~~M288
+~~~M281
+## M281 (s224, PASS 7/7) - NO region id >=128 exists: the generator bands cap ids at 0x7f, so the 0x80 loops cover the whole id space; the "338" is the coarse-map CELL count, never an id bound
+Who reads region ids >=128 on 128x128 maps (pick (c))? NOBODY - the region generator FUN_0058d390
+(shard_015.c) assigns land ids 1..0x3e and water ids 0x41..0x7e with overflow relocation to the
+slot uVar12+1 = 0x3f/0x7f when a band fills, so the largest assignable id is 0x7f=127. The loops
+`cmp edi,0x80` @0x556737 and `cmp ecx,0x80` @0x558b1c (both FUN_00556690) therefore cover the whole
+id space on every map size; M251's "128 entries = the whole id space" STANDS. The 338 is the coarse
+region map's length ((W+4)/5+1)/2*(H+4)/5 = cell count (accessors FUN_00582340/2360 index
+(x>>1)+(Rw>>1)*y); its holder DAT_0092ada4 has exactly 4 refs - alloc-expr, alloc-arg, file-write,
+file-read (shard_014) - and the image has no cmp-vs-0x152, no *0x152 scale, no cmp-vs-DAT_0092ada4.
+The per-region table DAT_00989ce0 save section is 3584 B at stride 0x1c = exactly 128 rows. Tile
+record+3 labels max 0x7f (planet.MP), 0x48 (planetx), 0x46 (saves); zero labels >=0x80 in any
+shipped map/save. | V (shard body + disasm cache + file census) | scripts/m281_region_id_cap.py
+-> SUMMARY M281: 7/7 gates PASS (evidence/m281_region_id_cap.txt); s200 M250/M251 literature
+
+~~~M281

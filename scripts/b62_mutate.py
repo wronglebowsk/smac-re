@@ -48,7 +48,7 @@ def gates():
     g["G0"] = w.gate_g0(P, A, c1[0])[0]
     g["G1"] = w.gate_g1(c1[0], c1[1])[0]
     g["G2"] = w.gate_g2(P, A, c1[0], c1[1])[0]
-    g["G3"] = w.gate_g3(P, A, c1[0], c1[1], c1[3])[0]
+    g["G3"] = w.gate_g3(P, A, c1[0], c1[1])[0]
     g["G4"] = w.gate_g4(P, A)[0]
     g["G5"] = w.gate_g5(P, A, c1[0], c1[1])[0]
     g["G6"] = w.gate_g6(c1, c2)[0]
