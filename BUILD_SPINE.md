@@ -1875,3 +1875,59 @@ not pinned by a trace (B6 ASSUMED); cur/tf round-trip only at the boundary state
 engine stops in (cur == human, tf == 0); only fields `sim.savewriter` already models are exercised
 (year@84, cur@800, tf bit 1@60, counts, own player, dims, unit x/y); no mid-round save; no box
 time, no /proc, no gdb.
+
+**B45 (s346, slice P5) — `sim.play`: golden-trace parity and the SLICE SCORE (`sim/play.py`).**
+
+*Definition.* One command plays N turns fully headless and writes the canonical state trace
+`smac-sim-state/2`; a comparator scores it field-by-field against the original's recorded golden
+run. Modes: `--new` starts from the repo's new-game state — the B41 composition (`sim.newgame`:
+recorded start inputs -> pod ledger -> savewriter image -> sim.save re-parse) — then plays N turns
+with the B44 AI loop (human slot idle); `--sav <file>` starts from the .SAV and plays N turns with
+the same loop. `--seed S` is the RUN seed recorded in the trace header (the recorded m289 run's
+seed is 137844099); DECLARED: no modeled observable depends on it (no RNG is modeled).
+*Golden trace:* `evidence/trace_m289_20261110_071759.jsonl` — the original's recorded 30-turn run
+from the 2150 / 18-base start (`load: null`, `--no-orders`, seed 137844099), plus
+`evidence/m289_gdb_raw.log` for the founding event stream. The recording carries per turn:
+`state_after` year, `n_bases` (total), `bases_ours`, `units_ours` (human slot 3).
+*SLICE SCORE* = the number of leading turns T (1-based) for which every recorded observable
+(year_after, n_bases, bases_ours, units_ours) equals the golden; the first divergent turn names the
+field, both values, and the owning slice. The comparator is a pure function of two observable
+lists (self-tested: golden vs itself -> 30; one perturbed turn k -> k).
+
+*Accept (runnable).* `python3 -u -m sim.play --new --turns 50 --seed 137844099` prints the
+`SLICE SCORE=` line and `PASS B45: <n>/<n> gates  digest <hex16>` (two in-process builds identical)
+and writes `evidence/b45_play.txt` with gates G0-G8. Gates: **G0** pins (golden trace, gdb log,
+save, map, rules sha256[:16]) and the golden parse (30 rows, seed 137844099, years 2150->2180,
+nb start 18 / end 23, gdb 7 FOUND + 2 DESTROY, cnt [18,19,20,20,21,22,23]); **G1** golden structure
+(year_after == year_before+1, Pinned nb_after series, bases_ours 1 every turn, units_ours series
+6->3->5); **G2** the `--new` run: B41 image re-parsed (year 2150, n_bases 23 == census POST 23, 7
+factions), 50 turns 2150->2200, schema `smac-sim-state/2`, per-turn per-faction observables
+(energy, bases, units, techs, tech, queues), human actions 0; **G3** `--new` SLICE SCORE == 0
+(pinned): turn 1 diverges on n_bases (23 vs 18 — B41 applies the recorded founder ledger up front,
+the recorded run spreads it over 30 turns) while year matches; **G4** `--sav` SLICE SCORE == 3
+(pinned): turns 1-3 match on all four fields, turn 4 diverges n_bases 20 vs 18 (B44's AI loop founds
+at turn 3 (0-indexed) vs the recorded first founding after turn 6); **G5** comparator
+discriminating: golden self 30; nb perturbed at turn 10 -> 10; fields minus n_bases -> 17; fields
+minus units_ours -> 30; **G6** event-log consistency + the recorded founding stream: per-turn event
+lists well formed; founds == base delta, completes - founds == unit delta, discovers == techs;
+recorded m289 founding stream matched prefix 0/7 (first recorded (fac6,20,48) vs sim (fac6,24,56))
+— the event log diverges, owned by the AI choice policy; **G7** rivals fail: idle-only rival
+(`sim.headless`, no AI) scores 6 > the AI loop's 3; each dropped field changes the printed score;
+**G8** determinism: two builds identical trace digest and image sha.
+
+*Parity oracle.* The m289 recording read AT RUN TIME (never hardcoded): the Pinned series in G1 is
+the literal series of that file, and every score in G3/G4 is computed by `sim.play.score` from the
+file's rows.
+
+*Mutants (Tier-A gates).* `python3 -u scripts/b45_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>`
+— one named killer per gate (pin break, golden series break, schema break, newgame path skipped,
+score pin, comparator always-equal, events dropped, idle rival pin, digest carries object id) plus
+a NO-OP control; every V row in `NAMED.md ## B45` names its MU.
+
+*DECLARED UNMODELED:* the recording carries no per-turn per-faction energy / techs / queue fields —
+those trace observables are written but not scored (only the four recorded fields score); the
+founding event log's turn timing is not in the gdb log (logs have no turn stamps), so the event
+comparison is a whole-run stream, not per turn; the seed has no modeled effect; `--new` has no
+recorded original run from the B41 post-founding state (the score 0 is the measured distance);
+new-game procedural planet / 2100 start (B41 UNMODELED); pod movement/MP and the AI choice policy
+(B44 UNMODELED). No box, no /proc, no gdb.

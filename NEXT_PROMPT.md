@@ -34,8 +34,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **s346 overnight round (worktrees ~/reverse/wt-p0, wt-b41, wt-b42, wt-b43, wt-b44, wt-b46; one cron
   lane each)**: round 1 = P0 (decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46; round 2 = P5/B45 and
   P7-B51 (P7 terrain yields, P8 save/load round-trip, P9 pop growth, P10 support+morale, P11 diplo layer).
-  NAMED headroom 9.1 KB (B15/B16/B21/B23/B20/M276/M328 rotated to `docs/named-archive-s346-rows.md`); lanes rotate a
-  settled block of their own if the budget warns at close.
+  NAMED headroom 1.9 KB (B15..M328 -> `docs/named-archive-s346-rows.md`; M327 b48, M354 b45); rotate a settled block at close.
 - **P0 DECISION** (`docs/ADOPT-VS-BUILD.md`): one session — does glsmac build/run/load SMAC data
   and start a local single-player game here? Verdict picks glsmac (mechanics + UI) vs sim (laws + parity oracle).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
@@ -66,11 +65,11 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   `map`/`rules`/`save`/`turn` (B3) / `economy`+`base` (B4, B27-B30) / `savewriter` (B8) / `units`,
   `movesim` (B7, B25) / `headless` (B6: turn clock + idle energy; units never move, no AI) /
   `basefound`, `hubfound`, `podscan` (B10, B13, B14, B35) / `queue`, `production` (B11, B12) /
-  `headless` is the only end-to-end entry — **`sim.play` does not exist yet** (slice P5).
-- **B1-B40 MERGED**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
+  **`play` (B45) = end-to-end entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
+- **B1-B46, B48 MERGED**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
   head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
   `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 248,618/250,000 (1.4k free - ROTATE FIRST next fire; `b40_named_rotate.py` = pattern).**
+- **DOC CAP: NAMED 248,084/250,000 (1.9k free - ROTATE FIRST; `b45_named_rotate.py` = pattern).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -116,10 +115,8 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38 `sim/socio.py` (SE matrix), B39 `sim/relapi.py` (relation APIs A/B), B40
-`sim/expelhost.py` (expel host: counter-gated 0x2/0x100000 tail) — all 9-12/12, mutants per gate;
-M389-M393 (diplomacy mask verbs, 0x4dabb0 dead, 0xfaeef378 masks, UNINIT leg, agenda pair-2) are in
-`NAMED.md`; none of them is on the slice path unless a slice goes BLOCKED on it.
+Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393 — all in
+`NAMED.md`; none on the slice path unless a slice goes BLOCKED on it.
 
 B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates digest 77d48caeb9fe3213 (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`); NAMED ## B41; queue P1 DONE -> next P8/B48.
 - B46 (s346): `sim/ui.py` `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 deterministic; 1,357 panes, router, PCX/FLIC/CVR; turn.flc is 20 frames not 19 — skill corrected).
@@ -130,3 +127,4 @@ B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates dige
 - **B42 (s346-b42, merged)**: research rung — `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); live=alpha-1 map, chooser eligibility/depth/rescale/ledger, M90 trace parity; mutants 11/11 NO-OP MU8 (`evidence/b42_mutate.txt:12`).
 - **s346-b44 B44 DONE** (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest 4c5edb1a92011258; `sim/ai.py` runs 50 turns 2150->2200 no player input (6 founds / 52 completions / 6 discoveries; human 0 actions); mutants 10/10 (`evidence/b44_mutate.txt:11`).
 - B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates  digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); `python3 -u scripts/b48_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU11` (`evidence/b48_mutate.txt:12`); `sim/headless.simulate` gained `energy0=`; queue P8 DONE.
+- B45 (s346-b45): `python3 -u -m sim.play` -> `PASS B45: 9/9 gates  digest 00a3170639ff7812` (`evidence/b45_play.txt:44`); SLICE SCORE --new 0 / --sav 3 (m289 golden); mutants 11/11 NO-OP MU11 (`evidence/b45_mutate.txt:12`); P5 DONE.
