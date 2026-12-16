@@ -1,3 +1,15 @@
+## B63 (s348-p0, P22, Tier B 7/7, 9 mut NO-OP MU10) — campaign board `sim/board.py`: 30-turn x 4-field sim vs golden table BOTH modes via `sim.play.score` (no new scoring law), first divergence + slice, WORKLIST + `evidence/b63_board.json:1` (`smac-board/1`). `python3 -u -m sim.board` -> **`PASS B63: 7/7 gates`** `digest 0f45f952cd24ddef` (`evidence/b63_board.txt:111`), x2 (`evidence/b63_shell_twice.txt:1-2`); `scripts/b63_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b63_mutate.txt:11`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 B45 pins + golden 30 rows seed 137844099 | `evidence/b63_board.txt:88` | V MU9 |
+| G1 --new: 43 mismatched, score 0, div t1 n_bases 23/18 P17/B58; units_ours t18 6/5 P19/B60 | `evidence/b63_board.txt:93` | V MU1 MU2 |
+| G2 --sav: 34 mismatched, score 3, t1-3 ok, div t4 n_bases 20/18 P18/B59 | `evidence/b63_board.txt:98` | V MU1 |
+| G3 board == sim.play.score (2 modes + 8 fields) + perturbs t11/t6/t18 | `evidence/b63_board.txt:101` | V MU1 |
+| G4 worklist: n_bases P17/B58@1, n_bases P18/B59@4, units_ours P19/B60@18 | `evidence/b63_board.txt:104` | V MU2 MU3 MU4 MU7 |
+| G5 JSON smac-board/1 round-trip, digest=sha256(blob)[:16] | `evidence/b63_board.txt:107` | V MU4 MU5 MU6 |
+| G6 determinism x2, txt 60 rows / 2 MODE / 3 worklist | `evidence/b63_board.txt:110` | V MU4 MU5 MU8 |
+| OPEN: reporter only; slice map = declared table; NAMED M304+M306 rotated verbatim | `evidence/b63_mutate.txt:11` | OPEN |
+
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
 |---|---|---|
@@ -828,14 +840,13 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 
 ## M303 — rotated by M372: VERBATIM at `docs/named-archive-m372-rows.md` (sha1 e4c1833079918bcc, 3851 B); this stub governs.
 
-## M304 (s260, STATIC, zero box) - the seven FUN_0055f650 predicate sites: case-ladder chooser, per-arm loops, 0x56c6de = the hub common exit
-| claim | evidence | conf |
-|---|---|---|
-| chooser = the [ebp-0x44] case LADDER (31 `cmp [ebp-0x44],imm` in-window; sole prologue producer 0x55f74a = type-record plan byte, M127/B15) + per-arm loops; NO loop covers >2 sites (max=2: the 0x56b061..0x56c6a0 nest holds sites 6+7) and ALL 7 sites sit inside loop spans - both shortlist rivals (one-loop / zero-loop) FAIL on the printed tables | `scripts/m304_chooser.py` S1b/S1c/S5b, `evidence/m304_chooser.txt:152-161` | V |
-| per-site guards table (closest pred jcc <- flag-setter <- decider <- in-block producer): site 1 is the ONLY one directly case-gated (`cmp eax,3` vs [ebp-0x44] before 0x56429c); 0x568567 has NO real local guard (its only pred edge is a VACUOUS jump-to-next jne 0x56855f) - chooser is upstream (18 must-pass legs); 0x56b77c/0x56c5f4 arrive via 3/4 OR'd jcc legs + fall-through | S2 rows, `evidence/m304_chooser.txt` S2 | V (bytes); arm-case of sites 2-5 INFERRED |
-| 0x56c6de = block head with 8 preds: 7 unconditional `jmp 0x56c6de` (one per arm region, skipping 3669..16060 insns) + fall-through after `BYTE[unit+0x2b]=0x78` = the hub arms' COMMON EXIT; the leg re-tests [ebp-0x84] best-direction (0 dominating writers) -> act 0x56c966 or clear unit-flag bit 0x10000 + order byte -> jmp 0x56cafa | S3, `evidence/m304_chooser.txt` S3 | V (edges/bytes); act-vs-cleanup semantics INFERRED |
-| CORRECTION of the M300 lead: the "predicate frame slots [ebp-0x7c]/[ebp-0x1c]" are NOT hub slots (hub = 0/7 STORED-class consumptions; [ebp-0x1c] 126 acc/79 writers hot scratch; [ebp-0x7c] 0 writers inside the nest). The stores live in FUN_004cf4c0 (0x4cf920 -> its [ebp-0x1c]) and FUN_00585720 (0x5858ff -> its [ebp-0x7c]), EACH WITH EXACTLY ONE READER (0x4cfef2 / 0x589fe5) - the M300 readers-lead CLOSED | S4/S5, `evidence/m304_chooser.txt` S4/S5 | V |
-| ACCEPTANCE `python3 scripts/m304_chooser.py` -> **PASS M304: 12/12** (A1-A12; 2 runs byte-identical; zero box, zero /proc, zero gdb) | `evidence/m304_chooser.txt` tail | V |
+## M304 - ROTATED VERBATIM to `docs/named-archive-b63-m304-rows.md` (sha1 `6ff65d2913007e0bc26a54117fa3a7ed5d7be940`, 2140 B): (s260, STATIC, zero box) - the seven FUN_0055f650 predicate sites: case-ladder chooser, per-arm loops, 0x56c6de = the hu. One line per archived claim:
+- chooser = the [ebp-0x44] case LADDER (31 `cmp [ebp-0x44],imm` in-window; sole prologue producer 0x55f74a = type-record [V]
+- per-site guards table (closest pred jcc <- flag-setter <- decider <- in-block producer): site 1 is the ONLY one [V (bytes); a]
+- 0x56c6de = block head with 8 preds: 7 unconditional `jmp 0x56c6de` (one per arm region, skipping 3669..16060 insns) + [V (edges/byt]
+- CORRECTION of the M300 lead: the "predicate frame slots [ebp-0x7c]/[ebp-0x1c]" are NOT hub slots (hub = 0/7 [V]
+- ACCEPTANCE `python3 scripts/m304_chooser.py` -> **PASS M304: 12/12** (A1-A12; 2 runs byte-identical; zero box, zero [V]
+- path tokens: `evidence/m304_chooser.txt:152-161` `evidence/m304_chooser.txt`
 
 ## B20 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `130623d6aa222e8ab13182fe081f9c7a85e4dd7a`, 2039 B): (s261, BUILD 10/10) - the BYTE-twin visit counter made EXECUTABLE (sim/bytecounter.py). One line per archived claim:
 - the byte law executed: index site+8380*block+0x94ed28 {MAX@+0,CNT@+128} width 1 B, 128/field, 8 blocks (fold 65/131/2095*4 AND ini [V]
@@ -846,15 +857,14 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - path tokens: `evidence/b20_bytecounter.txt:16-19` `evidence/m303_downstream.txt` `evidence/b20_bytecounter.txt:32-35` `evidence/b20_bytecounter.txt:23-29` `evidence/b20_bytecounter.txt:39`
 
 ## M305 - VERBATIM at `docs/named-archive-m379-m311-m305-rows.md` (sha1 `9bc9c82dfc0139e7`, 3108 B); noun: FUN_0051dcb0 = the zero-rebuild OWNER: 11 single-site callers, one loop-enclosed, a...
-## M306 (s264, STATIC, zero box) - 0x4f35e0 = a real 2673-B function absorbed by tail-jump folding; the export's "hole" is an index.csv size/containment lie
-| claim | evidence | conf |
-|---|---|---|
-| BOUNDS: [0x4f35e0, 0x4f4051) — fresh prologue after 6 aligner nops; CFG 846 insns contiguous; 3 rets / 3 pop-triple epilogues, last ret 0x4f4050 + 15 nops; ZERO CFG edges leave the span | `evidence/m306_owner.txt:2-8` (prologue/prologue-CFG/padding/epilogue census), A1-A7 @`:64-70` | V |
-| IDENTITY: per-object routine on ds:0x8f0d60; 23 callees/36 sites (_rand x3, FUN_00507410 x6). The FUN_0051dcb0 call 0x4f3e08 has NO branch predecessor — it is a fall-through from a 21-iteration loop (`cmp eax,0x54; jl 0x4f3c0a`), NOT a branch target. **That does NOT make it unconditional**: all 3 of 3 rets are reachable without executing it (0x4f36b9 / 0x4f38ef / 0x4f4050), so early exits skip the counter rebuild (P1, Greptile s264) | `evidence/m306_owner.txt:41-49` (preds, loop predicate), A8/A9 @`:71-72`, A23 @`:87` | V (static); semantics OPEN |
-| ENTRY: zero direct calls, zero stored-dword pointers (scan live via 164 control hits); single entry = backward jmp 0x4f4133 from inside FUN_004f4060, reachable by fall-through (no branch preds -> live edge) | `evidence/m306_owner.txt:50-54` A10-A13 @`:73-76` | V |
-| WHY MISSED: Ghidra folded the region into FUN_004f4060's body (triad at body-line 388, `< 0x54`, DAT_00985af0 x5, rand x3) while index.csv size=3058 stops at 0x4f4c52 — code modelled, function never created, index row never sized | `evidence/m306_owner.txt:55-63` (body, fingerprint, triad), A21 @`:85` | V (absorption); folding rule INFERRED |
-| ACCEPTANCE `python3 scripts/m306_owner.py` -> **23/23 OK**, exit 0; rerun diff 0 | `evidence/m306_owner.txt:93` | V |
-| UNKNOWN: live execution of the entry (zero box); body per-branch semantics; Ghidra's exact fold rule. ~~0x54-cap meaning~~ and ~~FUN_005a2ae0 args~~ ANSWERED by M307 (21-pair even-parity neighborhood tables; args = (record-index, bit-index)) - see ## M307 | `evidence/m306_owner.txt:88-92`; `evidence/m307_folded_body.txt:19-44` | lead -> V (M307) |
+## M306 - ROTATED VERBATIM to `docs/named-archive-b63-m306-rows.md` (sha1 `ab8a92c54f943073e4a0956aaddcece3b76b44d6`, 2140 B): (s264, STATIC, zero box) - 0x4f35e0 = a real 2673-B function absorbed by tail-jump folding; the export's "hole" is an in. One line per archived claim:
+- BOUNDS: [0x4f35e0, 0x4f4051) — fresh prologue after 6 aligner nops; CFG 846 insns contiguous; 3 rets / 3 pop-triple [V]
+- IDENTITY: per-object routine on ds:0x8f0d60; 23 callees/36 sites (_rand x3, FUN_00507410 x6). The FUN_0051dcb0 call [V (static); ]
+- ENTRY: zero direct calls, zero stored-dword pointers (scan live via 164 control hits); single entry = backward jmp [V]
+- WHY MISSED: Ghidra folded the region into FUN_004f4060's body (triad at body-line 388, `< 0x54`, DAT_00985af0 x5, rand [V (absorptio]
+- ACCEPTANCE `python3 scripts/m306_owner.py` -> **23/23 OK**, exit 0; rerun diff 0 [V]
+- UNKNOWN: live execution of the entry (zero box); body per-branch semantics; Ghidra's exact fold rule. ~~0x54-cap [lead -> V (M]
+- path tokens: `evidence/m306_owner.txt:2-8` `evidence/m306_owner.txt:41-49` `evidence/m306_owner.txt:50-54` `evidence/m306_owner.txt:55-63` `evidence/m306_owner.txt:93` `evidence/m306_owner.txt:88-92` `evidence/m307_folded_body.txt:19-44`
 
 ## M307 (s266, STATIC, zero box) - the 0x4f35e0 body's 21x loop = two 21-pair even-parity neighborhood tables; triad args = (record-index, bit-index); _rand x3 = 2 gates + 1 draw
 | claim | evidence | conf |
