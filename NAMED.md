@@ -1,8 +1,8 @@
-## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`). `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` -> **`PASS B53: 8/8 gates`** `digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 (`evidence/b53_mutate.txt:11`).
+## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 pins alpha/map/B41 start 2150 23b/67u; G1 50 turns 2150-2200 8-faction e/p/t/b/u; G2 yields==sim.terrain 5 recycling; G3 86 grows 10/9 pop 49->140=86+5 | `evidence/b53_pipeline.txt:5`, `:58`, `:61`, `:64` | V MU1 MU2 MU3 MU4 MU10 |
-| G4 6 discovers/6 factions; G5 350 rows 794 charged 2444/61 debited; G6 score 0>=baseline rival 1; G7 digest 21124a96c3e867ee x2 | `evidence/b53_pipeline.txt:67`, `:70`, `:73`, `:76` | V MU5 MU6 MU7 MU8 |
+| G0-G3 pins/start/50-turn e/p/t/b/u; yields==sim.terrain 5 recycling; 86 grows 10/9 pop 49->140 | `evidence/b53_pipeline.txt:5`, `:58`, `:61`, `:64` | V MU1 MU2 MU3 MU4 MU10 |
+| G4-G7 6 discovers/6 factions; 350 rows 794 chg 2444/61 deb; score 0>=base rival 1; digest 21124a96c3e867ee x2 | `evidence/b53_pipeline.txt:67`, `:70`, `:73`, `:76` | V MU5 MU6 MU7 MU8 |
 | OPEN: base-tile only, special=0, home +0x2e assumed, SE 0, no RNG | `evidence/b53_pipeline.txt:77` | OPEN |
 | ACCEPT 8/8, 10/10 NO-OP MU9 | `evidence/b53_mutate.txt:11` | V MU1-MU8 MU10 |
 
@@ -59,7 +59,18 @@
 | G5 raw anchor 75c70f4ec74e58a7 == pinned x2; rows digest 575f5ec4fd547725 | `evidence/b54_orders.txt:18` | V MU3 MU4 MU7 |
 | ACCEPT digest 275acfd0f4fd3856; 9/9 NO-OP MU8 (`scripts/b54_mutate.py`) | `evidence/b54_mutate.txt:10` | V MU1-MU9 |
 | OPEN: sentry patrol, convoy/road-to/tube-to, explore policy, 0x58 bit, +28 sub-mode, flags reset, AI/UI choice | `evidence/b54_orders.txt:22` | OPEN |
-
+## B56 (s347-b44, P15, 8/8, 9 mutants NO-OP MU9) — faction SE settings in the turn loop: save block-A SE state (choices +0x228, ratings +0x24c, D +0x2d0) -> `sim.socio` 4x4x11 grid + D -> economy/growth/support terms (`sim/se.py`). `python3 -u -m sim.se` -> **`PASS B56: 8/8 gates`** `digest 484499232196af3f` (`evidence/b56_se.txt:51`), x2 (`:50`); 9/9 (`evidence/b56_mutate.txt:10`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins alpha sha1 `955d147a67031da6`, B38 sha256, save sha256, grid `e0bb2deb53ecb96c` | `evidence/b56_se.txt:7` | V MU1 |
+| G1 B38 field-for-field: settings (1,2,1,3) -> `[0,-4,1,0,4,4,2,0,2,-1,0]` == `evidence/b38_socio.txt:50` | `evidence/b56_se.txt:12` | V MU2 |
+| G2 M100/M102 rebuild law `ratings == Socio.apply(choices)+D` 136/136 rows, 17 saves, digest `68fd5fcc19aa09ee` (59 choices-nonzero / 119 D-nonzero) | `evidence/b56_se.txt:18` | V MU3 |
+| G3 `#SOCECONOMY` 9 rows parsed: Wealth +1/base -> net +3; -3 -2/base; -1 HQ; +2 square; clamps | `evidence/b56_se.txt:25` | V MU4 MU8 |
+| G4 growth term: GROWTH=+2 moves factor 10->8, threshold 20->16, step accrue->grow | `evidence/b56_se.txt:29` | V MU5 |
+| G5 support/morale: SUPPORT=+1 charge 2->1; MORALE=+4 level 1->4; clamps 4->3, 9->4 | `evidence/b56_se.txt:33` | V MU6 |
+| G6 turn loop (`sim.se.apply_round` via `headless.simulate(se=True, se_impl=...)`): economy 2 rows, growth 32 boxes, support 10 bases, morale 14 rows; default sha `fd60b343c0aa82c2` pinned | `evidence/b56_se.txt:43` | V MU3 MU7 MU8 |
+| G7 rivals fail: D-dropped 17/136, sign-only, alphabetical, rating-ignored, term dropped | `evidence/b56_se.txt:47` | V MU8 |
+| OPEN: D-accrual writer (read only), era/clamp legs, per-square count 0, support home=tile ASSUMED, storage floor 0, round order | `evidence/b56_se.txt:51` | OPEN |
 ## B51 - ROTATED VERBATIM to `docs/named-archive-b53-s347-rows.md` (sha1 `7620c9315640263f9464227aa77e6f25f5c5ce3b`, 1320 B): (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful . One line per archived claim:
 - G0 offsets/mask pins + pair independence [V MU1]
 - G1 B36 16-event transcript replay on A, pre-state+order+symmetric [V MU2 MU3]
@@ -155,16 +166,15 @@
 - OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED [OPEN]
 - path tokens: `evidence/b43_blocked.txt:16` `evidence/b43_mutate.txt:12` `evidence/b43_blocked.txt:3-9` `evidence/b43_blocked.txt:10-11` `evidence/b43_blocked.txt:12-13` `evidence/b43_blocked.txt:17`
 
-## B44 (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop: 50 headless turns, no player input (`sim/ai.py`). `python3 -u -m sim.ai` -> **`PASS B44: 9/9`** `4c5edb1a92011258` (`evidence/b44_ai.txt:44`), digest twice (`:42`); harness 10/10 (`evidence/b44_mutate.txt:11`).
-| claim | evidence | conf |
-|---|---|---|
-| ACCEPT `python3 -u -m sim.ai` PASS B44 9/9 digest 4c5edb1a92011258 (`evidence/b44_ai.txt:44`); harness 10/10 (`evidence/b44_mutate.txt:11`) | `evidence/b44_ai.txt:44` | ACCEPT |
-| round walk: m30 trace 67/67 via sim.turn; 50 presses 2150->2200, all 8 slots each round | `:11` | V MU8 G1 |
-| human idle: slot 3 zero actions, 6 AI factions act (per-faction table) | `:23` | V MU4 G2 |
-| expansion: 6 founds esi==0 from Colony Pods, ledger count-strict; m289 golden 7/7 self-argmax pre-op counts [18,19,20,20,21,22,23] ledger 18->23; founder sig {1,3,6,7,26} | `:27` | V MU1/MU6 G3 |
-| build: m56 r0 arrival (29,42,2,3,0) only; no-income rival 0; 52 completions gate+pay+pop+52-B record; price 9 parsed / 8 alpha | `:31` | V MU2/MU7 G4 |
-| research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed | `:34` | V MU3 G5 |
-| economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 | `:37` | V MU5 G6 |
+## B44 - ROTATED VERBATIM to `docs/named-archive-b53-b44-rows.md` (sha1 `40f9f27351339dbc61d60c88accf870ca58fdbc6`, 1334 B): (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop:. One line per archived claim:
+- ACCEPT `python3 -u -m sim.ai` PASS B44 9/9 digest 4c5edb1a92011258 (`evidence/b44_ai.txt:44`); harness 10/10 (`evidence/b44_mutate [ACCEPT]
+- round walk: m30 trace 67/67 via sim.turn; 50 presses 2150->2200, all 8 slots each round [V MU8 G1]
+- human idle: slot 3 zero actions, 6 AI factions act (per-faction table) [V MU4 G2]
+- expansion: 6 founds esi==0 from Colony Pods, ledger count-strict; m289 golden 7/7 self-argmax pre-op counts [18,19,20,20,21,22,23] [V MU1/MU6 G3]
+- build: m56 r0 arrival (29,42,2,3,0) only; no-income rival 0; 52 completions gate+pay+pop+52-B record; price 9 parsed / 8 alpha [V MU2/MU7 G4]
+- research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed [V MU3 G5]
+- economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 [V MU5 G6]
+- path tokens: `sim/ai.py` `evidence/b44_mutate.txt:11`
 
 ## B42 - ROTATED VERBATIM to `docs/named-archive-b57-b42-rows.md` (sha1 `287bc43674c0159bcab785e5e6c91bf18d57c3c5`, 2037 B): (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table. One line per archived claim:
 - G0 pins: alpha sha `bac04f33eb692085`, traces `01dd50ac3d05d9d1`/`8474e93889a532ac`, 89 alpha / 88 live rows, bounds [V MU1/MU9 G0]
@@ -740,14 +750,13 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - ACCEPTANCE `python3 -m sim.selftest --b15 programs/saves/m54b_clean.SAV` -> **PASS B15: 7/7** [V]
 - path tokens: `evidence/b15_name_disp_0x94e5a8.txt:1,3` `evidence/b15_name_disp_0x94eca8.txt:1` `evidence/b15_gate_window.txt` `sim/gatetables.py` `evidence/b15_name_ds_0x920434.txt:1` `evidence/b15_gate_tables.txt` `evidence/b15_gate_tables.txt:1`
 
-## M294 (s244, PR #257) - pod-scan loop LIVE-VERIFIED: B15 gate law predicts every recorded dispatch from printed rows
-| claim | evidence | conf |
-|---|---|---|
-| the 25-slot scan loop 0x5638a9-0x563cbd is ONE function with the hub vector (FUN_0055f650 size 0xD513); 7 eligibility pre-checks precede the B15 price gate and jump STRAIGHT to the 0x563cb3 tail: walk `call 0x469060==0` (0x5638dc), terrain mask vs [ebp-0x58] (0x563917), elevation band (0x563928/0x56393e), region `BYTE[tileview+3]!=[ebp-0x34]` (0x56394e - **[ebp-0x34] stays the POD region whole-loop**: gate region = pod region), occ `dh&0x20` (0x563954), no-go `call 0x4e3c00(owner,X,Y)>=0` (0x563963; B16 corrects M294's arg order - owner = BYTE[0x933286+52u] stored [ebp-0xc] at 0x55f71d, push order 0x56395d-0x563962) | scratch/m71/dis.py 0x5638a9-0x563bf7; evidence/m294_gate_rows.txt (guardfail 0) | V |
-| live parity: recorded y2188+24-turn window (m54b_clean; yama-pre 0): 2129 hub-vector visits, 2321 gate-decision slots, 260 accepts - price_gate over printed GDEEP/GACC rows reproduces every accept-set, every winner (tail win field == DISP esi), every leg; 0 disagreements; census selftest 3/3 (scratch/m294_model_test.py) | evidence/m294_gate_rows.txt VERDICT PASS; raw evidence/m294_gate_rows_raw.txt | V |
-| the GDEEP/GACC `x=`/`y=` fields are the Y-leg ([ebp-0x8]) and the X-leg ([ebp-0x4]) - B16 reader law, read those rows transposed (M294's own replay never read them, so its verdict is unaffected)
-| tail $esi = slot/x garbage on pre-check-skip paths -> GROW.val counts ONLY where the same slot has a GDEEP/GACC row (instrument law -> skill instrument-laws) | evidence/m294_gate_rows_run1_note.txt (run-1 2129/2129, 0 direction-of-law) | V |
-| FUN_0051dcb0 (sole site_gate writer): EXACTLY 11 e8-callers 0x41dc7e/0x4e145e/**0x4e4dc8 (founder vector FUN_004e47d0)**/0x4e5540/0x4f3e08/0x508b48/0x51f71e/0x543bc6/0x59b8ce/0x59dd3a/0x5b09f6; the 0x51dff3 store = max(cell@0x51dfeb, edi); edi = `BYTE[rec+2]>>4` when nonzero (0x51df85-8a, je 0x51dfac) ELSE the `call 0x5aff90` result copied at 0x51df9f - the following `call 0x582cc0` CONSUMES edi (push 0x51dfa1) and its return is DISCARDED (eax reloaded at 0x51dfac); cell addr = 0x94eca8 + 8380*ebx + [ebp-0xc] (ebx = scan idx, nonzero; the slot store 0x51dfcb = max(edi,[site*28+0x989ce8]) - the earlier 4*min value-indexed phrasing RETRACTED by M298 R3) | scripts/m294_callers.py -> evidence/m294_sitegate_callers.txt | V (sets); CLOSED by M298 (0x582cc0 = lazy-nibble cache write-back, edi survives; [ebp-0xc] = BYTE[rec+3], sole store 0x51dd57 - callers REFUTED; cell-addr phrasing fixed M298 R3) |
+## M294 - ROTATED VERBATIM to `docs/named-archive-b56-m294-rows.md` (sha1 `173172d5b08b74657d810c0f793c99e9d5690c2f`, 2636 B): (s244, PR #257) - pod-scan loop LIVE-VERIFIED: B15 gate law predicts every recorded dispatch from printed rows. One line per archived claim:
+- the 25-slot scan loop 0x5638a9-0x563cbd is ONE function with the hub vector (FUN_0055f650 size 0xD513); 7 eligibility pre-checks p [V]
+- live parity: recorded y2188+24-turn window (m54b_clean; yama-pre 0): 2129 hub-vector visits, 2321 gate-decision slots, 260 accepts [V]
+- the GDEEP/GACC `x=`/`y=` fields are the Y-leg ([ebp-0x8]) and the X-leg ([ebp-0x4]) - B16 reader law, read those rows transposed (
+- tail $esi = slot/x garbage on pre-check-skip paths -> GROW.val counts ONLY where the same slot has a GDEEP/GACC row (instrument la [V]
+- FUN_0051dcb0 (sole site_gate writer): EXACTLY 11 e8-callers 0x41dc7e/0x4e145e/**0x4e4dc8 (founder vector FUN_004e47d0)**/0x4e5540/ [V (sets); CLOSED]
+- path tokens: `evidence/m294_gate_rows.txt` `evidence/m294_gate_rows_raw.txt` `evidence/m294_gate_rows_run1_note.txt` `scripts/m294_callers.py` `evidence/m294_sitegate_callers.txt`
 
 ## B16 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `3bddbabe428dbd6a60ab67ed5435ae0b9ea4070d`, 2819 B): (s245, BUILD 7/7) - pod-scan loop HEAD PRE-CHECK CHAIN named, pinned, executable (sim/precheck.py). One line per archived claim:
 - the 7 loop-head tests resolve entirely to the 44-B tile-record view (tileview = ds:0x92ae14 + 44*(ds:0x692184*Y + X>>1), 0x55f768- [V]

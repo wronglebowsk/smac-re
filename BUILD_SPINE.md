@@ -2277,6 +2277,53 @@ RUNNABLE ACCEPT: `python3 -u -m sim.combat` prints `PASS B52: <n>/<n> gates  dig
 PARITY ORACLE: `data/alpha.json` tables (WEAPONS 21, DEFENSES 10, MORALE 7, REACTORS 4, TRIAD 3, PLANS 13, RULES 59 rows 17..19/21..41); `ghidra_out/shard_012.c` FUN_004fe720/FUN_004fe930/FUN_004febe0/FUN_00502cd0/FUN_005024a0 and `shard_015.c` FUN_005ac310/FUN_005ac440 byte anchors; P3-ANS static law `evidence/p3_attack_law.txt` digest 440291e9f8cff72e; NO recorded live fight exists (`evidence/b43_blocked.txt:12-13`) — the arithmetic gates are the oracle, a Wine-recorded fight is the next parity oracle.
 GATES (Tier A; named mutants `scripts/b52_mutate.py`, NO-OP control + digests twice): **G0** alpha tables + binary anchors (counts 21/10/7/4/3/13, MORALE names, PLANS row 12 Artifact, TRIAD Land/Sea/Air; shard lines: `return iVar3 * (param_1 + 6) * 4;`, `return iVar2 * param_2;`, `if (iVar5 <= iVar6) break;`, `<< 3` psi scales, `(100 + rule)*x/100` form); **G1** strength law: baseline equal units W1/A1/m2 = 256/256 (display 1.00), W4/A2/m3 = 1152/576 (4.50/2.25), m0 = 192, psi Mind Worms vs land = ratio row 17 col0 3 x8 = 24 -> A=768 at m2; Psi Defense land = row 17 col1 2 x8 = 16 -> D=512; sea/air ratio 1 -> 8; special plan 12 -> D=1, maxHP=1; reactor clamp raw 0..4 -> 1,1,2,3,3 -> maxHP 10/10/20/30/30; **G2** RULES rows 21..41: 21 names/rows, alpha values == expected list (sum 810), `mod(256,+25)=320`, `mod(256,50,penalty)=128`, sequential 256->320->480, truncation 1001->1251; **G3** hit law: binary `iVar5 <= iVar6 -> break`, exact discrete P(256,256)=32640/65536=0.498046875, P(384,256)=65408/98304=0.665364583, symmetry P(A,D)+P(D,A)+tie=1 over pairs, A<=1 -> 0, D<=1 -> (A-1)/A, monotonic in A and D; **G4** damage/HP/death + fight loop deterministic sequences: normal hit 1 HP (10 hits kill reactor-1), psi hit = target reactor (reactor-2 defender: 20 HP / 2 = 10 hits), reactor-4 psi hit deals 4 vs maxHP 30, special plan 12 dies in one hit, winner damage < maxHP, loser damage == maxHP, tie roll goes to the defender, round count/winner pinned under fixed RNG; **G5** morale: `FUN_00502cd0` has no 0x93329c store (only 0x93329d literal), promotion raw<6/eff<6/plan-or-armor gate, automatic eff<=2, >2 rand&1==0, +1 increment, cap at 6, plan>=8 armor strength 1 blocked, Synthmetal strength 2 allowed.
 DECLARED UNMODELED: modifier trigger truth table (caller passes triggered rows); multi-defender stack loop (`0x9332a8/0x9332aa`); retreat (`COMBATRETREATED`), artillery/bombard and air-drop branches (`0x4cdc70`); AI odds-only return (`param_6 == 0`); `FUN_005ac310`'s `0x92ae85` domain weapon x3/2 bonus and 0x0b probe-vs-probe 0x10 special; effective-morale SE/faction modifiers (caller supplies effective morale); PRNG distribution/seed of `_rand()` (model assumes uniform `rand()%n` with an injected rng); caller's rescaled `rand()%(local_10+local_24)` extra promotion gate; COMBATWIN/LOSS/SURVIVE messages and unit cleanup; no live recorded fight oracle. No box, no /proc, no gdb, no game-binary load.
+---
+
+**B56 — faction SE settings in the turn loop (P15; s347 lane b44).** The `#SOCIO` 4x4x11 grid
+(B38 parity, `sim/socio.py`) applied to a faction's SE state and consumed by the turn loop's
+economy / growth / support terms. `sim/se.py` reads the save's per-faction SE block
+(`BLOCK_A_OFF + f*0x20bc`: 4 choices +0x228, the 11 stored ratings +0x24c, the D-accrual +0x2d0),
+checks the M100/M102 rebuild law `ratings == Socio.apply(choices) + D`, and feeds the 11
+keyword totals into the existing settled term models: `sim.economy` (alpha `#SOCECONOMY`
+text-derived per-base/HQ/square energy delta), `sim.growth.growth_factor(growth_se=...)` /
+`threshold` (B49), and `sim.support` (`#SOCSUPPORT` charge + `#SOCMORALE` morale, B50). The
+turn-loop hook `sim.se.apply_round` is used by `sim.headless.simulate(..., se=True, se_impl=...)`:
+per round it debits the B50 support minerals from base storage (floor 0, home = unit on base tile
+ASSUMED), steps the B49 growth box/pop and looks up morale, in declared order economy->support->
+growth; the default `se=None` leaves the B6/B48 state document byte-identical.
+
+*ACCEPT:* `python3 -u -m sim.se` prints `PASS B56: <n>/<n> gates  digest <hex>` and writes
+`evidence/b56_se.txt` (digest twice, two runs identical).
+`python3 -u scripts/b56_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>` (one named killer per
+gate reading `sim/se.py`; NO-OP reddens nothing).
+Gates: **G0** pins (alpha.json sha1 `955d147a67031da6`, `#SOCIO` keywords/categories, grid digest
+`e0bb2deb53ecb96c`, save-file sha); **G1** B38 field-for-field parity — settings
+`(1,2,1,3)` gives `(0,-4,1,0,4,4,2,0,2,-1,0)`, parsed from `evidence/b38_socio.txt:50`, and the
+dict reference agrees; **G2** save parity — all 8 faction blocks in all 17 `.SAV`s (136/136):
+`choices` (4 ints) -> `Socio.apply` + `D` == the stored 11 ratings, digest pinned; **G3**
+economy term — `#SOCECONOMY` parsed from alpha text: B38 totals ECONOMY=0 -> delta 0, Wealth
+`(0,0,3,0)` ECONOMY=+1 -> +1 per base, `-3` -> -2 per base, `-1` -> -1 at HQ, `+2` -> +1 per
+square (rules-text semantics; squares declared); **G4** growth term — B38 totals GROWTH=+2
+moves `growth_factor` 10 -> 8 and `threshold(pop=1)` 20 -> 16, and `growth.step` changes the
+round's outcome; **G5** support+morale terms — B38 totals SUPPORT=+1 moves the B50 charge on a
+4-garrison base 2 -> 1 minerals with rating 0 baseline; MORALE=+4 moves morale 1 -> 4;
+**G6** turn-loop integration — `sim.headless.simulate(..., se=True, se_impl=...)` over m54b_clean
+(2 turns) moves the economy net for factions whose stored ECONOMY rating is nonzero, moves 32
+growth boxes, debits 10 bases for support, checks morale levels, leaves the default `se=None`
+document's digest unchanged, and is deterministic twice; **G7** rivals each fail on printed
+numbers (choices-only ignoring D, sign-only tokens, alphabetical columns, unclamped support,
+economy term dropped).
+
+*DECLARED UNMODELED:* the per-faction D-accrual writer (M103/M104: scenario data, read from the
+save, never authored); era-category skip and clamp legs (M102: era globals -1 in the box);
+leader-trait/faction-bonus modifiers beyond D; economy "+1 energy each square" needs a per-square
+yield model (count passed as 0 in the turn loop, gated as a term-only number); support home =
+unit on the base tile ASSUMED and base-storage floor 0 on the debit; round order
+economy->support->growth declared; SOCIETY rating
+clamps are table-bound clamps (rules-table min/max), not a measured instruction; the exact
+in-game moment a player's settings are committed (M388: the SE dialog commit writes the live
+grid); energy ledger side effects; UI/AI use of agenda signatures (B38/M379). No box, no /proc,
+no gdb.
 
 **B53 (s347, slice P12) — INTEGRATED TURN PIPELINE: terrain yields + growth + support/morale + research + AI in ONE 50-turn run (`sim/pipeline.py`).**
 
