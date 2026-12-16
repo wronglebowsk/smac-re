@@ -75,6 +75,36 @@ python3 cvr_decode.py --list Apsid.cvr                    # voxel/frame listing
 python3 cvr_decode.py --render programs/Drop.cvr          # -> Drop.render.png in cwd
 ```
 
+## OPERATING MODEL v2 (s345) — the pick is `SLICE_QUEUE.md`; BUILD is the default
+
+Canonical: `~/reverse/smac/docs/OPERATING-MODEL.md`. Do NOT pick "the next open static lead" any
+more (the 3-analyse:1-build cadence and the pick-archive shortlist are RETIRED as pick sources;
+they remain reference for answering a named question).
+- **The metric is the SLICE SCORE**: `python3 -m sim.play --new|--sav [--turns N]` vs the original's
+golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event log).
+- **`python3 scripts/track_mode.py`** reads `SLICE_QUEUE.md`, precedence: malformed line -> `MODE=ERROR`
+  (never pick from a partly-parsed queue); pending `## DECISION` line -> `MODE=DECISION slice=P0`
+  (before any slice); head slice READY -> `MODE=BUILD next_rung=B<n> slice=<id>` (author the rung in
+  `BUILD_SPINE.md` FIRST, then build in `sim/`, PR titled `B<n>`); head BLOCKED -> `MODE=ANALYSE
+  question="..."` — answer ONLY that question, cite the slice id, then set the slice READY.
+  P1-P4 are capability slices (accept = their own runnable oracle/parity); the SLICE SCORE is
+  computable from P5 (`sim.play`) and pinned by P5's accept. A build fire that hits an unanswered
+  question writes `BLOCKED | blocked_on: <question>` into its slice line and stops — it never detours.
+- **Decision P0 first** (`docs/ADOPT-VS-BUILD.md`): one session, does glsmac build/run/load SMAC data
+  and start a local single-player game here? Adopt glsmac -> mechanics in its `.gls.js` scripts/C++
+  with `sim/` as the law spec + parity oracle; else sim + a thin UI from `Script.txt` panes.
+- **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) keep the
+  full discipline (bytes/trace-reading gates, a named mutant per gate, NO-OP control, digests twice).
+  Tier B scaffolding/glue/UI = runnable accept with >=1 discriminating assertion; mutants only for
+  V rows. Tier C docs/tooling = gate GREEN (+ a small self-test if it branches). Do not build a
+  1,500-line instrument to prove glue.
+- **Parked** (reopen only as a BLOCKED slice naming the need): the M364-M393 bit-archaeology family,
+  netcode completion, UI polish beyond a renderable screen. `M241` (#180) stays a documented FAIL.
+- Review tooling: `scripts/ai_review.py` resolves the served model at run time (`$AI_REVIEW_MODEL` ->
+  endpoint `/v1/models` `loaded` (dict or str status) -> constant; `--model` overrides) because
+  llama-swap swaps ids; a hardcoded alias 404s. Baseline facts: `scripts/opmodel_facts.py` ->
+  `evidence/opmodel_s345.txt`; glsmac pre-scan `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
+
 ## Git workflow — full text: `references/git-workflow.md`
 Never commit to `main`. `milestone.py start <ID>` branches from **`main`** and resets the tree: a milestone
 you must build on that was never merged has NONE of its scripts in the tree — branch from it instead

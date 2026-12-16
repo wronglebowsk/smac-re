@@ -26,7 +26,32 @@ import sys
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL = "qwen3.8-flash-next-iq3_xxs"  # served alias on the primary endpoint
+MODEL = "qwen3.8-flash-next-iq3_xxs"  # last-resort fallback: llama-swap swaps served ids, so the
+                                      # model is resolved at run time (see resolve_model)
+
+
+def resolve_model(ep):
+    """Pick the model id to ask for: $AI_REVIEW_MODEL, else the endpoint's LOADED model,
+    else the constant.  llama-swap (Strata) serves a small menu of strict ids and swaps which
+    one is `loaded`; a hardcoded alias went 404 once the served id changed."""
+    env = os.environ.get("AI_REVIEW_MODEL")
+    if env and env.strip():
+        return env.strip()
+    base = ep.rsplit("/chat/completions", 1)[0]
+    try:
+        with urllib.request.urlopen(base + "/models", timeout=10) as r:
+            data = json.loads(r.read().decode())
+        items = data.get("data", []) if isinstance(data, dict) else []
+        for m in items:
+            if not (isinstance(m, dict) and m.get("id")):
+                continue
+            st = m.get("status")          # llama-swap: {"value": "loaded"}; other servers: a string
+            val = st.get("value") if isinstance(st, dict) else st
+            if val == "loaded":
+                return m["id"]
+    except Exception:
+        pass
+    return MODEL
 
 PROMPT = """You are an adversarial code reviewer for a reverse-engineering repository (Sid Meier's Alpha Centauri: static analysis of terran.exe via an objdump disassembly cache + Ghidra batch exports).
 
@@ -69,15 +94,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pr", type=int)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--model", default=None, help="override the model id (else env/config lookup)")
     args = ap.parse_args()
+    ep = endpoint()
+    model = args.model or resolve_model(ep)
     diff = subprocess.run(["gh", "pr", "diff", str(args.pr)], cwd=ROOT,
                           capture_output=True, text=True, check=True).stdout
-    body = {"model": MODEL, "max_tokens": 16384,
+    body = {"model": model, "max_tokens": 16384,
             "chat_template_kwargs": {"enable_thinking": True, "reasoning_effort": "xhigh"},
             "messages": [{"role": "user", "content": PROMPT + diff}]}
-    req = urllib.request.Request(endpoint(), data=json.dumps(body).encode(),
+    req = urllib.request.Request(ep, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    print("reviewing PR #%d (%d diff bytes) on %s ..." % (args.pr, len(diff), MODEL), flush=True)
+    print("reviewing PR #%d (%d diff bytes) on %s ..." % (args.pr, len(diff), model), flush=True)
     with urllib.request.urlopen(req, timeout=900) as r:
         resp = json.loads(r.read().decode())
     choice = resp["choices"][0]
@@ -104,7 +132,7 @@ def main():
     if not args.dry_run:
         header = ("**Local review** (Strata / %s, fresh context — replaces Greptile while credits "
                   "are exhausted; methodology: `docs/AI-REVIEW.md`). Triage rule unchanged: every "
-                  "finding fixed or dismissed in one reply, re-measured at head, then merge.\n\n" % MODEL)
+                  "finding fixed or dismissed in one reply, re-measured at head, then merge.\n\n" % model)
         cfile = os.path.join(ROOT, "scratch", "ai_review_pr%d_comment.md" % args.pr)
         with open(cfile, "w") as f:
             f.write(header + content)

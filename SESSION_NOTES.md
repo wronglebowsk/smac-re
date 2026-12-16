@@ -669,3 +669,25 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   (8/8 rows; `b40_named_rotate.py --verify` PASS); NAMED 248,618 B; live skill (newer superset) rsynced.
 - **UNMODELED**: helper bodies as world oracles; BSS ring tables/flags; noun of mask `0xfcffbdff` and
   `+0x11`/`+0x27`; live caller. **NEXT**: `track_mode.py` (B41) / masked-agenda reader set (M393).
+
+
+
+## Session 345 — OPERATING MODEL v2: the playable slice is the metric
+
+- **WHY** (`evidence/opmodel_s345.txt`): 8 wks / 449 commits; milestones to M393/B40 (237 M<n> + 50
+  B<n> subjects); C4/C5/C6/U1/U2/R2 todo (`:9-14`); `sim/play.py` absent, `sim.headless` = turn clock
+  + idle energy (`:15-16`); scripts 147,313 lines vs sim 21,719 = 6.78x (`:6-8`). Rules:
+  `docs/OPERATING-MODEL.md`.
+- **CHANGES**: metric = SLICE SCORE (`sim.play` vs golden trace, computable from P5); pick =
+  `SLICE_QUEUE.md` (P1..P6 capability slices + P0 DECISION head); `scripts/track_mode.py` rewritten —
+  MODE=DECISION (pending decision) > BUILD (READY head) / ANALYSE (BLOCKED question) / ERROR
+  (malformed queue) / empty; full-history rung scan; `scripts/test_track_mode.py` 7/7 (incl. shipped
+  queue head); proof tiering A/B/C; `docs/ADOPT-VS-BUILD.md` (P0 spike; pre-scan
+  `evidence/p0_prescan_s345.txt`: glsmac 55,366 loc C++, 123 .gls.js game/UI scripts incl.
+  attack_unit/production/economy, research 0 by name, prebuilt binary missing 4 libs); parked:
+  M364-M393 bit archaeology, netcode, UI polish.
+- **TOOLING**: `scripts/ai_review.py` resolves the served model at run time ($AI_REVIEW_MODEL ->
+  /v1/models loaded (dict or str status) -> constant; --model); docs/AI-REVIEW.md updated.
+- **REVIEW #430**: 2 P1 + 8 P2 triaged+fixed (DECISION head + ERROR on malformed queue, slice-score
+  wording P1-P4/P5, resolve_model contract, full-history rung scan, OSError catch, real-queue test
+  case, evidence scripts + cites, concrete accepts). **NEXT**: P0 adopt-vs-build spike, then P1/B41.

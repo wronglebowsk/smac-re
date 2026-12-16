@@ -1,5 +1,18 @@
 # BUILD_SPINE.md — the R1 build track (added 2026-11-01, session 187)
 
+> **OPERATING MODEL v2 (s345, `docs/OPERATING-MODEL.md`; canonical pick `SLICE_QUEUE.md`).**
+> BUILD is now the default every fire (no 3:1 cadence): `scripts/track_mode.py` reads the queue head.
+> **B41+ are SLICE rungs**: one vertical capability per rung, breadth-first in queue order.
+> P1–P4 (B41–B44) are capability slices: their accept is their own runnable oracle and parity vs a
+> recorded artifact; P5 (B45) makes the SLICE SCORE computable (`python3 -m sim.play --new|--sav
+> --turns N` vs the original's golden trace: per-turn year, faction energy/base count/unit
+> count/techs/queue, event log) and P5–P6 raise the measured score. The slice's spec must name its
+> parity oracle (a recorded trace/evidence file, or the exact Wine recording command) and its
+> DECLARED UNMODELED list; Tier-B scaffolding needs a runnable accept with >=1 discriminating
+> assertion, Tier-A laws the full mutant discipline. The B1-B40 sections below are the settled law
+> base the slices build on (B1-B6 R1 engine, B8-B9 save/parity, B10-B14 founder/pod/scan, B11-B12
+> queue/production, B21-B30 composed writer/economy, B31-B40 oracle/relations) — do not re-derive them.
+
 **Why this file exists.** After 226 milestones, `sim/` does not exist: every acceptance in this repo proves a
 claim about `terran.exe`, and none proves the thing we actually want — a game that runs. Analysis is not the
 bottleneck any more; nothing has ever been built. This track makes "distance to something runnable" a measured
