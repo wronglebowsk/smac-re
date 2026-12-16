@@ -280,7 +280,7 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
   n_bases timeline (7d8e2f6c7f85c3d9), B66 human-slot units_ours both modes (f6d3159e570d500d), B67
   human order injection --orders-file (e7b1f713f964c02d), B68 UI HUD step (18 PNGs), B69 combat law vs
   live recorded fight (5867277359c94474). SLICE SCORE: --new 30, --sav 30 — all 30 recorded turns x 4
-  observables equal the golden in both modes (evidence/b45_play.txt, sim/play.py:68-70).
+  observables equal the golden in both modes (evidence/b45_play.txt:18 and :31; pins sim/play.py:68,70).
 - s350 prep queue (rungs B70-B75): P29/B70 golden-50 recording past turn 30 (box n100, trace pinned,
   50-turn score); P30/B71 `sim.goldens` comparator for the secondary recorded traces (m294adv 37t from
   2151/18 bases seed 915003633; m292 26t 2162/19 bases; m294 24t 2188/26 bases); P31/B72 orders batch 2
