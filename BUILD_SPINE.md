@@ -1601,3 +1601,51 @@ host's own use of their return values reproduced; the ring tables at `0x6784a0`/
 BSS flags at `0x92a394`/`0x92ae81` are zero at file time, so the ring geometry is a parameter; the
 noun of the cleared flag mask `0xfcffbdff` and of the unit's `+0x11`/`+0x27` fields; which of the 7
 direct callers fires in a live game. No box time, no /proc, no gdb.
+
+**B44 — THE AI TURN LOOP: expansions, builds and research run 50 headless turns with no player input**
+(`sim/ai.py` = the loop and its gates; s346 lane b44 authors this rung, as B14-B35 did). P4 is the
+first capability slice that puts the settled legs behind a turn loop: the B3 round walk drives the
+8 faction phases; the human phase (slot 3) takes NO orders; every AI faction expands (B14 pod scan +
+B13 hubfound dispatch + B10 ledger + B35 founder facility grant), builds (B11 queue + B12 completion
+CREATE + B30/B34/B35 facility bitmap) and researches (the M99 per-base `+0x104` accrual into the
+faction block's advance accumulator `+0x3c8` against its threshold `+0x3d0`).
+`python3 -u -m sim.ai` must print `PASS B44: 9/9 gates  digest <hex>` and write `evidence/b44_ai.txt`,
+and the 50-turn run must print the per-faction action-count table.
+**G0** the recorded oracles parse: `evidence/m30_turn_trace.jsonl` 67 rows, the `m289` golden 7
+foundings with pre-op counts `[18,19,20,20,21,22,23]`, the m56 head-2 recorded price 9, `m44d` 12
+idle rounds, the save is year 2150 with 18 bases and the design table's slot 0 is "Colony Pod";
+**G1** the round walk: the recorded `evidence/m30_turn_trace.jsonl` replayed through `sim.turn` is
+matched 67/67 as an ordered subsequence, and the 50-turn run is 50 presses, year 2150 -> 2200,
+ending in the human phase `(3, 0)`, 8 phases per round; **G2** human idle: the human faction (3) has
+ZERO actions over all 50 turns while every AI faction with bases gets actions (the discriminating
+assertion: an action credited to the human reddens it); **G3** expansion law: every founding in the
+run is a B13 `dispatch` that returns `("found", fac, x, y)` at the pod's OWN tile (the pod record's
+fields, never a scanned target), the site is `podscan.scan_esi == 0` on the grown occupancy, the
+ledger count rises by exactly 1, the founded record carries the B35 founder facility signature
+{1,3,6,7,26}, and the recorded `evidence/m289_gdb_raw.log` 7 foundings replay self-argmax 7/7
+count-strict 18..24 (the parity oracle); a non-self-argmax pod cannot found (rival); **G4** build
+law: the recorded `evidence/trace_m56_build_20261026_145157.jsonl` still reproduces the r0 arrival
+`(29,42,2,3,0)` and no r1..r9 arrival, the price used is the RECORDED per-visit price parsed from
+that trace (head 2 = 9, never a recomputed price_of), and every completion in the run pays only when
+`storage + income >= price`, leaves `storage + income - price`, pops ONE item keeping the stale tail
+(B11) and appends the new 52-B unit record at the base tile (B12); **G5** research law: per faction
+the M99 accrual `param_2 = ((clamp(mult,-5,5)+10) * raw * 10 + rem) // 100` with `raw = SUM base
++0x104` and the `rem` at block `+0x3d8` feeds the accumulator `+0x3c8`; a discovery fires iff
+`threshold (+0x3d0) <= acc`, zeroes the acc, advances the tech index (`+0x1ac`) and is counted; the
+run records at least one discovery and no discovery occurs with acc < threshold; **G6** economy law:
+every round for every faction `energy_next = max(0, energy + gross - upkeep)` with `gross = SUM
+base+0xfc` and upkeep from the B29-derived item table (B4's law), the initial energy read from the
+faction block (`block_A + 0x220`), and the human's idle round stays the B4 flat shape where it
+applies; **G7** rivals fail on printed numbers (a loop that founds on `esi >= 9`, one that pays
+without the income term, one that grants a discovery below threshold, one that lets the human act);
+**G8** determinism: the run twice yields identical event-log digests and the evidence file pins them.
+Each gate has a named mutant in `scripts/b44_mutate.py`.
+DECLARED UNMODELED: pod MOVEMENT (the walk target is B14's wrapped ring sum, but the per-turn move
+is a declared 2-tile step; terrain/road movement costs, the M27 6-MP budget and the order-0x62
+execution are B25/P7's); the AI's CHOICE policy (which base queues which item, which unit scans) -
+the sim's policy is a declared fixture: every base with an empty queue queues item 2 (the recorded
+m56 head) and pop-1 bases queue item 0 (Colony Pod); pod identity = the save's own 512x52 design
+table (offset `units_pred - 30720`, stride 52) name "Colony Pod"; the threshold recompute
+`FUN_005aab70` after a discovery (the carried threshold is reused and the next tech is tech+1); the
+new base's `+0xfc` income and its queue/storage (composed as 0); combat, diplomacy and terraform
+actions (P3/P11/B47). No box time, no /proc, no gdb, no game-binary load.

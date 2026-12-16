@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G3', 'G7']   the walk leg is routed to the founder: pods found at esi>=9 (non-self-argmax) sites, so the expansion gate and the walk-rival measurement redden
+ok   MU2 reddens ['G4']   the recorded per-visit price is off by one (8): a completion pays when storage+income = 8 < the recorded price 9, so the build gate's gate/pay/price checks redden
+ok   MU3 reddens ['G5']   the threshold comparison is dropped: a discovery fires every round below the threshold, so the research gate's threshold conditions redden
+ok   MU4 reddens ['G2', 'G7']   the human phase is no longer skipped: the human faction takes actions, so the human-idle gate and the human-driven rival measurement redden
+ok   MU5 reddens ['G6']   the upkeep term is dropped from the energy step: energy_next no longer equals max(0, before+gross-upkeep), so the economy gate reddens
+ok   MU6 reddens ['G3']   the B35 founder facility signature is truncated to {1}: every new base's bitmap fails the founder-signature check, so the expansion gate reddens
+ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 7 mutants, NO-OP MU10

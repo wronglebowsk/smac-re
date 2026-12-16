@@ -120,3 +120,5 @@ Recent merges: B38 `sim/socio.py` (SE matrix), B39 `sim/relapi.py` (relation API
 `sim/expelhost.py` (expel host: counter-gated 0x2/0x100000 tail) — all 9-12/12, mutants per gate;
 M389-M393 (diplomacy mask verbs, 0x4dabb0 dead, 0xfaeef378 masks, UNINIT leg, agenda pair-2) are in
 `NAMED.md`; none of them is on the slice path unless a slice goes BLOCKED on it.
+
+- **s346-b44 B44 DONE** (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest d778638a4af85fb5; `sim/ai.py` runs 50 turns 2150->2200 no player input (expansion 6 founds / 52 completions / 6 discoveries; human 0 actions); mutants 7/7 (`evidence/b44_mutate.txt:8`).
