@@ -220,12 +220,15 @@ def snapshot(w, eng, rnd, events):
 
 
 def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
-             hooks=None):
+             hooks=None, diplo_hook=None, diplo_end=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
     `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
     and "round_end"(w, rnd, events, counts) called before the AI phases and before the
-    economy each round; default None keeps the B44 run (and its digest) unchanged."""
+    economy each round; default None keeps the B44 run (and its digest) unchanged.
+    `diplo_hook` / `diplo_end` (rung B57): optional callables — per AI faction phase after
+    RESEARCH `(world, faction, turn, counts, events)` and once per round after the phases
+    `(world, turn)` (both None keep the B44/B45 runs byte-identical)."""
     sav_path = sav_path or DEFAULT_SAV
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
@@ -367,9 +370,14 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
                                      "mult": mult, "param": param, "rem": rem,
                                      "acc_before": acc0, "acc_after": w.acc[f],
                                      "threshold": thr0, "discover": disc})
+            # 4. DIPLOMACY (rung B57): optional hook, one call per AI faction phase
+            if diplo_hook is not None:
+                diplo_hook(w, f, rnd, counts, events)
         if hooks and hooks.get("round_end"):
             hooks["round_end"](w, rnd, events, counts)
-        # ---- the round ends: B4/B29 economy for every faction
+        # ---- the round ends: optional diplomacy upkeep tick (B57), then B4/B29 economy
+        if diplo_end is not None:
+            diplo_end(w, rnd)
         for f in range(8):
             fr = soecon.faction_round(f, w.bases, w.upkeep)
             before = w.energy[f]
