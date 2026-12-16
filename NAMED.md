@@ -1,12 +1,12 @@
-## B72 (s350-b42, P31, 6/6, 15mut NO-OP MU15) — orders batch 2: construction/founding/crawler on map+base records (`sim/orders2.py`). 6/6 `b21e4eead1478fb8` (`evidence/b72_orders2.txt:50`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:15`).
+## B72 (s350-b42, P31, 6/6, 15mut NO-OP MU15) — orders batch 2 (`sim/orders2.py`). `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 | claim | ev | conf |
 |---|---|---|
-| G0 alpha rows + B47 pins + 16 sha16 + cost 9/16 + m54g (29,42) 18->19 1->2 69->69 | `evidence/b72_orders2.txt:6` | V MU1 MU2 |
-| G1 20-row effect table mode+4/thr/rounds/mask digest b360b3fa608de168 | `evidence/b72_orders2.txt:13` | V MU3 MU4 MU5 |
-| G2 cost 9/16/25, pay raise only, tech gates, remaps 0xa/5/0xe, class gate | `evidence/b72_orders2.txt:18` | V MU3 MU4 MU6 MU7 MU8 MU9 |
-| G3 founding (29,42) 304B head 1d002a000303 18->19 1->2 69->69; 6 refusals | `evidence/b72_orders2.txt:26` | V MU10 MU11 |
-| G4 crawler +0xbc 6->7 +0xc0 3->4; 4 negatives | `evidence/b72_orders2.txt:32` | V MU12 MU13 |
-| G5 12 actions alpha resolves + pinned diff; e8a6c613b23b7d8d | `evidence/b72_orders2.txt:47` | V MU3 MU4 MU6 MU7 MU8 MU11 MU13 MU14 |
+| G0 alpha + PLANS[8] + tech cols + B47/16 sha16 + cost 9/16 + m53m x10/x9 + m54g (29,42) 18->19 1->2 69->69 | `evidence/b72_orders2.txt:6` | V MU1 MU2 |
+| G1 20-row effect table mode+4/thr/rounds/mask b360b3fa608de168 + 9 tile thr | `evidence/b72_orders2.txt:13` | V MU3 MU4 MU5 |
+| G2 cost 9/16/25, raise-only pay, non-pay 0, tech gates, remaps 0xa/5/0xe, class gate | `evidence/b72_orders2.txt:19` | V MU3 MU4 MU6 MU7 MU8 MU9 |
+| G3 founding (29,42) 304B head 1d002a000303 18->19 1->2 69->69; save heads 4f917df60d346ba3; 6 refusals | `evidence/b72_orders2.txt:27` | V MU10 MU11 |
+| G4 crawler +0xbc 6->7 +0xc0 3->4; 4 negatives | `evidence/b72_orders2.txt:33` | V MU12 MU13 |
+| G5 12 actions alpha+diff; e8a6c613b23b7d8d | `evidence/b72_orders2.txt:48` | V MU3 MU4 MU6 MU7 MU8 MU11 MU13 MU14 |
 
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |

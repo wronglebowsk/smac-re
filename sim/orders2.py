@@ -82,6 +82,7 @@ PIN_SHA = {
 PIN_MASK_DIGEST = "1890ca381a49456c"
 PIN_WORK_DIGEST = "3ac8261247753863"
 PIN_EFF_DIGEST = "b360b3fa608de168"
+PIN_HEADS_DIGEST = "4f917df60d346ba3"
 
 
 def _digest(rows):
@@ -372,6 +373,11 @@ def gate_g0():
               and former[0] == "Formers" and former[4] == "9"
               and crawler[0] == "Supply Crawler" and crawler[4] == "10"
               and crawler[7] == "IndAuto" and PLANS[10][0] == "Convoy")
+    plan_ok = (PLANS[8][0] == "Colonize" and PLAN_INDEX[0] == int(pod[4]) == 8
+               and PLAN_INDEX[5] == int(crawler[4]) == 10)
+    tech_ok = (TERRAIN[1][1] == "EcoEng2" and TERRAIN[6][1] == "Magnets"
+               and TERRAIN[12][1] == "EcoEng" and TERRAIN[16][1] == "EnvEcon"
+               and all(TERRAIN[m][1] == "None" for m in (0, 2, 3, 4, 5, 9)))
     mask_d = _digest(["%08x %08x" % (s, c) for s, c in zip(T.MASK_SET, T.MASK_CLR)])
     work_d = _digest([str(w) for w in T.WORK])
     b47_ok = mask_d == PIN_MASK_DIGEST and work_d == PIN_WORK_DIGEST and T.WORK == T.WORK_PINNED
@@ -419,18 +425,20 @@ def gate_g0():
                and prep["own_tiles_after"] == [[28, 42]] and prep["energy"] == 69
                and prep["cls_after"] == 8)
     w53 = open(os.path.join(ROOT, "evidence/m53m_watch.log"), encoding="latin-1").read()
-    watch_ok = (w53.count("eip=0x4e8f3c") == 10 and w53.count("eip=0x4e8e89") == 10
-                and w53.count("eip=0x4e8d79") == 9 and w53.count("eip=0x4e8d80") == 9)
-    ok = (tbl_ok and b47_ok and sha_ok and m35_ok and m38_ok and m39_ok and m41_ok
-          and gates_ok and lad_ok and found_ok and prep_ok and watch_ok)
+    watch_ok = (w53.count("new=1 eip=0x4e8f3c") == 10 and w53.count("new=1 eip=0x4e8e89") == 10
+                and w53.count("new=0 eip=0x4e8d79") == 9 and w53.count("new=0 eip=0x4e8d80") == 9
+                and w53.count("WP ") == 54)
+    ok = (tbl_ok and plan_ok and tech_ok and b47_ok and sha_ok and m35_ok and m38_ok
+          and m39_ok and m41_ok and gates_ok and lad_ok and found_ok and prep_ok and watch_ok)
     rows = [
-        "    alpha #TERRAIN 20 names/work=%s; #ORDERS 9 names/keys=%s; #UNITS 14 (row1 Colony Pod plan %s, row2 Formers plan %s, row6 Supply Crawler plan %s preq %s); #PLANS[10]=%s"
-        % (tbl_ok, len(ORDERS) == 9, pod[4], former[4], crawler[4], crawler[7], PLANS[10][0]),
+        "    alpha #TERRAIN 20 names/work=%s; #ORDERS 9 names/keys=%s; #UNITS 14 (row1 Colony Pod plan %s, row2 Formers plan %s, row6 Supply Crawler plan %s preq %s); #PLANS[10]=%s #PLANS[8]=%s plan-map=%s; terrain tech cols=%s %s"
+        % (tbl_ok, len(ORDERS) == 9, pod[4], former[4], crawler[4], crawler[7], PLANS[10][0],
+           PLANS[8][0], plan_ok, tech_ok, [(m, TERRAIN[m][1]) for m in (1, 6, 12, 16)]),
         "    B47 pins mask-digest %s work-digest %s == pinned %s/%s; input sha16 pins all=%s (%d files)"
         % (mask_d, work_d, PIN_MASK_DIGEST, PIN_WORK_DIGEST, sha_ok, len(PIN_SHA)),
         "    recorded cost 9@elev4 (m35v2 COST idx=41 / DEBIT new_energy=31 40->31) %s; 16@elev5 (m38a COST idx=39 / DEBIT new_energy=15 31->15) %s; road no-pay energy 15->15 mask 0x108006 (m39a) %s; magtube STORE 0xa energy 15->15 (m41a) %s; TECHFAIL m40a mode=0x6 %s / m42n mode=0xc %s; ladder ends m41b (6,0x10800e) / m38run2 (6,0x108002) %s"
         % (m35_ok, m38_ok, m39_ok, m41_ok, "TECHCHK idx=36 mode=0x6 unlocked=0" in m40_log, "TECHCHK idx=36 mode=0xc unlocked=0" in m42_log, lad_ok),
-        "    trace_m54g turn0 found (29,42) bases 1->2 n_bases 18->19 energy 69->69 verified %s; prep.json gate_after [] own (28,42) energy 69 class 8 %s; m53m_watch +1 x10 each at 4e8f3c/4e8e89 + zeroing pair 4e8d79/4e8d80 x9 %s"
+        "    trace_m54g turn0 found (29,42) bases 1->2 n_bases 18->19 energy 69->69 verified %s; prep.json gate_after [] own (28,42) energy 69 class 8 %s; m53m_watch new=1 x10 each at 4e8f3c/4e8e89 + new=0 zeroing pair 4e8d79/4e8d80 x9 + 54 WP rows %s"
         % (found_ok, prep_ok, watch_ok),
         _line(ok, "G0", "alpha #TERRAIN/#ORDERS/#UNITS/#PLANS rows + B47 template/work pins + "
               "recorded cost/tech/ladder/founding/crawler facts + sha16 input pins all agree"),
@@ -458,12 +466,23 @@ def _eff_table():
     return rows, all(oks)
 
 
+def _th_pins():
+    pins = ((3, T.Tile(elev=4, class5=0), 8), (3, T.Tile(elev=4, class5=1), 12),
+            (3, T.Tile(elev=4, class5=2), 16), (5, T.Tile(elev=6, class5=1, mask=0x108002), 4),
+            (6, T.Tile(elev=6, class5=1, mask=0x108006), 8), (2, T.Tile(elev=4, class5=1), 16),
+            (0, T.Tile(elev=4, class5=1), 8), (5, T.Tile(elev=3, class5=0, mask=0x200000), 6),
+            (5, T.Tile(elev=3, class5=0, mask=0x20), 6))
+    return all(T.threshold(m, tile) == w for m, tile, w in pins), [
+        (m, tile.elev, tile.class5, tile.mask, T.threshold(m, tile)) for m, tile, _ in pins]
+
+
 def gate_g1():
     rows, oks = _eff_table()
     rows2, oks2 = _eff_table()
+    th_ok, th_rows = _th_pins()
     d = _digest(rows)
     ok = (rows == list(EFF_PINS) and oks and oks2 and rows2 == rows
-          and d == PIN_EFF_DIGEST and len(rows) == 20)
+          and d == PIN_EFF_DIGEST and len(rows) == 20 and th_ok)
     rows_out = [
         "    alpha #TERRAIN 20-row effect table on canonical tile (elev 4, class5 1, mask 0x0): "
         "mode|name|byte|threshold|work|rounds|mask0|mask1|elev0|elev1",
@@ -471,8 +490,8 @@ def gate_g1():
         "    " + " ; ".join("%s" % r for r in rows[5:10]),
         "    " + " ; ".join("%s" % r for r in rows[10:15]),
         "    " + " ; ".join("%s" % r for r in rows[15:]),
-        "    table digest %s / %s pinned %s; exact 20/20 rows == pinned literals %s"
-        % (d, _digest(rows2), PIN_EFF_DIGEST, rows == list(EFF_PINS)),
+        "    table digest %s / %s pinned %s; exact 20/20 rows == pinned literals %s; tile-dependent thresholds (mode,elev,class5,mask,thr) %s ok=%s"
+        % (d, _digest(rows2), PIN_EFF_DIGEST, rows == list(EFF_PINS), th_rows, th_ok),
         _line(ok, "G1", "all 20 alpha #TERRAIN rows: byte==mode+4, alpha row named, "
               "threshold==2*work_units, +2 work/round completion diff (mask/elev) equals the "
               "pinned per-row table and twice-run digest %s" % d),
@@ -561,8 +580,29 @@ def gate_g2():
     osco, rsco = issue_terraform(w4, scout, 0)
     class_ok = (osco is None and rsco["refused"] == "NEEDTERRAFORMERS"
                 and w4.energy[3] == 31 and scout["order"] == 0)
+    nonpay_oks = []
+    for m in (0, 2, 3, 4, 9):
+        wn = World(64, 64, energy={3: 50}, techs=set())
+        wn.set_tile(30, 30, T.Tile(elev=4, class5=1, mask=0))
+        un = {"cid": 300 + m, "owner": 3, "x": 30, "y": 30, "type": 1, "class_": 9,
+              "plan": 9, "order": 0, "homed": None}
+        on, rn = issue_terraform(wn, un, m)
+        nonpay_oks.append(on is not None and rn["cost"] == 0 and wn.energy[3] == 50
+                          and rn["energy"] == [50, 50] and rn["refused"] is None)
+    nonpay_ok = all(nonpay_oks) and len(nonpay_oks) == 5
+    w5 = World(64, 64, energy={3: 50}, techs={"Magnets"})
+    u5 = {"cid": 301, "owner": 3, "x": 10, "y": 10, "type": 1, "class_": 9, "plan": 9,
+          "order": 0, "homed": None}
+    w5.set_tile(10, 10, T.Tile(elev=4, class5=1, mask=0x8000))
+    on1, rn1 = issue_terraform(w5, u5, 0)
+    w5.set_tile(10, 10, T.Tile(elev=3, class5=1, mask=0x20))
+    u5["order"] = 0
+    on2, rn2 = issue_terraform(w5, u5, 0)
+    neg_remap = (on1 is not None and rn1["mode_after_remap"] == 0 and rn1["byte"] == 4
+                 and on2 is not None and rn2["mode_after_remap"] == 0 and rn2["byte"] == 4)
     ok = (cost_ok and raise_ok and refuse_ok and road_ok and mt_ref and mt_ok
-          and tech_ok and remap1 and remap10 and remap6 and class_ok)
+          and tech_ok and remap1 and remap10 and remap6 and class_ok
+          and nonpay_ok and neg_remap)
     rows.extend([
         "    raise tile (45,7) elev5 mask 0x108002 EnvEcon: byte 0x14 cost %s energy %s -> "
         "12 rounds elev 5->6 mask stays 0x108002 %s; 2nd raise refused %s energy stays 15 %s"
@@ -579,6 +619,10 @@ def gate_g2():
            rf.get("byte", 0), remap1, rf2.get("mode_after_remap", -1), rf2.get("byte", 0),
            remap10, rr6.get("mode_after_remap", -1), rr6.get("byte", 0), remap6,
            rsco.get("refused"), class_ok),
+        "    non-pay modes 0/2/3/4/9 each cost 0 energy stays 50 %s; no-remap negatives: "
+        "farm 0x8000 w/o EcoEng2 stays mode %s byte %s, farm 0x20 elev3 stays mode %s byte %s %s"
+        % (nonpay_ok, rn1.get("mode_after_remap", -1), rn1.get("byte", 0),
+           rn2.get("mode_after_remap", -1), rn2.get("byte", 0), neg_remap),
         _line(ok, "G2", "issue law: cost formula 9/16/25 (fungal x3, trait /2); raise debits "
               "31->15 @elev5 and refuses 25>15 @elev6; non-pay modes debit 0; tech gates "
               "refuse Magtube/Condenser/Raise without their alpha tech; setter remaps road->"
@@ -596,6 +640,16 @@ def _fresh_founding_world():
 def gate_g3():
     rows = []
     w, pod = _fresh_founding_world()
+    svx = sosave.parse(SAV)
+    heads = [svx.data[svx.bases_off + FOUND_REC_LEN * i:svx.bases_off + FOUND_REC_LEN * i + 6]
+             for i in range(svx.n_bases)]
+    hd = _digest([h.hex() for h in heads])
+    layout_ok = (svx.n_bases == 18 and hd == PIN_HEADS_DIGEST
+                 and all(struct.unpack_from("<HH", svx.data, svx.bases_off + FOUND_REC_LEN * i)
+                         == (svx.bases[i]["x"], svx.bases[i]["y"])
+                         and heads[i][4] == svx.bases[i]["own4"]
+                         and heads[i][5] == svx.bases[i]["fac"]
+                         for i in range(svx.n_bases)))
     ring = [(dx, dy) for dx, dy in zip(U.DIR_DX, U.DIR_DY)]
     ring_ok = (len(ring) == 8 and (1, 0) not in ring and (2, 0) in ring
                and founding_gates(w, 29, 42, pod) == [])
@@ -608,12 +662,15 @@ def gate_g3():
               and len(rec) == FOUND_REC_LEN and all(b == 0 for b in rec[6:])
               and len(w.bases) == 19 and len(w.units) == 5 and w.energy[3] == 69
               and all(u["cid"] != pod["cid"] for u in w.units))
-    rows.append("    ring 8 dirs=%s: (29,42) vs base (28,42) offset (1,0) not in ring -> legal %s; "
-                "apply founding -> base_count %s bases_ours %s record #%s %s head %s units %s "
-                "energy %s rec-zero-tail %s %s"
-                % (ring[:3] + ring[3:], ring_ok, res["base_count"], res["bases_ours"],
-                   res["record_index"], res["record"], res["record_head"], res["units"],
-                   res["energy"], rec is not None and all(b == 0 for b in rec[6:]), app_ok))
+    rows.append("    save-array layout: m54b_clean 18/18 base rec heads digest %s == pinned %s, "
+                "x/y/own4/fac decode == sim.save bases %s (head0 1c002a000303; tails are loaded-record "
+                "data, founder tail is B10 model); ring 8 dirs=%s: (29,42) vs base (28,42) offset "
+                "(1,0) not in ring -> legal %s; apply founding -> base_count %s bases_ours %s "
+                "record #%s %s head %s units %s energy %s rec-zero-tail %s %s"
+                % (hd, PIN_HEADS_DIGEST, layout_ok, ring[:3] + ring[3:], ring_ok,
+                   res["base_count"], res["bases_ours"], res["record_index"], res["record"],
+                   res["record_head"], res["units"], res["energy"],
+                   rec is not None and all(b == 0 for b in rec[6:]), app_ok))
     cases = (
         ("NOTONROCKY", 29, 42, T.Tile(elev=6, class5=2, mask=0), None),
         ("FUNGUSDANGUS", 29, 42, T.Tile(elev=6, class5=0, mask=0x20), None),
@@ -639,7 +696,7 @@ def gate_g3():
                     "refused=%s bases=%d units=%d energy=%d %s"
                     % (want, x, y, tile.elev, tile.class5, tile.mask, gates,
                        res2["refused"], len(wc.bases), len(wc.units), wc.energy[3], good))
-    ok = ring_ok and app_ok and all(ref_oks) and len(ref_oks) == 6
+    ok = ring_ok and app_ok and layout_ok and all(ref_oks) and len(ref_oks) == 6
     rows.append(_line(ok, "G3", "founding on map/base records: alpha #UNITS row 1 Colony Pod "
                     "(type 0, plan 8, class 8) at (29,42): 304-B base record appended x=29 y=42 "
                     "own4=fac=3 (head 1d002a000303), count 18->19, bases_ours 1->2, pod consumed "
@@ -867,7 +924,8 @@ def gate_g5():
 
 HEAD = ["B72  orders batch 2 - construction/founding/crawler orders applied to map + base records"]
 DECLARED = ("DECLARED UNMODELED: road-to/tube-to execution (0x1b/0x1c), crawler branch A tile-yield "
-            "magnitude beyond recorded +1 / per-visit vs per-round folding, cost base-distance and "
+            "magnitude beyond recorded +1 / per-visit vs per-round folding, founder record tail is "
+            "B10's zero-record model (save-loaded bases carry tails), cost base-distance and "
             "foreign-owner branch (inert for player 3, M38), faction trait bit 0x2000 measured only "
             "as /2, raise/lower 5x5/7x7 footprint + neighbour erosion, unit classes beyond "
             "type 0/1/2, AI order choice, full-turn counters from trace_m54g, RNG/seed")
