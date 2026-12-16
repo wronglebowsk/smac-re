@@ -3,7 +3,7 @@ ok   MU2 reddens ['G1', 'G3', 'G4']   the Pinned units_ours series is shifted by
 ok   MU3 reddens ['G2']   the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens
 ok   MU4 reddens ['G2', 'G3']   the --new path starts from the B41 POST image: the trace start state leaves the golden turn-0 state (23 != 18) and the pinned new score falls to 0
 ok   MU5 reddens ['G3']   the pinned --new SLICE SCORE is 31 instead of the measured 30: the new-score gate reddens (a one-turn regression fails)
-ok   MU6 reddens ['G4', 'G5', 'G7']   the comparator never detects a divergent field: every score becomes 30, so the --sav perturbation check (G4), the comparator self-test (G5) and the rivals gate (G7) redden (G3 stays green now that both modes match the golden 30/30)
+ok   MU6 reddens ['G3', 'G4', 'G5', 'G7']   the comparator never detects a divergent field: every score becomes 30, so G3's --new perturbation check, G4's --sav perturbation check, the comparator self-test (G5) and the rivals gate (G7) redden
 ok   MU7 reddens ['G2', 'G6']   the trace's event log is dropped: the new-trace human-event count (G2) and the event-log gate's per-turn consistency and accounting checks (G6) redden
 ok   MU8 reddens ['G7']   the idle-rival score pin is moved to 5: the rivals gate reddens
 ok   MU9 reddens ['G8']   the canonical trace carries the run's object id: two builds no longer agree, so the determinism gate reddens

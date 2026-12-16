@@ -49,10 +49,10 @@ MUTANTS = [
      "the pinned --new SLICE SCORE is 31 instead of the measured 30: the new-score gate "
      "reddens (a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
-            ["G4", "G5", "G7"],
-     "the comparator never detects a divergent field: every score becomes 30, so the --sav "
-     "perturbation check (G4), the comparator self-test (G5) and the rivals gate (G7) redden "
-     "(G3 stays green now that both modes match the golden 30/30)"),
+            ["G3", "G4", "G5", "G7"],
+     "the comparator never detects a divergent field: every score becomes 30, so G3's --new "
+     "perturbation check, G4's --sav perturbation check, the comparator self-test (G5) and "
+     "the rivals gate (G7) redden"),
     ("MU7", '        "events": res["events"],', '        "events": [],',
             ["G2", "G6"],
      "the trace's event log is dropped: the new-trace human-event count (G2) and the "

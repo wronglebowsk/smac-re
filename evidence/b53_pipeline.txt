@@ -69,7 +69,7 @@ ok   G4 research discoveries  exactly 6 discover events across 6 factions, every
 G5  support/morale: 350 support rows, 842 charged base-rounds, minerals charged 2579, storage actually debited 62, storage >= 0 True, morale all Green(level 1) True
 ok   G5 support/morale  #SOCSUPPORT rating 0: 350 rows, 842 charged base-rounds, 2579 minerals charged, 62 actually debited from storage (floor 0), morale_for(level 1) == Green everywhere
 
-G6  SLICE SCORE=17 (B45 --new baseline 17)  turn 18: units_ours sim 6 != golden 5  [owner: human unit count - P25/B66 human slot model (B60 law + B12 production) in the B44 loop, both modes]  | first-divergent-turn golden-aligned rival -> 18
+G6  SLICE SCORE=17 (pipeline loop baseline 17; no human slot)  turn 18: units_ours sim 6 != golden 5  [owner: human unit count - P25/B66 human slot model (B60 law + B12 production) in the B44 loop, both modes]  | first-divergent-turn golden-aligned rival -> 18
 ok   G6 SLICE SCORE >= B45 baseline  score 17 == baseline 17 (turn 18: units_ours sim 6 != golden 5  [owner: human unit count - P25/B66 human slot model (B60 law + B12 production) in the B44 loop, both modes]); the comparator is live: lifting turn 18 to the loaded golden row (20, 1, 5) raises the score to 18 (a one-turn regression still fails)
 
 digest e29afba1c1377442 / e29afba1c1377442  (302291 B trace blob; image sha 74d0f44ab9b9290b / 74d0f44ab9b9290b)

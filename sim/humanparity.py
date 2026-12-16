@@ -306,7 +306,8 @@ class HumanSlot:
         d0 = self.c0 - f0 - self.e0
         storage = self.storage + d0
         ev = []
-        if self.production and self.head >= 0 and storage >= self.price:
+        if (self.production and self.head >= 0 and storage >= self.price
+                and storage + d0 >= self.price):
             q = base["q"]
             if q.pending == 0:
                 q.insert(self.head)             # B11 INSERT of the head (declared item)

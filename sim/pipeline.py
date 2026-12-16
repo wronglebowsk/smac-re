@@ -436,7 +436,7 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
             rival[ridx][k] = gobs[ridx][k]
     sc_r, _ = soplay.score(rival, gobs)
     R.say("")
-    R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | first-divergent-turn golden-"
+    R.say("G6  SLICE SCORE=%d (pipeline loop baseline %d; no human slot)  %s  | first-divergent-turn golden-"
           "aligned rival -> %d"
           % (sc, BASELINE, soplay.div_str(div), sc_r))
     R.gate("G6 SLICE SCORE >= B45 baseline", sc == BASELINE and sc == 17

@@ -15,7 +15,7 @@ ok   G2 new-game run + trace  B58 start image == the m289 turn-0 state (year 215
 
 G3  --new SLICE SCORE=30  none (every compared turn matched)
     units_ours (first 30) [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
-ok   G3 new SLICE SCORE  score 30 (pinned 30): start state == golden turn-0, all 30 recorded turns equal on all four fields (turn-1 row 18/1/6); units_ours == GOLDEN_UO 30/30 (B66 human slot) and n_bases == GOLDEN_NB 30/30 (B65 recorded expansion in --new)
+ok   G3 new SLICE SCORE  score 30 (pinned 30): start state == golden turn-0, all 30 recorded turns equal on all four fields (turn-1 row 18/1/6); units_ours == GOLDEN_UO 30/30 (B66 human slot) and n_bases == GOLDEN_NB 30/30 (B65 recorded expansion in --new); comparator still bites: a one-unit perturbation at turn 18 scores 17 and names units_ours
 
 G4  --sav SLICE SCORE=30  none (every compared turn matched)
     turn  year  nb sim/gold  bo sim/gold  uo sim/gold   events

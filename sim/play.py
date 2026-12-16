@@ -351,15 +351,21 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("    units_ours (first 30) %s" % uo_new[:30])
     lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(30) for f in FIELDS)
     nb_new = [o["n_bases"] for o in obs_new]
+    pert_new = [dict(x) for x in obs_new]
+    pert_new[17]["units_ours"] -= 1
+    sc_pert_new, div_pert_new = score(pert_new, gobs)
     R.gate("G3 new SLICE SCORE",
            sc_new == SCORE_NEW and div_new is None and lead_new
            and uo_new[:30] == GOLDEN_UO and nb_new[:30] == GOLDEN_NB
+           and sc_pert_new == 17
+           and div_pert_new == {"turn": 18, "field": "units_ours", "sim": 4, "golden": 5}
            and obs_new[0]["turn"] == gobs[0]["turn"]
            and obs_new[0]["year"] == gobs[0]["year"],
            "score %d (pinned %d): start state == golden turn-0, all 30 recorded turns equal "
            "on all four fields (turn-1 row 18/1/6); units_ours == GOLDEN_UO 30/30 (B66 human "
-           "slot) and n_bases == GOLDEN_NB 30/30 (B65 recorded expansion in --new)"
-           % (sc_new, SCORE_NEW))
+           "slot) and n_bases == GOLDEN_NB 30/30 (B65 recorded expansion in --new); "
+           "comparator still bites: a one-unit perturbation at turn 18 scores %d and names "
+           "units_ours" % (sc_new, SCORE_NEW, sc_pert_new))
 
     # ---------------- G4: --sav run and SLICE SCORE (pinned) ----------------
     sav = play("sav", sav_path=sav_path, turns=turns, seed=seed, map_path=map_path,
