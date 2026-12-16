@@ -758,3 +758,31 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 - **UNMODELED**: attack resolution (hit chance/damage/morale loss); `0x4cffa0`/`0x4cdc70` target-dispatch reading is INFERRED (NAMED names), not gated.
 - **REVIEW #434**: 10 findings triaged — digest re-derived from rendered gate output, artifacts read twice; G2 now parses ORDER_* tables (AST) + regex fight keys; per-literal mutants MU5-MU11 added; shard_012 claim narrowed to name presence; `:16` is the PASS line (it contains the digest).
 - **NEXT**: P3 BLOCKED on the recorded question; next lane fire picks P10/B50.
+
+## Session 346-b42 — B42: research slice (chooser eligibility, depth/rescale, ledger, M90 parity)
+
+- **MODE**: P2/B42 READY on origin/main; branch `milestone/b42`.
+- **ACCEPT**: `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `d53e4aa1f5cb07a0`
+  (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); `scripts/b42_mutate.py` 11/11 = 10 killers +
+  NO-OP MU8, every gate G0-G6 reddened (`evidence/b42_mutate.txt:12`).
+- **LAWS** (`sim/research.py`): live tech index = alpha TECHNOLOGY index - 1 (6/6 anchors
+  `evidence/b42_research.txt:2`); known/eligibility FUN_005a6cd0 + chooser FUN_005aa030
+  (`ghidra_out/shard_015.c:20154-20171`, `:22025-22082`): p1 structural+known bit, known(p2), fac>0,
+  both prereqs > -2 (`:3`); depth FUN_005a6d40 + 0x200 rescale `(score<<8)//max(depth p1,p2)` (`:4`);
+  strict-max first-index ties, fac 0 -> -1, human+labs continuation -> current project, human
+  faction refused without a callback (FUN_00625af1 UNMODELED); ledger completion round
+  `start + (need-1)//income` == iterative oracle over 360 combos (`:6`).
+- **PARITY** (`evidence/b42_research.txt:7`): M90 traces `evidence/m90tech1.gdblog` +
+  `m90tech2.gdblog`: 6 picks match 7-way idx/fac/round agreement (TECH/CHR/ST/RB/A030/ENT);
+  4 CONS->pick same-round pairs; picks on rounds {74,77,79} only (CTRL-only 75/76/78 have none);
+  fac5 slot 0x957ba8 stable across recordings; names {AGrav,DigSent,Integ,Surface}.
+- **UNMODELED**: FUN_005a90a0 scoring (recorded index taken as observation); human leg
+  FUN_00625af1; which of the 4 rate ints is the RDT cost; bVar14; 0x200 continuation datum
+  0x98adee; the 89th engine slot 0x58 (alpha supplies 88 live rows, so it is out of the modeled
+  candidate set); M90 Alloys prereq corroboration (+0=30/+4=7) does not match alpha Subat(11)/
+  IndAuto(45) under alpha-1 — flagged OPEN, unused by gates.
+- **DOCS**: NAMED ## B42 at rest after B41/B46/B43; NEXT_PROMPT appended one result line;
+  SLICE_QUEUE P2 -> DONE (P3 stays BLOCKED from origin); BUILD_SPINE B42 section (authored first) +
+  slot-0x58 note. **REVIEW #436**: 6 findings triaged and fixed in commit 2 (human leg refused +
+  MU10, rescale floor shape + MU11, pick-round message, empty-mask leaf law, ledger timing
+  declared). **NEXT**: `track_mode.py` -> P9/B49 on the next lane tick.

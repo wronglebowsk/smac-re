@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G0']   the alpha sha pin mistyped: the recorded dump no longer matches its pinned identity
+ok   MU2 reddens ['G1']   the live=alpha-1 offset dropped: the 6 recorded live names read the row before them
+ok   MU3 reddens ['G2']   prereq2 no longer gated: a pick whose p2 known-bit is cleared stays eligible
+ok   MU4 reddens ['G3']   the 0x200-bit rescale shift off by one: (255<<7)//14 decodes 2331 not 4662
+ok   MU5 reddens ['G4']   the strict-max tie rule flipped to >=: equal rolls keep the LAST candidate, not the first
+ok   MU6 reddens ['G5']   the completion-turn ceil replaced by a floor: a 6-rate at income 2 lands on 13, not the oracle's 12
+ok   MU7 reddens ['G6']   an armed but pickless round dropped from the set: the trace's CTRL-only 75/76/78 check no longer bites
+ok   MU9 reddens ['G0']   the second decode truncated: the two row digests no longer agree, so the digest-twice gate reddens
+ok   MU10 reddens ['G4']   the human chooser bit ignored: a human faction falls through to the _rand leg instead of refusing
+ok   MU11 reddens ['G3']   the floor division turned into a ceiling: rescale(7,3) becomes 598, not the engine's 597
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 11 mutants, NO-OP MU8
