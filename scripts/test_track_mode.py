@@ -10,6 +10,7 @@ the expected head with no parse/history error. rc always 0.
     python3 scripts/test_track_mode.py
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,15 +57,15 @@ def main():
             print("%s %s -> %s" % ("ok  " if ok else "BAD ", name, out.splitlines()[0][:110]))
             if not ok:
                 fails.append(name)
-    # the SHIPPED queue: its actual head (s347: P3 BLOCKED -> ANALYSE with its question) must parse
-    # cleanly and name the head slice, the question and the rung derived from merged history
+    # the SHIPPED queue: its actual head (s348: P17 READY -> BUILD the next rung B58) must parse
+    # cleanly and name the head slice and the rung derived from merged history
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines and lines[0].startswith("MODE=ANALYSE ")
-          and "slice=P3 " in lines[0] and "next_rung=B52 " in lines[0]
-          and 'question="What is terran.exe' in lines[0]
-          and "attack-resolution law" in lines[0]
-          and "MODE=BUILD" not in out
+    ok = (rc == 0 and lines
+          and re.match(r"^MODE=BUILD analyse_since_build=\d+ last_build=B\d+ next_rung=B58 slice=P17 ", lines[0])
+          and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
+          and out.count("MODE=") == 1
+          and "attack-resolution law" not in out
           and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
           and "next_rung=B?" not in out)
     print("%s real-queue -> %s" % ("ok  " if ok else "BAD ", lines[0][:110] if lines else "<no output>"))
