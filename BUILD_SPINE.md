@@ -2627,3 +2627,60 @@ DECLARED UNMODELED: the colony pod's identity, its walk and the scan/walk policy
 *Mutants (gates).* `python3 -u scripts/b67_mutate.py`: one named killer per gate in a copy of `sim/orderplay.py` + NO-OP control; exact gate sets printed in `evidence/b67_mutate.txt`. (Tier A parity claims G1/G5 need mutants/pins; B54/B47 laws are already settled Tier-A laws reused, so gates read the bytes/numbers.)
 
 *DECLARED UNMODELED:* the human UI click that would issue these orders; per-unit home/morale/combat for human units; tile edits are held on the OrderUnit model only (the save grid bytes are not rewritten); terraform map state not fed back into yields/economy; road/tube_to/explore/automated orders for the human; AI reacting to human positions/occupancy (no AI agent uses human position in B44/B59/B61 hooks); real game's turn-order placement of the human phase beyond the declared press-before-AI call site; seed/RNG (header-only); no box, no /proc, no gdb, no game-binary load.
+**B64 (s349-p0, slice P23) — BOARD HEALTH + LIVE WORKLIST: every board pin derived from `sim.play.SCORE_NEW/SCORE_SAV` + the B45 comparator (`sim/board.py`).**
+
+*Definition.* P23 fixes the B63 board drift after the score campaign: `sim.board` no longer
+hard-codes the 0/3-era scoreboard (`PINS_DIV`, `DIGEST_PIN`, `wl_want`, the `s3 score==17`
+selftest).  The live-mode gates (G1 `--new`, G2 `--sav`) now validate each board against the
+raw trace observables and the golden rows through `sim.play.score` and the `sim.play.SCORE_NEW`
+/ `SCORE_SAV` ratchet pins: the reported score must equal BOTH the comparator's leading
+all-field-matching turn count AND the `sim.play` pin; every cell's `ok` flag equals
+`sim == golden`; the turn-1..score rows are all ok; the first divergence is derived from the
+first not-ok cell and agrees with `sim.play.score`; the mismatch count and per-field first
+turns/sim/golden come from recomputation over the cells.  The worklist (G4) is regenerated
+from the comparator (`sim.play.score` per mode x field), ranked and attributed via the declared
+routing table (`OWNER_SLICE`/`SLICE_TITLE` point the live entries at the current round's
+slices: `n_bases@(SCORE_NEW+1)` --new -> P24/B65, `units_ours@(SCORE_SAV+1)` both modes ->
+P25/B66); owner text is `sim.play.OWNER`.  G3's comparator self-test builds synthetic
+observable boards (never the live golden scoreboard) and includes a negative control proving
+a one-cell perturbation of the live board is rejected.  G5/G6 drop the frozen digest literal:
+the digest is defined as `sha256(canonical blob)[:16]` and must be identical across two
+independent builds.  At the live state (`SCORE_NEW=3`, `SCORE_SAV=17`) the board prints the
+regenerated WORKLIST: `n_bases@4` (--new, 20 vs 18) and `units_ours@18` (both modes, 6 vs 5).
+
+*Accept (runnable).* `python3 -u -m sim.board` prints `PASS B64: <n>/<n> gates  digest <hex16>`
+(exit 0 at the live scores) and writes `evidence/b64_board.txt` + `evidence/b64_board.json`:
+**G0** the B45 input pins + golden parse (unchanged from B63); **G1** `--new` live board
+validated cell-for-cell against the trace observables and golden rows: 30 rows x 4 fields,
+score == `sim.play.SCORE_NEW` == comparator score, leading all-ok rows == score, first
+divergence derived from the cells == comparator divergence, mismatch count and per-field
+summaries recomputed (slice attribution via `OWNER_SLICE`); **G2** the same for `--sav` and
+`SCORE_SAV`; **G3** comparator identity (both modes, all 4 fields: board summary equals
+`sim.play.score(..., fields=(f,))` and `board_of(obs, golden)` equals the live mode board) +
+synthetic-board selftest (synthetic obs: identity 6/6, perturb n_bases@2 -> turn 3, year@0 ->
+turn 1, units_ours@4 -> turn 5) + negative control (a one-cell perturbation of the live board
+fails the live validator); **G4** worklist derived from the comparator equals
+`build_worklist(modes)`: entries ranked 1..n, sorted ascending, by_mode dicts equal the
+comparator divergence dicts, first_turn = min over modes, non-divergent fields absent, owner
+text == `sim.play.OWNER`, titles == `SLICE_TITLE`; **G5** JSON artifact: schema
+`smac-board/1`, both modes with scores == the `sim.play` pins, worklist equals the derived
+worklist, round-trip parse == board, digest = sha256(canonical blob)[:16]; **G6** determinism:
+two in-process builds give identical blob/digest, the txt table has one data row per turn per
+mode, the printed `*` cells equal the mismatch counts and the printed header/first-divergence/
+worklist line counts follow the derived counts.
+
+*Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl` rows 2-31 (30 golden rows),
+`sim/play.py:61-64` golden literals and `SCORE_NEW`/`SCORE_SAV` pins, `sim.play.score` (the
+B45 comparator), the B45 input pins `sim.play.PINS`; no new observable or scoring law.
+
+*Mutants (Tier B, every V row names its MU).* `python3 -u scripts/b64_mutate.py` ->
+`RUN PASS <n> mutants, NO-OP MU<n>`: a named mutant per live board gate, with the live-gate
+mutants applying a ONE-CELL perturbation to the golden-loaded board (a board cell or one
+golden row cell before the board is built), not only a synthetic comparator; the NO-OP
+control must redden nothing.
+
+*DECLARED UNMODELED:* the board stays a reporter (no observable, model or law added); the
+owning-slice attribution is a declared routing table, not a claim about a fix; the score
+ratchet itself lives in `sim.play` (this rung only reads `SCORE_NEW/SCORE_SAV`); the worklist
+does not order work inside one slice or project turns after the first divergence; 30 golden
+rows only; no newgame/AI/combat/UI model, no RNG, no box, no `/proc`, no gdb.

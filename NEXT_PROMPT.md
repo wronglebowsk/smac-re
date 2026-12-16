@@ -120,11 +120,12 @@ audit the NAMED registry by heading identity after the merge).
 - B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
-- B63: `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10; wl P17@1 P18@4 P19@18.
-- B62 (P21): `python3 -u -m sim.uiwalk` PASS 7/7 `a9f7770701159c28` (`evidence/b62_uiwalk.txt:15`); 15 PNG screens + transcript; 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).
-- B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play SLICE SCORE --new 0->3 (50-turn, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.
-- B60 (P19): `python3 -u -m sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 NO-OP MU8 (`evidence/b60_mutate.txt:9`); human slot 6->3->5.
-- B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
+- B63 (P22): `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10.
+- B62 (P21): `sim.uiwalk` PASS 7/7 `a9f7770701159c28` (evidence/b62_uiwalk.txt:15); 10/10 NO-OP MU11 (evidence/b62_mutate.txt:12).
+- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play 0->3; pipeline `1bc8ac41eb2bdf7c`.
+- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8 (evidence/b60_mutate.txt:9); human slot 6->3->5.
+- B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10 (evidence/b61_mutate.txt:16).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
 - B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).
+- B64 (s349-p0, P23): `python3 -u -m sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 NO-OP MU9 (evidence/b64_mutate.txt:10); derived pins, wl P24/B65@4 new + P25/B66@18 both.
