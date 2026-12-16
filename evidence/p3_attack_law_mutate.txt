@@ -1,0 +1,9 @@
+P3-ANS attack-law mutants
+MU1 ok red=['G0'] want=[G0] APPLIED | enemy branch calls the non-combat action instead of the attack wrapper
+MU2 ok red=['G1'] want=[G1] APPLIED | attack morale factor changed *4 -> *2 (breaks A=D parity)
+MU3 ok red=['G2'] want=[G2] APPLIED | intrinsic base defense constant changed 25 -> 26
+MU4 ok red=['G3'] want=[G3] APPLIED | hit comparison flipped: defender wins on attacker roll > defender roll
+MU5 ok red=['G4'] want=[G4] APPLIED | non-psi hit damage changed 1 -> 2
+MU6 ok red=['G5'] want=[G5] APPLIED | winner promotion increment flipped +1 -> -1 (would be a morale loss)
+NOOP ok all-green=True | NO-OP control (identity mutation)
+RUN PASS 6 mutants, NO-OP NOOP

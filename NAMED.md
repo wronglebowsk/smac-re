@@ -1,3 +1,14 @@
+## P3-ANS (s347-b43, 6/6, 6 mutants NO-OP) — attack law (`docs/attack-resolution-law.md`); `scripts/p3_attack_law.py` -> **`PASS P3-ANS: 6/6 gates`** `digest 582eed2ab0398fac` (`evidence/p3_attack_law.txt:36`); mutants `RUN PASS 6 mutants, NO-OP NOOP` (`evidence/p3_attack_law_mutate.txt:8`).
+| claim | evidence | conf |
+|---|---|---|
+| entry 0x4cffa0->0x502c40->FUN_00502cd0 (18,238 B) | `evidence/p3_attack_law.txt:2-7` | V MU1 |
+| A=32W(m+6), D=32armor(m+6); equal W=A=1,m2 -> 256/256 | `:8-13` | V MU2 |
+| RULES 21..41 -> 0x92a2f8..0x92a364; psi 3:2/1:1/1:1 | `:14-20` | V MU3 |
+| rand%A vs rand%D, hit iff rA>rD; P(256,256)=0.498046875 | `:21-24` | V MU4 |
+| maxHP 10*clamp(reactor,1,3); psi hit=reactor else 1; HP<=0 dies | `:25-29` | V MU5 |
+| no morale loss; winner +1 at 0x93329c <6, >2 50% | `:30-34` | V MU6 |
+| OPEN: modifier triggers, stacks/retreat/artillery; no recorded fight | `docs/attack-resolution-law.md:171-187` | OPEN |
+
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
@@ -11,17 +22,16 @@
 | OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:19` | OPEN |
 | ACCEPT digest 5ead80dcdc5f76f7; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU1-MU11 |
 
-## B50 (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9b` (`evidence/b50_support.txt:10`), x2 identical (`:8-9`); 8/8 NO-OP MU8 (`evidence/b50_mutate.txt:9`).
-| claim | evidence | conf |
-|---|---|---|
-| #SOCSUPPORT 8 rows -4..3; #RULES row 10 only | `evidence/b50_support.txt:2` | V MU2 G1 |
-| #SOCMORALE 9 rows -4..4 mods; #MORALE 7 levels | `evidence/b50_support.txt:3` | V MU3 G2 |
-| #UNITS 14 rows id=index; q50=2 = Scout Patrol (measured :388/:312) | `evidence/b50_support.txt:4` | V MU4 G3 |
-| charge sweep, rating3 base-size, home split, morale | `evidence/b50_support.txt:5` | V MU5 MU3 G4 |
-| idle rounds: model charge 17 minerals, recorded energy flat 19 | `evidence/b50_support.txt:6` | V MU6 G5 |
-| m46e recorded energy 19,19; model 4 minerals/round (garrison=nmine ASSUMED) | `evidence/b50_support.txt:7` | V MU6 MU7 G6 |
-| sha pins + two-decode digest `2804e61b635aa40d` | `evidence/b50_support.txt:1` | V MU1 G0 |
-| OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED | `evidence/b50_support.txt:10` | OPEN |
+## B50 - ROTATED VERBATIM to `docs/named-archive-s347-p3-rows.md` (sha1 `132b5703c14daef434ff23badb4cd23df0302706`, 1168 B): (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9. One line per archived claim:
+- #SOCSUPPORT 8 rows -4..3; #RULES row 10 only [V MU2 G1]
+- #SOCMORALE 9 rows -4..4 mods; #MORALE 7 levels [V MU3 G2]
+- #UNITS 14 rows id=index; q50=2 = Scout Patrol (measured :388/:312) [V MU4 G3]
+- charge sweep, rating3 base-size, home split, morale [V MU5 MU3 G4]
+- idle rounds: model charge 17 minerals, recorded energy flat 19 [V MU6 G5]
+- m46e recorded energy 19,19; model 4 minerals/round (garrison=nmine ASSUMED) [V MU6 MU7 G6]
+- sha pins + two-decode digest `2804e61b635aa40d` [V MU1 G0]
+- OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED [OPEN]
+- path tokens: `evidence/b50_support.txt:10` `evidence/b50_mutate.txt:9` `evidence/b50_support.txt:2` `evidence/b50_support.txt:3` `evidence/b50_support.txt:4` `evidence/b50_support.txt:5` `evidence/b50_support.txt:6` `evidence/b50_support.txt:7` `evidence/b50_support.txt:1`
 
 ## B45 (s346, slice P5, BUILD 9/9, 13 mutants: 12 killers + NO-OP MU11; every gate G0-G8 has a named killer, some shared) — `sim.play`: golden-trace parity + SLICE SCORE (`smac-sim-state/2`); golden = m289 recording (30 turns, seed 137844099, 2150->2180). `python3 -u -m sim.play --new --turns 50 --seed 137844099` -> **`PASS B45: 9/9 gates`** `digest 00a3170639ff7812` (`evidence/b45_play.txt:44`), twice (`:41`); harness 13/13 (`evidence/b45_mutate.txt:14`).
 | claim | evidence | conf |

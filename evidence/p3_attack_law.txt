@@ -1,0 +1,36 @@
+P3-ANS attack-resolution law (static, terran.exe, ghidra_out + alpha.json)
+ok   G0 gate PASS
+  entry FUN_004cffa0 shard_012.c:2203: enemy branch calls FUN_00502c40(dir,1,1,0) = True
+  empty-target branch calls FUN_004cdc70 = True
+  wrapper FUN_00502c40 shard_012.c:31697: calls FUN_00502cd0 with direction offset tables 0x6784a0/0x67850c = True
+  FUN_00502cd0 shard_012.c:31732: 2290 body lines, Battle_Resolution/PSI/COMBATWIN/COMBATLOSS strings = True
+  FUN_00502cd0 header: size=18238 insns=5623 callers=4 (0x502c40 + 3 AI sites)
+ok   G1 gate PASS
+  FUN_004fe720 shard_012.c:29584: weapon *8 * (morale+6) * 4 = True; equals 32*W*(m+6)
+  FUN_004fe930 shard_012.c:29664: armor *8 * (morale+6) = True (baseline x4 via 0x4febe0) = True
+  FUN_005ac310 shard_015.c:23439 weapon/psi base = *8 (<<3) = True; FUN_005ac440 = True
+  FUN_004fe310 shard_012.c:29462 returns 2 or 3 (default 2) = True; special +0x2a==0xc -> 1 = True
+  model: W=1 armor=1 morale=2 -> A=256 D=256 (1.00 / 1.00); W=4 armor=2 morale=3 -> A=1152 D=576 (4.50 / 2.25); W=1 armor=1 morale=0 -> A=192 D=192 (0.75 / 0.75)
+ok   G2 gate PASS
+  FUN_005784a0 shard_014.c:20222: RULES loader; rows 21..41 land in ascending globals (21 found=21) = True
+  alpha RULES[21..41] values == expected combat percent list (sum=810) = True
+  anchors: RULES[0]=3 -> DAT_0092a278, RULES[1]=2 -> 0x92a27c, RULES[2]=3,2 -> 0x92a288/0x92a28c = True
+  psi ratios rows 17..19 -> 0x92a2dc/e0/e4 and 0x92a2e8/ec/f0 = 3:2, 1:1, 1:1 = True
+  mapping: 0x92a2f8=row21(intrinsic base defense=25), 0x92a2fc=row22(attacking along road=0), 0x92a300=row23(attacking from higher elevation=0), 0x92a304=row24(penalty attacking from lower elevation=0), 0x92a334=row25(mobile unit in open ground=25), 0x92a338=row26(defend vs mobile in rough=0)
+  ... 0x92a344=row27, 0x92a324=row28, 0x92a328=row29, 0x92a32c=row30, 0x92a330=row31, 0x92a33c=row32, 0x92a340=row33, 0x92a348=row34, 0x92a34c=row35, 0x92a350=row36, 0x92a354=row37, 0x92a358=row38, 0x92a35c=row39, 0x92a360=row40, 0x92a364=row41
+ok   G3 gate PASS
+  FUN_00502cd0 shard_012.c:31732: per-round loop: rA=rand()%A, rD=rand()%D; iVar5<=iVar6 -> defender hits = True
+  both mods present = True; damage add to [0x933288+def] = True, +att = True
+  exact P(A=256,D=256)=32640/65536=0.498046875; P(384,256)=0.665365; P(256,128)+P(128,256)+tie=1.000000 (must be 1)
+ok   G4 gate PASS
+  FUN_00502cd0 shard_012.c:31732: max HP = 10*clamp(unit-type +0x27 reactor,1,3), special 0x98adb2==0xc -> HP 1: True / True
+  remaining HP = maxHP - byte[0x933288+unit*0x34] (loop top checks both sides): True
+  psi damage: attacker hit adds local_70 (defender reactor), defender hit adds local_78 (attacker reactor); else both 1: True / True / True
+  model: Scout Patrol (W1/A1/reactor1) maxHP=10 vs veteran (morale4) A=320; normal hit -1 HP (10 hits for reactor 1) = True
+ok   G5 gate PASS
+  unit morale byte = 0x93329c (unit rec 0x933278 + 0x24), read by FUN_005ac0a0 shard_015.c:23327 = True; alpha #MORALE=7 levels (0..6)
+  FUN_00502cd0 has zero writes to 0x93329c (only 0x93329d terraform byte) -> NO morale loss per fight: True / True
+  winner promotion FUN_005024a0 shard_012.c:31442: gates <6 = True; increment +1 = True; chance: <=2 always, >2 rand()&1==0 = True
+  0x502cd0 promotes the winner via FUN_005024a0 twice (attacker/defender branch) = True
+digest 582eed2ab0398fac / 582eed2ab0398fac
+PASS P3-ANS: 6/6 gates  digest 582eed2ab0398fac
