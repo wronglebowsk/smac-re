@@ -282,17 +282,19 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
            and tr["start"]["bases_by"]["3"] == g["start"]["bases_ours"] == 1
            and tr["start"]["units_by"]["3"] == g["start"]["units_ours"] == 6
            and tr["inputs"]["newgame_image_sha"] == PINS["sav"]
+           and tr["inputs"]["newgame_post_image_sha"] == "1be1d97caa11e29d"
            and len(tr["start"]["factions"]) == 7 and sn[0]["year"] == 2151
            and sn[-1]["year"] == 2200 and tr["final"]["year"] == 2200 and facs_ok
            and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"
            and tr["seed"] == seed and tr["inputs"]["golden_seed"] == g["seed"]
            and tr["inputs"]["golden_seed"] == 137844099,
            "B58 start image == the m289 turn-0 state (year 2150, nb 18 == golden start, "
-           "bases_ours 1, units_ours 6, player 3; writer identity sha %s); %d turns "
-           "2150->2200; %s; human actions %d; B41 POST digest %s; trace header seed %d == "
-           "requested and golden seed %d recorded"
-           % (tr["inputs"]["newgame_image_sha"], turns, SCHEMA, human_ev,
-              tr["inputs"]["newgame_b41_digest"], tr["seed"], tr["inputs"]["golden_seed"]))
+           "bases_ours 1, units_ours 6, player 3; writer identity sha %s) and B41 POST image "
+           "sha %s recorded; %d turns 2150->2200; %s; human actions %d; B41 POST digest %s; "
+           "trace header seed %d == requested and golden seed %d recorded"
+           % (tr["inputs"]["newgame_image_sha"], tr["inputs"]["newgame_post_image_sha"],
+              turns, SCHEMA, human_ev, tr["inputs"]["newgame_b41_digest"], tr["seed"],
+              tr["inputs"]["golden_seed"]))
 
     # ---------------- G3: --new SLICE SCORE (pinned) ----------------
     gobs = golden_obs(g)
@@ -458,7 +460,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
            and sav2["digest"] == sav["digest"] and sav2["blob"] == sav["blob"]
            and new["trace"]["inputs"]["newgame_image_sha"] == new2["trace"]["inputs"]["newgame_image_sha"],
            "two builds of both modes give identical traces and digests (--new %s, --sav %s) and "
-           "identical B41 image sha" % (new["digest"], sav["digest"]))
+           "identical start image sha %s" % (new["digest"], sav["digest"],
+                                             new["trace"]["inputs"]["newgame_image_sha"]))
 
     n_ok = sum(1 for _n, ok in R.gates if ok)
     n_all = len(R.gates)

@@ -2407,12 +2407,13 @@ turn-1 `state_after` row (2151, 18, 1, 6); **G2** seed save parse == trace start
 (year 2150, 18 bases, own_player 3, bases_by[3] 1, units_by[3] 6); **G3** POST reconciliation:
 B41's 23-base image re-parses to census POST 23 == PRE 18 + 7 founds - 2 destroys, 5 survivors,
 founder cnt bounded by PRE..POST, grown slots == survivors; **G4** the `--new` start image
-(`sim.newgame.start_image`) is the writer identity to the seed (sha16 == sav pin), parses to the
-turn-0 state and differs from the B41 POST image by exactly 5 base records; **G5** `sim.play
---new` trace start == golden turn-0 state, turn-1 observables == golden (18, 1, 6) and SLICE
-SCORE == 3 (divergence turn 4: n_bases 20 != 18) while the pre-fix POST-image start rival
-scores 0 (turn 1: 23 != 18); **G6** determinism (two start-image builds sha-equal, two
-`--new` runs digest-equal). Ratchet: `sim/play.py` SCORE_NEW/G3 and `sim/pipeline.py`
+(`sim.newgame.start_image`) is byte-equal to the seed bytes (sha16 == sav pin), parses to the
+turn-0 state and differs from the B41 POST image by exactly 5 base records; **G5** the shipped
+50-turn `sim.play --new` trace start == golden turn-0 state, turn-1 observables == golden
+(18, 1, 6) and SLICE SCORE == 3 (divergence turn 4: n_bases 20 != 18) while the pre-fix
+POST-image start rival scores 0 (turn 1: 23 != 18); **G6** determinism (two start-image
+builds sha-equal, two `--new` runs digest-equal); an OPEN line records the seed header-only
+and B59 founder-stream scope. Ratchet: `sim/play.py` SCORE_NEW/G3 and `sim/pipeline.py`
 BASELINE/G6 move to the measured 3; the gate still fails on a one-turn regression.
 
 *Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl:1-2` (header `state`, turn-1 row),

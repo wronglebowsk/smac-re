@@ -46,7 +46,7 @@ B41_DIGEST = "77d48caeb9fe3213"     # sim.newgame.build table digest
 B41_IMAGE = "1be1d97caa11e29d"      # sim.newgame.build POST image sha16
 START_IMAGE = "74d0f44ab9b9290b"    # start_image sha16 == seed sav pin (writer identity)
 SCORE_NEW = soplay.SCORE_NEW        # the ratcheted pin (3)
-TURNS = 30                          # the golden recording's 30-turn window
+TURNS = soplay.TURNS               # the shipped sim.play --new window (50 turns)
 FIELDS = ("year", "n_bases", "bases_ours", "units_ours")
 
 
@@ -197,12 +197,14 @@ def accept(out_path=OUT, turns=TURNS):
              pre["player"], pre["bases_ours"], pre["units_ours"]))
     R.gate("G4 --new start image == m289 turn-0 state",
            pre_sha == PINS["sav"] == START_IMAGE
+           and pre_img == sv.data
            and len(ng["img"]) - len(pre_img) == 5 * sosave.BASE_LEN
            and pre["year"] == 2150 and pre["n_bases"] == 18 and pre["player"] == 3
            and pre["bases_ours"] == 1 and pre["units_ours"] == 6,
-           "start_image is the B8 writer identity to m54b_clean.SAV (sha %s == sav pin); "
-           "18 bases / 1 ours / 6 units / player 3 == trace header; differs from the B41 POST "
-           "image by exactly 5 x %d B base records" % (pre_sha, sosave.BASE_LEN))
+           "start_image is byte-equal to the m54b_clean.SAV seed bytes (sha %s == sav pin; "
+           "writer identity); 18 bases / 1 ours / 6 units / player 3 == trace header; differs "
+           "from the B41 POST image by exactly 5 x %d B base records"
+           % (pre_sha, sosave.BASE_LEN))
 
     # ---------------- G5: --new holds golden turn-1 row + ratcheted score ----------------
     run30 = soplay.play("new", turns=TURNS, golden=g)
@@ -218,19 +220,21 @@ def accept(out_path=OUT, turns=TURNS):
     obs_rival = run_image(ng["img"], TURNS)
     sc_r, div_r = soplay.score(obs_rival, gobs)
     R.say("")
-    R.say("G5  --new start == header state %s, turn-1 obs %s == golden %s, SLICE SCORE %d "
-          "(pinned %d), divergence %s | POST-image start rival score %d (div %s)"
-          % (start_ok, {f: obs_new[0][f] for f in FIELDS},
+    R.say("G5  --new (%d turns, shipped window) start == header state %s, turn-1 obs %s == "
+          "golden %s, SLICE SCORE %d (pinned %d), divergence %s | POST-image start rival "
+          "score %d (div %s)"
+          % (TURNS, start_ok, {f: obs_new[0][f] for f in FIELDS},
              {f: gobs[0][f] for f in FIELDS}, sc_new, SCORE_NEW,
              soplay.div_str(div_new), sc_r, soplay.div_str(div_r)))
     R.gate("G5 --new golden turn-1 row + score pin",
-           start_ok and turn1_ok and sc_new == SCORE_NEW == 3
+           start_ok and turn1_ok and tr["turns"] == soplay.TURNS == 50
+           and sc_new == SCORE_NEW == 3
            and div_new == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
            and sc_r == 0 and div_r == {"turn": 1, "field": "n_bases", "sim": 23,
                                        "golden": 18},
-           "--new begins at the turn-0 state and holds the golden turn-1 row (18/1/6); "
-           "score %d == pin %d (turn 4: nb 20 != 18 - B44 AI founds at turn 3, B59 owns the "
-           "stream); the old POST-image start scores %d (turn 1: 23 != 18)"
+           "--new (50-turn sim.play window) begins at the turn-0 state and holds the golden "
+           "turn-1 row (18/1/6); score %d == pin %d (turn 4: nb 20 != 18 - B44 AI founds at "
+           "turn 3, B59 owns the stream); the old POST-image start scores %d (turn 1: 23 != 18)"
            % (sc_new, SCORE_NEW, sc_r))
 
     # ---------------- G6: determinism ----------------
@@ -238,15 +242,19 @@ def accept(out_path=OUT, turns=TURNS):
     pre_b = sonew.start_image(sonew.DEFAULTS)
     pre_b_sha = hashlib.sha256(pre_b).hexdigest()[:16]
     R.say("")
-    R.say("digest %s / %s  (30-turn --new trace sha256[:16], two builds; start image sha %s)"
-          % (run30["digest"], det["digest"], pre_b_sha))
+    R.say("digest %s / %s  (%d-turn --new trace sha256[:16], two builds; start image sha %s)"
+          % (run30["digest"], det["digest"], TURNS, pre_b_sha))
     R.gate("G6 determinism",
            det["digest"] == run30["digest"] and det["blob"] == run30["blob"]
            and pre_b_sha == START_IMAGE
            and det["trace"]["inputs"]["newgame_image_sha"] == START_IMAGE,
-           "two in-process --new runs give identical trace blob and digest %s; two start-"
-           "image builds are byte-identical (sha %s)" % (run30["digest"], pre_b_sha))
+           "two in-process %d-turn --new runs give identical trace blob and digest %s; two "
+           "start-image builds are byte-identical (sha %s)"
+           % (TURNS, run30["digest"], pre_b_sha))
 
+    R.say("")
+    R.say("OPEN: B41 POST stays the B41 end-state; in-run founder replay is B59 (P18); seed "
+          "137844099 is header-only (no RNG modeled, B45)")
     n_ok = sum(1 for _n, ok in R.gates if ok)
     n_all = len(R.gates)
     if n_ok != n_all:

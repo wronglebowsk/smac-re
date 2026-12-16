@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B58 `9520e72351a92fa1`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B58 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B58 `c3d0bb8416f0f16f`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B58 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -131,4 +131,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
-- B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `9520e72351a92fa1` (evidence/b58_startparity.txt:24), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state (18 bases/1/6/player 3), play SLICE SCORE --new 0->3 (`c3d0bb8416f0f16f`, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.
+- B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state (18 bases/1/6/player 3), play SLICE SCORE --new 0->3 (50-turn, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.

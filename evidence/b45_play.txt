@@ -11,7 +11,7 @@ ok   G1 golden structure  year_before 2150..2179 / year_after 2151..2180; nb_aft
 
 G2  --new trace: schema smac-sim-state/2, 50 turns, year 2150 -> 2200, start nb 18 (7 factions), seed 137844099 (requested 137844099, golden 137844099), human events 0, digest c3d0bb8416f0f16f
     per-turn observables present (8 factions x energy/bases/units/techs/queues): True
-ok   G2 new-game run + trace  B58 start image == the m289 turn-0 state (year 2150, nb 18 == golden start, bases_ours 1, units_ours 6, player 3; writer identity sha 74d0f44ab9b9290b); 50 turns 2150->2200; smac-sim-state/2; human actions 0; B41 POST digest 77d48caeb9fe3213; trace header seed 137844099 == requested and golden seed 137844099 recorded
+ok   G2 new-game run + trace  B58 start image == the m289 turn-0 state (year 2150, nb 18 == golden start, bases_ours 1, units_ours 6, player 3; writer identity sha 74d0f44ab9b9290b) and B41 POST image sha 1be1d97caa11e29d recorded; 50 turns 2150->2200; smac-sim-state/2; human actions 0; B41 POST digest 77d48caeb9fe3213; trace header seed 137844099 == requested and golden seed 137844099 recorded
 
 G3  --new SLICE SCORE=3  turn 4: n_bases sim 20 != golden 18  [owner: base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)]
 ok   G3 new SLICE SCORE  score 3 (pinned 3): start state == golden turn-0, turns 1-3 equal on all four fields (turn-1 row 18/1/6); first divergence turn 4: n_bases sim 20 != golden 18  [owner: base count - B44 expansion timing (policy fixture) / B59 founder stream (B58 fixed the start state: 18 bases, not the B41 POST image)] (the B44 AI founds 2 bases at 0-based turn 3; the recording's first founding is after turn 6 - B59)
@@ -40,5 +40,5 @@ ok   G7 rivals fail  idle rival 6, field-dropping rivals 17 / 30 (the last infla
 
 digest c3d0bb8416f0f16f / c3d0bb8416f0f16f  (--new trace sha256[:16], two in-process builds; --sav a48dece7611dded9 / a48dece7611dded9; b41 image 74d0f44ab9b9290b / 74d0f44ab9b9290b)
 SLICE SCORE=3
-ok   G8 determinism  two builds of both modes give identical traces and digests (--new c3d0bb8416f0f16f, --sav a48dece7611dded9) and identical B41 image sha
+ok   G8 determinism  two builds of both modes give identical traces and digests (--new c3d0bb8416f0f16f, --sav a48dece7611dded9) and identical start image sha 74d0f44ab9b9290b
 PASS B45: 9/9 gates  digest c3d0bb8416f0f16f

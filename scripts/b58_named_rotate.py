@@ -54,6 +54,10 @@ def make_stub(tag, body, digest):
             conf = cells[-1][:16] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+        elif l.startswith("- "):
+            out.append("- " + l[2:].strip()[:72])
+        elif l.startswith("  ") and out and out[-1].startswith("- "):
+            pass                            # wrapped bullet continuation
     have = set(PATH_RE.findall("\n".join(out)))
     toks, extra = [], []
     for t in PATH_RE.findall(body):

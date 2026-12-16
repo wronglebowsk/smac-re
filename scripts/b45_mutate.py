@@ -37,11 +37,11 @@ MUTANTS = [
     ("MU3", 'SCHEMA = "smac-sim-state/2"', 'SCHEMA = "smac-sim-state/1"',
             ["G2"],
      "the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens"),
-    ("MU4", '    if mode == "new":\n        ng = sonew.build(sonew.DEFAULTS)',
-            '    if False:\n        ng = sonew.build(sonew.DEFAULTS)',
-            ["G2"],
-     "the B58 new-game path is skipped: --new plays the save (no B41 digest / start image "
-     "recorded), so the trace gate reddens while the observables coincide"),
+    ("MU4", "        start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)",
+            '        start_img = ng["img"]   # mutant: the B41 POST 23-base image',
+            ["G2", "G3"],
+     "the --new path starts from the B41 POST image: the trace start state leaves the golden "
+     "turn-0 state (23 != 18) and the pinned new score falls to 0"),
     ("MU5", "SCORE_NEW = 3        # --new: B58",
             "SCORE_NEW = 4        # --new: B58",
             ["G3"],
