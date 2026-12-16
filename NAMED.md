@@ -1,10 +1,10 @@
-## B71 (s350-p0, P30, 7/7, 8mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 8 mutants NO-OP MU9 (`evidence/b71_mutate.txt:10`).
+## B71 (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11 mutants NO-OP MU12 (`evidence/b71_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, turns 37/26/24, start 2151/18, 2162/19, 2188/26) | `evidence/b71_goldens.txt:14` | V MU1 MU2 |
-| G1 structure 0 viol, runs distinct; G2 identity per run | `evidence/b71_goldens.txt:17`, `:20` | V MU3 |
-| G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo +1): 3 probes UNMODELED-START fail table gate | `evidence/b71_goldens.txt:23-27` | V MU4 MU5 |
-| G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob digest; G6 determinism x2 | `evidence/b71_goldens.txt:6,8,10`, `:32`, `:35` | V MU6 MU7 MU8 |
+| G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start 2151/18, 2162/19, 2188/26) | `evidence/b71_goldens.txt:14` | V MU1 MU2 |
+| G1 structure 0 viol, distinct; G2 comparator identity | `evidence/b71_goldens.txt:17`, `:20` | V MU3 MU9 |
+| G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo +1): 3 probes UNMODELED-START fail table gate | `evidence/b71_goldens.txt:23-27` | V MU4 MU5 MU10 |
+| G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 | `evidence/b71_goldens.txt:6,8,10`, `:33`, `:36` | V MU6 MU7 MU8 MU9 MU11 |
 
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |

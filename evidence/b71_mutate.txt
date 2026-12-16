@@ -6,5 +6,8 @@ ok   MU5 reddens ['G3']   UNMODELED-START reported as ok score 0 (silent 0): the
 ok   MU6 reddens ['G4']   m292 divergence pin turn 1 -> 2: G4 score table pin gate reddens
 ok   MU7 reddens ['G5', 'G6']   digest mixed with id(table): G5 digest != sha256(blob) and G6 two builds disagree
 ok   MU8 reddens ['G6']   second-build sav modeled timeline states[2151] n_bases +1: G6 determinism blob/digest disagree
+ok   MU9 reddens ['G2', 'G4', 'G5', 'G6']   sim.play.score forced to identity (len, None): G2 identity controls redden, G4 measured scores 37/26/24 != pins, G5 run scores != pins, G6 table-shape pin-score check reddens
+ok   MU10 reddens ['G3']   compare() anchors every run at header start year + 1: G3 matched-modeled-start pins redden (score/divergence untouched)
+ok   MU11 reddens ['G4', 'G5']   compare() decrements a positive score by 1: G4 score pins and G5 run scores != pins redden
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 8 mutants, NO-OP MU9
+RUN PASS 11 mutants, NO-OP MU12

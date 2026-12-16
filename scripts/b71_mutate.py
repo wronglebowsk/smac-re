@@ -19,11 +19,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from sim import goldens as b  # noqa: E402
+from sim import play as sop  # noqa: E402
 
 EVID = os.path.join(ROOT, "evidence")
 BASE = {
     "RUNS": copy.deepcopy(b.RUNS), "load_run": b.load_run, "table_ok": b.table_ok,
     "compare": b.compare, "digest_of": b.digest_of, "model_timeline": b.model_timeline,
+    "score": sop.score,
 }
 
 
@@ -34,6 +36,7 @@ def reset():
     b.compare = BASE["compare"]
     b.digest_of = BASE["digest_of"]
     b.model_timeline = BASE["model_timeline"]
+    sop.score = BASE["score"]
 
 
 def gates():
@@ -120,6 +123,34 @@ def m8():
 
 
 def m9():
+    """Comparator forced identity: sim.play.score always returns (len(sim), None)."""
+    sop.score = lambda sim, gold, fields=None: (len(sim), None)
+
+
+def m10():
+    """Anchor shifted: compare() anchors every run at header start year + 1."""
+    base = BASE["compare"]
+
+    def wrap(hdr, obs, models):
+        h2 = dict(hdr)
+        h2["year"] = hdr["year"] + 1
+        return base(h2, obs, models)
+    b.compare = wrap
+
+
+def m11():
+    """Comparator output shifted: a positive compare() score is decremented by 1."""
+    base = BASE["compare"]
+
+    def wrap(hdr, obs, models):
+        res = base(hdr, obs, models)
+        if res["score"] is not None and res["score"] > 0:
+            res["score"] -= 1
+        return res
+    b.compare = wrap
+
+
+def m12():
     pass
 
 
@@ -137,7 +168,15 @@ MUTANTS = [
                               "two builds disagree"),
     ("MU8", m8, ["G6"], "second-build sav modeled timeline states[2151] n_bases +1: G6 "
                         "determinism blob/digest disagree"),
-    ("MU9", m9, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G2", "G4", "G5", "G6"], "sim.play.score forced to identity (len, None): G2 "
+                                          "identity controls redden, G4 measured scores 37/26/24 != "
+                                          "pins, G5 run scores != pins, G6 table-shape pin-score "
+                                          "check reddens"),
+    ("MU10", m10, ["G3"], "compare() anchors every run at header start year + 1: G3 matched-modeled-"
+                          "start pins redden (score/divergence untouched)"),
+    ("MU11", m11, ["G4", "G5"], "compare() decrements a positive score by 1: G4 score pins and G5 "
+                                "run scores != pins redden"),
+    ("MU12", m12, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -159,7 +198,7 @@ def main(argv):
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU9":
+        if mid == "MU12":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -170,7 +209,7 @@ def main(argv):
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU9" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU12" % (len(MUTANTS) - 1))
         print(rows[-1])
     os.makedirs(EVID, exist_ok=True)
     with open(os.path.join(EVID, "b71_mutate.txt"), "w") as f:
