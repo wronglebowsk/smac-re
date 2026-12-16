@@ -37,7 +37,7 @@ destroyed tiles still present? [False, False] | owners after founding [1, 2, 3, 
 headless 5 turns: year 2150 -> 2155; B6 validate [('year-increments-per-B3', True), ('ends-in-human-phase', True), ('economy-every-round-per-faction', True), ('energy-floor-zero', True)]
   ok   G0 pins: all 6 recorded inputs sha256[:16]-pinned (mismatches [])
   ok   G1 seed == the golden's start: save (count,year,cur)=(18,2150,3) == census PRE [18, 2150, 3]; trace start year 2150 n_bases 18
-  ok   G2 pod round-trip: 52-B records, founder args read FROM THE RECORD 7/7
+  ok   G2 pod round-trip: 52-B records, x/y/owner read back FROM THE RECORD 7/7; events' FOUND rows == golden tuples: True
   ok   G3 scan law (B14) on real grid bytes: self-argmax esi==0 with own site value > 0 7/7; ungated rival loses ['fac1(27,29)']
   ok   G4 dispatch law (B13) both ways: gated founds own tile 7/7 == golden tuples, distant rival never founds 7/7, ungated would found AT TARGET 7/7
   ok   G5 strict accounting: every op's pre-count equals the recorded cnt 9/9, every op landed: True, peak 24, end 23 == census POST 23
@@ -45,5 +45,5 @@ headless 5 turns: year 2150 -> 2155; B6 validate [('year-increments-per-B3', Tru
   ok   G7 m289 post-founding parity: re-parsed count == census POST 23; grown slots == the 5 surviving foundings; the 2 LIFO-destroyed tiles absent [True, True]; owners [1, 2, 3, 4, 5, 6, 7] == the 7 factions in play
   ok   G8 B6 plays the re-parsed image: 5 turns year 2150 -> 2155, validate [True, True, True, True], economy 7 factions x 5 rounds
   ok   G9 determinism: two builds, report digest 77d48caeb9fe3213 == 77d48caeb9fe3213 and written-image sha 1be1d97caa11e29d == 1be1d97caa11e29d
-digest 77d48caeb9fe3213 / 77d48caeb9fe3213 (two in-process builds)
+digest 77d48caeb9fe3213 / 77d48caeb9fe3213 (two in-process builds; image sha 1be1d97caa11e29d / 1be1d97caa11e29d)
 PASS B41: 10/10 gates  digest 77d48caeb9fe3213

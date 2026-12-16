@@ -106,6 +106,11 @@ golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event 
   `evidence/opmodel_s345.txt`; glsmac pre-scan `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
 - **Slice rounds / overnight lanes**: recipe `references/slice-queue-rounds.md`, lane kickoff
   `templates/slice-lane-kickoff.md` (pre-v2 analysis-lane shape: `templates/parallel-lane-kickoff.md`).
+  **Never run parallel lanes on the single-slot local Strata qwen125b** — concurrent lanes serialize on its
+  one slot and end `RuntimeError: Connection error.`; point the lane cron jobs at
+  `deepseek/deepseek-v4.1-flash-1214` (provider `nous`) and verify the model in `~/.hermes/logs/agent.log`
+  before trusting the round. Failed ticks count against `repeat` (set 12-24 for overnight); a completed
+  job cannot be re-armed via the CLI — edit `jobs.json` (`references/slice-queue-rounds.md` §4).
   `scripts/s346_named_rotate.py` is the generic NAMED rotator (full block byte-exact incl. trailing bytes;
   `--verify` checks sha1 printed + per-block bidirectional token coverage).
 - **One killer mutant per gate AND per claim**: a 'digests twice' gate needs its own mutant (second decode

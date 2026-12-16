@@ -75,13 +75,30 @@ This file is the PROCEDURE for running many slices at once; the SKILL.md holds t
   -> one `source='direct' status='running'` row per lane. The scheduler does NOT fire the scheduled tick
   while a direct run of that job is running (no duplicate rows), so a 5m schedule is safe.
 - Which model did the lanes capture? `grep 'OpenAI client created' ~/.hermes/logs/agent.log | tail` shows
-  `provider=... base_url=... model=...` for each lane's first call. Unpinned cron jobs take the gateway's
-  main agent model, which can be the LOCAL qwen125b (provider=custom, Strata :8080) even when
-  `~/.hermes/config.yaml model.default` names a deepseek plan id (the chat selector can differ too).
-  On a single-slot local endpoint the six lanes' turns serialize (each turn waits behind the others): it is
-  all-local and free of plan-meter burn but throughput is bounded by qwen. To use a metered plan model for
-  throughput, pin/point the lane jobs at it deliberately (README: `jobs.json` model/provider edit, back up,
-  load as list or dict, write temp + os.replace, re-read) and say which one you chose.
+  `provider=... base_url=... model=...` for each lane's first call; `grep 'API call #1: model=' ...` confirms
+  the first turn. Unpinned cron jobs take the gateway's main agent model, which can be the LOCAL qwen125b
+  (provider=custom, Strata :8080) even when `~/.hermes/config.yaml model.default` names a deepseek id.
+  **Strata qwen is single-slot: parallel lanes MUST NOT run on it** — concurrent turns queue behind one
+  slot (minutes per call) and the lanes end `RuntimeError: Connection error.`. Point the lane jobs at
+  `deepseek/deepseek-v4.1-flash-1214` (provider `nous`, base_url inference-api.nousresearch.com) instead.
+- Repointing an existing lane job: `hermes cron edit <job_id> --model deepseek/deepseek-v4.1-flash-1214
+  --provider nous --pin` sets model/provider in place (it works on completed jobs too);
+  `cronjob_manage action=run` / `create` does not take a model — edit then run.
+- Re-arming a COMPLETED lane job: the CLI will not. `hermes cron resume` -> 'Cannot activate terminal cron
+  job'; `resume --run-now` -> 'Cannot re-arm recurring jobs: re-arm is one-shot-only'; `hermes cron run` ->
+  'resume it first'. It is a catch-22 — fix `jobs.json` directly after a backup: load as list or dict
+  (`jobs` key), set `enabled=true`, `state='scheduled'`, `paused_at=null`,
+  `next_run_at=<now+45s ISO with tz offset>`, raise `repeat.times` (the completed count is kept, e.g.
+  `{'times': 24, 'completed': 12}` = 12 runs left), write temp + `os.replace`; the gateway picks it up
+  within ~1 min — confirm `source='builtin' status='running'` rows. `cronjob_manage action=update repeat=N`
+  raises repeat on a live job and keeps the completed count.
+- Failed ticks COUNT against `repeat` (a failed fire still bills a run), so repeat=5 is exhausted by an
+  endpoint hiccup overnight — set repeat 12-24. When spent, the job goes `enabled=false,
+  state='completed'` and `cancel`/`pause` answer 'nothing to cancel / finished and has no scheduled runs left'.
+- Endpoint health is part of the round: `RuntimeError: Connection error.` on every lane at once = the
+  endpoint died, not the lanes. Check `ssh paul@192.168.1.12 systemctl is-active llama-swap` and
+  `sudo -n grep 'systemctl.*llama-swap' /var/log/auth.log | tail` (an out-of-band `systemctl stop` was the
+  cause); restart with `sudo -n systemctl start llama-swap`, verify `/v1/models` -> 200, then re-arm.
 - Progress check: each lane's worktree `git -C wt-<lane> status --short` / `log --oneline -1`; agent.log
   `API call #k: model=<id>` lines show the lanes are cycling.
 

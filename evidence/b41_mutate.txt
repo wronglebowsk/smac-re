@@ -8,5 +8,6 @@ ok   MU4 reddens ['G7']   FIFO compaction (kills the FIRST founded record) inste
 ok   MU5 reddens ['G6', 'G7']   a truncated written array: the image re-parses 22 bases, and one surviving founding is missing
 ok   MU8 reddens ['G8']   the played leg pressed 4 turns: the accept line says year +5 and the B6 clock gate refuses
 ok   MU11 reddens ['G9']   the second in-process build disagrees with the first: the digest-reproducibility gate reddens
+ok   MU12 reddens ['G4']   the ungated rival founds at its OWN tile instead of the target: G4's AT-TARGET clause reddens
 ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 11 mutants, NO-OP MU10
+RUN PASS 12 mutants, NO-OP MU10

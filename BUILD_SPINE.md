@@ -1624,8 +1624,9 @@ the golden parity below. A brand-new procedural planet (setup `FUN_0059ce10`) is
 *Accept (runnable).* `python3 -u -m sim.newgame` prints
 `PASS B41: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; the module
 is also run twice from the shell and both digests are recorded) and writes `evidence/b41_newgame.txt`
-with the gates G0–G9: pins; seed-vs-trace-start; pod-record round-trip (B13: the founder args are
-read from the POD record bytes); scan law 7/7 esi==0 with own site value > 0; dispatch law (gated
+with the gates G0–G9: pins; seed-vs-trace-start; pod-record round-trip (B13: owner/x/y are read
+back from the POD record bytes; `cnt` is the log's pre-count, checked in G5) and the events' FOUND
+rows == the golden tuples; scan law 7/7 esi==0 with own site value > 0; dispatch law (gated
 founds == the golden tuple; the distant rival never founds); strict accounting + peak/end; write →
 re-parse identity (23 records, multiset equality); **the m289 post-founding parity**: re-parsed
 `n_bases` equals the golden census `POST: count=23` parsed from `evidence/m289_founder_vector.txt`,
@@ -1641,11 +1642,11 @@ writers/legs that FAIL the same fit: the ungated dispatcher (founds at the TARGE
 destroy (kills the seed base instead of the last-founded), the B10 first-unoccupied placeholder
 tile, a truncated `bases_override`.
 
-*Mutants (Tier-A gates).* `python3 -u scripts/b41_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU10` —
-one named killer per load-bearing gate (MU1 own-tile scan gate dropped, MU2 ungated founding at a
-distant target, MU3 destroy skipped, MU4 FIFO destroy, MU5 truncated written array, MU6 pod fields
-transposed, MU7 start-row seed break, MU8 turns, MU9 pin break, MU11 second-build digest differs) +
-NO-OP control; every V row in `NAMED.md ## B41` names its MU.
+*Mutants (Tier-A gates).* `python3 -u scripts/b41_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU10` —
+one named killer per load-bearing gate (MU1 own-tile scan gate dropped, MU2 gated distant leg,
+MU3 destroy skipped, MU4 FIFO destroy, MU5 truncated written array, MU6 pod fields transposed,
+MU7 start-row seed break, MU8 turns, MU9 pin break, MU11 second-build digest differs, MU12
+ungated rival founds at its own tile) + NO-OP control; every V row in `NAMED.md ## B41` names its MU.
 
 *DECLARED UNMODELED:* procedural planet generation and pod placement (new-game setup `FUN_0059ce10`
 is not a decoded law — the scenario seeds the recorded start state instead); pods are scenario

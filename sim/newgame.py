@@ -90,7 +90,7 @@ def surviving_and_destroyed(events):
     return stack, gone
 
 
-def build(paths, do_print=True):
+def build(paths):
     out = []
     W = out.append
     sv = sosave.parse(paths["sav"])
@@ -111,6 +111,8 @@ def build(paths, do_print=True):
     # ---- pods: one synthesized 52-B start pod per recorded founder event ----
     pods = [(fac, x, y, cnt, soh.pod_record(fac, x, y))
             for (fac, x, y, cnt) in golden]
+    ev_founds = [(e[2], e[3], e[4]) for e in events if e[0] == "found"]
+    ev_tie = ev_founds == [(gf, gx, gy) for (gf, gx, gy, _gc) in golden]
     rt = sum(1 for (fac, x, y, cnt, rec) in pods
              if len(rec) == 52 and soh.pod_fields(rec)
              == {"x": x, "y": y, "owner": fac})
@@ -140,7 +142,9 @@ def build(paths, do_print=True):
         if (x, y) != soh.FAR_TARGET and \
                 soh.dispatch(rec, soh.FAR_TARGET) == ("distant",):
             dist_never += 1
-        if soh.dispatch_ungated(rec, soh.FAR_TARGET)[:2] == ("found", fac):
+        u = soh.dispatch_ungated(rec, soh.FAR_TARGET)
+        if u[:2] == ("found", fac) and tuple(u[2:]) == soh.FAR_TARGET \
+                and tuple(u[2:]) != (x, y):
             ung_founds_elsewhere += 1
 
     # ---- B10 ledger: drive the recorded op stream, strict accounting ----
@@ -170,6 +174,7 @@ def build(paths, do_print=True):
     grown2 = [(r["fac"], r["x"], r["y"]) for r in led2.records[sv.n_bases:]]
     surv, gone = surviving_and_destroyed(events)
     present = {(r["x"], r["y"]) for r in led2.records}
+    present3 = {(r["fac"], r["x"], r["y"]) for r in led2.records}
     owners2 = sorted({r["fac"] for r in led2.records})
     owners_seed = sorted({b["fac"] for b in sv.bases})
     reload_eq = [dict(r) for r in led2.records] == [dict(r) for r in led.records]
@@ -227,7 +232,8 @@ def build(paths, do_print=True):
             "dist_never": dist_never, "ung_founds_elsewhere": ung_founds_elsewhere,
             "acct": acct, "n_ops": len(rows), "all_landed": all_landed,
             "peak": peak, "surv": surv, "gone": gone, "grown2": grown2,
-            "present": present, "owners2": owners2, "owners_seed": owners_seed,
+            "present": present, "present3": present3, "ev_tie": ev_tie,
+            "owners2": owners2, "owners_seed": owners_seed,
             "reload_eq": reload_eq, "grew": grew, "tail_ok": tail_ok,
             "table": table, "digest": digest,
             "img_sha": hashlib.sha256(img).hexdigest()}
@@ -246,8 +252,9 @@ def acceptance(paths, results):
        [f["sv"].n_bases, f["sv"].year, f["sv"].own_player] == f["pre_c"]
        and [f["sv"].year, f["sv"].n_bases] ==
        [f["start"]["year"], f["start"]["n_bases"]]))
-    a(("G2 pod round-trip: 52-B records, founder args read FROM THE RECORD %d/7"
-       % f["rt"], f["rt"] == 7))
+    a(("G2 pod round-trip: 52-B records, x/y/owner read back FROM THE RECORD "
+       "%d/7; events' FOUND rows == golden tuples: %s" % (f["rt"], f["ev_tie"]),
+       f["rt"] == 7 and f["ev_tie"]))
     a(("G3 scan law (B14) on real grid bytes: self-argmax esi==0 with own site "
        "value > 0 %d/7; ungated rival loses %s" % (f["scan_ok"], f["ung_lose"]),
        f["scan_ok"] == 7 and f["ung_lose"] == ["fac1(27,29)"]))
@@ -276,7 +283,7 @@ def acceptance(paths, results):
        f["sv2"].n_bases == f["post_c"] == 23
        and sorted(f["grown2"]) == sorted(f["surv"]) and len(f["surv"]) == 5
        and len(f["gone"]) == 2
-       and all((x, y) not in f["present"] for (_fc, x, y) in f["gone"])
+       and all(t not in f["present3"] for t in f["gone"])
        and f["owners2"] == f["owners_seed"] and len(f["owners2"]) == 7))
     vg = {n: o for (n, o, _d) in f["vgates"]}
     a(("G8 B6 plays the re-parsed image: %d turns year %d -> %d, validate %s, "
@@ -285,12 +292,16 @@ def acceptance(paths, results):
           len(f["owners2"]), TURNS),
        TURNS == 5 and all(vg.values()) and len(vg) == 4
        and f["eng2"].year - f["sv2"].year == TURNS
-       and all(len(h["economy"]) == 7 for h in f["state"]["history"])))
-    g = build(paths, do_print=False)
+       and len(f["state"]["history"]) == TURNS
+       and all(len(econ) == 7 for econ in
+               ({e["faction"] for e in h["economy"]}
+                for h in f["state"]["history"]))))
+    g = build(paths)
     a(("G9 determinism: two builds, report digest %s == %s and written-image sha "
        "%s == %s" % (f["digest"][:16], g["digest"][:16],
                      f["img_sha"][:16], g["img_sha"][:16]),
        g["digest"] == f["digest"] and g["img_sha"] == f["img_sha"]))
+    f["digest2"], f["img_sha2"] = g["digest"], g["img_sha"]
     return f
 
 
@@ -312,8 +323,9 @@ def main(argv=None):
         fh.write(f["table"])
         for name, ok in results:
             fh.write("  ok   " + name + "\n")
-        fh.write("digest %s / %s (two in-process builds)\n"
-                 % (f["digest"][:16], f["digest"][:16]))
+        fh.write("digest %s / %s (two in-process builds; image sha %s / %s)\n"
+                 % (f["digest"][:16], f["digest2"][:16],
+                    f["img_sha"][:16], f["img_sha2"][:16]))
         fh.write(line + "\n")
     return 0
 
