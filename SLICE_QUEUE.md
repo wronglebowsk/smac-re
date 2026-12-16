@@ -36,7 +36,7 @@ P11 | B51 | READY | diplomacy action layer: `sim.diplo` wires the decoded relati
 
 ## DECISION (head before any slice; not a rung — `docs/ADOPT-VS-BUILD.md`)
 
-P0 | DECISION | READY | adopt-vs-build: can glsmac build/run here, load SMAC data and start a local single-player game? -> picks glsmac (mechanics+UI) vs sim (laws+parity oracle) | accept: `docs/ADOPT-VS-BUILD.md` verdict filled with the commands + outputs that decided it, recorded in `evidence/p0_adopt_vs_build.txt` | blocked_on: -
+P0 | DECISION | DONE | adopt-vs-build: can glsmac build/run here, load SMAC data and start a local single-player game? -> picks glsmac (mechanics+UI) vs sim (laws+parity oracle) | accept: `docs/ADOPT-VS-BUILD.md` verdict filled with the commands + outputs that decided it, recorded in `evidence/p0_adopt_vs_build.txt` | blocked_on: -
 
 ## PARKED (reopen only as a BLOCKED slice naming the need)
 

@@ -1,0 +1,40 @@
+{
+ "id": "chatcmpl-3b109bdf1a674a02ab82e087",
+ "object": "chat.completion",
+ "created": 1797420054,
+ "model": "qwen3.8-flash-next-abliterated-1m",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "## Findings\n\n### P1\n\n**1. NAMED.md:4-6 \u2014 VERIFIED rows have no shipped gate or named mutant, violating the repo's own core convention**\nThe three new P0 rows are marked `V`, and their \"gate\" is only prose text: `(decision, no mutant)`. But AGENTS.md states claims are VERIFIED only when *\"a shipped gate (an assertion in scripts/<id>\\*.py) reads the claimed fact from the bytes\"* and that *\"every VERIFIED claim row must name the mutant that reddens it.\"* The `skill/SKILL.md` diff reinforces this exact rule (\"Every VERIFIED row names the mutant that reddens the gate it is cited for \u2014 review flags a row that borrows another gate's mutant\"), yet P0 has zero mutant and zero `scripts/p0*.py`. No script in the diff (e.g., a `scripts/p0_check.py` that greps `evidence/p0_adopt_vs_build.txt:155-169` for the 56/80 count and asserts the 24 missing filenames) enforces any of these numbers, so the rows are unverifiable-by-design and \"stays green under mutation\" by definition. Fix: either add an actual gate+mutant pair for the measurable facts, or re-mark these rows as UNVERIFIED.\n\n**2. NAMED.md:5 \u2014 cited line range `:151-169` does not contain most of the claimed measurements**\nThe row claims *\"56/80 builtins (no terranx.exe, 0 wav, SMAX pcx)\"* and cites `:151-169`, but the audit output proving `present=56 missing=24` and the missing-file list (`terranx.exe`, the pcx set) is on evidence line **163 only**; `0 wav` is on line **160**. Lines 151-154 are the OCR'd UI dialog (\"Unable to find SMAC installation... Cancel Ok\"), and the cited range extends to the ResourceManager source dump at 166-169. The `docs/ADOPT-VS-BUILD.md` verdict text is consistent with `:155-169` (and separately cites `:151-154` for OCR), so the `151` start in the NAMED table appears to be a copy of the OCR range rather than the range backing the measurement. The path is present (so this is an off-by-10 range defect, not a missing citation), but the citation does not precisely read the claimed fact \u2014 precisely the kind of defect the convention is meant to catch. Fix: split the row \u2014 one claim citing `:151-154` (OCR prompt), one citing `:155-169` (builtin audit).\n\n**3. NAMED.md:6 \u2014 research-count claim overstates its own evidence: `0 matches` does not equal \"no research module\"**\nThe row claims *\"research 0 matches\"* and cites `:171-186`; the evidence only shows `grep -rnicE 'research'` over `GLSMAC_data/default/game/` + `rules.gls.js` returning zero (line 179-180). That proves the *default scripts* lack the literal token, not that the engine's `src/` has no research support, and the claim was not scoped that way in the table. `docs/ADOPT-VS-BUILD.md:147` goes further and declares research \"MISSING\" \u2014 but the cited evidence never greps `src/` for research at all (only `grep -rn 'alpha.txt' src/` at `:180` touches `src/`). The row's conclusion thus depends on unproven evidence. Fix: either run/grep `src/` for research and cite it, or soften the claim to \"no research token in default scripts.\"\n\n**4. skill/SKILL.md:112-118 \u2014 new \"slice rounds / overnight lanes\" guidance cites three artifacts that are not created in this PR**\nThe skill file now documents `references/slice-queue-rounds.md`, `templates/slice-lane-kickoff.md`, and `scripts/s346_named_rotate.py` \u2014 none of which appear in the diff (the diff only *adds mentions* of them in the index and body). For a conventions/skill file, referencing artifacts that do not yet exist in-tree is a hygiene hazard: the reader cannot open the recipe or run the named rotator, and the claim \"`scripts/s346_named_rotate.py` is the generic NAMED rotator (\u2026 sha1 printed + per-block bidirectional token coverage)\" is unverifiable against the repo as submitted. Fix: either include those files in this PR or remove the forward-references until they ship.\n\n### P2\n\n**5. NAMED.md:4 \u2014 the ldd claim (\"4->0\") is a delta but evidence contains only the post-state**\nThe row asserts *\"`ldd not-found 4->0`\"*; the diff's evidence shows the `grep -c \"not found\"` after install equals `0` (`:95-103`) but the \"4\" value is never logged in the evidence file, so the delta is not directly readable. It is weakly inferable from `:38-51` (all four packages shown `Installed: (none)`), but the exact \"4 missing libs\" figure has no citable line. Since this is a P0 decision claim (not a measured fact gate), it survives \u2014 but if a future gate ever reads it, it cannot. Fix: either log the before-ldd output or drop the \"4->\" notation.\n\n**6. docs/ADOPT-VS-BUILD.md:31-33 \u2014 capability table cites file line numbers from glsmac source, not from the evidence file**\nThe rows like `world/default.gls.js:71` / `attack_unit.gls.js:4-33` / `move_unit.gls.js:86` refer to lines *within those source files*, not to lines in `evidence/p0_adopt_vs_build.txt`. Since the evidence is the cited artifact (table header says `(:171-186)`), the convention requires `path:line` pointing into the evidence file for each asserted quote (e.g., \"the string `combat not implemented yet` appears at `evidence/p0_adopt_vs_build.txt:181`\"). As written, an auditor verifying the doc would have to open three separate glsmac scripts that may not even be present in this repo (the diff never lists them as vendored), risking unverifiable cross-references. Fix: convert each table cell's source-file line ref into an evidence-file line ref (or confirm the source files are vendored and add them as path:line).\n\n**7. SESSION_CURSOR.md:1 / NEXT_PROMPT.md:3 \u2014 citation range shift: cursor says `:142-186`, NAMED says `:151-169`**\nBoth point at the same fact set but start at different lines (`142` is the version banner, not the programs/ audit; the audit begins at `155`). At least one of them is mis-scoped. Fix: align both to the precise sub-range for each claim (e.g., version\u2192`:142-144`, audit\u2192`:155-169`)."
+   },
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 9062,
+  "completion_tokens": 1629,
+  "total_tokens": 10691,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1
+  }
+ },
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 9062,
+  "prompt_ms": 8695.1,
+  "prompt_per_token_ms": 0.96,
+  "prompt_per_second": 1042.2,
+  "predicted_n": 1629,
+  "predicted_ms": 15358.7,
+  "predicted_per_token_ms": 9.428,
+  "predicted_per_second": 106.1,
+  "draft_n": 1031,
+  "draft_n_accepted": 733
+ }
+}
