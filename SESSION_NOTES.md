@@ -708,20 +708,21 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 ## Session 346-b44 — B44: the AI turn loop (50 turns, no player input)
 
 - **MODE**: `git show origin/main:SLICE_QUEUE.md` -> P4/B44 READY; branch `milestone/b44`; spine §B44 authored first.
-- **ACCEPT**: `python3 -u -m sim.ai` -> `PASS B44: 9/9 gates  digest d778638a4af85fb5`
-  (`evidence/b44_ai.txt:44`), digest twice (`:42`); `python3 -u scripts/b44_mutate.py` 7/7 = 6 killers +
-  NO-OP MU10 (`evidence/b44_mutate.txt:8`), G2-G7 each reddened (G3 by MU1/MU6).
+- **ACCEPT**: `python3 -u -m sim.ai` -> `PASS B44: 9/9 gates  digest 4c5edb1a92011258`
+  (`evidence/b44_ai.txt:44`), digest twice (`:42`); `python3 -u scripts/b44_mutate.py` 10/10 = 9 killers +
+  NO-OP MU10 (`evidence/b44_mutate.txt:11`), every gate G0-G8 reddened (G3 by MU1/MU6).
 - **RUN** (`evidence/b44_ai.txt:14-22`): 50 turns 2150->2200 from m54b_clean; human slot 3 = 0
   actions; counts (found/walk/continue/queue/complete/discover): fac1 0/0/0/9/7/1, fac2
   0/0/0/10/6/1, fac4 0/0/0/17/14/1, fac5 0/0/190/13/10/1, fac6 6/10/6/25/15/1, fac7 0/0/0/1/0/1;
   75 queue inserts, 52 completions, 6 discoveries.
 - **LAWS**: expansion = B14 scan_esi + dispatch_leg + walk_target (2-tile fixture) + B13 dispatch +
   B10 ledger + B35 founder sig {1,3,6,7,26}; build = B11 Queue + B12 production.visit with price
-  parsed from the m56 trace (head 2 = 9, `evidence/b44_ai.txt:28`) and alpha #UNITS cost for head 0
+  parsed from the m56 trace (head 2 = 9, `evidence/b44_ai.txt:29`) and alpha #UNITS cost for head 0
   (8); research = M99 raw=SUM base+0x104 -> block +0x3c8 vs +0x3d0 (M98), tech +0x1ac; economy = B4
   gross SUM base+0xfc - B29 upkeep.
-- **PARITY**: m30 67/67 (`:9-10`); m289 golden 7/7 self-argmax, count-strict 18..24 (`:24-26`);
-  m56 r0 arrival (29,42,2,3,0) only, no-income rival 0 (`:28-30`).
+- **PARITY**: m30 67/67 (`:11`); m289 golden 7/7 self-argmax, pre-op counts [18,19,20,20,21,22,23],
+  ledger 18->23 (`:27`); m56 r0 arrival (29,42,2,3,0) only, no-income rival 0, 52 completions with
+  the 52-B record fields (`:31`).
 - **UNMODELED**: pod movement costs/MP (declared 2-tile step; "continue" keeps the issued order),
   pod identity via the save's 512x52 design table (slot 0 Colony Pod), threshold memo recompute
   aab70 (invalidate -1 only), new base gross/queue = 0, AI choice policy (pop1 -> item 0, else 2).

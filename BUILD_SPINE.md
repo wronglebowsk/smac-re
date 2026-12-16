@@ -1623,23 +1623,22 @@ run is a B13 `dispatch` that returns `("found", fac, x, y)` at the pod's OWN til
 fields, never a scanned target), the site is `podscan.scan_esi == 0` on the grown occupancy, the
 ledger count rises by exactly 1, the founded record carries the B35 founder facility signature
 {1,3,6,7,26}, and the recorded `evidence/m289_gdb_raw.log` 7 foundings replay self-argmax 7/7
-count-strict 18..24 (the parity oracle); a non-self-argmax pod cannot found (rival); **G4** build
+count-strict on the pre-op counts [18,19,20,20,21,22,23] with the ledger ending at 23 (the parity oracle); a non-self-argmax pod cannot found (rival); **G4** build
 law: the recorded `evidence/trace_m56_build_20261026_145157.jsonl` still reproduces the r0 arrival
 `(29,42,2,3,0)` and no r1..r9 arrival, the price used is the RECORDED per-visit price parsed from
 that trace (head 2 = 9, never a recomputed price_of), and every completion in the run pays only when
 `storage + income >= price`, leaves `storage + income - price`, pops ONE item keeping the stale tail
-(B11) and appends the new 52-B unit record at the base tile (B12); **G5** research law: per faction
+(B11) and appends the new 52-B unit record at the base tile (B12) whose bytes re-decode to the base tile/head/owner/order 0; **G5** research law: per faction
 the M99 accrual `param_2 = ((clamp(mult,-5,5)+10) * raw * 10 + rem) // 100` with `raw = SUM base
 +0x104` and the `rem` at block `+0x3d8` feeds the accumulator `+0x3c8`; a discovery fires iff
-`threshold (+0x3d0) <= acc`, zeroes the acc, advances the tech index (`+0x1ac`) and is counted; the
+`threshold (+0x3d0) >= 0 and acc >= threshold` (a -1 memo from the M98 invalidation suppresses it), zeroes the acc, advances the tech index (`+0x1ac`) and is counted; the
 run records at least one discovery and no discovery occurs with acc < threshold; **G6** economy law:
 every round for every faction `energy_next = max(0, energy + gross - upkeep)` with `gross = SUM
 base+0xfc` and upkeep from the B29-derived item table (B4's law), the initial energy read from the
-faction block (`block_A + 0x220`), and the human's idle round stays the B4 flat shape where it
-applies; **G7** rivals fail on printed numbers (a loop that founds on `esi >= 9`, one that pays
+faction block (`block_A + 0x220`), **G7** rivals fail on printed numbers (a loop that founds on `esi >= 9`, one that pays
 without the income term, one that grants a discovery below threshold, one that lets the human act);
 **G8** determinism: the run twice yields identical event-log digests and the evidence file pins them.
-Each gate has a named mutant in `scripts/b44_mutate.py`.
+Each gate G0-G8 has a named killer mutant in `scripts/b44_mutate.py` (10 mutants: 9 killers + NO-OP MU10).
 DECLARED UNMODELED: pod MOVEMENT (the walk target is B14's wrapped ring sum, but the per-turn move
 is a declared 2-tile step; terrain/road movement costs, the M27 6-MP budget and the order-0x62
 execution are B25/P7's); the AI's CHOICE policy (which base queues which item, which unit scans) -

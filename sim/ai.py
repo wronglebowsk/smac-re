@@ -205,6 +205,7 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
     w = World(sav_path, map_path, rules_path)
+    energy0 = list(w.energy)
     price = recorded_price()
     p0 = alpha_price(w.rules)
     prices = {2: price, 0: p0}
@@ -247,6 +248,7 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
                         _k, fac, x, y = res
                         events.append({"turn": rnd, "faction": f, "kind": "found",
                                        "x": x, "y": y, "esi": esi,
+                                       "unit_type": w.type_name(u["type"]),
                                        "count_before": len(w.bases)})
                         w.bases.append(w.new_base(fac, x, y))
                         occ.add((x, y))
@@ -256,6 +258,9 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
                 elif leg is not None and leg[0] == "walk":
                     u["target"] = sops.walk_target(u["x"], u["y"], esi, w.W, w.H)
                     counts[f]["walk"] += 1
+                    events.append({"turn": rnd, "faction": f, "kind": "walk",
+                                   "x": u["x"], "y": u["y"], "esi": esi,
+                                   "target": list(u["target"])})
                 elif leg is not None and leg[0] == "continue":
                     counts[f]["continue"] += 1     # keep the order already issued
                 elif leg is not None:
@@ -289,10 +294,18 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
                     _k, storage_after, record, made = res
                     b["storage"] = storage_after
                     w.units.append({"i": len(w.units), "x": b["x"], "y": b["y"],
-                                    "type": head, "owner": b["owner"], "flag": 0})
+                                    "type": head, "owner": b["owner"], "flag": 0,
+                                    "target": None})
                     counts[f]["complete"] += 1
+                    created = (struct.unpack_from("<H", record, 0)[0],
+                               struct.unpack_from("<H", record, 2)[0],
+                               struct.unpack_from("<H", record, 10)[0],
+                               record[14], record[17])
                     events.append({"turn": rnd, "faction": f, "kind": "complete",
                                    "base": b["name"], "item": head,
+                                   "tile": [b["x"], b["y"]],
+                                   "record_len": len(record),
+                                   "created": list(created),
                                    "storage_before": storage0, "income": income,
                                    "price": pv, "storage_after": storage_after,
                                    "pending_before": q.pending + 1,
@@ -342,8 +355,11 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS):
         phases_per_round.append(sorted(set(s[0] for s in seq)))
     res = {"world": w, "counts": counts, "events": events, "econ": econ_log,
            "research": research_log, "engine": eng, "price": price,
-           "alpha_price0": p0, "turns": turns,
-           "phases": phases_per_round, "price_parsed": price}
+           "alpha_price0": p0, "turns": turns, "energy0": energy0,
+           "phases": phases_per_round, "price_parsed": price,
+           "energy_block": [struct.unpack_from(
+               "<i", w.sv.data, BLOCK_A_OFF + BLK_STRIDE * f + OFF_ENERGY)[0]
+               for f in range(8)]}
     return res
 
 
@@ -409,7 +425,7 @@ def accept(out_path=EVID):
            len(m30) == 67 and len(golden) == 7 and gcounts == [18, 19, 20, 20, 21, 22, 23]
            and price == 9 and len(m44d.get("rounds", [])) > 0
            and w.sv.year == 2150 and w.sv.n_bases == 18 and w.type_name(0) == "Colony Pod"
-           and p0 == 8, "m30 67 rows; m289 7 foundings cnt 18..23; head 2 price %s; "
+           and p0 == 8, "m30 67 rows; m289 7 foundings cnt [18,19,20,20,21,22,23]; head 2 price %s; "
            "design slot 0 = Colony Pod; alpha cost %s" % (price, p0))
 
     # ---------------- G1: the round walk (B3 parity + the 50-turn run) ----------------
@@ -452,7 +468,7 @@ def accept(out_path=EVID):
     ai_active = [f for f in range(8) if f != w.sv.own_player
                  and any(counts[f].get(k, 0) for k in kinds)]
     R.gate("G2 human idle",
-           human_acts == 0 and len(ai_active) >= 5
+           human_acts == 0 and len(ai_active) == 6
            and sum(counts[f].get("queue", 0) for f in ai_active) >= T,
            "human actions %d; %d AI factions acted; human base pop %d"
            % (human_acts, len(ai_active),
@@ -463,7 +479,7 @@ def accept(out_path=EVID):
     walks_n = sum(counts[f].get("walk", 0) for f in range(8))
     # count-strict ledger replay over the recorded golden foundings (B14 G8's law)
     occ0 = set((w.sv.base(i)["x"], w.sv.base(i)["y"]) for i in range(w.sv.n_bases))
-    gold_hits, gold_loses = [], []
+    gold_hits, gold_loses, gold_cnts = [], [], []
     cnt = w.sv.n_bases
     for ln in open(GOLDEN_M289, encoding="utf-8"):
         wds = ln.split()
@@ -472,6 +488,7 @@ def accept(out_path=EVID):
         if wds[0] == "FOUND" and len(wds) >= 6 and wds[1] == "ret=0x4ccbe2":
             d = dict(kv.split("=", 1) for kv in wds[2:])
             fac, x, y, c = int(d["fac"]), int(d["x"]), int(d["y"]), int(d["cnt"])
+            gold_cnts.append(c)
             if c != cnt:
                 gold_loses.append("cnt%d!=%d" % (c, cnt))
             if sops.scan_esi(w.grid, x, y, occ0) == 0:
@@ -488,22 +505,26 @@ def accept(out_path=EVID):
     sig_ok = (set(FOUNDER_SIG) == {1, 3, 6, 7, 26}
               and all(set(b["facilities"]) == {1, 3, 6, 7, 26}
                       for b in w.bases[w.sv.n_bases:]))
+    pod_ok = all(e["unit_type"] == "Colony Pod" for e in founds)
     chain_ok = all(e["count_before"] == w.sv.n_bases + i for i, e in enumerate(founds))
     R.say("")
-    R.say("G3  foundings in run: %d (all esi==0: %s); golden m289 7 foundings self-argmax %d/7 "
-          "(count-strict %s); new bases carry founder sig %s"
-          % (len(founds), all(e["esi"] == 0 for e in founds), len(gold_hits),
-             "ok" if not gold_loses else gold_loses, sig_ok))
+    R.say("G3  foundings in run: %d (all esi==0: %s, all from a Colony Pod: %s); golden m289 "
+          "7 foundings self-argmax %d/7 (pre-op counts %s, ledger %d->%d, %s); "
+          "founder sig %s"
+          % (len(founds), all(e["esi"] == 0 for e in founds), pod_ok, len(gold_hits),
+             gold_cnts, w.sv.n_bases, cnt, "ok" if not gold_loses else gold_loses,
+             sig_ok))
     R.say("    founds: " + ", ".join("t%d fac%d (%d,%d)" % (e["turn"], e["faction"],
                                                             e["x"], e["y"])
                                      for e in founds[:12]))
     R.gate("G3 expansion law",
-           len(founds) >= 1 and len(founds) < len(events) and chain_ok
+           len(founds) >= 1 and len(founds) < len(events) and chain_ok and pod_ok
+           and gold_cnts == [18, 19, 20, 20, 21, 22, 23] and cnt == 23
            and all(e["esi"] == 0 for e in founds)
            and len(gold_hits) == 7 and not gold_loses and sig_ok,
-           "%d founds at esi==0, ledger count-strict; golden %d/7 self-argmax; "
-           "founder signature {1,3,6,7,26} on every new base" % (len(founds),
-                                                                 len(gold_hits)))
+           "%d founds at esi==0 from Colony Pods, ledger count-strict; golden %d/7 "
+           "self-argmax pre-op counts %s ledger 18->%d; founder signature {1,3,6,7,26} "
+           "on every new base" % (len(founds), len(gold_hits), gold_cnts, cnt))
 
     # ---------------- G4: build law (recorded trace fit + loop completions) ----------------
     rounds, created, recorded, _ma = soprod.replay(TRACE_M56)
@@ -516,6 +537,11 @@ def accept(out_path=EVID):
                   and e["storage_after"] == e["storage_before"] + e["income"] - e["price"]
                   and e["pending_after"] == e["pending_before"] - 1
                   for e in comps)
+    rec_ok = all(e["record_len"] == sosave.UNIT_LEN
+                 and e["created"] == [e["tile"][0], e["tile"][1], e["item"],
+                                      e["faction"], 0]
+                 for e in comps)
+    units_ok = len(w.units) == w.sv.n_units - len(founds) + len(comps)
     price_ok = all(e["price"] == (price if e["item"] == 2 else p0) for e in comps)
     queues = [e for e in events if e["kind"] == "queue"]
     q_ok = all(e["pending"] == 1 for e in queues)
@@ -524,23 +550,27 @@ def accept(out_path=EVID):
           "no-income rival r0 %s" % (r0, sorted(recorded.get(0, {}).keys()), later,
                                      noinc_arr))
     R.say("    loop: %d queued (pending 1 each: %s), %d completions (gate/pay/pop ok: %s, "
-          "price 2->%s 0->%s: %s)"
-          % (len(queues), q_ok, len(comps), comp_ok, price, p0, price_ok))
+          "record 52 B + fields == B12: %s, unit array %d == %d-%d+%d: %s, price 2->%s "
+          "0->%s: %s)"
+          % (len(queues), q_ok, len(comps), comp_ok, rec_ok, len(w.units),
+             w.sv.n_units, len(founds), len(comps), units_ok, price, p0, price_ok))
     R.gate("G4 build law",
            r0 == [(29, 42, 2, 3, 0)] and later == 0 and not noinc_arr
-           and len(comps) > 0 and comp_ok and price_ok and q_ok,
+           and len(comps) == 52 and comp_ok and rec_ok and units_ok and price_ok and q_ok,
            "recorded r0 (29,42,2,3,0) only; no-income rival reproduces 0; "
-           "%d loop completions gate+pay+pop; price 9 (parsed) / 8 (alpha)"
+           "%d loop completions gate+pay+pop+52-B record; price 9 (parsed) / 8 (alpha)"
            % len(comps))
 
     # ---------------- G5: research law ----------------
     rl = res["research"]
     acc_ok = all(r["acc_after"] == (0 if r["discover"] else r["acc_before"] + r["param"])
                  for r in rl)
-    disc_thr_ok = all((r["acc_before"] + r["param"] >= r["threshold"])
-                      for r in rl if r["discover"] and r["threshold"] >= 0)
-    nodisc_ok = all(not r["discover"] for r in rl if r["threshold"] > r["acc_before"]
-                    + r["param"])
+    # the iff law: for every nonnegative threshold a discovery fires exactly when the
+    # accrued total reaches it; a -1 memo (M98 invalidation, aab70 recompute UNMODELED)
+    # suppresses discovery until the recompute is modelled (declared).
+    iff_ok = all(r["discover"] == (r["threshold"] >= 0
+                                   and r["acc_before"] + r["param"] >= r["threshold"])
+                 for r in rl)
     disc = [e for e in events if e["kind"] == "discover"]
     tech_rows = w.rules.section("TECHNOLOGY")
     R.say("")
@@ -551,43 +581,50 @@ def accept(out_path=EVID):
                                          if 0 <= e["tech_index"] < len(tech_rows)
                                          else "?") for e in disc)))
     R.gate("G5 research law",
-           len(disc) >= 1 and acc_ok and disc_thr_ok and nodisc_ok,
-           "acc += param (M99 scaled/100, rem at +0x3d8); discovery iff acc>=threshold; "
-           "acc zeroed after discovery; %d discoveries" % len(disc))
+           len(disc) >= 1 and acc_ok and iff_ok,
+           "acc += param (M99 scaled/100, rem at +0x3d8); discovery iff threshold>=0 and "
+           "acc>=threshold (-1 memo suppresses); acc zeroed after discovery; %d discoveries"
+           % len(disc))
 
     # ---------------- G6: economy law ----------------
     econ = res["econ"]
     econ_ok = all(r["after"] == max(0, r["before"] + r["gross"] - r["upkeep"])
                   and r["after"] >= 0 and r["net"] == r["gross"] - r["upkeep"]
                   for r in econ)
+    init_ok = (res["energy0"] == res["energy_block"]
+               and all(econ[f]["before"] == res["energy0"][f] for f in range(8)))
     n_rows = len(econ)
     gross_nz = sum(1 for r in econ if r["gross"] > 0)
     up_nz = sum(1 for r in econ if r["upkeep"] > 0)
     R.say("")
-    R.say("G6  economy rows %d (8 x %d), gross>0 %d, upkeep>0 %d; energy end %s"
-          % (n_rows, T, gross_nz, up_nz, w.energy))
+    R.say("G6  economy rows %d (8 x %d), gross>0 %d, upkeep>0 %d; energy0 == block A "
+          "0x220: %s %s; energy end %s"
+          % (n_rows, T, gross_nz, up_nz, init_ok, res["energy0"], w.energy))
     R.gate("G6 economy law",
-           n_rows == 8 * T and econ_ok and gross_nz > 0 and up_nz > 0,
-           "energy_next = max(0, before+gross-upkeep) on %d rows; gross = SUM base+0xfc, "
-           "upkeep B29 table" % n_rows)
+           n_rows == 8 * T and econ_ok and init_ok and gross_nz > 0 and up_nz > 0,
+           "energy_next = max(0, before+gross-upkeep) on %d rows; energy0 read from "
+           "block A +0x220; gross = SUM base+0xfc, upkeep B29 table" % n_rows)
 
     # ---------------- G7: rivals fail on the printed numbers ----------------
     # measure each rival on the same run's numbers
-    r_walk = walks_n                      # a walk-leg-as-found rival founds at non-self-argmax
+    walk_ev = [e for e in events if e["kind"] == "walk"]
+    r_walk = len(walk_ev)
+    r_walk_ok = all(e["esi"] >= 9 for e in walk_ev) and r_walk == walks_n
     _r, created_noinc2, _a, _b = soprod.replay(TRACE_M56, income_term=False)
     r_noinc = len(created_noinc2.get(0, set()))   # 0 arrivals, vs model 1
-    r_below = sum(1 for r in rl if r["threshold"] > r["acc_before"] + r["param"])
+    r_eager = sum(1 for r in rl if not r["discover"] and r["threshold"] >= 0)
     # a human-driven rival: the human owns 1 base and 6 units -> would act
     human_units = [u for u in w.units if u["owner"] == w.sv.own_player]
     R.say("")
-    R.say("G7  rivals: walk-as-found would found %d times at non-self-argmax tiles (model 0); "
-          "no-income-term completion reproduces %d of the recorded r0 arrivals (model 1); "
-          "discover-below-threshold rows %d (model 0); human-driven rival has %d units to act "
+    R.say("G7  rivals: walk-as-found would found %d times at tiles whose scan returned "
+          "esi>=9 (%s, model founds 0 there); no-income-term completion reproduces %d of "
+          "the recorded r0 arrivals (model 1); eager-discover rival fires on %d rows "
+          "below/with-invalid threshold (model 0); human-driven rival has %d units to act "
           "(model human actions 0)"
-          % (r_walk, r_noinc, r_below, len(human_units)))
+          % (r_walk, r_walk_ok, r_noinc, r_eager, len(human_units)))
     R.gate("G7 rivals fail",
-           r_walk > 0 and r_noinc == 0 and r_below > 0 and len(human_units) > 0
-           and human_acts == 0,
+           r_walk > 0 and r_walk_ok and r_noinc == 0 and r_eager > 0
+           and len(human_units) > 0 and human_acts == 0,
            "each rival scores differently on the printed numbers")
 
     # ---------------- G8: determinism (two runs, identical digest) ----------------

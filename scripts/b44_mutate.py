@@ -38,9 +38,10 @@ MUTANTS = [
      "= 8 < the recorded price 9, so the build gate's gate/pay/price checks redden"),
     ("MU3", "                disc = (thr0 >= 0 and thr0 <= w.acc[f])",
             "                disc = (thr0 >= 0)",
-            ["G5"],
+            ["G5", "G7"],
      "the threshold comparison is dropped: a discovery fires every round below the "
-     "threshold, so the research gate's threshold conditions redden"),
+     "threshold, so the research gate's iff check reddens and the eager-discover rival "
+     "measurement (rows below threshold where the model does not discover) collapses"),
     ("MU4", "            if f == human:\n                continue",
             "            if False:\n                continue",
             ["G2", "G7"],
@@ -56,6 +57,21 @@ MUTANTS = [
             ["G3"],
      "the B35 founder facility signature is truncated to {1}: every new base's bitmap fails "
      "the founder-signature check, so the expansion gate reddens"),
+    ("MU7", '                return int(p["price"])',
+            '                return int(p["price"]) + 1',
+            ["G0", "G4"],
+     "the recorded head-2 price is bumped to 10: the G0 oracle pin (price == 9) reddens and "
+     "the completion count moves off the pinned 52, so the build gate reddens too"),
+    ("MU8", "    for _ in range(cycles):\n        emitted.extend(e3.press())",
+            "    for _ in range(cycles - 1):\n        emitted.extend(e3.press())",
+            ["G1"],
+     "the m30 replay presses one cycle short: the ordered-subsequence match drops below "
+     "67/67 and the round-walk gate reddens"),
+    ("MU9", '        "turns": res["turns"],\n        "counts":',
+            '        "turns": res["turns"],\n        "id": id(res),\n        "counts":',
+            ["G8"],
+     "the digest payload carries the run's object id: two runs no longer agree, so the "
+     "determinism gate reddens"),
     ("MU10", '"""sim.ai - rung B44', '"""sim.ai - rung B44 ',
      [], "NO-OP: a docstring space changes nothing, so every gate must stay green"),
 ]
