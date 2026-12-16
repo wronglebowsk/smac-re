@@ -1641,10 +1641,11 @@ writers/legs that FAIL the same fit: the ungated dispatcher (founds at the TARGE
 destroy (kills the seed base instead of the last-founded), the B10 first-unoccupied placeholder
 tile, a truncated `bases_override`.
 
-*Mutants (Tier-A gates).* `python3 -u scripts/b41_mutate.py` → `RUN PASS <k> mutants, NO-OP []` —
-one named killer per load-bearing gate (MU1 scan off-by-one, MU2 ungated distant rival, MU3 destroy
-skipped, MU4 FIFO destroy, MU5 truncated written array, MU6 pod fields transposed, MU7 seed
-parity, MU8 turns, MU9 pin break) + NO-OP control; every V row in `NAMED.md ## B41` names its MU.
+*Mutants (Tier-A gates).* `python3 -u scripts/b41_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU10` —
+one named killer per load-bearing gate (MU1 own-tile scan gate dropped, MU2 ungated founding at a
+distant target, MU3 destroy skipped, MU4 FIFO destroy, MU5 truncated written array, MU6 pod fields
+transposed, MU7 start-row seed break, MU8 turns, MU9 pin break, MU11 second-build digest differs) +
+NO-OP control; every V row in `NAMED.md ## B41` names its MU.
 
 *DECLARED UNMODELED:* procedural planet generation and pod placement (new-game setup `FUN_0059ce10`
 is not a decoded law — the scenario seeds the recorded start state instead); pods are scenario

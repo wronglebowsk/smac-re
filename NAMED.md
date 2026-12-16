@@ -1,3 +1,17 @@
+## B41 (s346, slice P1, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 11/11 (`evidence/b41_mutate.txt:12`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins: 6 inputs sha256[:16]-pinned (sav/log/census/trace/map/rules) | `evidence/b41_newgame.txt:38` | V MU9 |
+| G1 seed == golden start: save (18,2150,3) == census PRE, trace start 2150/18 | `:39` | V MU7 |
+| G2 pod 52-B round-trip: founder args read from the record 7/7 | `:40` | V MU6 |
+| G3 B14 scan: self-argmax esi==0 own site value>0 7/7; ungated loses fac1(27,29) | `:41` | V MU1 |
+| G4 B13 dispatch: gated founds own tile 7/7 == golden; distant never; ungated at target | `:42` | V MU2/MU6 |
+| G5 op stream 9/9 pre-counts == recorded cnt, all landed, peak 24 end 23 == POST 23 | `:43` | V MU3 |
+| G6 write -> re-parse: +5x304 B = 244,059 B, tail identical, 23/23 records | `:44` | V MU3/MU5 |
+| G7 m289 post-founding parity: count 23, 5 survivors present, 2 destroyed absent, 7 factions | `:45` | V MU3/MU4/MU5 |
+| G8 B6 plays the re-parsed image 5 turns 2150->2155, validate 4/4, 7x5 rounds | `:46` | V MU8 |
+| G9 determinism: digest 77d48caeb9fe3213 x2, image sha 1be1d97caa11e29d x2 | `:47` | V MU11 |
+
 ## B40 (s344, BUILD 9/9, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G8 has a killer) — expel host FUN_0053f9f0: `B[f][p] |= 0x2` and `A[f][p] |= 0x100000` (f=arg2, p=arg1) fire ONLY when the unit sweep relocated >=1 unit (`sim/expelhost.py`). `python3 -u -m sim.expelhost` -> **`PASS B40: 9/9`** `0e18b5762f3e6980` (`evidence/b40_expelhost.txt:46`), x2 identical; harness 12/12 (`evidence/b40_mutate.txt:13`). B31 -> `docs/named-archive-b40-b31-rows.md` sha1 `332942a7ea33acb393051761b97d742bc2849eee` (8/8 rows verified).
 | claim | evidence | conf |
 |---|---|---|

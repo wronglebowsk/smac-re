@@ -1,0 +1,12 @@
+ok   MU9 reddens ['G0']   a pinned sha broken: the seed image no longer matches its recorded digest
+ok   MU7 reddens ['G1']   the trace's start row misread by one base: the seed-vs-recordings parity check reddens
+ok   MU6 reddens ['G2', 'G4']   pod x/y transposed: the founder args read back from the POD RECORD disagree and the gated dispatch stops matching the golden tuple
+ok   MU1 reddens ['G3']   the scan's own-tile (rec byte3) gate dropped: B14's measured rival loses exactly fac1(27,29)
+ok   MU2 reddens ['G4']   the ungated leg: founding pressed at a DISTANT target - B13 founds NOTHING there, so no pod matches
+ok   MU3 reddens ['G5', 'G6', 'G7']   the destroyer skipped: the op stream's pre-counts stop closing and the ledger ends 25, not the recorded 23
+ok   MU4 reddens ['G7']   FIFO compaction (kills the FIRST founded record) instead of the recorded LAST-slot move: the two destroyed tiles come out wrong
+ok   MU5 reddens ['G6', 'G7']   a truncated written array: the image re-parses 22 bases, and one surviving founding is missing
+ok   MU8 reddens ['G8']   the played leg pressed 4 turns: the accept line says year +5 and the B6 clock gate refuses
+ok   MU11 reddens ['G9']   the second in-process build disagrees with the first: the digest-reproducibility gate reddens
+ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 11 mutants, NO-OP MU10
