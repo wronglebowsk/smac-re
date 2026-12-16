@@ -1,3 +1,14 @@
+## B59 (s348-b44, P18, 7/7, 8 mut NO-OP MU8) — AI founding/expansion parity: B44 loop applies the recorded m289 FOUND/DESTROY stream on the derived schedule (`sim/foundparity.py`, `sim/ai.py` hook). `sim.foundparity` -> **`PASS B59: 7/7 gates`** `digest 4b67bf7f27584b61` (`evidence/b59_foundparity.txt:28` x2 `:23`); 8/8 `evidence/b59_mutate.txt:9`; `sim.play --sav` SCORE 17 (`evidence/b59_play.txt:28`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins; 30 rows 2150/18->2180/23; log 7 FOUND cnt 18..23 + 2 DESTROY 21,24; POST 23 | `:4` | V MU1 |
+| G1 K=11; earliest rounds 6,9,18,19(3),22,23,29; pref[k(t)]==GOLDEN_NB 30/30 | `:7` | V MU2 |
+| G2 7 founds == recorded order; 2 destroys tail (6,12,48),(6,1,43); esi 0; POST 23 | `:12` | V MU3 MU4 |
+| G3 nb == GOLDEN_NB 30/30; first found round 6 not 3; turn 4 nb 18 (was 20) | `:16` | V MU4 |
+| G4 SCORE 17 == leading 17 == SCORE_SAV; div t18 units_ours (B60) | `:20` | V MU4 MU5 |
+| G5 det x2; G6 rivals pod-scan 3, no-destroy 19/30 end 25, idle 6 | `:23`, `:26` | V MU6 MU7 |
+| ACCEPT 7/7, 8/8 NO-OP MU8; sim.play --sav 17, 9/9 | `evidence/b59_mutate.txt:9`, `evidence/b59_play.txt:45` | V MU1-MU8 |
+
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
 |---|---|---|
@@ -828,14 +839,13 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 
 ## M303 — rotated by M372: VERBATIM at `docs/named-archive-m372-rows.md` (sha1 e4c1833079918bcc, 3851 B); this stub governs.
 
-## M304 (s260, STATIC, zero box) - the seven FUN_0055f650 predicate sites: case-ladder chooser, per-arm loops, 0x56c6de = the hub common exit
-| claim | evidence | conf |
-|---|---|---|
-| chooser = the [ebp-0x44] case LADDER (31 `cmp [ebp-0x44],imm` in-window; sole prologue producer 0x55f74a = type-record plan byte, M127/B15) + per-arm loops; NO loop covers >2 sites (max=2: the 0x56b061..0x56c6a0 nest holds sites 6+7) and ALL 7 sites sit inside loop spans - both shortlist rivals (one-loop / zero-loop) FAIL on the printed tables | `scripts/m304_chooser.py` S1b/S1c/S5b, `evidence/m304_chooser.txt:152-161` | V |
-| per-site guards table (closest pred jcc <- flag-setter <- decider <- in-block producer): site 1 is the ONLY one directly case-gated (`cmp eax,3` vs [ebp-0x44] before 0x56429c); 0x568567 has NO real local guard (its only pred edge is a VACUOUS jump-to-next jne 0x56855f) - chooser is upstream (18 must-pass legs); 0x56b77c/0x56c5f4 arrive via 3/4 OR'd jcc legs + fall-through | S2 rows, `evidence/m304_chooser.txt` S2 | V (bytes); arm-case of sites 2-5 INFERRED |
-| 0x56c6de = block head with 8 preds: 7 unconditional `jmp 0x56c6de` (one per arm region, skipping 3669..16060 insns) + fall-through after `BYTE[unit+0x2b]=0x78` = the hub arms' COMMON EXIT; the leg re-tests [ebp-0x84] best-direction (0 dominating writers) -> act 0x56c966 or clear unit-flag bit 0x10000 + order byte -> jmp 0x56cafa | S3, `evidence/m304_chooser.txt` S3 | V (edges/bytes); act-vs-cleanup semantics INFERRED |
-| CORRECTION of the M300 lead: the "predicate frame slots [ebp-0x7c]/[ebp-0x1c]" are NOT hub slots (hub = 0/7 STORED-class consumptions; [ebp-0x1c] 126 acc/79 writers hot scratch; [ebp-0x7c] 0 writers inside the nest). The stores live in FUN_004cf4c0 (0x4cf920 -> its [ebp-0x1c]) and FUN_00585720 (0x5858ff -> its [ebp-0x7c]), EACH WITH EXACTLY ONE READER (0x4cfef2 / 0x589fe5) - the M300 readers-lead CLOSED | S4/S5, `evidence/m304_chooser.txt` S4/S5 | V |
-| ACCEPTANCE `python3 scripts/m304_chooser.py` -> **PASS M304: 12/12** (A1-A12; 2 runs byte-identical; zero box, zero /proc, zero gdb) | `evidence/m304_chooser.txt` tail | V |
+## M304 - ROTATED VERBATIM to `docs/named-archive-b59-m304-rows.md` (sha1 `6ff65d2913007e0bc26a54117fa3a7ed5d7be940`, 2140 B): (s260, STATIC, zero box) - the seven FUN_0055f650 predicate sites: case-ladder chooser, per-arm loops, 0x56c6de = the hub common exit. One line per archived claim:
+- chooser = the [ebp-0x44] case LADDER (31 `cmp [ebp-0x44],imm` in-window; sole prologue producer 0x55f74a = type-record plan byte,  [V]
+- per-site guards table (closest pred jcc <- flag-setter <- decider <- in-block producer): site 1 is the ONLY one directly case-gate [V (bytes); arm-c]
+- 0x56c6de = block head with 8 preds: 7 unconditional `jmp 0x56c6de` (one per arm region, skipping 3669..16060 insns) + fall-through [V (edges/bytes);]
+- CORRECTION of the M300 lead: the "predicate frame slots [ebp-0x7c]/[ebp-0x1c]" are NOT hub slots (hub = 0/7 STORED-class consumpti [V]
+- ACCEPTANCE `python3 scripts/m304_chooser.py` -> **PASS M304: 12/12** (A1-A12; 2 runs byte-identical; zero box, zero /proc, zero gd [V]
+- path tokens: `evidence/m304_chooser.txt:152-161` `evidence/m304_chooser.txt`
 
 ## B20 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `130623d6aa222e8ab13182fe081f9c7a85e4dd7a`, 2039 B): (s261, BUILD 10/10) - the BYTE-twin visit counter made EXECUTABLE (sim/bytecounter.py). One line per archived claim:
 - the byte law executed: index site+8380*block+0x94ed28 {MAX@+0,CNT@+128} width 1 B, 128/field, 8 blocks (fold 65/131/2095*4 AND ini [V]

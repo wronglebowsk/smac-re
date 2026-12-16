@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   the census sha pin is broken: G0's pins check reddens (the sav pin still matches, so the recorded expansion is still installed)
+ok   MU2 reddens ['G1']   the feasible-schedule count pin is 10 instead of the measured 11: G1 reddens
+ok   MU3 reddens ['G2']   the DESTROY pops the second-to-last base: the destroyed sites disagree with the ledger-tail assumption (G2), while the n_bases counts stay right
+ok   MU4 reddens ['G2', 'G3', 'G4']   the recorded round-29 DESTROY is dropped: the stream has 1 destroy and n_bases ends 24 not 23 (G2, G3, G4's n_bases-all-30 check), while turns 1-18 still match so the SLICE SCORE stays 17
+ok   MU5 reddens ['G4']   the pinned turn-18 divergence literal is moved (sim 5): G4's divergence pin reddens
+ok   MU6 reddens ['G5']   the digest payload carries the run's object id: two in-process builds no longer agree, so G5 reddens
+ok   MU7 reddens ['G6']   the drops-destroys rival counts DESTROY rows as foundings: its curve rival match changes, so G6 reddens
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 8 mutants, NO-OP MU8

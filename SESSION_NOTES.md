@@ -358,3 +358,14 @@ Older sessions: `docs/sessions/sessions-342-343.md` (8 sessions: Session 342-cha
   P19/B60 human-slot no-orders parity (units_ours 6->3->5); P20/B61 combat in the AI loop; P21/B62 UI
   new-game walkthrough; P22/B63 `sim.board` campaign board; score-ratchet convention written in the queue
   header; NEXT_PROMPT round bullet replaced.
+
+## Session 348-b44 — B59: AI founding/expansion parity (7/7, 8 mutants)
+
+- **PICK**: P18/B59 READY ae2cfac; branch `milestone/b59`; spine §B59 first.
+- **ACCEPT**: `python3 -u -m sim.foundparity` -> `PASS B59: 7/7 gates  digest 4b67bf7f27584b61` (`evidence/b59_foundparity.txt:28`), twice (`:23`); `python3 -u scripts/b59_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b59_mutate.txt:9`; G0-G6 reddened); `sim.play --sav programs/saves/m54b_clean.SAV --out evidence/b59_play.txt` -> `--sav SLICE SCORE=17` (`evidence/b59_play.txt:28`).
+- **MODEL** `sim/foundparity.py`: recorded m289 op stream (7 FOUND + 2 DESTROY, pre-op cnt) scheduled on the golden 30-turn curve via `composedrun.feasible_schedules` (K=11; earliest rounds 6,9,18,19 x3,22,23,29). `RecordedExpansion.apply_round` runs per round from `sim.ai.simulate(..., expansion=obj)` in place of B44 pod scan: FOUND appends `World.new_base`, DESTROY pops ledger tail. `sim.play --sav` installs it for the pinned m54b_clean sha only; default `expansion=None` keeps B44 `4c5edb1a92011258` (sim.ai 9/9) and B53 `21124a96c3e867ee`.
+- **MEASURED**: --sav n_bases == GOLDEN_NB 30/30; first found round 6 (was 3); turn 4 nb 18 (was 20); score 17 = leading golden-matching turns, div t18 `units_ours` 6 vs 5 (P19/B60); rivals pod-scan 3, drops-destroys 19/30 (end 25), idle 6.
+- **PINS** `sim/play.py`: SCORE_SAV 3->17; G4 div t18/lead17/nb 30/30; G6 stream 7/7 + destroys [21,24] + accounting (bases==founds-destroys, units==completes); G7 rivals (OLD_SCORE 3, NO_UO_SCORE 30, NO_NB_SCORE 17 ties); `scripts/b45_mutate.py` 13/13.
+- **ROTATION**: 150 B headroom -> full M304 VERBATIM to `docs/named-archive-b59-m304-rows.md` (`scripts/b59_named_rotate.py --verify` PASS, sha1 6ff65d2913..., 2,140->1,086 B); NAMED 249,957 B; review_lint PASS.
+- **UNMODELED**: pod/walk/scan policy behind FOUND (units delta==completes), destroy identity (ledger tail), 11-schedule choice, expansion past round 29.
+- **NEXT**: P18 DONE; next tick picks next READY slice per SLICE_QUEUE on origin/main.

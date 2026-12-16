@@ -1,0 +1,28 @@
+B59  sim.foundparity: AI founding/expansion parity - the B44 loop follows the
+     recorded m289 FOUND/DESTROY stream on the golden 30-turn n_bases window
+
+G0  pins bad: [] | golden rows 30 start 2150/18 -> end nb 23 year 2180 | log 7 FOUND cnt [18, 19, 20, 20, 21, 22, 23] + 2 DESTROY cnt [21, 24] | census POST 23 | ops 9 pref [18, 19, 20, 21, 20, 21, 22, 23, 24, 23]
+ok   G0 pins + recorded stream  6 inputs sha256[:16]-pinned; golden 30 rows 2150->2180, 18->23 bases; m289 log 7 FOUND cnt [18, 19, 20, 20, 21, 22, 23] + 2 DESTROY cnt [21, 24]; census POST 23; op ledger 18->23
+
+G1  feasible schedules K=11 (pin 11) | earliest [0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 6, 6, 6, 7, 8, 8, 8, 8, 8, 8, 9]
+    ops by round (0-based): {6: [('found', 6, 20, 48, 18)], 9: [('found', 6, 63, 51, 19)], 18: [('found', 6, 12, 48, 20)], 19: [('destroy', None, None, None, 21), ('found', 5, 27, 19, 20), ('found', 7, 23, 33, 21)], 22: [('found', 1, 27, 29, 22)], 23: [('found', 6, 1, 43, 23)], 29: [('destroy', None, None, None, 24)]}
+    curve-minimal ops sum|delta|=7 < recorded ops 9 (the curve hides a (+1,-1) pair)
+ok   G1 schedule derivation  the recorded op stream (log order, pre-op cnt) and the golden curve give K=11 feasible per-turn placements; earliest puts ops at rounds [6, 9, 18, 19, 22, 23, 29]; pref[k(t)] == golden nb 30/30; sum|delta| 7 < 9 ops
+
+G2  loop founds 7: [(6, 20, 48, 18), (6, 63, 51, 19), (6, 12, 48, 20), (5, 27, 19, 20), (7, 23, 33, 21), (1, 27, 29, 22), (6, 1, 43, 23)]
+    destroys 2: cnt [21, 24] at sites [(6, 12, 48), (6, 1, 43)] rounds [19, 29]; final bases 23, new slots [(6, 20, 48), (6, 63, 51), (5, 27, 19), (7, 23, 33), (1, 27, 29)]
+ok   G2 loop expansion parity  7 found events == recorded (fac,x,y,count_before) in log order at rounds [6, 9, 18, 19, 19, 22, 23]; 2 destroy events cnt [21, 24] removing [(6, 12, 48), (6, 1, 43)]; every found esi==0 from a Colony Pod; 5 surviving new slots == census POST 23
+
+G3  --sav n_bases [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 22, 22, 23, 24, 24, 24, 24, 24, 24, 23]
+    first founding round 6 (B45 loop: round 3); turn 4 (index 3) n_bases 18 (B45: 20)
+ok   G3 golden n_bases window  30-turn n_bases series == sim.play.GOLDEN_NB 30/30 (18->23); first founding round 6 not 3; turns 1-6 all 18 (turn 4 was 20 under the B44 pod-scan loop)
+
+G4  SLICE SCORE=17 (sim.play.SCORE_SAV=17, idle=6) leading-matching=17 div={'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5}
+ok   G4 SLICE SCORE == leading golden-matching turns  score 17 equals the leading golden-matching turns (not a skip); n_bases matches the golden 30/30; divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5} (n_bases no longer diverges; next is P19/B60's units_ours)
+
+digest 4b67bf7f27584b61 / 4b67bf7f27584b61  (23122 B run+schedule log)
+ok   G5 determinism  two full 30-turn builds and two schedule derivations give identical observables, events and schedule
+
+G6  rivals: B44 pod-scan default score 3 (turn 4 nb 20, first found round 3); no-destroy schedule curve match 19/30 (ends 25 vs golden 23); idle rival score 6
+ok   G6 rivals fail  each rival fails on the printed numbers: pod-scan default 3 (nb round 3->4 = 20), drops-destroys curve 19/30 ending 25 not 23, idle 6; model 17 beats both
+PASS B59: 7/7 gates  digest 4b67bf7f27584b61

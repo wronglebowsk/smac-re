@@ -64,9 +64,12 @@ GOLDEN_BO = [1] * 30
 GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
 # the pinned scores (G3/G4/G7)
 SCORE_NEW = 0        # --new: B41 state 23 bases vs golden 18 at turn 1 (up-front founder ledger)
-SCORE_SAV = 3        # --sav m54b_clean: turns 1-3 match; turn 4 nb 20 vs 18 (AI founds at turn 3)
+SCORE_SAV = 17       # --sav m54b_clean: B59 recorded expansion -> n_bases matches the golden
+                     # 30/30; turns 1-17 equal on all four fields; turn 18 units_ours 6 vs 5
 IDLE_SCORE = 6       # rival: sim.headless (no AI) matches 6 turns (nb diverges at turn 7)
-NO_NB_SCORE = 17     # rival: drop n_bases from the compared fields -> 17 (units_ours at turn 18)
+OLD_SCORE = 3        # rival: the B44 pod-scan expansion (expansion=None) matches 3 turns
+NO_NB_SCORE = 17     # rival: drop n_bases from the compared fields -> 17 (ties: next is uo@18)
+NO_UO_SCORE = 30     # rival: drop units_ours -> 30 (inflated: P19/B60's field is still open)
 YEAR_BO_SCORE = 30   # rival: year + bases_ours only -> 30 (inflated: the dropped fields matter)
 
 
@@ -146,7 +149,10 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                 fh.write(ng["img"])
             res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps)
     else:
-        res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps)
+        from . import foundparity as sofp
+        exp = sofp.recorded_expansion(sav_path)    # B59: recorded m289 expansion stream
+        res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps,
+                            expansion=exp)
     w = res["world"]
     human = w.sv.own_player
     for s in snaps:
@@ -192,11 +198,10 @@ class Report:
 
 
 OWNER = {
-    "n_bases": "base count - B41 founder ledger (applies the recorded foundings up front) / "
-               "B44 expansion timing (policy fixture)",
+    "n_bases": "base count - B59 recorded m289 expansion schedule (sim.foundparity)",
     "year": "year edge - B3 (sim.turn)",
     "bases_ours": "human base count - human phase idle (B44 zero player input)",
-    "units_ours": "human unit count - B44 production.visit / B12 (combat B43 is BLOCKED)",
+    "units_ours": "human unit count - P19/B60 human-slot no-orders parity (human idle)",
     "turn": "trace alignment - the snapshot's own turn stamp (sim.play indexing)",
 }
 
@@ -306,11 +311,12 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
                rules_path=rules_path, golden=g)
     obs_sav = trace_obs(sav["snaps"])
     sc_sav, div_sav = score(obs_sav, gobs)
-    lead3 = all(obs_sav[i][f] == gobs[i][f] for i in range(3) for f in FIELDS)
+    lead17 = all(obs_sav[i][f] == gobs[i][f] for i in range(17) for f in FIELDS)
+    nb_sav = [o["n_bases"] for o in obs_sav]
     R.say("")
     R.say("G4  --sav SLICE SCORE=%d  %s" % (sc_sav, div_str(div_sav)))
     R.say("    turn  year  nb sim/gold  bo sim/gold  uo sim/gold   events")
-    for i in range(6):
+    for i in list(range(6)) + [17]:
         ks = Counter(e["kind"] for e in sav["snaps"][i]["events"])
         R.say("    %4d  %4d  %2d / %2d      %d / %d       %d / %d       %s"
               % (i + 1, obs_sav[i]["year"], obs_sav[i]["n_bases"], gobs[i]["n_bases"],
@@ -318,11 +324,12 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
                  obs_sav[i]["units_ours"], gobs[i]["units_ours"],
                  dict(sorted(ks.items())) or "-"))
     R.gate("G4 sav SLICE SCORE",
-           sc_sav == SCORE_SAV and div_sav == {"turn": 4, "field": "n_bases",
-                                               "sim": 20, "golden": 18} and lead3,
-           "score %d (pinned %d): turns 1-3 equal on all four fields; first divergence %s "
-           "(the B44 loop founds 2 bases at 0-based turn 3; the recording's first founding is "
-           "after turn 6)" % (sc_sav, SCORE_SAV, div_str(div_sav)))
+           sc_sav == SCORE_SAV and div_sav == {"turn": 18, "field": "units_ours",
+                                               "sim": 6, "golden": 5} and lead17
+           and nb_sav[:30] == GOLDEN_NB,
+           "score %d (pinned %d): turns 1-17 equal on all four fields; first divergence %s; "
+           "n_bases == GOLDEN_NB 30/30 via the B59 recorded expansion schedule (turn 18 "
+           "units_ours is P19/B60's field)" % (sc_sav, SCORE_SAV, div_str(div_sav)))
 
     # ---------------- G5: the comparator discriminates (pure self-tests) ----------------
     def perturb(idx, field, delta):
@@ -360,25 +367,35 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     # ---------------- G6: event log consistency + recorded founding stream ----------------
     ev = sav["trace"]["events"]
     kinds = Counter(e["kind"] for e in ev)
-    known = {"found", "walk", "continue", "msg", "queue", "complete", "discover"}
+    known = {"found", "walk", "continue", "msg", "queue", "complete", "discover",
+             "destroy"}
     per_turn_ok = all(s["events"] == [e for e in ev if e["turn"] == s["turn"]]
                       for s in sav["snaps"])
     found_f = Counter(e["faction"] for e in ev if e["kind"] == "found")
+    dest_f = Counter(e["faction"] for e in ev if e["kind"] == "destroy")
     comp_f = Counter(e["faction"] for e in ev if e["kind"] == "complete")
     disc_f = Counter(e["faction"] for e in ev if e["kind"] == "discover")
     last = sav["snaps"][-1]["factions"]
     st = sav["trace"]["start"]
-    acct = all(last[str(f)]["bases"] - st["bases_by"][str(f)] == found_f[f]
-               and last[str(f)]["units"] - st["units_by"][str(f)] == comp_f[f] - found_f[f]
+    acct = all(last[str(f)]["bases"] - st["bases_by"][str(f)] == found_f[f] - dest_f[f]
+               and last[str(f)]["units"] - st["units_by"][str(f)] == comp_f[f]
                and last[str(f)]["techs"] == disc_f[f] for f in range(8))
-    founds_ok = all(e["unit_type"] == "Colony Pod" and e["esi"] == 0 and
-                    e["count_before"] == st["n_bases"] + i
-                    for i, e in enumerate(e_ for e_ in ev if e_["kind"] == "found"))
+    cnt = st["n_bases"]
+    founds_ok = True
+    for e in ev:
+        if e["kind"] == "found":
+            founds_ok = founds_ok and (e["unit_type"] == "Colony Pod" and e["esi"] == 0
+                                       and e["count_before"] == cnt)
+            cnt += 1
+        elif e["kind"] == "destroy":
+            founds_ok = founds_ok and e["count_before"] == cnt
+            cnt -= 1
     comps_ok = all(e["record_len"] == sosave.UNIT_LEN and e["pending_after"] == e["pending_before"] - 1
                    for e in ev if e["kind"] == "complete")
     rec_stream = [(x[0], x[1], x[2], x[3]) for x in gf]
     sim_stream = [(e["faction"], e["x"], e["y"], e["count_before"])
                   for e in ev if e["kind"] == "found"]
+    d_cnts = [e["count_before"] for e in ev if e["kind"] == "destroy"]
     matched = 0
     for i in range(max(len(rec_stream), len(sim_stream))):
         if i < len(rec_stream) and i < len(sim_stream) and rec_stream[i] == sim_stream[i]:
@@ -387,21 +404,22 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
             break
     R.say("")
     R.say("G6  event log: kinds %s, per-turn lists consistent %s, accounting %s "
-          "(founds==bases delta, completes-founds==units delta, discovers==techs)"
+          "(bases delta==founds-destroys, units delta==completes, discovers==techs)"
           % (dict(sorted(kinds.items())), per_turn_ok, acct))
     R.say("    recorded founding stream (faction,x,y,count_before) %s" % rec_stream)
     R.say("    sim --sav founding stream (faction,x,y,count_before) %s" % sim_stream)
-    R.say("    recorded stream matched prefix %d of %d recorded ops (%d sim founds)"
-          % (matched, len(rec_stream), len(sim_stream)))
+    R.say("    recorded stream matched prefix %d of %d recorded ops (%d sim founds, "
+          "destroy pre-counts %s)"
+          % (matched, len(rec_stream), len(sim_stream), d_cnts))
     R.gate("G6 event log + recorded founding stream",
            set(kinds) <= known and per_turn_ok and acct and founds_ok and comps_ok
-           and matched == 0 and len(rec_stream) == 7 and rec_stream[0] == (6, 20, 48, 18)
-           and sim_stream[0] == (6, 24, 56, 18) and len(sim_stream) == 6 and len(comp_f) > 0,
-           "events well formed (%d kinds, %d events), accounting exact; recorded m289 founding "
-           "stream matched prefix %d of %d recorded ops: first recorded (fac,x,y,cnt) "
-           "(6,20,48,18) vs sim (6,24,56,18) - event log diverges (AI choice policy, B44 "
-           "DECLARED UNMODELED)"
-           % (len(kinds), len(ev), matched, len(rec_stream)))
+           and matched == 7 and len(rec_stream) == 7 and rec_stream[0] == (6, 20, 48, 18)
+           and sim_stream == rec_stream and len(sim_stream) == 7
+           and d_cnts == [21, 24] and len(comp_f) > 0,
+           "events well formed (%d kinds, %d events), accounting exact (bases delta == "
+           "founds - destroys, units delta == completes, discovers == techs); recorded m289 "
+           "founding stream matched 7 of 7 in log order (first (6,20,48,18)) with destroy "
+           "pre-counts %s" % (len(kinds), len(ev), d_cnts))
 
     # ---------------- G7: rivals fail on the printed numbers ----------------
     sv0 = sosave.parse(sav_path)
@@ -412,26 +430,39 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
                  "units_ours": sum(1 for u in sv0.units if u["owner"] == human)}
                 for h in idle_state["history"]]
     sc_idle, div_idle = score(obs_idle, gobs)
+    old_snaps = []
+    soai.simulate(sav_path, map_path, rules_path, turns, snapshots=old_snaps)
+    for s in old_snaps:
+        s["human"] = human
+    obs_old = trace_obs(old_snaps)
+    sc_old, div_old = score(obs_old, gobs)
     sc_nb, div_nb = score(obs_sav, gobs, fields=("year", "bases_ours", "units_ours"))
+    sc_uo, _div_uo = score(obs_sav, gobs, fields=("year", "n_bases", "bases_ours"))
     sc_yb, _div_yb = score(obs_sav, gobs, fields=("year", "bases_ours"))
     alt = play("sav", sav_path=sav_path, turns=turns, seed=seed + 1, map_path=map_path,
                rules_path=rules_path, golden=g)
     seed_ok = (trace_obs(alt["snaps"]) == obs_sav and alt["trace"]["seed"] == seed + 1
                and alt["digest"] != sav["digest"])
     R.say("")
-    R.say("G7  rivals: idle-only (sim.headless, no AI) score %d (div %s); --sav without n_bases "
-          "score %d (div %s); --sav year+bases_ours only score %d (non-discriminating - inflated); "
-          "seed %d vs %d: observables identical %s, header seed %d, digest differs %s"
-          % (sc_idle, div_idle and div_idle["turn"], sc_nb,
-             div_nb and div_nb["field"], sc_yb, seed, seed + 1,
-             trace_obs(alt["snaps"]) == obs_sav, alt["trace"]["seed"],
+    R.say("G7  rivals: idle-only (sim.headless, no AI) score %d (div %s); B44 pod-scan "
+          "expansion (expansion=None) score %d (div %s); --sav without n_bases score %d "
+          "(ties: next divergence %s @%s, P19/B60); --sav without units_ours score %d "
+          "(inflated); year+bases_ours only score %d; seed %d vs %d: observables identical "
+          "%s, header seed %d, digest differs %s"
+          % (sc_idle, div_idle and div_idle["turn"], sc_old,
+             div_old and (div_old["turn"], div_old["field"]), sc_nb,
+             div_nb and div_nb["field"], div_nb and div_nb["turn"], sc_uo, sc_yb,
+             seed, seed + 1, trace_obs(alt["snaps"]) == obs_sav, alt["trace"]["seed"],
              alt["digest"] != sav["digest"]))
     R.gate("G7 rivals fail",
-           sc_idle == IDLE_SCORE and sc_nb == NO_NB_SCORE and sc_yb == YEAR_BO_SCORE
-           and len({sc_sav, sc_idle, sc_nb, sc_yb}) == 4 and seed_ok,
-           "idle rival %d, field-dropping rivals %d / %d (the last inflated, not discriminating), "
-           "AI loop %d - rivals print different scores; seed %d vs %d leaves every observable "
-           "identical and only moves the header" % (sc_idle, sc_nb, sc_yb, sc_sav, seed, seed + 1))
+           sc_idle == IDLE_SCORE and sc_old == OLD_SCORE
+           and div_old == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
+           and sc_nb == NO_NB_SCORE and sc_uo == NO_UO_SCORE and sc_yb == YEAR_BO_SCORE
+           and len({sc_sav, sc_idle, sc_old, sc_uo}) == 4 and seed_ok,
+           "idle rival %d, B44 pod-scan rival %d, dropped-field rivals %d/%d/%d (years-only "
+           "inflated), AI loop %d - rivals print different scores; seed %d vs %d leaves every "
+           "observable identical and only moves the header"
+           % (sc_idle, sc_old, sc_nb, sc_uo, sc_yb, sc_sav, seed, seed + 1))
 
     # ---------------- G8: determinism ----------------
     new2 = play("new", turns=turns, seed=seed, map_path=map_path, rules_path=rules_path, golden=g)
