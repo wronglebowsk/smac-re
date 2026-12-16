@@ -126,7 +126,8 @@ B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates dige
 
 
 - P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE; B41/B46 landed; next P7/B47.
-- B43 (s346-b43) BLOCKED: P3 needs the attack-resolution law — 6 order transitions + alpha combat rows proved (`evidence/b43_blocked.txt:16`), but no recorded fight exists and smac_play.py has 0 `attack` order support; see SLICE_QUEUE P3 blocked_on.
+- B43: P3 BLOCKED — no recorded fight; probe `PASS B43-PROBE: 3/3` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`); see SLICE_QUEUE P3 blocked_on.
 - **B42 (s346-b42, merged)**: research rung — `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); live=alpha-1 map, chooser eligibility/depth/rescale/ledger, M90 trace parity; mutants 11/11 NO-OP MU8 (`evidence/b42_mutate.txt:12`).
 - **s346-b44 B44 DONE** (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest 4c5edb1a92011258; `sim/ai.py` runs 50 turns 2150->2200 no player input (6 founds / 52 completions / 6 discoveries; human 0 actions); mutants 10/10 (`evidence/b44_mutate.txt:11`).
 - B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates  digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); `python3 -u scripts/b48_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU11` (`evidence/b48_mutate.txt:12`); `sim/headless.simulate` gained `energy0=`; queue P8 DONE.
+- B50 (s346-b43): `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
