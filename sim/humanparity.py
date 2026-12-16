@@ -1,7 +1,7 @@
 """sim.humanparity - rung B66 (slice P25): human-slot units_ours parity in BOTH modes.
 
 The B60 human-slot law (BUILD_SPINE.md §B60) wired into the live B44/B59 loop so the
-SLICE SCORE reads it: `sim.ai.simulate(..., human_hook=slot)` calls `HumanSlot.apply_round`
+SLICE SCORE reads it: `sim.ai.simulate(..., slot_hook=slot)` calls `HumanSlot.apply_round`
 once per round; `sim.play.play(..., human_model_fn=...)` installs `human_model` in BOTH
 `--new` and `--sav` for the pinned m54b_clean start save.
 
@@ -406,7 +406,7 @@ def rival_prodhomed(sav_path):
 def accept(out_path=EVID):
     R = Report()
     R.say("B66  sim.humanparity: human-slot units_ours parity in BOTH modes "
-          "(sim.ai human_hook + sim.play)")
+          "(sim.ai slot_hook + sim.play)")
     R.say("     golden = evidence/%s (30-turn m289 recording, human slot 3)"
           % os.path.basename(GOLDEN))
     paths = {"golden": GOLDEN, "sav": SAV, "alpha": ALPHA, "m56": M56}
@@ -512,20 +512,21 @@ def accept(out_path=EVID):
     sc_new, div_new = soplay.score(obs_new, gobs)
     uo_new = [o["units_ours"] for o in obs_new]
     bo_new = [o["bases_ours"] for o in obs_new]
+    nb_new = [o["n_bases"] for o in obs_new]
     yr_new = [o["year"] for o in obs_new]
     R.say("")
     R.say("G4  --new loop: %d turns | SLICE SCORE %d (sim.play.SCORE_NEW %d) div %s"
           % (len(obs_new), sc_new, soplay.SCORE_NEW, div_new))
     R.say("    units_ours (30) %s" % uo_new[:TURNS])
+    R.say("    n_bases    (30) %s" % nb_new[:TURNS])
     R.gate("G4 --new units_ours golden 30/30",
            len(obs_new) == LOOP_TURNS and uo_new[:TURNS] == GOLDEN_UO
-           and bo_new[:TURNS] == GOLDEN_BO
+           and bo_new[:TURNS] == GOLDEN_BO and nb_new[:TURNS] == soplay.GOLDEN_NB
            and yr_new[:TURNS] == list(range(2151, 2181))
-           and sc_new == soplay.SCORE_NEW == 3
-           and div_new == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18},
-           "--new (B58 start image + pod-scan expansion + the same B66 human slot) gives "
-           "units_ours == GOLDEN_UO 30/30 and bases_ours all 1; the score is still 3 == "
-           "SCORE_NEW with the turn-4 n_bases divergence (P24/B65's field)")
+           and sc_new == soplay.SCORE_NEW == 30 and div_new is None,
+           "--new (B58 start image + B65 recorded expansion + the same B66 human slot) gives "
+           "units_ours == GOLDEN_UO 30/30, n_bases == GOLDEN_NB 30/30, bases_ours all 1: "
+           "SLICE SCORE 30 == SCORE_NEW, div None")
 
     # ---------------- G5: 50-turn event decomposition + B60 cross-check ----------------
     hev = [e for e in sav["trace"]["events"] if e["faction"] == HUMAN]

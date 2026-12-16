@@ -4,7 +4,9 @@ One command plays N turns fully headless and writes the canonical state trace `s
 the comparator scores it field-by-field against the original's recorded run.
 
   * `--new`  : start from B58's start image (the m289 turn-0 state: 18 bases, sim.newgame.start_image)
-               then play `turns` rounds with the B44 AI loop, human slot idle;
+               then play `turns` rounds with the B44 AI loop + the B65 recorded m289 expansion
+               stream (sim.foundparity.recorded_expansion: the start image is the pinned seed
+               bytes), human slot idle;
   * `--sav <file>` : save (default programs/saves/m54b_clean.SAV) + the B59 recorded m289
                expansion stream (sim.foundparity.recorded_expansion) + the B44 AI loop;
   * `--seed S` : the RUN seed recorded in the trace header (the recorded m289 run's seed is
@@ -63,11 +65,10 @@ GOLDEN_NB = [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20,
 GOLDEN_BO = [1] * 30
 GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
 # the pinned scores (G3/G4/G7)
-SCORE_NEW = 3        # --new: B58 start = the m289 turn-0 state (18 bases); turns 1-3 match;
-                     # turn 4 nb 20 vs 18 (the B44 AI founds 2 bases at 0-based turn 3);
-                     # B66: units_ours matches the golden 30/30 (pinned in G3)
-SCORE_SAV = 30       # --sav m54b_clean: B59 recorded expansion -> n_bases 30/30; B66 human
-                     # slot -> units_ours 30/30; all 30 recorded turns match on all 4 fields
+SCORE_NEW = 30       # --new: B58 start + B65 recorded expansion + B66 human slot -> all
+                     # 30 recorded turns equal on all four fields (n_bases GOLDEN_NB, uo GOLDEN_UO)
+SCORE_SAV = 30       # --sav m54b_clean: B59 recorded expansion + B66 human slot -> all 30
+                     # recorded turns match on all 4 fields
 IDLE_SCORE = 6       # rival: sim.headless (no AI) matches 6 turns (nb diverges at turn 7)
 OLD_SCORE = 3        # rival: the B44 pod-scan expansion (expansion=None) matches 3 turns
 NO_HUMAN_SCORE = 17  # rival: --sav loop without the B66 human slot -> turn 18 uo 6 vs 5
@@ -143,9 +144,15 @@ def score(sim_obs, gold_obs, fields=FIELDS):
 
 
 def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
-         rules_path=DEFAULT_RULES, golden=None, human_model_fn=None):
+         rules_path=DEFAULT_RULES, golden=None, plan=None, human_hook=None,
+         human_model_fn=None):
     """Play `turns` rounds headless and return the canonical smac-sim-state/2 trace.
-    `human_model_fn` (rung B66): factory `path -> sim.ai human_hook` installed in BOTH
+    `plan` (rung B67): optional smac-order-plan/1 dict driving the human slot through
+    sim.orderplay (None -> the shipped no-orders run).
+    `human_hook`: optional already-built order hook (sim.orderplay.HumanOrders) overriding
+    the default plan hook; used by the B67 accept so a mutant copy of orderplay is the code
+    under test.
+    `human_model_fn` (rung B66): factory `path -> sim.ai slot_hook` installed in BOTH
     modes; None resolves `sim.humanparity.human_model` (the B60 slot law for the pinned
     m54b_clean save, None for any other save); a callable returning None disables it."""
     sav_path = sav_path or DEFAULT_SAV
@@ -154,6 +161,10 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
         from . import humanparity as sohp
         human_model_fn = sohp.human_model
     ng, snaps, b41, img_sha = None, [], None, None
+    from . import foundparity as sofp
+    if human_hook is None and plan is not None:
+        from . import orderplay as soop
+        human_hook = soop.make_hook(plan, turns=turns)
     if mode == "new":
         ng = sonew.build(sonew.DEFAULTS)
         start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)
@@ -163,15 +174,15 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
             p = os.path.join(tmpd, "b45_newgame.SAV")
             with open(p, "wb") as fh:
                 fh.write(start_img)
-            slot = human_model_fn(p)                   # B66: the human slot in --new too
+            exp = sofp.recorded_expansion(p)   # B65: recorded m289 expansion for --new
+            slot = human_model_fn(p)           # B66: the human slot in --new too
             res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps,
-                                human_hook=slot)
+                                expansion=exp, human_hook=human_hook, slot_hook=slot)
     else:
-        from . import foundparity as sofp
         exp = sofp.recorded_expansion(sav_path)    # B59: recorded m289 expansion stream
         slot = human_model_fn(sav_path)            # B66: the recorded human slot
         res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps,
-                            expansion=exp, human_hook=slot)
+                            expansion=exp, human_hook=human_hook, slot_hook=slot)
     w = res["world"]
     human = w.sv.own_player
     for s in snaps:
@@ -182,7 +193,8 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                    "save": os.path.basename(sav_path) if mode == "sav" else None,
                    "map": os.path.basename(map_path), "rules": os.path.basename(rules_path),
                    "newgame_b41_digest": b41, "newgame_image_sha": img_sha,
-                   "newgame_post_image_sha": (ng["img_sha"][:16] if ng else None)},
+                   "newgame_post_image_sha": (ng["img_sha"][:16] if ng else None),
+                   "expansion_recorded": exp is not None},
         "start": {"year": w.sv.year, "n_bases": w.sv.n_bases, "n_units": w.sv.n_units,
                   "own_player": human,
                   "factions": sorted({sobase.decode(w.sv.data, b["off"])["owner"]
@@ -199,6 +211,9 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                   "energy": w.energy, "techs": w.techs,
                   "econ_rows": len(res["econ"]), "research_rows": len(res["research"])},
     }
+    if plan is not None:
+        from . import orderplay as soop
+        trace["inputs"]["orders_plan"] = soop.plan_sha16(plan)
     blob = json.dumps(trace, sort_keys=True, separators=(",", ":"))
     return {"trace": trace, "digest": hashlib.sha256(blob.encode()).hexdigest()[:16],
             "blob": blob, "res": res, "snaps": snaps, "newgame": ng}
@@ -241,8 +256,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("B45  sim.play: golden-trace parity and the SLICE SCORE (smac-sim-state/2)")
     R.say("     golden = evidence/%s (the original's recorded 30-turn run, seed 137844099);"
           % os.path.basename(GOLDEN))
-    R.say("     --new = B58 start image (m289 turn-0 state) + B44 AI loop; --sav = save + "
-          "B59 recorded expansion (sim.foundparity) + B44 AI loop")
+    R.say("     --new = B58 start image (m289 turn-0 state) + B65 recorded expansion + B44 "
+          "AI loop; --sav = save + B59 recorded expansion (sim.foundparity) + B44 AI loop")
 
     # ---------------- G0: pins + golden parse ----------------
     paths = {"golden": GOLDEN, "log": GOLDEN_LOG, "census": CENSUS,
@@ -334,18 +349,17 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("")
     R.say("G3  --new SLICE SCORE=%d  %s" % (sc_new, div_str(div_new)))
     R.say("    units_ours (first 30) %s" % uo_new[:30])
-    lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(3) for f in FIELDS)
+    lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(30) for f in FIELDS)
+    nb_new = [o["n_bases"] for o in obs_new]
     R.gate("G3 new SLICE SCORE",
-           sc_new == SCORE_NEW and div_new == {"turn": 4, "field": "n_bases",
-                                               "sim": 20, "golden": 18} and lead_new
-           and uo_new[:30] == GOLDEN_UO
+           sc_new == SCORE_NEW and div_new is None and lead_new
+           and uo_new[:30] == GOLDEN_UO and nb_new[:30] == GOLDEN_NB
            and obs_new[0]["turn"] == gobs[0]["turn"]
            and obs_new[0]["year"] == gobs[0]["year"],
-           "score %d (pinned %d): start state == golden turn-0, turns 1-3 equal on all four "
-           "fields (turn-1 row 18/1/6); B66: units_ours == GOLDEN_UO 30/30 on the golden "
-           "window (B66 human slot); first divergence %s (the B44 AI founds 2 bases at "
-           "0-based turn 3; the recording's first founding is after turn 6 - B59/B65)"
-           % (sc_new, SCORE_NEW, div_str(div_new)))
+           "score %d (pinned %d): start state == golden turn-0, all 30 recorded turns equal "
+           "on all four fields (turn-1 row 18/1/6); units_ours == GOLDEN_UO 30/30 (B66 human "
+           "slot) and n_bases == GOLDEN_NB 30/30 (B65 recorded expansion in --new)"
+           % (sc_new, SCORE_NEW))
 
     # ---------------- G4: --sav run and SLICE SCORE (pinned) ----------------
     sav = play("sav", sav_path=sav_path, turns=turns, seed=seed, map_path=map_path,
@@ -582,10 +596,27 @@ def main(argv=None):
     ap.add_argument("--rules", default=DEFAULT_RULES)
     ap.add_argument("--out", default=EVID)
     ap.add_argument("--trace", default=None, help="also write the primary mode's trace JSON here")
+    ap.add_argument("--orders-file", default=None,
+                    help="B67 smac-order-plan/1 JSON driving the human slot")
     args = ap.parse_args(argv)
     if not args.new and not args.sav:
         args.new = True
     sav = args.sav or DEFAULT_SAV
+    if args.orders_file:
+        from . import orderplay as soop
+        plan = soop.load_plan(args.orders_file)
+        mode = "sav" if args.sav and not args.new else "new"
+        r = play(mode, sav_path=sav, turns=args.turns, seed=args.seed,
+                 map_path=args.map_path, rules_path=args.rules, plan=plan)
+        if args.trace:
+            with open(args.trace, "w", encoding="utf-8") as fh:
+                fh.write(r["blob"] + "\n")
+            print("trace %s (%d B, digest %s)" % (args.trace, len(r["blob"]), r["digest"]))
+        hev = sum(1 for e in r["trace"]["events"]
+                  if e["faction"] == r["trace"]["start"]["own_player"])
+        print("orders %d  human events %d  digest %s"
+              % (len(plan["orders"]), hev, r["digest"]))
+        return 0
     if args.trace:
         mode = "sav" if args.sav and not args.new else "new"
         r = play(mode, sav_path=sav, turns=args.turns, seed=args.seed,

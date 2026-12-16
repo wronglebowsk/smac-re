@@ -1,14 +1,16 @@
 ok   MU1 reddens ['G0']   the golden-trace pin is broken: sha16(GOLDEN) != PINS[golden], so the pins gate reddens
-ok   MU2 reddens ['G1']   the Pinned units_ours series is shifted by one turn: the golden-structure gate reddens
+ok   MU2 reddens ['G1', 'G3', 'G4']   the Pinned units_ours series is shifted by one turn: the golden-structure gate and the B66 units_ours checks in G3/G4 redden
 ok   MU3 reddens ['G2']   the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens
 ok   MU4 reddens ['G2', 'G3']   the --new path starts from the B41 POST image: the trace start state leaves the golden turn-0 state (23 != 18) and the pinned new score falls to 0
-ok   MU5 reddens ['G3']   the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens (a one-turn regression fails)
-ok   MU6 reddens ['G3', 'G4', 'G5', 'G7']   the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and the rivals gate redden (the idle rival no longer differs either)
-ok   MU7 reddens ['G6']   the trace's event log is dropped: the event-log gate's per-turn consistency and accounting checks redden
+ok   MU5 reddens ['G3']   the pinned --new SLICE SCORE is 31 instead of the measured 30: the new-score gate reddens (a one-turn regression fails)
+ok   MU6 reddens ['G4', 'G5', 'G7']   the comparator never detects a divergent field: every score becomes 30, so the --sav perturbation check (G4), the comparator self-test (G5) and the rivals gate (G7) redden (G3 stays green now that both modes match the golden 30/30)
+ok   MU7 reddens ['G2', 'G6']   the trace's event log is dropped: the new-trace human-event count (G2) and the event-log gate's per-turn consistency and accounting checks (G6) redden
 ok   MU8 reddens ['G7']   the idle-rival score pin is moved to 5: the rivals gate reddens
 ok   MU9 reddens ['G8']   the canonical trace carries the run's object id: two builds no longer agree, so the determinism gate reddens
 ok   MU10 reddens ['G2']   the B41 new-game digest pin is broken: the --new trace gate's B41-composition check reddens
 ok   MU11 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
 ok   MU12 reddens ['G2', 'G7']   the trace header seed is a constant 0 instead of the requested run seed: the trace gate's header-seed check and the rivals gate's seed-invariance check (header seed == seed+1) redden
 ok   MU13 reddens ['G5']   the comparator's turn-alignment check is dropped: a dropped first snapshot re-aligns instead of reporting field turn, so the comparator gate reddens
-RUN PASS 13 mutants, NO-OP MU11
+ok   MU14 reddens ['G2']   the B66 human-event count pin is 10 not the measured 9 (6 complete + 3 loss): the --new trace gate's human-slot event check reddens
+ok   MU15 reddens ['G7']   the no-slot rival score pin is moved to 16: the rivals gate reddens
+RUN PASS 15 mutants, NO-OP MU11

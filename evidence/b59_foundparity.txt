@@ -17,8 +17,8 @@ G3  --sav n_bases [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 2
     first founding round 6 (B45 loop: round 3); turn 4 (index 3) n_bases 18 (B45: 20)
 ok   G3 golden n_bases window  30-turn n_bases series == sim.play.GOLDEN_NB 30/30 (18->23); first founding round 6 not 3; turns 1-6 all 18 (turn 4 was 20 under the B44 pod-scan loop)
 
-G4  SLICE SCORE=17 (sim.play.SCORE_SAV=17, idle=6) leading-matching=17 div={'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5}
-ok   G4 SLICE SCORE == leading golden-matching turns  score 17 equals the leading golden-matching turns (not a skip); n_bases matches the golden 30/30; divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5} (n_bases no longer diverges; next is P19/B60's units_ours)
+G4  SLICE SCORE=17 (sim.play.SCORE_SAV=30, idle=6) leading-matching=17 div={'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5}
+ok   G4 SLICE SCORE == leading golden-matching turns  score 17 equals the leading golden-matching turns (not a skip); n_bases matches the golden 30/30; the expansion-only loop carries NO human slot (units_ours constant 6 all 30 turns, so B66's default slot did not leak in: run_loop calls sim.ai.simulate directly, no human_hook); divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5} (n_bases no longer diverges; next is P19/B60's units_ours)
 
 digest 4b67bf7f27584b61 / 4b67bf7f27584b61  (23122 B run+schedule log)
 ok   G5 determinism  two full 30-turn builds and two schedule derivations give identical observables, events and schedule

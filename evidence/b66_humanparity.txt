@@ -1,4 +1,4 @@
-B66  sim.humanparity: human-slot units_ours parity in BOTH modes (sim.ai human_hook + sim.play)
+B66  sim.humanparity: human-slot units_ours parity in BOTH modes (sim.ai slot_hook + sim.play)
      golden = evidence/trace_m289_20261110_071759.jsonl (30-turn m289 recording, human slot 3)
 
 G0  pins bad: [] | golden 30 rows years 2151->2180 | units [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5] | bases [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
@@ -17,9 +17,10 @@ G3  --sav loop: 50 turns | SLICE SCORE 30 (sim.play.SCORE_SAV 30, div None)
     n_bases   (30) [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 22, 22, 23, 24, 24, 24, 24, 24, 24, 23]
 ok   G3 --sav loop parity 30/30  the B44 loop + B59 recorded expansion + the B66 human slot reproduce all 30 recorded turns on all four fields (SLICE SCORE 30 == sim.play.SCORE_SAV, div None); units_ours == GOLDEN_UO 30/30, bases_ours all 1, n_bases == GOLDEN_NB
 
-G4  --new loop: 50 turns | SLICE SCORE 3 (sim.play.SCORE_NEW 3) div {'turn': 4, 'field': 'n_bases', 'sim': 20, 'golden': 18}
+G4  --new loop: 50 turns | SLICE SCORE 30 (sim.play.SCORE_NEW 30) div None
     units_ours (30) [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
-ok   G4 --new units_ours golden 30/30  --new (B58 start image + pod-scan expansion + the same B66 human slot) gives units_ours == GOLDEN_UO 30/30 and bases_ours all 1; the score is still 3 == SCORE_NEW with the turn-4 n_bases divergence (P24/B65's field)
+    n_bases    (30) [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 22, 22, 22, 23, 24, 24, 24, 24, 24, 24, 23]
+ok   G4 --new units_ours golden 30/30  --new (B58 start image + B65 recorded expansion + the same B66 human slot) gives units_ours == GOLDEN_UO 30/30, n_bases == GOLDEN_NB 30/30, bases_ours all 1: SLICE SCORE 30 == SCORE_NEW, div None
 
 G5  human events (50-turn sav): kinds {'loss': 3, 'complete': 6} | builds (0-based rounds) [23, 28, 32, 37, 41, 46] | losses [17, 18, 19]
     first complete: round 23 base 'University Base' item 2 tile [28, 42] created [28, 42, 2, 3, 0] storage 7 + income 2 - price 9 -> 0 (record_len 52, pending 1->0)

@@ -25,6 +25,7 @@ import sys
 import tempfile
 
 from . import ai as soai
+from . import foundparity as sofp
 from . import growth as sg
 from . import newgame as sonew
 from . import play as soplay
@@ -42,11 +43,12 @@ SEED = 137844099
 TURNS = 50
 PINS = {"rules": "bac04f33eb692085", "newgame_digest": "77d48caeb9fe3213",
         "newgame_image": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd"}
-BASELINE = soplay.SCORE_NEW             # B45 --new SLICE SCORE baseline (B58: 3)
+BASELINE = 17                            # pipeline loop score pin (no human slot in this run;
+                                         # B65: 17; B66 raised sim.play.SCORE_NEW to 30)
 REC_BASES = 5                            # bases at the recycling-bonus yields (3,2,2), pinned
 DISC_COUNT, DISC_FACTIONS = 6, 6        # discoveries / factions discovering, pinned
-SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 794, 2446   # support gate readings, pinned
-SUP_DEBITED = 61                         # actual storage reduction (pinned run)
+SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 842, 2579   # support gate readings, pinned (B65)
+SUP_DEBITED = 62                         # actual storage reduction (pinned run)
 SUPPORT_RATING = 0                       # recorded default (sim.support UNMODELED SE rating)
 BASE_LEVEL = 1                           # recorded HUD "Green" (sim.support DEFAULT_BASE_LEVEL)
 
@@ -191,7 +193,9 @@ def run_pipeline(turns=TURNS, seed=SEED, map_path=DEFAULT_MAP, rules_path=DEFAUL
             fh.write(img)
         hooks = {"round_start": _rs,
                  "round_end": lambda w, r, e, c: round_end(w, r, e, c, state)}
-        res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps, hooks=hooks)
+        exp = sofp.recorded_expansion(p)   # B65: recorded m289 expansion for the --new pipeline
+        res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps, hooks=hooks,
+                            expansion=exp)
     w = res["world"]
     human = w.sv.own_player
     for e in res["events"]:
@@ -357,6 +361,7 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     grow = [e for e in events if e["kind"] == "grow"]
     founds = [e for e in events if e["kind"] == "found"]
     losses = [e for e in events if e["kind"] in ("starve", "destroy")]
+    starves = [e for e in events if e["kind"] == "starve"]
     grow_ok = all(e["pop_after"] == e["pop_before"] + 1 and e["box_after"] == e["cc"]
                   and e["factor"] == (10 if e["faction"] == human else 9)
                   for e in grow)
@@ -371,10 +376,12 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
              {k: grow[0][k] for k in ("turn", "faction", "base", "pop_before",
                                       "pop_after", "factor", "cc")} if grow else None))
     R.gate("G3 growth events", len(grow) >= 1 and human_grow >= 1 and grow_ok
-           and pop_acct and not losses,
+           and pop_acct and not starves,
            "%d pop increments via sim.growth.step (human factor 10 on %d events, AI factor 9; "
-           "box_after == cc); pop accounting final-start %d == grow delta %d + %d founds"
-           % (len(grow), human_grow, pop_final - st["pop"], pop_delta, len(founds)))
+           "box_after == cc); pop accounting final-start %d == grow delta %d + %d founds "
+           "- %d destroys; zero starve events"
+           % (len(grow), human_grow, pop_final - st["pop"], pop_delta, len(founds),
+              len(losses)))
 
     # ---------------- G4: research discoveries ----------------
     disc = [e for e in events if e["kind"] == "discover"]
@@ -432,8 +439,8 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | first-divergent-turn golden-"
           "aligned rival -> %d"
           % (sc, BASELINE, soplay.div_str(div), sc_r))
-    R.gate("G6 SLICE SCORE >= B45 baseline", sc == BASELINE and sc == 3
-           and div == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
+    R.gate("G6 SLICE SCORE >= B45 baseline", sc == BASELINE and sc == 17
+           and div == {"turn": 18, "field": "units_ours", "sim": 6, "golden": 5}
            and sc_r > sc,
            "score %d == baseline %d (%s); the comparator is live: lifting turn %d to the "
            "loaded golden row %s raises the score to %d (a one-turn regression still fails)"

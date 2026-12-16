@@ -43,15 +43,16 @@ MUTANTS = [
             ["G2", "G3"],
      "the --new path starts from the B41 POST image: the trace start state leaves the golden "
      "turn-0 state (23 != 18) and the pinned new score falls to 0"),
-    ("MU5", "SCORE_NEW = 3        # --new: B58",
-            "SCORE_NEW = 4        # --new: B58",
+    ("MU5", "SCORE_NEW = 30       # --new: B58 start + B65 recorded expansion + B66 human slot -> all",
+            "SCORE_NEW = 31       # --new: B58 start + B65 recorded expansion + B66 human slot -> all",
             ["G3"],
-     "the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens "
-     "(a one-turn regression fails)"),
+     "the pinned --new SLICE SCORE is 31 instead of the measured 30: the new-score gate "
+     "reddens (a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
-            ["G3", "G4", "G5", "G7"],
-     "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "
-     "the rivals gate redden (the idle rival no longer differs either)"),
+            ["G4", "G5", "G7"],
+     "the comparator never detects a divergent field: every score becomes 30, so the --sav "
+     "perturbation check (G4), the comparator self-test (G5) and the rivals gate (G7) redden "
+     "(G3 stays green now that both modes match the golden 30/30)"),
     ("MU7", '        "events": res["events"],', '        "events": [],',
             ["G2", "G6"],
      "the trace's event log is dropped: the new-trace human-event count (G2) and the "

@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G1', 'G3', 'G4', 'G5']   one-cell perturbation of the live --new board cell (turn 6 year +1): G1 cell values/summary redden, G3/G5 board != fresh board_of, G4 cells-derived worklist moves
+ok   MU2 reddens ['G2', 'G3', 'G4', 'G5']   one-cell perturbation of the live --sav board cell (turn 6 year +1): G2 reddens, G3/G5 identity reddens, G4 cells-derived worklist moves
+ok   MU3 reddens ['G1', 'G2', 'G5']   one-cell perturbation of a loaded golden row cell (turn 3 n_bases 18->19): both live scores fall to 2 != SCORE pins -> G1/G2/G5 (G3 identity stays green: it uses the board's own score as pin, so input-data changes do not masquerade as comparator failures)
+ok   MU4 reddens ['G6']   one-cell perturbation of the second golden-loaded build (turn 6 year +1): G6 determinism blob/digest disagree
+ok   MU5 reddens ['G0']   sim.play.PINS['golden'] zeroed: G0 pins gate reddens
+ok   MU6 reddens ['G1', 'G2', 'G3']   cell_ok forced True: live board ok flags mismatch sim==golden (G1/G2) and the synthetic selftest mismatch count fails (G3)
+ok   MU7 reddens ['G4', 'G5']   worklist entry first_turn tampered (+1): G4 comparator/cells/summary mismatch and G5 JSON worklist != comparator worklist
+ok   MU8 reddens ['G5', 'G6']   digest mixed with id(board): G5 digest != sha256(blob)[:16] and G6 two builds disagree
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 8 mutants, NO-OP MU9
