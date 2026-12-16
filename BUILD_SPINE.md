@@ -2158,17 +2158,23 @@ faction phases one B37 `tick()` runs per turn over every ordered pair.
 *Accept (runnable).* `python3 -u -m sim.aidiplo` MUST print
 `PASS B57: <n>/<n> gates  digest <hex16>` and write `evidence/b57_aidiplo.txt`;
 `python3 -u scripts/b57_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`.
-Gates: **G0** pins (B51 offsets/masks/LEASE 0x32, save year 2150 / human 3 / 6 base-holding actors,
-B44 base digest 4c5edb1a92011258); **G1** 50-turn run 2150->2200 with the per-faction diplo action
-count table (human zero, every actor issues contact/truce/treaty/pact/vendetta/expel/lease, exact
-schedule counts); **G2** law consistency of the final pair words (no A pair has PACT|AT_WAR together,
-AT_WAR carries 0x80000108, PACT carries 0x1|0x2); **G3** no self-pair writes (diagonal A/B/C stay
-zero at every snapshot, no action targets self, no expel host==guest); **G4** lease tick holds (each
-armed cell 50 decrements by exactly 1 per tick, 0x40 present then cleared on the tick it reaches 0,
-6 expiries at turn 49); **G5** B44 parity (the base loop with the hook has the same observable
-digest as without it, pinned 4c5edb1a92011258 — diplomacy never perturbs expansion/build/research/
-economy); **G6** determinism + anchor digest twice; **G7** rivals fail on the printed numbers (a
-self-targeting policy, a tick-skipping policy, a silent policy).
+Gates: **G0** pins (B51 offsets/masks/LEASE 0x32, schedule literal, save year 2150 / human 3 / 6
+base-holding actors, B44 base digest 4c5edb1a92011258); **G1** 50-turn run 2150->2200 with the
+per-faction diplo action count table (human zero, every actor issues contact/truce/treaty/pact/
+vendetta/expel/lease, exact schedule counts), the 350 hook calls in B3 successor order
+[4,5,6,7,0,1,2], and the 270-row trace equal to the schedule+partner formula; **G2** law
+consistency of the pair words at every snapshot AND on the final state (no A pair has PACT|AT_WAR
+together, AT_WAR carries 0x80000108, PACT carries 0x1|0x2, status bits symmetric) with pinned max
+pact 12 / war 24 pairs and final war 12 / pact 0; **G3** no self-pair writes (diagonal A/B/C zero
+at 320 snapshots = trace+ticks including pre-tick, no action targets self, no expel host==guest);
+**G4** lease tick holds (each armed cell 50 decrements by exactly 1 per tick, 0x40 present then
+cleared on the tick it reaches 0, 6 expiries at turn 49; 3200 pair checks = 50x64, no non-lease
+cell nonzero); **G5** B44 parity (the base loop with the hook has the same observable digest as
+without it, pinned 4c5edb1a92011258, AND the 50 per-turn snapshots are identical; the hook left
+the base world state unchanged on all 400 calls, world_mutations 0); **G6** determinism + anchor
+digest twice (e309f628c0c0e92a); **G7** rivals' exact numbers pinned and failing the invariants (a
+self-targeting policy diag 2148532504 / self_targets 300, a tick-skipping policy 0 ticks /
+0 expiries, a silent policy 0 actions); 12 mutants (MU1-MU12) + NO-OP MU10.
 
 *Parity oracle.* The B44 golden observable digest (`sim.ai.run_digest` on the m54b_clean.SAV run)
 read at run time plus the B51 recorded vectors cited in evidence; the save facts and schedule counts

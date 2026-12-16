@@ -34,7 +34,7 @@ TURNS = AI.TURNS
 KINDS = ["contact", "truce", "treaty", "pact", "vendetta", "lease", "expel"]
 SCHEDULE = ["contact", "truce", "treaty", "pact", "vendetta", "expel", "contact", None]
 B44_DIGEST = "4c5edb1a92011258"
-ANCHOR = "132ada00507dbda2"   # pinned on the first measured run
+ANCHOR = "e309f628c0c0e92a"   # pinned on the measured run (review-hardened v2)
 LINES = []
 FAIL = []
 
@@ -90,6 +90,11 @@ class DiploRun(object):
         self.law_violations = []
         self.law_max_pact = 0
         self.law_max_war = 0
+        self.calls = []
+        self.world_mutations = 0
+        self.diag_snapshots = 0
+        self.tick_pair_checks = 0
+        self.nonlease_max = 0
 
     # ---- lazy init from the live world's save facts
     def init(self, world):
@@ -109,6 +114,13 @@ class DiploRun(object):
 
     # ---- the per-faction policy hook (one call per AI faction phase)
     def hook(self, world, f, rnd, counts, events):
+        sig0 = world_sig(world)
+        self.calls.append((rnd, f))
+        self._hook(world, f, rnd)
+        if world_sig(world) != sig0:
+            self.world_mutations += 1
+
+    def _hook(self, world, f, rnd):
         if not self.initialized:
             self.init(world)
         if self.rival == "silent":
@@ -157,6 +169,7 @@ class DiploRun(object):
         self.check_laws()
 
     def check_diag(self):
+        self.diag_snapshots += 1
         for M in (self.d.A, self.d.B, self.d.C):
             for f in range(self.d.n):
                 v = M[f][f]
@@ -188,6 +201,12 @@ class DiploRun(object):
 
     # ---- per-round upkeep: one B37 tick over every ordered pair (with invariant checks)
     def end_round(self, world, rnd):
+        sig0 = world_sig(world)
+        self._end_round(world, rnd)
+        if world_sig(world) != sig0:
+            self.world_mutations += 1
+
+    def _end_round(self, world, rnd):
         if not self.initialized:
             self.init(world)
         if self.rival == "no_tick":
@@ -195,10 +214,14 @@ class DiploRun(object):
         d = self.d
         n = d.n
         before = [[(d.A[f][p], d.C[f][p]) for p in range(n)] for f in range(n)]
+        for f in range(n):
+            if before[f][f][0] or before[f][f][1] or d.B[f][f]:
+                self.diag_ok = False
         exp = d.tick()
         self.ticks += 1
         for f in range(n):
             for p in range(n):
+                self.tick_pair_checks += 1
                 a0, c0 = before[f][p]
                 a1, c1 = d.A[f][p], d.C[f][p]
                 if c0 > 0:
@@ -211,6 +234,8 @@ class DiploRun(object):
                     self.tick_ok = False
                 if self.diag_ok and (f == p) and (a1 or d.B[f][p] or c1):
                     self.diag_ok = False
+                if (f, p) not in self.lease_cells and c1:
+                    self.nonlease_max = max(self.nonlease_max, c1)
         for (a, b) in exp:
             self.expired.append((rnd, a, b))
         for (a, b), cells in self.lease_cells.items():
@@ -224,9 +249,16 @@ class DiploRun(object):
         self.check_laws()
 
 
-def run(rival=None):
+def world_sig(w):
+    """Observable base-loop state the diplomacy hook must never touch (G5 separation)."""
+    return (tuple(w.energy), len(w.bases), len(w.units), tuple(w.techs),
+            tuple(w.tech), tuple(w.acc), tuple(w.rem), tuple(w.thr))
+
+
+def run(rival=None, snapshots=None):
     dr = DiploRun(rival=rival)
-    res = AI.simulate(turns=TURNS, diplo_hook=dr.hook, diplo_end=dr.end_round)
+    res = AI.simulate(turns=TURNS, diplo_hook=dr.hook, diplo_end=dr.end_round,
+                      snapshots=snapshots)
     return dr, res
 
 
@@ -236,10 +268,14 @@ def run_digest(dr, res):
         "base": base_dig,
         "counts": {str(f): dict(sorted(dr.counts[f].items())) for f in range(8)},
         "trace": dr.trace,
+        "calls": dr.calls,
         "expired": dr.expired,
         "tick_log": dr.tick_log,
         "diag_ok": dr.diag_ok, "diag_max": dr.diag_max,
-        "self_targets": dr.self_targets, "tick_ok": dr.tick_ok,
+        "diag_snapshots": dr.diag_snapshots,
+        "tick_ok": dr.tick_ok, "tick_pair_checks": dr.tick_pair_checks,
+        "nonlease_max": dr.nonlease_max, "world_mutations": dr.world_mutations,
+        "self_targets": dr.self_targets,
         "A": dr.d.A if dr.d else None, "B": dr.d.B if dr.d else None,
         "C": dr.d.C if dr.d else None,
         "expel": dr.expel_details,
@@ -259,17 +295,50 @@ def expected_counts():
     return dict(sorted(c.items()))
 
 
+def phase_order(human):
+    """The B3 successor walk from the human slot: the order sim.ai iterates phases."""
+    from sim import turn as soturn
+    eng = soturn.Engine(2150, human=human)
+    out = []
+    s = human
+    for _ in range(len(eng.order)):
+        s = eng._successor(s)
+        out.append(s)
+    return out
+
+
+def expected_trace(actors, partner_of, allowed, call_order):
+    """The declared schedule re-derived from the policy formula: every row's kind + partner."""
+    rows = []
+    for rnd in range(TURNS):
+        for f in call_order:
+            if f not in actors:
+                continue
+            if rnd == 0:
+                rows.append((0, f, "lease", partner_of[f]))
+            kind = SCHEDULE[rnd % 8]
+            if kind:
+                others = allowed[f]
+                partner = others[((rnd // 8) + actors.index(f)) % len(others)]
+                rows.append((rnd, f, kind, partner))
+    return rows
+
+
 def accept(out_path=EVID):
     LINES[:] = []
     FAIL[:] = []
     say("B57  AI diplomacy in the B44 turn loop: B51 pair model (A/B/cell) over B36-B40 laws")
     say("     declared policy: 6 base-holding AI factions, stable 50-tick leases, 8-turn ladder,")
     say("     B40 expel fixture, one B37 tick per turn; 50 turns headless (m54b_clean.SAV)")
-    dr, res = run()
+    snaps_h, snaps_b = [], []
+    dr, res = run(snapshots=snaps_h)
     dr2, res2 = run()
+    say("POLICY DECLARED: actors = sorted base-holding non-human factions %s from save; "
+        "human slot %d excluded; schedule %s; live AI attitude/caller UNMODELED"
+        % (dr.actors, dr.human, SCHEDULE))
     dig1, blob1, base1 = run_digest(dr, res)
     dig2, blob2, base2 = run_digest(dr2, res2)
-    base_only = AI.simulate(turns=TURNS)
+    base_only = AI.simulate(turns=TURNS, snapshots=snaps_b)
     base_dig0, base_blob0 = AI.run_digest(base_only)
     base_blob1 = AI.run_digest(res)[1]
     w = res["world"]
@@ -281,6 +350,8 @@ def accept(out_path=EVID):
             and CELL_OFF == 0x94D4C8 and LEASE_IMM == T.ARM_CELL_VALUE == 0x32
             and T.SET_TREATY == 0x40 and R.WAR_SET == 0x80000108
             and ACTIONS == R.ACTIONS
+            and SCHEDULE == ["contact", "truce", "treaty", "pact", "vendetta", "expel",
+                             "contact", None]
             and dr.match == [(1, 2), (4, 5), (6, 7)])
     say("")
     say("G0  pins: A=%#x B=%#x (+%#x) cell=%#x lease=%#x actions=%s"
@@ -301,6 +372,11 @@ def accept(out_path=EVID):
     tbl_ok = all(dict(dr.counts[f]) == exp for f in dr.actors)
     human_acts = sum(dr.counts[dr.human].values())
     total = sum(sum(dr.counts[f].values()) for f in range(8))
+    call_order = [f for f in phase_order(dr.human) if f != dr.human]
+    exp_calls = [(r, f) for r in range(TURNS) for f in call_order]
+    calls_ok = dr.calls == exp_calls and len(dr.calls) == TURNS * len(call_order)
+    exp_trace = expected_trace(dr.actors, dr.partner_of, dr.allowed, call_order)
+    trace_ok = dr.trace == exp_trace
     say("")
     say("PER-FACTION DIPLO ACTION COUNTS over %d turns (human = slot %d, NO actions):"
         % (TURNS, dr.human))
@@ -309,27 +385,48 @@ def accept(out_path=EVID):
         say("  %3d  " % f + " ".join("%8d" % dr.counts[f].get(k, 0) for k in KINDS)
             + "   %5d" % sum(dr.counts[f].values()))
     say("    expected per actor: %s (schedule arithmetic %s)" % (want_counts, exp))
+    say("    hook calls=%d order/turn=%s expected=%s; trace rows=%d exact schedule+partner=%s"
+        % (len(dr.calls), call_order, exp_calls[:len(call_order)], len(dr.trace), trace_ok))
     gate("G1", res["engine"].year == 2150 + TURNS == 2200
          and (res["engine"].cur, res["engine"].tf) == (dr.human, 0)
          and human_acts == 0 and dr.ticks == TURNS and total == 6 * 45
          and exp == want_counts and tbl_ok
-         and all(dr.counts[f][k] >= 1 for f in dr.actors for k in KINDS),
+         and all(dr.counts[f][k] >= 1 for f in dr.actors for k in KINDS)
+         and call_order == [4, 5, 6, 7, 0, 1, 2] and calls_ok and trace_ok,
          "year 2150->%d, 6 AI actors issued %d diplo actions (45 each: contact 13 truce 7 "
-         "treaty 6 pact 6 vendetta 6 expel 6 lease 1), human %d, %d ticks"
-         % (res["engine"].year, total, human_acts, dr.ticks))
+         "treaty 6 pact 6 vendetta 6 expel 6 lease 1), human %d, %d ticks; hook fired %d "
+         "times in the B3 order %s and every trace row matches the schedule+partner formula"
+         % (res["engine"].year, total, human_acts, dr.ticks, len(dr.calls), call_order))
 
     # ---- G2 B36 word-A law consistency on every snapshot
+    fin_pact = fin_war = 0
+    fin_viol = []
+    for f in range(8):
+        for p in range(8):
+            a = d.A[f][p]
+            if a & R.PACT:
+                fin_pact += 1
+            if a & R.AT_WAR:
+                fin_war += 1
+            if (a & R.PACT) and (a & R.AT_WAR):
+                fin_viol.append((f, p, "pact+war"))
+            if (a & R.AT_WAR) and (a & R.WAR_SET) != R.WAR_SET:
+                fin_viol.append((f, p, "war-lacks-80000108"))
+            if (a & R.PACT) and (a & R.UPGRADE) != R.UPGRADE:
+                fin_viol.append((f, p, "pact-lacks-upgrade"))
+            if (a & 0x1F) != (d.A[p][f] & 0x1F):
+                fin_viol.append((f, p, "status-asym"))
     say("")
-    say("G2  snapshot law checks: violations=%d max_pact_pairs=%d max_war_pairs=%d "
-        "final_nonzero_A=%d"
-        % (len(dr.law_violations), dr.law_max_pact, dr.law_max_war,
-           sum(1 for f in range(8) for p in range(8) if d.A[f][p])))
-    gate("G2", not dr.law_violations and dr.law_max_pact > 0
-         and dr.law_max_war > 0,
-         "after every action/tick: no A pair holds PACT|AT_WAR together, every AT_WAR word "
-         "carries 0x80000108, every PACT word carries 0x1|0x2, low status bits symmetric "
-         "(pact state seen on %d ordered pairs, war on %d)"
-         % (dr.law_max_pact, dr.law_max_war))
+    say("G2  snapshot law checks: violations=%d final_violations=%d max_pact_pairs=%d "
+        "max_war_pairs=%d final_war=%d final_pact=%d final_nonzero_A=%d"
+        % (len(dr.law_violations), len(fin_viol), dr.law_max_pact, dr.law_max_war,
+           fin_war, fin_pact, sum(1 for f in range(8) for p in range(8) if d.A[f][p])))
+    gate("G2", not dr.law_violations and not fin_viol and dr.law_max_pact == 12
+         and dr.law_max_war == 24 and fin_war == 12 and fin_pact == 0,
+         "after every action/tick and on the final state: no A pair holds PACT|AT_WAR "
+         "together, every AT_WAR word carries 0x80000108, every PACT word carries 0x1|0x2, "
+         "low status bits symmetric; pinned max pact %d / war %d pairs and final war %d"
+         % (dr.law_max_pact, dr.law_max_war, fin_war))
 
     # ---- G3 no self-pair writes
     tr_self = sum(1 for (_r, f, _k, p) in dr.trace if f == p)
@@ -338,13 +435,17 @@ def accept(out_path=EVID):
                      + [d.C[f][f] for f in range(8)])
     say("")
     say("G3  no self-pair: diagonals all zero=%s max=%d; action actor==target %d; "
-        "expel host==guest %d (policy self_targets=%d, trace rows=%d)"
-        % (dr.diag_ok, dr.diag_max, tr_self, ex_self, dr.self_targets, len(dr.trace)))
+        "expel host==guest %d (policy self_targets=%d, trace rows=%d, diag snapshots=%d == "
+        "trace+ticks %d)"
+        % (dr.diag_ok, dr.diag_max, tr_self, ex_self, dr.self_targets, len(dr.trace),
+           dr.diag_snapshots, len(dr.trace) + dr.ticks))
     gate("G3", dr.diag_ok and dr.diag_max == 0 and final_diag == 0
-         and dr.self_targets == 0 and tr_self == 0 and ex_self == 0,
-         "diagonal A/B/C stay 0 after every action and tick; %d actions and %d expels all "
-         "target a distinct faction (self_targets 0)"
-         % (len(dr.trace), len(dr.expel_details)))
+         and dr.self_targets == 0 and tr_self == 0 and ex_self == 0
+         and dr.diag_snapshots == len(dr.trace) + dr.ticks,
+         "diagonal A/B/C stay 0 at every snapshot (%d: after each of %d trace actions/leases "
+         "and each of %d ticks, pre-tick included); %d actions and %d expels all target a "
+         "distinct faction (self_targets 0)"
+         % (dr.diag_snapshots, len(dr.trace), dr.ticks, len(dr.trace), len(dr.expel_details)))
 
     # ---- G4 B37 lease tick holds
     exp_pairs = sorted(set((a, b) for (_r, a, b) in dr.expired))
@@ -358,25 +459,33 @@ def accept(out_path=EVID):
     sample = dr.lease_cells.get((1, 2), [])
     say("")
     say("G4  lease tick: arms=%d expired=%d turns=%s pairs=%s tick_ok=%s final cells zero=%s; "
-        "cell (1,2): t0=%s t1=%s t49=%s t50=%s"
+        "pair checks=%d (== %d*%d) nonlease_max_cell=%d; cell (1,2): t0=%s t1=%s t49=%s t50=%s"
         % (len(dr.arms), len(dr.expired), exp_turns, exp_pairs, dr.tick_ok, fin_lease,
+           dr.tick_pair_checks, TURNS, 64, dr.nonlease_max,
            sample[0] if sample else None, sample[1] if len(sample) > 1 else None,
            sample[-2] if len(sample) > 1 else None, sample[-1] if sample else None))
     gate("G4", dr.tick_ok and dr.ticks == TURNS and len(dr.arms) == 6
          and len(dr.expired) == 6 and exp_turns == [TURNS - 1]
          and exp_pairs == sorted(dr.match + [(b, a) for a, b in dr.match])
-         and lease_ok and fin_lease,
+         and lease_ok and fin_lease
+         and dr.tick_pair_checks == TURNS * 64 and dr.nonlease_max == 0,
          "6 directed leases armed cell 50 at t0 decrement exactly 1 per tick over %d ticks, "
-         "0x40 present until the tick cell reaches 0, 6 expiries at t%d, every cell ends 0"
-         % (TURNS, TURNS - 1))
+         "0x40 present until the tick cell reaches 0, 6 expiries at t%d, every cell ends 0; "
+         "each tick checked all %d ordered pairs (%d checks), no non-lease cell ever nonzero"
+         % (TURNS, TURNS - 1, 64, dr.tick_pair_checks))
 
     # ---- G5 B44 parity: the hook never perturbs the base AI loop
     say("")
     say("G5  B44 parity: no-hook digest=%s hooked base digest=%s observable blob equal=%s "
-        "(pinned %s)" % (base_dig0, base1, base_blob0 == base_blob1, B44_DIGEST))
-    gate("G5", base_dig0 == B44_DIGEST == base1 and base_blob0 == base_blob1,
-         "the 50-turn base observable log (events/counts/economy/research/final) is "
-         "byte-identical with and without the diplomacy hook, digest %s" % B44_DIGEST)
+        "snapshots equal=%s (%d) world_mutations=%d (pinned %s)"
+        % (base_dig0, base1, base_blob0 == base_blob1, snaps_h == snaps_b, len(snaps_h),
+           dr.world_mutations, B44_DIGEST))
+    gate("G5", base_dig0 == B44_DIGEST == base1 and base_blob0 == base_blob1
+         and snaps_h == snaps_b and len(snaps_h) == TURNS and dr.world_mutations == 0,
+         "the 50-turn base observable log and every per-turn snapshot are byte-identical with "
+         "and without the diplomacy hook, digest %s; the hook left the base-loop world "
+         "state unchanged on all %d calls (world_mutations 0)"
+         % (B44_DIGEST, len(dr.calls) + dr.ticks))
 
     # ---- G6 determinism + anchors twice
     a1 = run_digest(*run())[0]
@@ -391,19 +500,21 @@ def accept(out_path=EVID):
     rs, _ = run(rival="self_target")
     rn, _ = run(rival="no_tick")
     rq, _ = run(rival="silent")
-    ps = not (rs.diag_ok and rs.self_targets == 0) if rs.d else False
-    pn = not (rn.tick_ok and rn.ticks == TURNS and len(rn.expired) == 6)
-    pq = not (sum(sum(c.values()) for c in rq.counts) > 0)
     n_s = sum(sum(c.values()) for c in rs.counts)
     n_q = sum(sum(c.values()) for c in rq.counts)
+    ps = (not rs.diag_ok) and rs.diag_max == 2148532504 and rs.self_targets == 300
+    pn = rn.ticks == 0 and rn.expired == [] and rn.tick_log == []
+    pq = n_q == 0 and rq.trace == []
     say("")
-    say("G7  rivals: self-target policy diag_max=%s self_targets=%d (%d actions) fails G3=%s; "
-        "tick-skip policy ticks=%d expired=%d fails G4=%s; silent policy actions=%d fails "
-        "G1=%s"
-        % (rs.diag_max, rs.self_targets, n_s, ps, rn.ticks, len(rn.expired), pn, n_q, pq))
+    say("G7  rivals: self-target policy diag_max=%d self_targets=%d (%d actions) pinned "
+        "2148532504/300; tick-skip policy ticks=%d expired=%d tick_log=%d pinned 0/0/0; "
+        "silent policy actions=%d trace=%d pinned 0/0"
+        % (rs.diag_max, rs.self_targets, n_s, rn.ticks, len(rn.expired), len(rn.tick_log),
+           n_q, len(rq.trace)))
     gate("G7", ps and pn and pq,
-         "each rival scores differently on the printed numbers (self-pair diagonal nonzero, "
-         "tick-skip leaves cells armed / 0 expiries, silent leaves counts 0)")
+         "each rival's exact printed numbers are pinned and fail the model's invariants: "
+         "self-pair diagonal %d / self_targets %d, tick-skip %d ticks / %d expiries, silent "
+         "%d actions" % (rs.diag_max, rs.self_targets, rn.ticks, len(rn.expired), n_q))
 
     dig = hashlib.sha256("\n".join(LINES).encode("utf-8")).hexdigest()[:16]
     gl = [l for l in LINES if l.startswith(("ok  ", "BAD "))]

@@ -1,11 +1,13 @@
 ok   MU1 reddens ['G0', 'G5']   the B44 parity pin is off by one: G0's unhooked-digest pin and G5's parity redden
-ok   MU2 reddens ['G3', 'G6']   every action pairs a faction with itself: diagonal A/B/C go nonzero, the trace target equals the actor, and the digest moves off ANCHOR
-ok   MU3 reddens ['G1', 'G2', 'G6']   vendetta becomes truce in the schedule: G1's literal counts redden and G2 loses every war snapshot
+ok   MU2 reddens ['G1', 'G2', 'G3', 'G6']   every action pairs a faction with itself: the trace breaks the schedule+partner formula (G1), diagonal A/B/C go nonzero (G3), and the digest moves off ANCHOR
+ok   MU3 reddens ['G0', 'G1', 'G2', 'G6', 'G7']   vendetta becomes truce in the schedule: G1's literal counts redden and G2 loses every war snapshot
 ok   MU4 reddens ['G4', 'G6']   the B37 tick is never called: cells stay 50, tick_ok trips (no decrement) and no expiry
 ok   MU5 reddens ['G1', 'G4', 'G6']   the turn-0 lease arm is dropped: lease count 0, arms/expiries 0, cell traces absent
-ok   MU6 reddens ['G1', 'G6']   the expel slot becomes a contact: G1 counts redden (no expel, contact 20)
-ok   MU7 reddens ['G2', 'G6']   every status action writes the pact mask instead of its own: G2 sees no war snapshot
+ok   MU6 reddens ['G0', 'G1', 'G6', 'G7']   the expel slot becomes a contact: G1 counts redden (no expel, contact 20)
+ok   MU7 reddens ['G2', 'G6', 'G7']   every status action writes the pact mask instead of its own: G2 sees no war snapshot
 ok   MU8 reddens ['G6']   the pinned anchor digest is off by one: the anchor gate reddens
 ok   MU9 reddens ['G7']   the tick-skip rival is disabled: it now behaves like the normal policy and G7's rival predicate no longer holds
 ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 10 mutants, NO-OP MU10
+ok   MU11 reddens ['G1', 'G2', 'G6']   the rotating partner formula is shifted by one: the trace no longer matches the declared schedule formula (G1) and the digest moves
+ok   MU12 reddens ['G1', 'G6']   the hook call sequence is not recorded: G1's B3-order call check fails and the anchor digest moves
+RUN PASS 12 mutants, NO-OP MU10

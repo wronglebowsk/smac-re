@@ -30,12 +30,12 @@ MUTANTS = [
     ("MU2", '        if self.rival == "self_target":\n            partner = f\n        self.do_action',
      '        if self.rival == "self_target":\n            partner = f\n        partner = f\n'
      '        self.do_action',
-     ["G3", "G6"],
-     "every action pairs a faction with itself: diagonal A/B/C go nonzero, the trace target "
-     "equals the actor, and the digest moves off ANCHOR"),
+     ["G1", "G2", "G3", "G6"],
+     "every action pairs a faction with itself: the trace breaks the schedule+partner formula "
+     "(G1), diagonal A/B/C go nonzero (G3), and the digest moves off ANCHOR"),
     ("MU3", 'SCHEDULE = ["contact", "truce", "treaty", "pact", "vendetta", "expel", "contact", None]',
      'SCHEDULE = ["contact", "truce", "treaty", "pact", "truce", "expel", "contact", None]',
-     ["G1", "G2", "G6"],
+     ["G0", "G1", "G2", "G6", "G7"],
      "vendetta becomes truce in the schedule: G1's literal counts redden and G2 loses every "
      "war snapshot"),
     ("MU4", "        exp = d.tick()", "        exp = []  # mutant",
@@ -47,13 +47,13 @@ MUTANTS = [
      "the turn-0 lease arm is dropped: lease count 0, arms/expiries 0, cell traces absent"),
     ("MU6", 'SCHEDULE = ["contact", "truce", "treaty", "pact", "vendetta", "expel", "contact", None]',
      'SCHEDULE = ["contact", "truce", "treaty", "pact", "vendetta", "contact", "contact", None]',
-     ["G1", "G6"],
+     ["G0", "G1", "G6", "G7"],
      "the expel slot becomes a contact: G1 counts redden (no expel, contact 20)"),
     ("MU7", "            self.d.act(f, p, kind)",
      '            self.d.act(f, p, "pact")',
-     ["G2", "G6"],
+     ["G2", "G6", "G7"],
      "every status action writes the pact mask instead of its own: G2 sees no war snapshot"),
-    ("MU8", 'ANCHOR = "132ada00507dbda2"', 'ANCHOR = "132ada00507dbda1"',
+    ("MU8", 'ANCHOR = "e309f628c0c0e92a"', 'ANCHOR = "e309f628c0c0e92b"',
      ["G6"],
      "the pinned anchor digest is off by one: the anchor gate reddens"),
     ("MU9", '        if self.rival == "no_tick":', '        if self.rival == "no_tick_XX":',
@@ -62,6 +62,13 @@ MUTANTS = [
      "predicate no longer holds"),
     ("MU10", '"""sim.aidiplo - rung B57:', '"""sim.aidiplo -  rung B57:',
      [], "NO-OP: a docstring space changes nothing, so every gate must stay green"),
+    ("MU11", "partner = others[((rnd // 8) + self.actors.index(f)) % len(others)]",
+     "partner = others[((rnd // 8) + 1 + self.actors.index(f)) % len(others)]",
+     ["G1", "G2", "G6"], "the rotating partner formula is shifted by one: the trace no longer matches the "
+         "declared schedule formula (G1) and the digest moves"),
+    ("MU12", "        self.calls.append((rnd, f))", "        pass",
+     ["G1", "G6"], "the hook call sequence is not recorded: G1's B3-order call check fails and the "
+         "anchor digest moves"),
 ]
 
 

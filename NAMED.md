@@ -1,16 +1,16 @@
-## B57 (s347-p0, P16, 8/8, 10 mutants NO-OP MU10) — AI diplomacy in the B44 50-turn loop: B51 pair model A/B/cell over B36-B40 laws (`sim/aidiplo.py`, `sim/ai.py` diplo_hook/diplo_end), declared policy fixture (6 base-holding AI factions, stable 50-tick leases (1,2),(4,5),(6,7), 8-turn ladder, B40 expel fixture, one B37 tick/turn). `python3 -u -m sim.aidiplo` -> **`PASS B57: 8/8 gates`** `digest 821136c3437a6d58` (`evidence/b57_aidiplo.txt:39`); 10/10 (`evidence/b57_mutate.txt:11`).
+## B57 (s347-p0, P16, 8/8, 12 mutants NO-OP MU10) — AI diplomacy in the B44 50-turn loop: B51 pair model A/B/cell over B36-B40 laws (`sim/aidiplo.py`, `sim/ai.py` diplo_hook/diplo_end), declared policy fixture (6 base-holding AI factions, stable 50-tick leases (1,2),(4,5),(6,7), 8-turn ladder, B40 expel fixture, one B37 tick/turn). `python3 -u -m sim.aidiplo` -> **`PASS B57: 8/8 gates`** `digest 53c80686f54baf50` (`evidence/b57_aidiplo.txt:41`); 12/12 (`evidence/b57_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 pins A/B/cell/lease/actions + save 2150/human 3/actors [1,2,4,5,6,7] + unhooked B44 digest 4c5edb1a92011258 | `evidence/b57_aidiplo.txt:7` | V MU1 |
-| G1 50-turn run 2150->2200, 270 diplo actions (6 actors x 45: contact 13 truce 7 treaty 6 pact 6 vendetta 6 expel 6 lease 1), human 0, 50 ticks | `evidence/b57_aidiplo.txt:20` | V MU3 MU5 MU6 |
-| G2 snapshot law checks 0 violations, max pact 12 pairs / war 24 pairs, status symmetry | `evidence/b57_aidiplo.txt:23` | V MU3 MU7 |
-| G3 no self-pair writes: diagonals A/B/C 0, 270 actions + 36 expels distinct factions, self_targets 0 | `evidence/b57_aidiplo.txt:26` | V MU2 |
-| G4 B37 lease tick: 6 arms cell 50 -> 0 over 50 ticks, 0x40 held then cleared, 6 expiries t49 | `evidence/b57_aidiplo.txt:29` | V MU4 MU5 |
-| G5 B44 parity: base observable blob identical with/without hook, digest 4c5edb1a92011258 | `evidence/b57_aidiplo.txt:32` | V MU1 |
-| G6 determinism + anchors twice, digest 132ada00507dbda2 | `evidence/b57_aidiplo.txt:35` | V MU2-MU8 |
-| G7 rivals fail: self-target diagonal 2148532504, tick-skip 0 expiries, silent 0 actions | `evidence/b57_aidiplo.txt:38` | V MU9 |
-| OPEN: live AI attitude/caller policy, B nouns, expel caller, B36 ladder body, save/UI persistence; policy fixture DECLARED | `evidence/b57_aidiplo.txt:39` | OPEN |
-| ACCEPT digest 821136c3437a6d58; 10/10 NO-OP MU10 (`scripts/b57_mutate.py`) | `evidence/b57_mutate.txt:11` | V MU1-MU9 |
+| G0 pins A/B/cell/lease/actions/schedule + save 2150/human 3/actors [1,2,4,5,6,7] + unhooked B44 digest 4c5edb1a92011258 | `evidence/b57_aidiplo.txt:8` | V MU1 |
+| G1 50-turn run 2150->2200, 270 diplo actions (45/actor), human 0, 50 ticks; hook fired 350 times in B3 order [4,5,6,7,0,1,2]; trace == schedule+partner formula | `evidence/b57_aidiplo.txt:22` | V MU2 MU3 MU5 MU6 MU11 MU12 |
+| G2 every-snapshot + final law checks 0 violations; pinned max pact 12 / war 24 pairs, final war 12 / pact 0 | `evidence/b57_aidiplo.txt:25` | V MU2 MU3 MU7 MU11 |
+| G3 no self-pair writes: diagonals A/B/C 0 at 320 snapshots (trace+ticks), self_targets 0, 36 expels distinct | `evidence/b57_aidiplo.txt:28` | V MU2 |
+| G4 B37 lease tick: 6 arms cell 50 -> 0 over 50 ticks, 0x40 held then cleared, 6 expiries t49; 3200 pair checks (50x64), nonlease max 0 | `evidence/b57_aidiplo.txt:31` | V MU4 MU5 |
+| G5 B44 parity: observable blob + 50 snapshots identical with/without hook (4c5edb1a92011258), world_mutations 0 on 400 calls | `evidence/b57_aidiplo.txt:34` | V MU1 |
+| G6 determinism + anchors twice, digest e309f628c0c0e92a | `evidence/b57_aidiplo.txt:37` | V MU2-MU8 MU11 MU12 |
+| G7 rivals pinned exact: self-target diag 2148532504 / self_targets 300, tick-skip 0 ticks/expiries, silent 0 actions | `evidence/b57_aidiplo.txt:40` | V MU3 MU6 MU7 MU9 |
+| POLICY DECLARED actors [1,2,4,5,6,7] from save, human 3 excluded, schedule literal; live AI attitude/caller UNMODELED | `evidence/b57_aidiplo.txt:4` | OPEN |
+| ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) | `evidence/b57_mutate.txt:13` | V MU1-MU12 |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
