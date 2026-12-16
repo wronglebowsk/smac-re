@@ -1,0 +1,17 @@
+S345 operating-model facts (scripts/opmodel_facts.py)
+commits_total=449
+build_commits_subject_B=50
+analyse_commits_subject_M=237
+history_span=2026-10-22..2026-12-16 (oldest=last line)
+scripts_py_lines=147313 (533 files)
+sim_py_lines=21719 (46 files)
+ratio_scripts_over_sim=6.78
+milestones_status C4=todo
+milestones_status C5=todo
+milestones_status C6=todo
+milestones_status U1=todo
+milestones_status U2=todo
+milestones_status R2=todo
+sim_play_py_present=False
+sim_headless_no_ai_clause=True
+named_blocks_M364_M393=30

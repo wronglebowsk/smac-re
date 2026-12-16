@@ -671,25 +671,23 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   `+0x11`/`+0x27`; live caller. **NEXT**: `track_mode.py` (B41) / masked-agenda reader set (M393).
 
 
+
 ## Session 345 — OPERATING MODEL v2: the playable slice is the metric
 
-- **WHY**: s344 close (8 wks, 448 commits, 393 M + 40 B) showed the loop optimised per-claim
-  provability while `sim/` = turn clock + idle energy only (C4/C5/C6/U1/U2/R2 todo; scripts/ 147k
-  lines vs sim/ 21.7k). Pick was "next open static lead" (unbounded) and build re-enacted the last
-  analysis milestone. Diagnosis + rules: `docs/OPERATING-MODEL.md`.
-- **THE CHANGES**: (1) **metric = SLICE SCORE** (`python3 -m sim.play --new|--sav --turns N` vs the
-  original golden trace); (2) **pick = `SLICE_QUEUE.md`** — slices P1..P6 (new game in sim / research
-  / orders+combat / AI loop / `sim.play` parity / UI skeleton), breadth-first, BUILD is the default
-  every fire; `scripts/track_mode.py` rewritten to read the queue (READY -> BUILD next_rung=B<n>
-  slice=<id>; BLOCKED -> ANALYSE question="..."), pinned by `scripts/test_track_mode.py` 5/5;
-  (3) **proof tiering** A/B/C (docs/OPERATING-MODEL.md §3); (4) **P0 decision**:
-  `docs/ADOPT-VS-BUILD.md` (glsmac: 55k lines C++, 123 `.gls.js` game/UI scripts, prebuilt binary
-  fails here on libSDL2_image; spike = one session, verdict decides base). Parked: M364-M393
-  bit archaeology, netcode, UI polish.
-- **TOOLING**: `scripts/ai_review.py` now resolves the served model at run time ($AI_REVIEW_MODEL ->
-  endpoint /v1/models loaded -> constant; `--model` overrides) — the hardcoded alias 404'd on Strata
-  (resolved now: `qwen3.8-flash-next-abliterated-ud-iq3_xxs`); `docs/AI-REVIEW.md` updated.
-- **DOCS**: NEXT_PROMPT.md rewritten (9,146 B; operating-model section, trap pointers, closing order
-  incl. SLICE_QUEUE step); ROADMAP/MILESTONES/BUILD_SPINE carry the v2 header/board/rule; skill
-  synced live->repo (54,380 B).
-- **NEXT**: P0 adopt-vs-build spike (one session), then the queue head P1/B41 (new game in sim).
+- **WHY** (`evidence/opmodel_s345.txt`): 8 wks / 449 commits; milestones to M393/B40 (237 M<n> + 50
+  B<n> subjects); C4/C5/C6/U1/U2/R2 todo (`:9-14`); `sim/play.py` absent, `sim.headless` = turn clock
+  + idle energy (`:15-16`); scripts 147,313 lines vs sim 21,719 = 6.78x (`:6-8`). Rules:
+  `docs/OPERATING-MODEL.md`.
+- **CHANGES**: metric = SLICE SCORE (`sim.play` vs golden trace, computable from P5); pick =
+  `SLICE_QUEUE.md` (P1..P6 capability slices + P0 DECISION head); `scripts/track_mode.py` rewritten —
+  MODE=DECISION (pending decision) > BUILD (READY head) / ANALYSE (BLOCKED question) / ERROR
+  (malformed queue) / empty; full-history rung scan; `scripts/test_track_mode.py` 7/7 (incl. shipped
+  queue head); proof tiering A/B/C; `docs/ADOPT-VS-BUILD.md` (P0 spike; pre-scan
+  `evidence/p0_prescan_s345.txt`: glsmac 55,366 loc C++, 123 .gls.js game/UI scripts incl.
+  attack_unit/production/economy, research 0 by name, prebuilt binary missing 4 libs); parked:
+  M364-M393 bit archaeology, netcode, UI polish.
+- **TOOLING**: `scripts/ai_review.py` resolves the served model at run time ($AI_REVIEW_MODEL ->
+  /v1/models loaded (dict or str status) -> constant; --model); docs/AI-REVIEW.md updated.
+- **REVIEW #430**: 2 P1 + 8 P2 triaged+fixed (DECISION head + ERROR on malformed queue, slice-score
+  wording P1-P4/P5, resolve_model contract, full-history rung scan, OSError catch, real-queue test
+  case, evidence scripts + cites, concrete accepts). **NEXT**: P0 adopt-vs-build spike, then P1/B41.

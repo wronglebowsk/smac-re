@@ -82,12 +82,14 @@ more (the 3-analyse:1-build cadence and the pick-archive shortlist are RETIRED a
 they remain reference for answering a named question).
 - **The metric is the SLICE SCORE**: `python3 -m sim.play --new|--sav [--turns N]` vs the original's
 golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event log).
-- **`python3 scripts/track_mode.py`** reads `SLICE_QUEUE.md`: head slice READY -> `MODE=BUILD
-  next_rung=B<n> slice=<id>` (author the rung in `BUILD_SPINE.md` FIRST, then build in `sim/`, PR
-  titled `B<n>`); head BLOCKED -> `MODE=ANALYSE question="..."` — answer ONLY that question, cite
-  the slice id, then set the slice READY. Queue order is breadth-first; a slice may leave
-  sub-parts DECLARED. A build fire that hits an unanswered question writes `BLOCKED | blocked_on:
-  <question>` into its slice line and stops — it never detours into a census.
+- **`python3 scripts/track_mode.py`** reads `SLICE_QUEUE.md`, precedence: malformed line -> `MODE=ERROR`
+  (never pick from a partly-parsed queue); pending `## DECISION` line -> `MODE=DECISION slice=P0`
+  (before any slice); head slice READY -> `MODE=BUILD next_rung=B<n> slice=<id>` (author the rung in
+  `BUILD_SPINE.md` FIRST, then build in `sim/`, PR titled `B<n>`); head BLOCKED -> `MODE=ANALYSE
+  question="..."` — answer ONLY that question, cite the slice id, then set the slice READY.
+  P1-P4 are capability slices (accept = their own runnable oracle/parity); the SLICE SCORE is
+  computable from P5 (`sim.play`) and pinned by P5's accept. A build fire that hits an unanswered
+  question writes `BLOCKED | blocked_on: <question>` into its slice line and stops — it never detours.
 - **Decision P0 first** (`docs/ADOPT-VS-BUILD.md`): one session, does glsmac build/run/load SMAC data
   and start a local single-player game here? Adopt glsmac -> mechanics in its `.gls.js` scripts/C++
   with `sim/` as the law spec + parity oracle; else sim + a thin UI from `Script.txt` panes.
@@ -99,7 +101,9 @@ golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event 
 - **Parked** (reopen only as a BLOCKED slice naming the need): the M364-M393 bit-archaeology family,
   netcode completion, UI polish beyond a renderable screen. `M241` (#180) stays a documented FAIL.
 - Review tooling: `scripts/ai_review.py` resolves the served model at run time (`$AI_REVIEW_MODEL` ->
-  endpoint `/v1/models` loaded -> constant) because llama-swap swaps ids; a hardcoded alias 404s.
+  endpoint `/v1/models` `loaded` (dict or str status) -> constant; `--model` overrides) because
+  llama-swap swaps ids; a hardcoded alias 404s. Baseline facts: `scripts/opmodel_facts.py` ->
+  `evidence/opmodel_s345.txt`; glsmac pre-scan `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
 
 ## Git workflow — full text: `references/git-workflow.md`
 Never commit to `main`. `milestone.py start <ID>` branches from **`main`** and resets the tree: a milestone

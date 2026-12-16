@@ -9,17 +9,20 @@ subsystem documented and every shipped asset/format decoded.
 
 ## 0. OPERATING MODEL v2 (s345, 2026-12-16) — ACTIVE; canonical: `docs/OPERATING-MODEL.md`
 
-Eight weeks and 448 commits after this file was written: 393 analysis milestones + 40 build rungs;
-status board D1-D4, F1, F2, C1, C2, R1 done, **C4/C5/C6/U1/U2/R2 todo**; `sim/` executes a turn clock
-plus an idle energy ledger ("units never move: R1 has no AI"); `scripts/` holds 6.7x the lines of
-`sim/`. The verification discipline was right; the pick was not (the next open static lead, an
-unbounded depth-first queue). Operating model v2 changes four things:
+Eight weeks and 449 commits after this file was written (milestones numbered to M393 / B40; measured
+in `evidence/opmodel_s345.txt:2-8`): status board D1-D4, F1, F2, C1, C2, R1 done, **C4/C5/C6/U1/U2/R2
+todo** (`:9-14`); `sim/play.py` absent and `sim.headless` is a turn clock + idle energy ledger (`:15-16`);
+`scripts/` holds 6.78x the lines of `sim/` (`:6-8`). The verification discipline was right; the pick
+was not (the next open static lead, an unbounded depth-first queue). Operating model v2 changes four
+things:
 
 1. **Metric — SLICE SCORE**: `python3 -m sim.play --new|--sav --turns N` vs the original's golden
    trace (per-turn observables), recorded by the Wine harness. Baseline s344: no `sim.play` yet.
-2. **Pick — `SLICE_QUEUE.md`** (single source, breadth-first slices P1..P6). BUILD is the default
-   every fire; `scripts/track_mode.py` prints BUILD for a READY head slice or ANALYSE for its named
-   `blocked_on` question. Analysis is demand-driven and must cite the slice it unblocks.
+2. **Pick — `SLICE_QUEUE.md`** (single source, breadth-first slices P1..P6, P0 decision first). BUILD
+   is the default every fire; `scripts/track_mode.py` prints DECISION for a pending decision line,
+   BUILD for a READY head slice, ANALYSE for its named `blocked_on` question, ERROR for a malformed
+   queue. Analysis is demand-driven and must cite the slice it unblocks. P1-P4 are capability
+   slices (accept = their own oracle); the SLICE SCORE is computable from P5.
 3. **Proof tiering**: Tier A load-bearing laws keep gates+mutants+NO-OP+digests; Tier B scaffolding/
    glue/UI gets a runnable accept with >=1 discriminating assertion; Tier C docs/tooling gate GREEN.
 4. **Adopt-vs-build decision P0** (`docs/ADOPT-VS-BUILD.md`): glsmac (C++/SDL2/OpenGL, UI+net)

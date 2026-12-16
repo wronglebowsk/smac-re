@@ -5,19 +5,18 @@
 
 ## Why (the numbers that forced this)
 
-At the end of s344 (8 weeks, 448 commits, 2026-10-22 → 2026-12-15):
+Measured at the end of s344 (`scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`):
 
-- 393 analysis milestones (M1–M393) + 40 build rungs (B1–B40).
-- `MILESTONES.md` status board: D1–D4, F1, F2, C1, C2, R1 done; C3 in progress; **C4 research todo,
-  C5 combat todo, C6 faction AI todo, U1/U2 UI todo, R2 playable slice todo.** R3 parity stalled at
-  B9's pairing (s223).
-- What `sim/` executes end-to-end: `sim.headless` loads a save, advances the year by the B3 turn
-  model, and runs the idle energy ledger. Its own docstring: "units never move: R1 has no AI …
-  research/gift/terraform ledger = 0 every round." A turn clock plus an idle-energy model.
-- Code ratio: **147k lines in `scripts/` (instruments) vs 21.7k line in `sim/`** — 6.7× more
-  measurement apparatus than product.
-- The last 30 analysis milestones (M364–M393) and the last five build rungs (B36–B40) were all on
-  one corner: bit nouns of the faction-relations dword and its agenda pairs.
+- history 2026-10-22 → 2026-12-16: 449 commits; milestone ids numbered to M393 and B40 — 237 M<n>
+  and 50 B<n> commit subjects (`evidence/opmodel_s345.txt:2-5`).
+- `MILESTONES.md` status board: **C4 research todo, C5 combat todo, C6 faction AI todo, U1/U2 UI
+  todo, R2 playable slice todo** (`:9-14`; D1–D4, F1, F2, C1, C2, R1 done, C3 in progress).
+- `sim/play.py` does not exist (`:15`). What `sim/` executes end-to-end is `sim.headless`, whose own
+  docstring says units "never move: R1 has no AI" (`:16`): a turn clock plus an idle-energy model.
+- Code ratio: **147,313 lines / 533 files in `scripts/` (instruments) vs 21,719 / 46 in `sim/`** —
+  6.78× more measurement apparatus than product (`:6-8`).
+- 30 NAMED blocks are numbered M364–M393 (`:17`) and the last five build rungs (B36–B40) were on
+  the same corner: bit nouns of the faction-relations dword and its agenda pairs.
 
 Diagnosis: the verification discipline is excellent and stays. What was wrong is **direction**: the
 loop optimised per-claim provability (always achievable), the pick was "the next open static lead"
@@ -44,14 +43,22 @@ New-game score 0; played-save score 0 beyond idle rounds.
 
 ## 2. The pick — `SLICE_QUEUE.md` is the single source
 
-- A **slice** is a vertical capability that raises the SLICE SCORE. One build rung = one slice.
-  Slices are worked **breadth-first, in queue order** (a slice may leave sub-parts DECLARED).
+- A **slice** is a vertical capability that moves the deliverable. One build rung = one slice;
+  slices are worked **breadth-first, in queue order** (a slice may leave sub-parts DECLARED).
+  P1–P4 are **capability slices**: their accept is their own runnable oracle (the capability's
+  parity vs a recorded artifact). The SLICE SCORE becomes computable at P5 (`sim.play`), whose
+  accept pins it; P5–P6 raise the measured score. A slice before P5 raises the score only through
+  the observable it makes parity-checkable — it must name that oracle in its accept.
 - **BUILD is the default for every fire.** `python3 scripts/track_mode.py` reads
-  `SLICE_QUEUE.md`:
+  `SLICE_QUEUE.md`, in this precedence:
+  - a malformed queue line → `MODE=ERROR` (no slice is picked from a queue that did not parse);
+  - a pending `## DECISION` line (state != DONE) → `MODE=DECISION slice=<id>`: execute the decision
+    (docs/ADOPT-VS-BUILD.md), set it DONE, re-run track_mode;
   - head slice `READY` → `MODE=BUILD next_rung=B<n> slice=<P?>`: author the rung in
-    `BUILD_SPINE.md` (definition + runnable accept + parity oracle + DECLARED UNMODELED), then build.
+    `BUILD_SPINE.md` (definition + runnable accept + parity oracle + DECLARED UNMODELED), then build;
   - head slice `BLOCKED` on a named question → `MODE=ANALYSE question="..."`: one analysis fire
     answers **only** that question (static or one box probe), then sets the slice back to `READY`.
+  (the verdict is pinned by `scripts/test_track_mode.py`, which also checks the shipped queue head)
 - An ANALYSIS fire is **demand-driven**: it must cite the slice id it unblocks. Untargeted census
   picks are out of the model (see §5). There is no fixed analyse:build ratio any more.
 - If a build fire discovers its slice is blocked on an unanswered question, it does **not** detour:

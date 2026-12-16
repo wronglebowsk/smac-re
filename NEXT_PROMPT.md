@@ -19,9 +19,11 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **THE PICK = `SLICE_QUEUE.md` — the only pick source.** A slice is a vertical capability that raises
   the **SLICE SCORE**: `python3 -m sim.play --new|--sav [--turns N]` vs the original's golden trace
   (per-turn observables: year, per-faction energy/base count/unit count/techs/queue, event log).
-- **`python3 scripts/track_mode.py`** reads the queue: head slice READY -> `MODE=BUILD next_rung=B<n>
-  slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default every fire**
-  (no 3:1 ratio). Queue order is breadth-first; a slice may leave sub-parts DECLARED.
+- **`python3 scripts/track_mode.py`** reads the queue: malformed line -> `MODE=ERROR`; pending
+  `## DECISION` -> `MODE=DECISION slice=P0` (before any slice); head slice READY -> `MODE=BUILD
+  next_rung=B<n> slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default
+  every fire** (no 3:1 ratio). Queue order is breadth-first. P1-P4 are capability slices (accept =
+  their own oracle); the SLICE SCORE (`sim.play`) is computable from P5 and pinned by P5's accept.
 - BUILD fire: **author the slice's rung in `BUILD_SPINE.md` FIRST** (definition, runnable accept,
   parity oracle, DECLARED UNMODELED), then implement in `sim/`, PR titled `B<n>`, no box/`/proc`/gdb.
   A slice whose accept needs a Wine recording names the exact recording command in its spec.
@@ -60,7 +62,9 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   `movesim` (B7, B25) / `headless` (B6: turn clock + idle energy; units never move, no AI) /
   `basefound`, `hubfound`, `podscan` (B10, B13, B14, B35) / `queue`, `production` (B11, B12) /
   `headless` is the only end-to-end entry — **`sim.play` does not exist yet** (slice P5).
-- **B1-B40 MERGED**; `scripts/test_track_mode.py` pins the v2 verdict (5/5).
+- **B1-B40 MERGED**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
+  head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
+  `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
 - **DOC CAP: NAMED 248,618/250,000 (1.4k free - ROTATE FIRST next fire; `b40_named_rotate.py` = pattern).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.

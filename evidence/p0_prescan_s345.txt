@@ -1,0 +1,13 @@
+S345 P0 pre-scan of ~/reverse/smac/glsmac (scripts/p0_prescan.py) — inventory only
+glsmac_clone_present=True
+last_commit=75cb87e 2026-10-16 22:58:51
+files_all=1282
+src_files=749 src_cpp=297 src_cpp_loc=55366
+backend_cpp=67 backend_cpp_loc=14549
+backend_dirs=animation,base,connection,event,faction,map,resource,rules,settings,slot,turn,unit
+gls_js_files=123 gls_bytes=226492
+gls_game_scripts=add_base_pop.gls.js,add_production_choice.gls.js,advance_turn.gls.js,attack_unit.gls.js,base_screen.gls.js,bases.gls.js,bottom_bar.gls.js,bottom_bar.gls.js,buttons.gls.js,chat_message.gls.js,complete_turn.gls.js,default.gls.js,define_animation.gls.js,define_base_facility.gls.js,define_base_pop.gls.js,define_moraleset.gls.js,define_no_resource.gls.js,define_resource.gls.js,define_unit.gls.js,despawn_unit.gls.js,economy.gls.js,energy.gls.js,events.gls.js,facilities.gls.js,facilities.gls.js,game.gls.js,game.gls.js,game_settings.gls.js,game_state.gls.js,info_panels.gls.js,left_menu.gls.js,left_menu_game.gls.js,menu.gls.js,messages.gls.js,middle_area.gls.js,middle_area.gls.js,middle_area.gls.js,mini_map.gls.js,move_unit.gls.js,nutrients.gls.js,object_preview.gls.js,objects_list.gls.js,please_dont_go.gls.js,pops.gls.js,popup.gls.js,production.gls.js,psych.gls.js,queue.gls.js,ready_or_not.gls.js,remove_base_pop.gls.js,resource.gls.js,resources.gls.js,right_menu.gls.js,select_faction.gls.js,spawn_base.gls.js,spawn_unit.gls.js,support.gls.js,support.gls.js,test.gls.js,tile_preview.gls.js,top_buttons.gls.js,turn_confirmation.gls.js,uncomplete_turn.gls.js,unit_skip_turn.gls.js,unwork_base_tile.gls.js,work_base_tile.gls.js
+prebuilt_bin_present=True bytes=5305264
+cmake_cache_home=/home/n100/reverse/smac/glsmac (== current path: False)
+ldd_not_found=4 first=libSDL2_image-2.0.so.0 => not found
+grep_research=0 grep_combat=1 grep_ai_word=1 (word-scan over cpp+h+gls.js)

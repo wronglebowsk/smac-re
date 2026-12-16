@@ -43,10 +43,12 @@ def resolve_model(ep):
             data = json.loads(r.read().decode())
         items = data.get("data", []) if isinstance(data, dict) else []
         for m in items:
-            if isinstance(m, dict) and (m.get("status") or {}).get("value") == "loaded" and m.get("id"):
+            if not (isinstance(m, dict) and m.get("id")):
+                continue
+            st = m.get("status")          # llama-swap: {"value": "loaded"}; other servers: a string
+            val = st.get("value") if isinstance(st, dict) else st
+            if val == "loaded":
                 return m["id"]
-        if items and isinstance(items[0], dict) and items[0].get("id"):
-            return items[0]["id"]
     except Exception:
         pass
     return MODEL
