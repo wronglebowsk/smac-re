@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s350 round 5 (same lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50 (record original past turn 30 on box n100, pin trace, 50-turn score); p0 P30/B71 `sim.goldens` over other traces (m294adv 37t, m292 26t, m294 24t); b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane only (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
+- **s350 round 5 (same lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50; p0 P30/B71 `sim.goldens`; b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane only (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -131,3 +131,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
+- B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `1f30ff65206a1844` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.

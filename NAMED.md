@@ -1,3 +1,14 @@
+## B74 (s350-b46, P33, Tier B 6/6, 6 mutants NO-OP MU7) — UI click dispatch (`sim/uiinput.py` over B68 `sim.uiflow` models from `script_parsed.json`). `python3 -u -m sim.uiinput` -> **`PASS B74: 6/6 gates`** `digest 1f30ff65206a1844` (`evidence/b74_uiinput.txt:13`); 6 mutants NO-OP MU7 (`evidence/b74_mutate.txt:8`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins 1357 panes, 20 screens, 115 regions, per-screen counts (TOPMENU 7, FACTION 12, INGAME_HUD 4), table sha 6095c89db236b367, rects inside+disjoint | `evidence/b74_uiinput.txt:7` | V MU1 MU3 MU5 |
+| G1 26/26 path clicks resolve to exactly one region, log match 26, action relation 26/26, state == direct UI.click control, TOPMENU->FACTION->INGAME_HUD, final INGAME_HUD faction 2 toggle 3 turn 2 year 2102 | `evidence/b74_uiinput.txt:8` | V MU3 |
+| G2 26 region-name + 26 action-code pins (TOPMENU/item:0 START GAME; FACTION/listbox:2 UNIV; INGAME_HUD/button:TURN COMPLETE); 26-step dispatch transcript | `evidence/b74_uiinput.txt:9`, `evidence/b74_uiinput_path.txt:3` | V MU2 MU3 |
+| G3 off-pane rejected: outside screen/pane OFF_PANE, pane padding/adjacent-chip gap GAP, state+log unchanged, raw click NOOP | `evidence/b74_uiinput.txt:10` | V MU4 MU5 |
+| G4 115 region centres+inner corners resolve own region; step-8 lattice sweep 0 overlaps; region areas <= pane area | `evidence/b74_uiinput.txt:11` | V MU5 |
+| G5 determinism content digest 45267ddb7c5eca09 x2; ACCEPT digest 1f30ff65206a1844 | `evidence/b74_uiinput.txt:12-13` | V MU6 |
+| OPEN UNMODELED: pure coordinate->region mapping; widget rows only; un-routed panes action NONE; off-pane no feedback; UI not wired into sim.play | `evidence/b74_uiinput.txt:7` | OPEN |
+
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
