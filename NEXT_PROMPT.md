@@ -62,10 +62,6 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   `movesim` (B7, B25) / `headless` (B6: turn clock + idle energy; units never move, no AI) /
   `basefound`, `hubfound`, `podscan` (B10, B13, B14, B35) / `queue`, `production` (B11, B12) /
   **`play` (B45) = end-to-end entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
-- **B1-B50 MERGED (B45 this PR)**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
-  head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
-  `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 249,064/250,000 (0.9k free - ROTATE FIRST; `b45_named_rotate*.py`).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -132,3 +128,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B56 (P15): PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
 - B63: `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10; wl P17@1 P18@4 P19@18.
+- B62 (P21): `python3 -u -m sim.uiwalk` PASS 7/7 `a9f7770701159c28` (`evidence/b62_uiwalk.txt:15`); 15 PNG screens + transcript; 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).

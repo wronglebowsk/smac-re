@@ -2435,3 +2435,60 @@ the B45 pins; the owning-slice attribution is the declared table `SLICE_BY_MODE`
 units_ours, B3 year, P19/B60 bases_ours) - it is a routing label, not a claim about the fix; the
 worklist does not order work inside one slice and does not project turns after the first divergence;
 no newgame/AI/combat/UI model is touched; no RNG, no box, no /proc, no gdb.
+
+**B62 (s348, slice P21) — UI FULL NEW-GAME WALKTHROUGH: `sim.uiflow` extended to drive the complete scripted path (main menu -> new game -> faction/map setup -> game pane) with a render artifact per screen and a deterministic transcript (`sim/uiwalk.py`).**
+
+*Definition.* P21 wraps the B55 headless UI model (`sim/uiflow.py`: `script_parsed.json`
+panes, layout, hit-test, coordinate dispatch) in a scripted 17-step new-game walkthrough:
+`TOPMENU -> MAPMENU -> WORLDSIZE -> WORLDLAND -> WORLDTIDES -> WORLDORBIT -> WORLDCLOUDS ->
+WORLDLIFE -> DIFFICULTY -> USERULES -> RULES (toggle item 3 + Standard Rules button) ->
+USERULES -> FACTION (select row 2) -> PLANETFALL -> NEWBASE -> INGAME_HUD` (15 distinct
+screens).  Every step is dispatched by the mouse coordinate of the named widget's row
+center (`UI.click(x, y)` through `hit_test`), never by direct route lookup.  The run records a
+deterministic transcript line per step (step, pane, kind, ident, coord, widget label, target
+pane, outcome) and renders one 1280x768 PNG per distinct screen using the declared pane
+model (rects/items/listbox/buttons/ok/cancel) plus the INGAME_HUD game-pane mock carrying the
+walk's faction and toggle state.
+
+*Accept (runnable).* `python3 -u -m sim.uiwalk` prints
+`PASS B62: <n>/<n> gates  digest <hex16>` and writes `evidence/b62_uiwalk.txt`,
+`evidence/b62_uiwalk_transcript.txt`, and 15 PNG screens
+`evidence/b62_uiwalk_00_TOPMENU.png` ... `evidence/b62_uiwalk_14_INGAME_HUD.png`, with gates G0-G6:
+**G0** pinned inputs: corpus 1357 panes, the 15 screens exist (14 panes + INGAME_HUD
+terminal, pane-split asserted), alpha row counts 5 world-size / >=6 DIFF (first 6 named) / 7
+factions match the model, plan has 17 steps, screen list ordered/unique; **G1** scripted walk:
+every step's coordinate click hits its named widget (`got == ident`, non-NOOP), hits == 17/17,
+visited pane sequence equals the declared walk (15 distinct screens, 17 steps), misses 0,
+final `INGAME_HUD`, selected faction 2, rule toggle 3 carried True; **G2** transcript: on-disk
+transcript equals the in-process step log byte-for-byte (17 step lines + header/footer),
+digest sha256 pinned, and replaying every recorded coordinate on a fresh UI reproduces its
+recorded pane target 17/17 (tampered coord and tampered target each fail replay at step1 =
+discriminating control); **G3** renders: 15 PNGs on disk, each 1280x768 with
+>= 24 distinct colours, 15/15 unique sha256 (per-screen artifact), a FRESH
+`render_screen` call per screen equals disk bytes, combined per-screen digest pinned;
+**G4** negative controls (discriminating assertions): a truncated plan stops at NEWBASE (not
+INGAME_HUD) and the walk check rejects it; a rival step (TOPMENU SCENARIO -> SCENARIOMENU ->
+ST_TERM) is rejected as a different path; an outside-pane click is NOOP with state unchanged;
+a row-center offset by one row pitch hits row 3, non-NOOP, state WORLDLAND and fails the
+planned-step identity; **G5** game pane: the
+INGAME_HUD PNG exists, sha pinned, distinct from the 14 pane screens, and the HUD state
+lines carry the walked faction name (exact alpha `FACTIONS[2]` raw cell == model row) and
+the toggled rule index; **G6** determinism: two full in-process runs (walk + renders +
+transcript) produce identical transcript bytes, identical PNG bytes, identical content
+digest `43a8953c4d341b91` x2 and identical digest.
+
+*Parity oracle.* B55's recorded pane/route facts (`evidence/b55_uiflow.txt:13-47`:
+`script_parsed.json` 1357 panes, 19 reachable panes, exe literals and alpha list order) and
+B46's render/alpha checks (`evidence/b46_ui.txt:10-18`); the B62 walk reuses them, it
+re-derives no route law.
+
+*Mutants (gates).* `python3 -u scripts/b62_mutate.py` -> `RUN PASS <k> mutants, NO-OP MU<k+1>`
+(one named killer per gate G0-G6 + NO-OP control, each reddening its declared gate set;
+every V row in `NAMED.md ## B62` names its MU).
+
+*DECLARED UNMODELED:* no real SMAC font/PCX chrome (declared monospace row layout from B55);
+no animation, sound, mouse hover, keyboard focus or window manager; INGAME_HUD is a
+terminal mock (not a `Script.txt` pane) carrying the walked faction + rule toggle only; the
+walkthrough drives the canonical new-game path and does not model multiplayer/load/scenario/
+custom-name branches (covered in B55 G5), server/network or persistence; faction selection
+is the declared row index 2; `RULES` toggle state is kept in-session only.
