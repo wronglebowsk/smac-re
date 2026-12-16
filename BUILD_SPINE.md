@@ -2382,3 +2382,48 @@ faction's first base; per-faction SE ratings fixed at 0 (support/morale), diffic
 base level 1 Green; the human faction takes zero actions and zero research (B44 contract) but
 its bases still get terrain/growth/support; no RNG is modeled (seed is header-only as in B45);
 starvation/base destruction path is implemented by `growth.step` but does not fire in 50 turns.
+**B63 (s348-p0, slice P22) — CAMPAIGN BOARD: the turn-by-turn observable diff table for both modes (`sim/board.py`).**
+
+*Definition.* P22 is the campaign scoreboard generator: `sim.board` runs the B45 play loop in BOTH
+modes (`--new` = B41 composed new-game state + B44 AI loop, `--sav` = m54b_clean.SAV + B44 AI loop),
+takes the per-turn observables through the B45 helpers (`sim.play.golden_obs`, `sim.play.trace_obs`),
+and lays them next to the recorded golden rows for every turn x field (year, n_bases, bases_ours,
+units_ours).  No new scoring law: the mode SLICE SCORE and the first divergence come straight from
+`sim.play.score`, each per-field first divergence from `sim.play.score(..., fields=(field,))`, and the
+owning-slice text from `sim.play.OWNER` plus the slice attribution table below.  The board prints:
+per mode, the 30-row diff table (sim/golden per field, `*` on every mismatched cell), the first
+divergence with its owner, a per-field summary (first divergent turn, sim, golden, slice, owner), and
+the WORKLIST; it writes `evidence/b63_board.txt` and `evidence/b63_board.json` (`smac-board/1`) —
+the JSON is the generator for the next round's worklist (one entry per (field, owning slice),
+`first_turn` = min over modes, `by_mode` = the comparator's divergence dict, ranked ascending).
+
+*Accept (runnable).* `python3 -u -m sim.board` prints
+`PASS B63: <n>/<n> gates  digest <hex16>` and writes `evidence/b63_board.txt` + `evidence/b63_board.json`:
+**G0** the B45 pins hold (6 inputs sha256[:16] via `sim.play.PINS`), golden 30 rows seed 137844099;
+**G1** the `--new` board: 30 rows x 4 fields, every cell's ok flag equals `sim == golden`, 43
+mismatched cells, score `sim.play.SCORE_NEW` (0), first divergence turn 1 n_bases sim 23 != golden
+18, per-field: year 30/30, bases_ours 30/30, n_bases turn 1 (slice P17/B58), units_ours turn 18 sim
+6 != golden 5 (slice P19/B60); **G2** the `--sav` board: 30 rows, 34 mismatched cells, score
+`sim.play.SCORE_SAV` (3), turns 1-3 all cells ok, first divergence turn 4 n_bases sim 20 != golden 18
+(slice P18/B59), units_ours turn 18; **G3** comparator identity: for both modes and all 4 fields the
+board's summary equals `sim.play.score(..., fields=(f,))` exactly, and the board self-test
+(`board_of` on golden-vs-golden -> 30/None/0; perturbing n_bases@10, year@5, units_ours@17 stops the
+score at that turn and names that field); **G4** the worklist is the aggregated per-(field, slice)
+table: 3 entries ranked [1,2,3] = [(n_bases, P17/B58, turn 1), (n_bases, P18/B59, turn 4),
+(units_ours, P19/B60, turn 18)] with the comparator's by_mode divergence dicts, sorted ascending,
+year/bases_ours absent; **G5** the JSON artifact: schema `smac-board/1`, both modes with pinned
+scores + 30-turn tables, worklist, digest = sha256(canonical blob)[:16], round-trip parse == board;
+**G6** determinism: two in-process builds of both modes give the identical blob and digest, the
+printed txt table has 60 data rows, 2 MODE headers and 3 worklist lines.
+
+*Mutants (Tier B, every V row names its MU).* `python3 -u scripts/b63_mutate.py` -> `RUN PASS
+<k> mutants, NO-OP MU<n>`: one named defect per gate in an in-process patch of `sim/board.py`
+(plus the NO-OP control); nothing is weakened.
+
+*DECLARED UNMODELED:* the board is a reporter, not a scorer - it adds no observable, no model and no
+law; it reuses the 30 golden rows (the sim runs 30 turns, not 50 - the golden recording is 30) and
+the B45 pins; the owning-slice attribution is the declared table `SLICE_BY_MODE` / `OWNER_SLICE`
+(P17/B58 for the --new turn-1 start-state gap, P18/B59 for the --sav founding gap, P19/B60 for
+units_ours, B3 year, P19/B60 bases_ours) - it is a routing label, not a claim about the fix; the
+worklist does not order work inside one slice and does not project turns after the first divergence;
+no newgame/AI/combat/UI model is touched; no RNG, no box, no /proc, no gdb.

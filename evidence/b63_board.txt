@@ -1,0 +1,111 @@
+B63  sim.board: the campaign board - turn x field sim vs golden, both modes
+     comparator = sim.play.score (B45), no new scoring law; golden = evidence/trace_m289_20261110_071759.jsonl
+
+MODE new: turns 30  SLICE SCORE=0 (pin 0)  mismatched cells 43/120  trace c06fa37fee389e60
+  first divergence: turn 1: n_bases sim 23 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)]
+  turn  year s/g   nb s/g    bo s/g    uo s/g    diff
+     1  2151/2151   23/18*    1/1       6/6       n_bases
+     2  2152/2152   23/18*    1/1       6/6       n_bases
+     3  2153/2153   23/18*    1/1       6/6       n_bases
+     4  2154/2154   25/18*    1/1       6/6       n_bases
+     5  2155/2155   27/18*    1/1       6/6       n_bases
+     6  2156/2156   29/18*    1/1       6/6       n_bases
+     7  2157/2157   29/19*    1/1       6/6       n_bases
+     8  2158/2158   29/19*    1/1       6/6       n_bases
+     9  2159/2159   29/19*    1/1       6/6       n_bases
+    10  2160/2160   29/20*    1/1       6/6       n_bases
+    11  2161/2161   29/20*    1/1       6/6       n_bases
+    12  2162/2162   29/20*    1/1       6/6       n_bases
+    13  2163/2163   29/20*    1/1       6/6       n_bases
+    14  2164/2164   29/20*    1/1       6/6       n_bases
+    15  2165/2165   29/20*    1/1       6/6       n_bases
+    16  2166/2166   29/20*    1/1       6/6       n_bases
+    17  2167/2167   29/20*    1/1       6/6       n_bases
+    18  2168/2168   29/20*    1/1       6/5*      n_bases,units_ours
+    19  2169/2169   29/21*    1/1       6/4*      n_bases,units_ours
+    20  2170/2170   29/22*    1/1       6/3*      n_bases,units_ours
+    21  2171/2171   29/22*    1/1       6/3*      n_bases,units_ours
+    22  2172/2172   29/22*    1/1       6/3*      n_bases,units_ours
+    23  2173/2173   29/23*    1/1       6/3*      n_bases,units_ours
+    24  2174/2174   29/24*    1/1       6/4*      n_bases,units_ours
+    25  2175/2175   29/24*    1/1       6/4*      n_bases,units_ours
+    26  2176/2176   29/24*    1/1       6/4*      n_bases,units_ours
+    27  2177/2177   29/24*    1/1       6/4*      n_bases,units_ours
+    28  2178/2178   29/24*    1/1       6/4*      n_bases,units_ours
+    29  2179/2179   29/24*    1/1       6/5*      n_bases,units_ours
+    30  2180/2180   29/23*    1/1       6/5*      n_bases,units_ours
+  field        first  sim  golden  slice     owner
+  year         none     -       -  B3        year edge - B3 (sim.turn)
+  n_bases         1    23      18  P17/B58   base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)
+  bases_ours   none     -       -  P19/B60   human base count - human phase idle (B44 zero player input)
+  units_ours     18     6       5  P19/B60   human unit count - B44 production.visit / B12 (combat B43 is BLOCKED)
+
+MODE sav: turns 30  SLICE SCORE=3 (pin 3)  mismatched cells 34/120  trace 1c9632141cbbd567
+  first divergence: turn 4: n_bases sim 20 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)]
+  turn  year s/g   nb s/g    bo s/g    uo s/g    diff
+     1  2151/2151   18/18     1/1       6/6       -
+     2  2152/2152   18/18     1/1       6/6       -
+     3  2153/2153   18/18     1/1       6/6       -
+     4  2154/2154   20/18*    1/1       6/6       n_bases
+     5  2155/2155   21/18*    1/1       6/6       n_bases
+     6  2156/2156   23/18*    1/1       6/6       n_bases
+     7  2157/2157   24/19*    1/1       6/6       n_bases
+     8  2158/2158   24/19*    1/1       6/6       n_bases
+     9  2159/2159   24/19*    1/1       6/6       n_bases
+    10  2160/2160   24/20*    1/1       6/6       n_bases
+    11  2161/2161   24/20*    1/1       6/6       n_bases
+    12  2162/2162   24/20*    1/1       6/6       n_bases
+    13  2163/2163   24/20*    1/1       6/6       n_bases
+    14  2164/2164   24/20*    1/1       6/6       n_bases
+    15  2165/2165   24/20*    1/1       6/6       n_bases
+    16  2166/2166   24/20*    1/1       6/6       n_bases
+    17  2167/2167   24/20*    1/1       6/6       n_bases
+    18  2168/2168   24/20*    1/1       6/5*      n_bases,units_ours
+    19  2169/2169   24/21*    1/1       6/4*      n_bases,units_ours
+    20  2170/2170   24/22*    1/1       6/3*      n_bases,units_ours
+    21  2171/2171   24/22*    1/1       6/3*      n_bases,units_ours
+    22  2172/2172   24/22*    1/1       6/3*      n_bases,units_ours
+    23  2173/2173   24/23*    1/1       6/3*      n_bases,units_ours
+    24  2174/2174   24/24     1/1       6/4*      units_ours
+    25  2175/2175   24/24     1/1       6/4*      units_ours
+    26  2176/2176   24/24     1/1       6/4*      units_ours
+    27  2177/2177   24/24     1/1       6/4*      units_ours
+    28  2178/2178   24/24     1/1       6/4*      units_ours
+    29  2179/2179   24/24     1/1       6/5*      units_ours
+    30  2180/2180   24/23*    1/1       6/5*      n_bases,units_ours
+  field        first  sim  golden  slice     owner
+  year         none     -       -  B3        year edge - B3 (sim.turn)
+  n_bases         4    20      18  P18/B59   base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)
+  bases_ours   none     -       -  P19/B60   human base count - human phase idle (B44 zero player input)
+  units_ours     18     6       5  P19/B60   human unit count - B44 production.visit / B12 (combat B43 is BLOCKED)
+
+WORKLIST (next round; generated from the board)
+  1. P17/B58  n_bases  first turn 1  (new turn 1 sim 23 golden 18)  golden start-state parity (--new begins at the 18-base m289 turn-0 state)
+  2. P18/B59  n_bases  first turn 4  (sav turn 4 sim 20 golden 18)  AI founding stream parity (--sav founds in the recorded m289 order)
+  3. P19/B60  units_ours  first turn 18  (new turn 18 sim 6 golden 5; sav turn 18 sim 6 golden 5)  human-slot no-orders parity (units_ours 6->3->5, bases_ours all 1)
+
+G0  pins bad []; golden 30 rows seed 137844099 turns 30; fields ['year', 'n_bases', 'bases_ours', 'units_ours']
+ok   G0 pins + golden parse  6 B45 inputs sha256[:16] match sim.play.PINS; golden 30 rows seed 137844099; 4 compared fields == sim.play.FIELDS
+
+G1 new board  mode new: 30 rows x 4 fields, 43 mismatched cells, SLICE SCORE=0 (pin 0)
+    first divergence: turn 1: n_bases sim 23 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)]
+    per-field: year None sim None golden None -> B3 | n_bases 1 sim 23 golden 18 -> P17/B58 | bases_ours None sim None golden None -> P19/B60 | units_ours 18 sim 6 golden 5 -> P19/B60
+ok   G1 new board  30 rows x 4 cells consistent (True), 43 mismatched, score 0 == pin 0, divergence {'turn': 1, 'field': 'n_bases', 'sim': 23, 'golden': 18}, per-field first turns [None, 1, None, 18], slice attribution ['B3', 'P17/B58', 'P19/B60']
+
+G2 sav board  mode sav: 30 rows x 4 fields, 34 mismatched cells, SLICE SCORE=3 (pin 3)
+    first divergence: turn 4: n_bases sim 20 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)]
+    per-field: year None sim None golden None -> B3 | n_bases 4 sim 20 golden 18 -> P18/B59 | bases_ours None sim None golden None -> P19/B60 | units_ours 18 sim 6 golden 5 -> P19/B60
+ok   G2 sav board  30 rows x 4 cells consistent (True), 34 mismatched, score 3 == pin 3, divergence {'turn': 4, 'field': 'n_bases', 'sim': 20, 'golden': 18}, per-field first turns [None, 4, None, 18], slice attribution ['B3', 'P18/B59', 'P19/B60']
+
+G3  comparator identity mismatches [] | self-test: golden-vs-golden 30/None/0, nb@10 -> 10 {'turn': 11, 'field': 'n_bases', 'sim': 21, 'golden': 20}, year@5 -> 5 {'turn': 6, 'field': 'year', 'sim': 2157, 'golden': 2156}, uo@17 -> 17 {'turn': 18, 'field': 'units_ours', 'sim': 4, 'golden': 5}
+ok   G3 comparator-derived board  2 modes x (score, divergence) + 8 per-field summaries equal sim.play.score exactly; golden-vs-golden 30/None/0 cells; single-cell perturbations stop at turn 11 n_bases, turn 6 year, turn 18 units_ours
+
+G4  worklist [(1, 'P17/B58', 'n_bases', 1, ['new']), (2, 'P18/B59', 'n_bases', 4, ['sav']), (3, 'P19/B60', 'units_ours', 18, ['new', 'sav'])]
+ok   G4 worklist generator  3 entries ranked 1..3 = n_bases/P17/B58@1, n_bases/P18/B59@4, units_ours/P19/B60@18; by_mode divergence dicts equal the comparator; year/bases_ours (no divergence) absent; sorted ascending; owner text == sim.play.OWNER
+
+G5  JSON b63_board.json schema smac-board/1 round-trip True digest 0f45f952cd24ddef (15734 B)
+ok   G5 JSON artifact  canonical blob 15734 B parses back to the board; schema smac-board/1; both modes with pinned scores and 30-turn tables; 3 worklist entries; digest = sha256(blob)[:16]
+
+G6  determinism: blob identical True digest 0f45f952cd24ddef / 0f45f952cd24ddef; txt 60 data rows, 2 MODE headers, 3 worklist lines
+ok   G6 determinism + table shape  two in-process builds of both modes give the identical blob and digest 0f45f952cd24ddef; txt has 60 data rows, 2 MODE headers, 2 first-divergence lines, 3 worklist lines
+PASS B63: 7/7 gates  digest 0f45f952cd24ddef
