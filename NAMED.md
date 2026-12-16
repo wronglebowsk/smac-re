@@ -1,3 +1,15 @@
+## B50 (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9b` (`evidence/b50_support.txt:10`), x2 identical (`:8-9`); 8/8 NO-OP MU8 (`evidence/b50_mutate.txt:9`).
+| claim | evidence | conf |
+|---|---|---|
+| #SOCSUPPORT 8 rows -4..3; #RULES row 10 only | `evidence/b50_support.txt:2` | V MU2 G1 |
+| #SOCMORALE 9 rows -4..4 mods; #MORALE 7 levels | `evidence/b50_support.txt:3` | V MU3 G2 |
+| #UNITS 14 rows id=index; q50=2 = Scout Patrol (measured :388/:312) | `evidence/b50_support.txt:4` | V MU4 G3 |
+| charge sweep, rating3 base-size, home split, morale | `evidence/b50_support.txt:5` | V MU5 MU3 G4 |
+| idle rounds: model charge 17 minerals, recorded energy flat 19 | `evidence/b50_support.txt:6` | V MU6 G5 |
+| m46e recorded energy 19,19; model 4 minerals/round (garrison=nmine ASSUMED) | `evidence/b50_support.txt:7` | V MU6 MU7 G6 |
+| sha pins + two-decode digest `2804e61b635aa40d` | `evidence/b50_support.txt:1` | V MU1 G0 |
+| OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED | `evidence/b50_support.txt:10` | OPEN |
+
 ## B48 (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a named killer, some shared) — save/load round-trip: `sim/roundtrip.py` runs 8-turn `sim.headless` direct, then 3 turns -> `savewriter.build_image(year/cur/tf)` -> `sim.save.parse` -> 5 turns with carried energy == direct tail. `python3 -u -m sim.roundtrip` -> **`PASS B48: 10/10 gates`** `digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`), two builds identical; second shell run `evidence/b48_shell_twice.txt:2`; harness 11/11 (`evidence/b48_mutate.txt:12`).
 | claim | evidence | conf |
 |---|---|---|
@@ -12,21 +24,26 @@
 | G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
 | G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
 
-## B47 (s346, slice P7, BUILD Tier A 9/9, 20 mutants + NO-OP MU10 MU11; every V row names its mutant) — terrain yields + terraforming ladder: `sim/terrain.py` -> `python3 -u -m sim.terrain` **`PASS B47: 9/9 gates`** `digest 35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); harness 20/20 (`evidence/b47_mutate.txt:25`); static table oracle `evidence/b47_table.txt:22` (`scripts/b47_table_extract.py`).
+## B49 (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growth: nutrient box +0x3c, threshold factor*(pop+1), caps 7/14, +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`), digest twice (`:8-9`); harness 10/10 (`evidence/b49_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
-| template VA 0x6938e0 20x32: road SET 0x4 / magtube 0x8 / forest 0x200000 / borehole 0x1000000 / monolith 0x2000; `SET&CLR` self-overlap rows [2,3,4,12,13,14] clear-then-set (CLR-disjoint RETRACTED); oracle rows=20 digest matched | `evidence/b47_terrain.txt:12-14` | V MU2 MU2b MU2c MU2d G1 |
-| threshold = 2*work all 20 modes; solar class5 0/1/2 -> 8/12/16; road elev6 class5=1 mask 0x108002 -> 4; magtube 0x108006 -> 8 | `evidence/b47_terrain.txt:17-20` | V MU4 G3 |
-| 17 recorded CHECK (mode,threshold) pairs pinned (set digest e01537ba6924ba27, per-file counts pinned, landmark lines read); all attainable in declared sample; landmarks raise 24, road 4, magtube 8 | `evidence/b47_terrain.txt:21-23` | V MU5 MU5b MU5c MU5d G4 |
-| replay from recorded chains: raise 5->6 (10 events 4..24), raise 4->5 (m37c2), road 2/C 0x108002->0x108006, magtube 2,4,6,C -> 0x10800e elev 6; class5=1 inferred uniquely from recorded thresholds | `evidence/b47_terrain.txt:24-27` | V MU6 MU6b MU6c G5 |
-| RESOURCEINFO: ocean (1,0,0), base (2,1,1), forest (1,2,1), monolith (2,2,2), borehole (0,6,6); no-cap borehole mineral 6, energy clamps 2 +4 psi | `evidence/b47_terrain.txt:28-33` | V MU7 G6 |
-| increments: bonus special k adds 2 to resource k only (full delta matrix, off-diagonal 0), farm +1 nutrient (class5<2), improved sea (2,1,3), adv-eco +1 mineral, recycling bits 3/0x1a (1,1,1); remaps 5->6, 0->1, 0->10; recorded STORE order bytes 5->0x9, 6->0xa, 16->0x14, 10->0xe | `evidence/b47_terrain.txt:15-16`, `:34-37` | V MU3 MU3b MU3c MU8 MU8b G2/G7 |
-## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
+| G0 alpha RULES 2/10/7/14, SOCGROWTH 10, DIFF 6 | `evidence/b49_growth.txt:1` | V MU1 |
+| G1 live store 40 pop7 factor10 (T=80); shape; clamps; difficulty 1->9 0->8 | `:2` | V MU2/MU10 |
+| G2 box += cc: live 40->37->34->31 cc-3; pairs 92/104 | `:3` | V MU3 |
+| G3 chain 116 pairs: 6 growths box>=9*(pop+1), box_new==cc_new | `:4` | V MU4 |
+| G4 +7 tick (recorded prev!=owner): Court 16..12, Morgan 39..35, Virgin Soil 3..0 | `:5` | V MU5 |
+| G5 capture 0x32 (disasm 4f3a89); tick CF parsed; prev==owner 20->18 | `:6` | V MU5/MU6 |
+| G6 caps 7/14+24/25; PE pop 7 refused; cap store 37 | `:7` | V MU3/MU7/MU9 |
+
+## B47 (s346, P7, Tier A 9/9, 20 mutants + NO-OP MU10 MU11) — `sim/terrain.py`: `python3 -u -m sim.terrain` -> **`PASS B47: 9/9 gates`** `35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); harness (`evidence/b47_mutate.txt:25`); oracle `evidence/b47_table.txt:22`.
 | claim | evidence | conf |
 |---|---|---|
-| glsmac prebuilt v0.3-75cb87e so version banner under LIBGL_ALWAYS_SOFTWARE=1 xvfb-run; 4 deps installed (ldd not-found 4 pre-scan -> 0 post) | `evidence/p0_prescan_s345.txt:12`, `evidence/p0_adopt_vs_build.txt:142-144`, `:95-103` | OPEN (log-read; DECISION, no gate/mutant) |
-| data load FAILS: prompt "Unable to find SMAC installation"; programs/ 56/80 builtins, 24 missing (no terranx.exe, 0 wav, SMAX pcx) | `:151-154` OCR, `:155-165` audit, `:166-170` detection source | OPEN (log-read; DECISION, no gate/mutant) |
-| scripts 952 lines: research 0 matches in default scripts and src/, no AI identifier, no save module/.SAV, combat TODO | `:171-186`, `:187-191` | OPEN (log-read; DECISION, no gate/mutant) |
+| template 0x6938e0 20x32: road 0x4/magtube 0x8/forest 0x200000/borehole 0x1000000/monolith 0x2000; SET&CLR self-overlap rows [2,3,4,12,13,14] clear-then-set (CLR-disjoint RETRACTED); oracle digest | `evidence/b47_terrain.txt:12-14` | V MU2 MU2b MU2c MU2d G1 |
+| threshold 2*work all 20; solar 8/12/16; road 4; magtube 8 | `:17-20` | V MU4 G3 |
+| 17 CHECK pairs pinned (digest e01537ba6924ba27, per-file counts, landmark lines); landmarks 24/4/8 | `:21-23` | V MU5 MU5b MU5c MU5d G4 |
+| recorded-chain replay: raise 10 ev 4..24, m37c2, road 2/C ->0x108006, magtube 2,4,6,C ->0x10800e; class5=1 inferred | `:24-27` | V MU6 MU6b MU6c G5 |
+| RESOURCEINFO ocean/base/forest/monolith/borehole; no-cap borehole (0,6,2) +4 psi | `:28-33` | V MU7 G6 |
+| bonus special k -> resource k only (full matrix), farm +1, improved sea 2,1,3, adv-eco +1, recycling bits 3/0x1a (1,1,1); remaps; STORE 0x9/0xa/0x14/0xe | `:15-16`, `:34-37` | V MU3 MU3b MU3c MU8 MU8b G2/G7 |
 
 ## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
 | claim | evidence | conf |
@@ -51,13 +68,13 @@
 | Ni.cvr v10.1 scene ACNISL.MAX 5/5 objs 12 frames pile01 22,550 voxels 149 colors | `evidence/b46_ui.txt:25` | B G5 |
 | routes SCENARIO/LOADGAME/MULTIMENU/WORLDSIZE exist; SCENARIO->MAPMENU rival fails (MU1) | `evidence/b46_ui.txt:26`, `evidence/b46_ui.txt:30` | B G6 |
 
-## B43 (s346-b43, BLOCKED — no fight oracle) — probe only, NOT the P3 accept: `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`), 11/11 mutants (`evidence/b43_mutate.txt:12`).
-| claim | evidence | conf |
-|---|---|---|
-| 6 live traces: key `l` order 0->1 `sentry` verified (units 2/6/10/13/5/18); `#ORDERS[1]` Sentry/Board Transport key L | `evidence/b43_blocked.txt:3-9` | V MU1 MU5 G0 |
-| alpha: `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES combat rows 21 == indices 21..41 | `evidence/b43_blocked.txt:10-11` | V MU5 MU2 MU6 MU7 MU8 G1 |
-| no fight oracle: `smac_play.py` 0 `attack` + no ORDER_* attack label, 0/392 jsonl fight keys, pick-archive:1288 quote, shard_012 names | `evidence/b43_blocked.txt:12-13` | V MU3 MU9 MU10 MU11 G2 |
-| OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED | `evidence/b43_blocked.txt:17` | OPEN |
+## B43 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `661c41e206f7c27dab2bf34605972dd62cf88523`, 945 B): (s346-b43, BLOCKED — no fight oracle) — probe only, NOT the P3 accept: `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0` (. One line per archived claim:
+- 6 live traces: key `l` order 0->1 `sentry` verified (units 2/6/10/13/5/18); `#ORDERS[1]` Sentry/Board Transport key L [V MU1 MU5 G0]
+- alpha: `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES combat rows 21 == indices 21..41 [V MU5 MU2 MU6 MU7 MU8 G1]
+- no fight oracle: `smac_play.py` 0 `attack` + no ORDER_* attack label, 0/392 jsonl fight keys, pick-archive:1288 quote, shard_012 names [V MU3 MU9 MU10 MU11 G2]
+- OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED [OPEN]
+- path tokens: `evidence/b43_blocked.txt:16` `evidence/b43_mutate.txt:12` `evidence/b43_blocked.txt:3-9` `evidence/b43_blocked.txt:10-11` `evidence/b43_blocked.txt:12-13` `evidence/b43_blocked.txt:17`
+
 ## B44 (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop: 50 headless turns, no player input (`sim/ai.py`). `python3 -u -m sim.ai` -> **`PASS B44: 9/9`** `4c5edb1a92011258` (`evidence/b44_ai.txt:44`), digest twice (`:42`); harness 10/10 (`evidence/b44_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
@@ -907,21 +924,19 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - savewriter gained identity/raw/queue override keys (backward-compat; B8-B12/B21-B22 calls unaffected - their relays green) [V]
 - path tokens: `sim/composedturn.py` `evidence/b23_composedturn.txt:1` `evidence/b23_composedturn.txt:2` `sim/savewriter.py` `evidence/b23_composedturn.txt`
 
-## B24 (s287, BUILD 9/9, zero box; mutation-tested 9/9 + 1 declared NO-OP) - the composed LIVE run: the QUEUE/visit leg operates on a record the FOUNDER leg wrote into the container in the SAME run, addressed BY LEDGER POSITION, and destroys run in the image (`sim/composedlive.py`). FULL ROWS VERBATIM at `docs/named-archive-b31-rows.md:5` (moved by `scripts/b31_named_rotate.py`, sha1 `6bb8d2c5c2114bbc6e333ff2665bda8c50cfa1d6`); this stub governs, one line per claim, same cites.
-
-| claim | evidence | conf |
-|---|---|---|
-| THE QUEUE LEG CAN VISIT A BASE THE FOUNDER LEG WROTE IN THE SAME RUN: m289's 7 FOUND + 2 DESTROY applied to the base array IN THE IMAGE; the visited record is founded at t22, its 8 visits run t22-t29, 3 completions, image `n_units` 67->70 | `evidence/b24_selftest.txt` G2/G3/G6; `evidence/m289_gdb_raw.log:327,471,568,590,929,1001,1194,1251,1651` | V (composition) / OPEN (that the GAME founds the (27,29) record - the seed span is a declared fixture) |
-| ADDRESSING LAW: the fold reaches that record by LEDGER POSITION 22 (`[22]*8`), never by tile - tile-addressing is IMPOSSIBLE once the container's tile bytes for that slot are rewritten, and `mode=locate` cannot be settled on the uncorrupted leg | `evidence/b24_selftest.txt` G8 | V |
-| FALSIFIER bites: tile/owner corrupted IN THE IMAGE from visit 6 -> the THIRD arrival carries (1447,1448)/owner 0x5a while the image's first two unit records stay clean; the model-fed fold is blind | `evidence/b24_selftest.txt` G7 | V |
-| 2nd falsifier shape: storage poisoned at ONE read moves the verdict table `b,b,p,b,p,b,p,b` -> `b,b,p,b,p,p,b,b` and completions [24,26,28] -> [24,26,27] | `evidence/b24_selftest.txt` G7 | V |
-| PRE-COUNT FIDELITY: ops apply by their logged pre-count 9/9; image `n_bases` == ledger at 0/30 mismatched turns | `evidence/b24_selftest.txt` G2 | V |
-| DESTROYS/COMPACTION run in the image: ops at idx [3,8] remove slots 20 (t19) and 23 (t29), NEVER the visited 22; array -304 B each; a skipped-destroy ledger would leave 304/608 B | `evidence/b24_selftest.txt` G4 | V |
-| RETRACTED (authored draft, spine corrected at 981570f): the turn-29 compaction does NOT move the slot the fold addresses - the slot is stable at 22 for all 8 visits; compaction removes the array's LAST slot | `evidence/b24_selftest.txt` G4 | V |
-| `frontinsert` and `locate` RETIRED as rivals - each measured PASS on this driver, so neither can fail (trap 24); G8 asserts the retirement (`clean arrivals` pinned) | `evidence/b24_selftest.txt` G8 | V |
-| ACCEPTANCE `python3 -u -m sim.selftest --b24` -> `PASS B24: 9/9 gates`; `python3 -u -m sim.composedlive` -> clean image sha256 fddf0062740c9cfc; harness `python3 -u scripts/b24_mutate.py` -> MU1 {G3,G7}, MU2 {G3,G7}, MU3 {G7}, MU4 {G4,G5,G6,G7}, MU5 {G7}, MU6b {G8}, MU7 {G5,G6,G7,G8}, MU10 {G9} all = declared, MU8 = declared message-matched crash | `evidence/b24_selftest.txt`; `evidence/b24_mutate.txt` | V |
-| MU2's FIRST anchor reddened NOTHING (the driver's per-turn write re-composes from the container's bytes); replaced by the write-side anchor `ent["raw"] = bytearray(target_raw)` | `scripts/b24_mutate.py` comment | V |
-| OPEN: the queue content ON the founded base (the log records fac/x/y/cnt only - the seed span is a declared fixture); real income/price during t22-t29 (`D0_DECL`/`PRICE_DECL` are fixtures) | - | lead |
+## B24 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `4d33ace18043e629fe2231b018236bd15ed7dfd8`, 3366 B): (s287, BUILD 9/9, zero box; mutation-tested 9/9 + 1 declared NO-OP) - the composed LIVE run: the QUEUE/visit leg operates on a record the FO. One line per archived claim:
+- THE QUEUE LEG CAN VISIT A BASE THE FOUNDER LEG WROTE IN THE SAME RUN: m289's 7 FOUND + 2 DESTROY applied to the base array IN THE IMAGE; the visited record is founded at t22, its 8 visits run t22-t29, 3 completions, image `n_units` 67->70 [V (composition) / OPEN (that the GAME founds the (27,29) record - the seed span is a declared fixture)]
+- ADDRESSING LAW: the fold reaches that record by LEDGER POSITION 22 (`[22]*8`), never by tile - tile-addressing is IMPOSSIBLE once the container's tile bytes for that slot are rewritten, and `mode=locate` cannot be settled on the uncorrupted leg [V]
+- FALSIFIER bites: tile/owner corrupted IN THE IMAGE from visit 6 -> the THIRD arrival carries (1447,1448)/owner 0x5a while the image's first two unit records stay clean; the model-fed fold is blind [V]
+- 2nd falsifier shape: storage poisoned at ONE read moves the verdict table `b,b,p,b,p,b,p,b` -> `b,b,p,b,p,p,b,b` and completions [24,26,28] -> [24,26,27] [V]
+- PRE-COUNT FIDELITY: ops apply by their logged pre-count 9/9; image `n_bases` == ledger at 0/30 mismatched turns [V]
+- DESTROYS/COMPACTION run in the image: ops at idx [3,8] remove slots 20 (t19) and 23 (t29), NEVER the visited 22; array -304 B each; a skipped-destroy ledger would leave 304/608 B [V]
+- RETRACTED (authored draft, spine corrected at 981570f): the turn-29 compaction does NOT move the slot the fold addresses - the slot is stable at 22 for all 8 visits; compaction removes the array's LAST slot [V]
+- `frontinsert` and `locate` RETIRED as rivals - each measured PASS on this driver, so neither can fail (trap 24); G8 asserts the retirement (`clean arrivals` pinned) [V]
+- ACCEPTANCE `python3 -u -m sim.selftest --b24` -> `PASS B24: 9/9 gates`; `python3 -u -m sim.composedlive` -> clean image sha256 fddf0062740c9cfc; harness `python3 -u scripts/b24_mutate.py` -> MU1 {G3,G7}, MU2 {G3,G7}, MU3 {G7}, MU4 {G4,G5,G6,G7}, MU5 {G7}, MU6b {G8}, MU7 {G5,G6,G7,G8}, MU10 {G9} all = declared, MU8 = declared message-matched crash [V]
+- MU2's FIRST anchor reddened NOTHING (the driver's per-turn write re-composes from the container's bytes); replaced by the write-side anchor `ent["raw"] = bytearray(target_raw)` [V]
+- OPEN: the queue content ON the founded base (the log records fac/x/y/cnt only - the seed span is a declared fixture); real income/price during t22-t29 (`D0_DECL`/`PRICE_DECL` are fixtures) [lead]
+- path tokens: `sim/composedlive.py` `scripts/b31_named_rotate.py` `evidence/b24_selftest.txt` `evidence/m289_gdb_raw.log:327,471,568,590,929,1001,1194,1251,1651` `evidence/b24_mutate.txt`
 
 ## M311 - VERBATIM at `docs/named-archive-m379-m311-m305-rows.md` (sha1 `8ac1d711b2aaa84f`, 3180 B); noun: `ds:0x68cbb0` is the CURRENT-RECORD INDEX of the 304-B entity array; `ds:0x8f0d60` is its...
 ## M312 (s276, STATIC, zero box; mutation-tested 23/23) - ROTATED VERBATIM to `docs/named-archive-m354-rows.md` (sha1 `5e8df0971a3d`) - the selection check (FUN_00470b90, M310) has TWO firing trunks; the forwarder's invalidator tail is UNREACHABLE from every caller; the pair is the cursor-tile neighbourhood
@@ -1459,17 +1474,17 @@ ROTATED VERBATIM to `docs/named-archive-m345-rows.md` (sha1 `907d07053aedb079`);
 
 ## M352 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `f6cc962a472e93bd`, 1262 B)
 ## M353 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `80b9d14fbf760ad5`, 1914 B)
-## M354 - ROTATED VERBATIM to `docs/named-archive-b47-m354-rows.md` (sha1 `dcbce44780d4873fa163d0d91eda60320507d97d`, 2774 B): (s329-chain2, STATIC 11/11) — SECTION A's identity: the positive chooser rows ARE the 0x98ad88 unit-type/design rows (M351's OPEN closed; th. One line per archived claim:
-- A rows are the 0x98ad88 rows, stride 0x34: three imul sites take the item from [ebp-0x2c] (filled from `[..*4+0x9267e4]` @0x4956d6 [V MU1,MU2,MU3,MU]
-- A's flags fn 0x496050 over its PARSED extent 0x496050..0x4960c7 reads EXACTLY +0x2a and +0x30 (2 refs) and gates on item<0x40 / fl [V MU4-MU7,MU20]
+## M354 - ROTATED VERBATIM to `docs/named-archive-b49-m354-rows.md` (sha1 `dcbce44780d4873fa163d0d91eda60320507d97d`, 2774 B): (s329-chain2, STATIC 11/11) — SECTION A's identity: the positive chooser rows ARE the 0x98ad88 unit-type/design rows (M351's OPEN closed; th. One line per archived claim:
+- A rows are the 0x98ad88 rows, stride 0x34: three imul sites take the item from [ebp-0x2c] (filled from `[..*4+0x9267e4]` @0x4956d6) and [V MU1,MU2,MU3,MU]
+- A's flags fn 0x496050 over its PARSED extent 0x496050..0x4960c7 reads EXACTLY +0x2a and +0x30 (2 refs) and gates on item<0x40 / flags&4 [V MU4-MU7,MU20]
 - sign follows the SECTION: A `or al,0x20` @0x495a8d, B `or al,0x10` @0x495dff, modal `and eax,0x20`/`neg` @0x49772a/7c [V MU8-MU10]
 - builder 0x596000: `cmp 0x40`, `shl 6`, mask 0x8000003f (&0x3f==0x3f), store to 0x9267e4 — k<0x40 -> k, else owner*0x40\ [V MU11,MU12,MU21]
-- validator 0x5a73f0 reads {+0x24,+0x2a,+0x2c,+0x30,+0x32}; flags bit0 @0x5a7402, class @0x5a748b, owner mask 1<<owner (`shl ebx,cl` [V MU13,MU14]
-- field atlas (12 offsets consumed): +0 name, +0x20 abil, +0x24 domain, +0x25..+0x28 components, +0x29 weight, +0x2a class, +0x2c ma [V (set+4 semanti]
-- **RETRACTION (narrows M349/M351):** the decoder legs are identified by their TABLES: `test ecx,ecx`/`jge 0x4efa2c`/`neg ecx` pinne [V MU15,MU16,MU23]
-- ACCEPT `python3 -u scripts/m354_design_row.py` -> **`PASS M354: 11/11`** `dd5e689e8d9af320`, x2 identical (`evidence/m354_x2.txt:91`); `scripts/m354_mutate.py` [V MU0]
-- OPEN: the game noun of +0x25..+0x28; whether the +0x30 bit2 stamp is the prototype build (INFERRED); NAMED M312 rotated VERBATIM t [lead]
-- path tokens: `evidence/m354_design_row.txt:1-91` `evidence/m354_x2.txt:91` `scripts/m354_mutate.py` `evidence/m354_mutate.txt:30` `scripts/m354_named_rotate.py`
+- validator 0x5a73f0 reads {+0x24,+0x2a,+0x2c,+0x30,+0x32}; flags bit0 @0x5a7402, class @0x5a748b, owner mask 1<<owner (`shl ebx,cl`) [V MU13,MU14]
+- field atlas (12 offsets consumed): +0 name, +0x20 abil, +0x24 domain, +0x25..+0x28 components, +0x29 weight, +0x2a class, +0x2c mask, +0x30 [V (set+4 semanti]
+- **RETRACTION (narrows M349/M351):** the decoder legs are identified by their TABLES: `test ecx,ecx`/`jge 0x4efa2c`/`neg ecx` pinned, head<0 [V MU15,MU16,MU23]
+- ACCEPT `python3 -u scripts/m354_design_row.py` -> **`PASS M354: 11/11`** `dd5e689e8d9af320`, x2 identical (`evidence/m354_x2.txt:91`); [V MU0]
+- OPEN: the game noun of +0x25..+0x28; whether the +0x30 bit2 stamp is the prototype build (INFERRED); NAMED M312 rotated VERBATIM to [lead]
+- path tokens: `evidence/m354_design_row.txt:1-91` `scripts/m354_mutate.py` `evidence/m354_mutate.txt:30` `docs/named-archive-m354-rows.md` `scripts/m354_named_rotate.py`
 
 ## M355 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `55fb00f1153bf459`, 1004 B)
 ## M364 (s334-chain2, STATIC 24/24) — the faction-relations bits have NOUNS: 0x1 = PACT, 0x8 = AT WAR (V, string-keyed); the other 11 are standing flags (INF). ev `evidence/m364_bitnouns.txt:131` - FULL rows VERBATIM at `docs/named-archive-m385-m364-rows.md` (sha1 `09e3ab976eac1c1e47bfca55e930439b54501bb2`, 1967 B); this stub governs.

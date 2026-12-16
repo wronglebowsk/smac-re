@@ -1876,6 +1876,105 @@ engine stops in (cur == human, tf == 0); only fields `sim.savewriter` already mo
 (year@84, cur@800, tf bit 1@60, counts, own player, dims, unit x/y); no mid-round save; no box
 time, no /proc, no gdb.
 
+**B50 — unit support + morale: the alpha `#SOCSUPPORT`/`#SOCMORALE`/`#MORALE` law, the unit id
+map, and the mineral support charge applied in the per-round upkeep** (s346 lane B43, slice P10).
+`sim/support.py`.
+DEFINITION. Support is a MINERALS charge from the unit's HOME base, not an energy charge:
+`#SOCSUPPORT` has 8 rows keyed by the faction's SUPPORT rating -4..3 - ratings -4/-3 read "Each
+unit costs N to support" (2, then 1; no free units), ratings -2..2 read "Support N unit(s) free
+per base" (1,1,2,3,4 free, cost 1 beyond), rating 3 reads "Support 4 units OR up to the base size
+for free" (free = max(4, base pop)). Per base: charge = cost * max(0, garrison - free(policy,
+pop)), where garrison is the count of units whose home base (unit+0x2e, M318) is that base.
+`#SOCMORALE` has 9 rows keyed by the SE MORALE rating -4..4 mapping to level modifiers (-3,-2,-1,
+-1,0,+1,+1,+2,+3; ratings 2/3 also carry +2/+3 on defense), and `#MORALE` lists the 7 level names
+(Very Green .. Elite): unit morale level = clamp(base level + modifier, 0, 6). `#UNITS` has 14 unit
+rows (row 0 is the count); the runtime unit TYPE id is the 0-based row index: recorded live
+`base+0x50 = 2` is unit type 2 "Scout Patrol" (`evidence/m52b_watch.log:388`, id-to-name in
+named-archive-m32-m84e.md:312). `#RULES`' 59 rows contain exactly one row naming "support" - row
+10 "Minimum base size to support specialists" - so the per-unit support law is NOT in `#RULES`.
+The per-round upkeep pair is: energy stays B4's facility upkeep, minerals debit the base's
+support charge (no energy component).
+RUNNABLE ACCEPT: `python3 -u -m sim.support` prints
+`PASS B50: 7/7 gates  digest <hex>` and writes `evidence/b50_support.txt`.
+PARITY ORACLE: recorded idle-round evidence `evidence/m44d_idle.json` (12 rounds; our faction 3
+owns 0 bases, nmine 2..5, energy flat 15), `evidence/m45c_idle.json` (6 rounds 2315..2320, 1 base;
+end state 2320 = 1 base/1 unit/energy 19), `evidence/m45f_idle.json` (10 rounds 2320..2329, 1
+base pop 4, nmine 1->6, energy flat 19 over all 9 transitions while the support charge grows
+above zero), `evidence/m46e_econ.json` (post-founding: 1 base pop 4, nmine 6, energy 19 on both
+rounds); unit-name map from `evidence/m52b_watch.log:388` (q50=2 -> Scout Patrol).
+DECLARED UNMODELED: the Operations Director disband path when a base's minerals cannot pay the
+support charge (recorded qualitatively m56/m78: "The minerals output of ... is not sufficient to
+support ... The unit has been disbanded", d0<0 -> one unit per round; no recorded per-round
+popup/cadence hook is pinned, so no disband is simulated); GARRISON IDENTITY - the idle-round
+parity uses the recorded faction unit count `nmine` (scripts/m44_idle.py docstring: "our unit
+count") as the garrison, assuming every unit is homed at the faction's single recorded base (no
+per-unit home-base field is decoded from the .SAV for these traces) and the support charge is a
+model output (no recorded mineral delta isolates it; the only recorded bytes in the parity are
+the unit counts and the flat energy); which SE setting each faction holds at a given round (the
+model takes the rating as an argument - the recorded idle rounds are read at the zero/default
+rating and the per-faction rating is not decoded from the save); unit morale promotions/bonus
+sources beyond the SE modifier (default base level 1 = "Green" is INFERRED from the recorded HUD
+text in named-archive-m32-m84e.md:252/254); the defense bonus arithmetic beyond storing the
+table's two numbers; government/faction-trait modifiers to support or morale; live energy-ledger
+integration of the charge. No box, no /proc, no gdb.
+GATES (7): G0 input identity + digest-twice; G1 `#SOCSUPPORT` 8-row law + the `#RULES` negative;
+G2 `#SOCMORALE`/`#MORALE` law; G3 `#UNITS` id map vs recorded q50=2; G4 support-charge and
+morale-level sweep incl. the rating-3 base-size rule; G5 recorded-idle-round parity (energy
+unchanged while support charge > 0 minerals); G6 per-round upkeep composition + m46e recorded
+state. Mutants: `scripts/b50_mutate.py` (one killer per gate + NO-OP).
+
+**B49 — POPULATION GROWTH: the nutrient box, the threshold, the pop caps and the base-record +7 countdown**
+(`sim/growth.py` = the laws and their gates; s346 lane b42 authors this rung, P9). A base grows when its
+nutrient box (`base+0x3c`, int32) reaches `T = factor * (pop + 1)`, where `factor` is FUN_004e40a0's
+rate (`shard_012.c:13798-13893`, `evidence/m52a_fn4e40a0_disasm.txt`): human rate 10 rescaled by the
+difficulty scalars (`0x92a290`/`0x92ada8`: 1 -> *9/10, 0 -> *8/10), AI rate from the difficulty table
+`0x68cbb8[0x985aec]` (UNMODELED, modeled 9 = the recorded AI growth threshold), then
+`score = clamp(SE_GROWTH + 2*(base+0x30 byte0 & 4) + 2*(arg2 && facility), -2, 5)`,
+`factor = (rate * (10 - score) + 9)//10`. Per round FUN_004ee410 (`evidence/b49_disasm.txt`,
+`evidence/m52a_fn4ee410_disasm.txt`): box < 0 starves (pop--, box := cc); box < T accrues
+`box += cc` (`base+0xcc` nutrient income, store 0x4ee8c7); box >= T and pop allowed grows (box := 0,
+pop++, recompute, then accrual -> box = cc_new, store 0x4ee869/0x4ee87a); box >= T at the cap stores
+`trunc(T/2) + cc` (0x4ee82f, the POPULATIONLIMIT branch); the pop caps are alpha RULES rows 12/13
+(7 w/o Hab Complex, 14 w/o Hab Dome) with facility item ids 24 (0x18) and 25 (0x19) raising them
+(`allowed(pop, fac) = (pop<7 or 24 in fac) and (pop<14 or 25 in fac)`). The base-record byte `+7`
+is NOT the growth box: it is the capture/assimilation countdown - set to 0x32 (50) on capture when
+the old owner (`+5`) differs from the new owner (`+4`) (0x4f3a72-0x4f3a8e), ticked once per round
+in 0x4f5a70's tail (0x4f5f1b-0x4f5f59): `if g7: g7 -= 1; if owner==prev and g7: g7 -= 1;
+if g7 == 0: prev = owner`; `+8` ticks -1.
+RUNNABLE ACCEPT: `python3 -u -m sim.growth` prints `PASS B49: 7/7 gates  digest <hex>` and writes
+`evidence/b49_growth.txt`.
+PARITY ORACLE: (a) the recorded live log `evidence/m52a_watch.log:329` (box store 0x4ee82f:
+`old=500 new=40 pop=7 scale=10 ada8=2 fac17=0 f30b=0`) and the accrual series `m52a_watch.log:337,608`
++ `m51f_watch.log:238,509,777` (40 -> 37 -> 34 -> 31 at cc = -3); (b) the recorded saves
+`programs/saves/auto/Alpha Centauri Autosave 5..1.SAV` (years 2208..2212, 29 bases, mtime order
+5 -> 4 -> 3(+10) -> 2 -> 1): 116 same-owner base transitions, 6 growths predicted by box >= 9*(pop+1)
+with box_new == cc_new (House of Martyrs 36/36, Fallow Time 47/45, Valley of the Faithful 27/27,
+The Lord's Truth 18/18, Terrible Swift Sword 28/27, The Lord's Gift 36/36), 0 false/missed; the
+countdown series (U.N. Court of Justice 16..12, Morgan Processing 39..35, Virgin Soil 3,2,1,0) and
+the 10-year `m54b_clean.SAV` -> `m112auto1.SAV` deltas (Gaia's Landing 11->1, U.N. HQ 48->38);
+(c) the alpha numbers `data/alpha.json` RULES rows 1/5/12/13 = 2/10/7/14, SOCGROWTH 10 rows, DIFF
+6 difficulty names; (d) the disasm constants in `evidence/b49_disasm.txt` (0x32 capture, tick bytes,
+threshold/store/accrual). G0 alpha numbers; G1 factor/threshold (live 40 at pop 7 factor 10, score clamp, shape, difficulty 1->9/0->8); G2 accrual box += cc (live series 40->37->34->31 + recorded 92/104 non-growth pairs);
+G3 growth event on the recorded chain (6/6 predicted growths, box reset == cc_new, 0 false);
+G4 countdown tick on the recorded saves (chains; all recorded positive g7 are prev!=owner, the
+prev==owner double-decrement branch is asserted from the disasm in G5);
+G5 capture setter + tick CONTROL FLOW parsed from the contiguous disasm excerpt (0x32; je/jne
+targets 4f5f20/34/3b/4c; double-decrement when prev==owner);
+G6 caps (pop 7 base People's Endeavor [fac 6] refused; 24/25 facility gates; no base above 7
+without Hab Complex in any recorded save) + the recorded pop-7 cap store: step(7,500,-3,10,[]) ->
+box 37 == recorded 40 -> 37; G3 prints the six growth rows and scopes 0 false/missed to the 114
+modeled pairs (2 declared UNMODELED). Each gate G0-G6 has ONE named killer mutant in
+`scripts/b49_mutate.py` plus a NO-OP control; digests twice.
+DECLARED UNMODELED: the AI rate table `0x68cbb8[0x985aec]` (modeled as 9 for every AI faction, the
+value the recorded AI growths fit; human rate 10 is live-recorded); the pop-boom leg (0x4ee5d9:
+`DAT_008f0c48 >= 6 && cc >= 0x92a27c` -> pop++ with clamp; the one recorded double-growth
+Morgan Industries 4->6 at 2208->2209 matches it, left out of G3); the `[0x927a80 + owner*0x59c]`
+and `2*(owner(base[0x985b9c])==owner)` terms in the cap check (modeled 0); the starvation branch's
+0x59a3e0 gate (modeled: pop-- unless pop<=1 -> destroy) - recorded Fallow Time box -1 at 2212 is
+the live witness of the negative box; CHANGECONQUEST's 0x14 (20) countdown set (0x41dd84);
+who recomputes `base+0xcc` from the tile yields (a P7 terrain slice); the 2209->2210 autosave
+box residues (8 bases' box fell while their mineral storage changed - an unexplained same-round
+residue, reported not gated). No box time, no /proc, no gdb, no game-binary load.
 **B47 — terrain yields + terraforming: per-tile nutrient/mineral/energy yields from alpha `#RESOURCEINFO` and the terraforming ladder (slice P7, s346)**
 DEFINITION: `sim/terrain.py` models (a) the alpha tables — `#TERRAIN` 20 rows (work base `fields[4]`,
 tech pair, names) and `#RESOURCEINFO` 9 rows (nutrient/mineral/energy/psi; `*` ignored) — plus the
