@@ -42,6 +42,11 @@ MUTANTS = [
      "an armed but pickless round dropped from the set: the trace's CTRL-only 75/76/78 check no longer bites"),
     ("MU9", "    rows2 = load_rows()[1]", "    rows2 = load_rows()[1][:-1]", ["G0"],
      "the second decode truncated: the two row digests no longer agree, so the digest-twice gate reddens"),
+    ("MU10", "        if (human_mask >> fac) & 1:            # DAT_00985b10 bit: FUN_00625af1 leg (UNMODELED)",
+             "        if False:            # DAT_00985b10", ["G4"],
+     "the human chooser bit ignored: a human faction falls through to the _rand leg instead of refusing"),
+    ("MU11", "    return (s << 8) // d", "    return (s * 256 + d - 1) // d", ["G3"],
+     "the floor division turned into a ceiling: rescale(7,3) becomes 598, not the engine's 597"),
     ("MU8", '"""B42 research slice.', '"""B42 research slice ', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
 ]

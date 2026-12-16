@@ -1639,4 +1639,7 @@ semantic name is not); `bVar14` (shard_009.c:9359); the `0x200`-bit continuation
 corroboration "+0=30 (Solids)/+4=7 (Chaos)" for live Alloys, which does NOT match the alpha
 Subat(11)/IndAuto(45) prereqs under the live=alpha-1 map - flagged OPEN, not used by any gate.
 The engine chooser loop tests slot 0x58 (i<0x59) but alpha.json supplies 88 live rows after the
-row-0 drop; slot 0x58 is outside the modeled candidate set (elig false) - UNMODELED.
+row-0 drop; slot 0x58 is outside the modeled candidate set (elig false) - UNMODELED. The ledger's
+completion-check timing relative to each round's lab income (and the rate-0 degenerate case) is not
+pinned by the M90 trace, which records completion rounds and not lab income; `choose()` refuses a
+human faction unless a human callback is supplied because FUN_00625af1 is UNMODELED.

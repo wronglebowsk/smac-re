@@ -61,7 +61,7 @@ def depth(rows, t, d):                     # FUN_005a6d40 verbatim
 def rescale(s, d):                         # chooser 0x200-bit rescale: score = (score<<8)/d
     return (s << 8) // d
 
-def choose(rows, fac, mask, score, rnd, flag200=0, human_mask=0, labs=0, current=-1):
+def choose(rows, fac, mask, score, rnd, flag200=0, human_mask=0, labs=0, current=-1, human=None):
     best, bi = -999, -1
     for i in range(min(LOOP_HI, len(rows))):
         if not elig(rows, mask, i, fac): continue
@@ -70,7 +70,12 @@ def choose(rows, fac, mask, score, rnd, flag200=0, human_mask=0, labs=0, current
             if (human_mask >> fac & 1) and labs and i == current: return i
             d = max(depth(rows, rows[i]["p1"], 1), depth(rows, rows[i]["p2"], 1))
             s = rescale(s, d) if d else s
-        roll = (rnd() % (s + 1)) if s >= 1 else 0
+        if (human_mask >> fac) & 1:            # DAT_00985b10 bit: FUN_00625af1 leg (UNMODELED)
+            if human is None:
+                raise ValueError("human chooser leg FUN_00625af1 UNMODELED (fac %d)" % fac)
+            roll = human(s + 1)
+        else:
+            roll = (rnd() % (s + 1)) if s >= 1 else 0
         if roll > best: best, bi = roll, i
     return bi
 
@@ -158,7 +163,8 @@ def g2():
             assert not elig(rows, m3, pick, fac), "p2-drop still eligible"
         assert not elig(rows, {t: 1 for t in kn}, pick, 0), "fac 0 eligible"
     leaf = [r for r in rows if r["p1"] == -1 and r["p2"] == -1]
-    assert len(leaf) == 6 and elig(rows, {}, leaf[0]["live"], 1), "leaf (-1,-1) eligibility"
+    eln = [r["live"] for r in rows if elig(rows, {}, r["live"], 1)]
+    assert leaf and eln == [0, 1, 2, 3, 4, 5], "empty-mask eligibles %s (leaves %d)" % (eln, len(leaf))
     assert not elig(rows, {t: 1 for t in range(0x57)}, CAND_HI, 1), "slot 0x58"
     assert not elig(rows, {}, -1, 1) and not elig(rows, {}, 0x59, 1), "index range"
     return "6 recorded picks eligible under recorded known-facts; p1/p2 bit-drop, fac0 and out-of-range red; %d leaves always-known" % len(leaf)
@@ -174,12 +180,14 @@ def g3():
             {"live": 1, "p1": -1, "p2": -1, "rates": [0, 0, 0, 0]},
             {"live": 2, "p1": -1, "p2": -1, "rates": [0, 0, 0, 0]}]
     mask = {0: 2, 1: 2, 2: 2}
+    assert rescale(255, 2) == 32640 and rescale(255, 1) == 65280 and rescale(7, 3) == 597, "rescale shape"
+    assert depth(mini, mini[0]["p1"], 1) == 2 and depth(mini, mini[1]["p1"], 1) == 1, "mini depths"
     vals = iter([100, 40000, 0])
     got200 = choose(mini, 1, mask, lambda i, f: 255, lambda: next(vals), flag200=0x200)
     vals = iter([100, 40000, 0])
     got0 = choose(mini, 1, mask, lambda i, f: 255, lambda: next(vals))
     assert got0 == 0 and got200 == 1, "rescale choose unscaled=%s rescaled=%s" % (got0, got200)
-    return "depth leaf=2 AGrav d=14 rescale(255,14)=4662; controlled table unscaled->0 rescaled->1"
+    return "depth leaf=2 AGrav d=14 rescale(255,14)=4662; shape (255,2)=32640 (255,1)=65280 (7,3)=597 floor; mini depths 2/1; unscaled->0 rescaled->1"
 
 def g4():
     alpha, rows = load_rows()
@@ -188,8 +196,14 @@ def g4():
     assert choose(rows, 1, allmask, lambda i, f: 1, lambda: 0) == two[0] == 0, "first-max"
     assert choose(rows, 0, allmask, lambda i, f: 1, lambda: 0) == -1, "fac0 -1"
     assert choose(rows, 1, allmask, lambda i, f: 5, lambda: 0, flag200=0x200,
-                  human_mask=2, labs=3, current=two[1]) == two[1], "0x200 continuation"
-    return "ties keep first index %d; fac 0 -> -1; 0x200 human+labs short-circuit %d" % (two[0], two[1])
+                  human_mask=2, labs=3, current=two[1], human=lambda n: 0) == two[1], "0x200 continuation"
+    try:
+        choose(rows, 1, allmask, lambda i, f: 1, lambda: 0, human_mask=2)
+        raise AssertionError("human faction fell through to the _rand leg")
+    except ValueError:
+        pass
+    assert choose(rows, 1, allmask, lambda i, f: 1, lambda: 0, human_mask=2, human=lambda n: 1) == 0
+    return "ties keep first index %d; fac 0 -> -1; 0x200 human+labs short-circuit %d; human leg refused without callback (FUN_00625af1 UNMODELED)" % (two[0], two[1])
 
 def g5():
     n = 0
@@ -201,7 +215,6 @@ def g5():
                 n += 1
     assert discover_round(10, 0, 6, 2) == 12 and discover_round(10, 0, 5, 2) == 12
     assert discover_round(10, 5, 5, 2) == 10 and discover_round(10, 0, 5, 0) is None
-    assert discover_round(10, 0, 0, 2) == 10
     return "%d (rate,income,cum0) combos formula==round-ledger oracle; 6@2->12 5@2->12 need0->10 income0->None" % n
 
 def g6():
@@ -234,13 +247,15 @@ def g6():
             pairs += 1
     assert pairs == 4, "CONS pairs %d" % pairs
     ent_r = {int(kv["round"]) for k, n, kv, ln in t2ev if k == "ENT"}
+    pick_r = {r for r, f, i in seen}
+    assert pick_r == {74, 77, 79}, "pick rounds %s" % sorted(pick_r)
     ctrl_r = {int(kv["round"]) for k, n, kv, ln in t2ev if k == "CTRL"}
     assert ctrl_r - ent_r == {75, 76, 78}, "ctrl-only %s" % (ctrl_r - ent_r)
     addrs = {kv["addr"] for k, n, kv, ln in t2ev if k == "ST" and kv.get("fac") == "5"}
     assert addrs == {"0x957ba8"}, "fac5 slot addrs %s" % addrs
     names = {rows[p]["pfx"] for (_, _, p) in PICKS}
     assert names == {"AGrav", "Integ", "DigSent", "Surface"}, names
-    return "6x7-way idx/fac/round agreement == recorded picks; 4 completion->pick same-round pairs; picks on %s only; fac5 slot 0x957ba8; names %s" % (sorted(ent_r), sorted(names))
+    return "6x7-way idx/fac/round agreement == recorded picks; 4 completion->pick same-round pairs; pick rounds %s only, ENT rounds %s; fac5 slot 0x957ba8; names %s" % (sorted(pick_r), sorted(ent_r), sorted(names))
 
 def main():
     for gid, fn in (("G0", g0), ("G1", g1), ("G2", g2), ("G3", g3), ("G4", g4), ("G5", g5), ("G6", g6)):

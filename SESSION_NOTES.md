@@ -708,15 +708,16 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 ## Session 346-b42 — B42: research slice (chooser eligibility, depth/rescale, ledger, M90 parity)
 
 - **MODE**: P2/B42 READY on origin/main; branch `milestone/b42`.
-- **ACCEPT**: `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `ddbdb20872c4a4c7`
-  (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); `scripts/b42_mutate.py` 9/9 = 8 killers +
-  NO-OP MU8, every gate G0-G6 reddened (`evidence/b42_mutate.txt:10`).
+- **ACCEPT**: `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `d53e4aa1f5cb07a0`
+  (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); `scripts/b42_mutate.py` 11/11 = 10 killers +
+  NO-OP MU8, every gate G0-G6 reddened (`evidence/b42_mutate.txt:12`).
 - **LAWS** (`sim/research.py`): live tech index = alpha TECHNOLOGY index - 1 (6/6 anchors
   `evidence/b42_research.txt:2`); known/eligibility FUN_005a6cd0 + chooser FUN_005aa030
   (`ghidra_out/shard_015.c:20154-20171`, `:22025-22082`): p1 structural+known bit, known(p2), fac>0,
   both prereqs > -2 (`:3`); depth FUN_005a6d40 + 0x200 rescale `(score<<8)//max(depth p1,p2)` (`:4`);
-  strict-max first-index ties, fac 0 -> -1, human+labs continuation -> current project (`:5`);
-  ledger completion round `start + (need-1)//income` == iterative oracle over 360 combos (`:6`).
+  strict-max first-index ties, fac 0 -> -1, human+labs continuation -> current project, human
+  faction refused without a callback (FUN_00625af1 UNMODELED); ledger completion round
+  `start + (need-1)//income` == iterative oracle over 360 combos (`:6`).
 - **PARITY** (`evidence/b42_research.txt:7`): M90 traces `evidence/m90tech1.gdblog` +
   `m90tech2.gdblog`: 6 picks match 7-way idx/fac/round agreement (TECH/CHR/ST/RB/A030/ENT);
   4 CONS->pick same-round pairs; picks on rounds {74,77,79} only (CTRL-only 75/76/78 have none);
