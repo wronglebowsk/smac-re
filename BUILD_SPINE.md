@@ -1729,3 +1729,58 @@ BLOCKED PROOF (s346-b43): `scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates` 
 (`evidence/b43_blocked.txt:16`; digest `:15` over the rendered gate lines, artifacts read twice and
 identical) + `scripts/b43_mutate.py` -> 11/11 mutants + NO-OP MU4 (`evidence/b43_mutate.txt:12`).
 No `sim.combat` exists; the slice stays BLOCKED.
+
+**B47 — terrain yields + terraforming: per-tile nutrient/mineral/energy yields from alpha `#RESOURCEINFO` and the terraforming ladder (slice P7, s346)**
+DEFINITION: `sim/terrain.py` models (a) the alpha tables — `#TERRAIN` 20 rows (work base `fields[4]`,
+tech pair, names) and `#RESOURCEINFO` 9 rows (nutrient/mineral/energy/psi; `*` ignored) — plus the
+20×32-byte runtime terrain table template at `.data` VA 0x6938e0 (dword +0x10 maskSET, +0x14 maskCLR,
++0x18 work; fields 0-3 and 7 filled from alpha at load, `shard_014.c:21588`); (b) the terraform
+accumulator law `FUN_004cce50` (`shard_012.c:690-857`): threshold = **2 × work**, work = alpha field 5
+adjusted per mode — case 3 (solar) `+ class5*w/2`, cases 5/6 (road/mag tube) base swapped to mode 6's
+when the tile has road bit 0x4, `+1` mask 0x80, `+2` fungus land 0x20, `+2` forest 0x200000 else
+`+ class5`, case 10 `/2` unit ability 0x2000, AI difficulty >3 `-1`; per-turn work 2 (4 with unit
+ability bit 0); COMPLETE clears table CLR bits, sets SET bits, modes 0x10/0x11 change elevation by ±1;
+(c) the per-tile yield law of `FUN_004e6960` (nutrient) / `FUN_004e6d40` (mineral) / `FUN_004e7070`
+(energy) (`shard_012.c:15298-15835`) for a wild tile (no base owner): base terrain + RESOURCEINFO
+increments (ocean, base, bonus `+2` per special resource type 1/2/3, forest, improved land, improved
+sea, monolith, borehole) with the >2 clamp that diverts overflow to psi unless the resource cap tech
+is present.
+RUNNABLE ACCEPT: `python3 -u -m sim.terrain` prints `PASS B47: <n>/<n> gates  digest <hex>` and writes
+`evidence/b47_terrain.txt`; `scripts/b47_table_extract.py` writes the static table oracle
+`evidence/b47_table.txt`; `python3 -u scripts/b47_mutate.py` reddens each gate with its named mutant
+(+ NO-OP), `evidence/b47_mutate.txt`.
+PARITY ORACLE: `data/alpha.json` `#TERRAIN`/`#RESOURCEINFO` (table ends); `.data` template extracted
+from `programs/terran.exe` (`evidence/b47_table.txt`); the recorded M37-M41 ladder:
+`evidence/m37c2_exec41.json:559,693,817,937,3712-3715` (raise 24/24, elev 4→5),
+`evidence/m38run2_exec41.json:645,1551-1554` (raise 24/24, elev 5→6),
+`evidence/m39a_gdb.log:69,74,79,485,486` + `evidence/m39a_issue.json:40,116` (road: STORE 0x9, 2/4→
+complete, mask 0x108002→0x108006, elev 6), `evidence/m40a_gdb.log:69,70` (road remap 5→6),
+`evidence/m41a_gdb.log:69,70,74,79,488` + `evidence/m41a_issue.json:37,113` (STORE 0xa, 2/8→4/8),
+`evidence/m41b_gdb.log:447,555,556` + `evidence/m41b_exec41.json:80` (mag tube 6/8, 8/8 complete,
+mask 0x108006→0x10800e, elev 6 unchanged); the recorded CHECK-line threshold census across
+`evidence/m37*_gdb.log`/`m37c2_exec41.json`/`m38run2_*`/`m39a_gdb.log`/`m41a/b_gdb.log`.
+GATES (Tier A; each gate has a named mutant in `scripts/b47_mutate.py` + NO-OP control):
+**G0** alpha tables: 20 TERRAIN rows, work vector == pinned, 9 RESOURCEINFO rows with numeric rows ==
+pinned; digest; **G1** static template parity: 20/20 (SET,CLR) equal `evidence/b47_table.txt` rows;
+**G2** remaps + order byte (mode+4): 5→6 on road bit (M40), 0→1 on farm bit with Soil Enricher tech,
+0→10 on fungus bit + elev>=4, recorded STORE bytes 0x9/0xa; **G3** threshold arithmetic: plain
+threshold == 2×work for all 20 modes, solar class5 0/1/2 → 8/12/16, road elev6 class5=1 → 4, mag tube
+on roaded elev6 → 8, road through forest → 6; **G4** recorded ladder: every recorded CHECK (mode,
+threshold) pair is in the model's attainable set, and the four recorded landmarks (raise 24 at (45,7),
+road 4 at (45,7), mag tube 8 at (45,7)) equal the model on the recorded tile state; **G5** execution
+replay: raise accum 6..24 step 2 completes at 24 with elev +1, road 2→4 completes with 0x108002→
+0x108006, mag tube 2,4,6,8 completes with 0x108006→0x10800e (elev unchanged); **G6** RESOURCEINFO
+rows: ocean (1,0,0), base (2,1,1), forest (1,2,1), monolith (2,2,2), borehole (0,6,6) tuples,
+borehole without cap tech: mineral returns early 6, energy clamps 2 with +4 psi overflow; **G7** increments: bonus +2 per type, farm
++1 nutrient (class5<2), improved sea (+2,+1,+3), mineral +1 with Adv. Eco Eng footnote, recycling
+facility bits 3/0x1a add (+1,+1,+1); **G8** determinism: all model outputs recomputed twice give the
+same digest.
+
+DECLARED UNMODELED: fungus-tile faction yields (faction-record fields `0x94d698/0x94d744/0x94d748`
+branch), base facility/faction-record yield modifiers beyond the recycling bits, the 8-neighbour
+echelon-mirror count for solar (`0x6784a0/0x6784c4` — model takes it as `mirrors=0`), the exact
+alpha→global identity of the three resource-cap techs (`DAT_0092a2c4/c8/cc` — modelled as one boolean
+cap tech) and of `DAT_0092a2a0`/`DAT_0092a29c` (set 0 / 2), the random class5 bump on raise
+(`0x5823c0` rand) and re-erosion neighbour updates, per-chain work multipliers (x2/x3/2 via globals
+`0x985b5c/0x985b44`), AI work +3, issue-time cost `FUN_004cc7b0`, per-mode completion side-effects
+(Condenser/Borehole/Aquifer/Level-mask-only), order-pump timing. No box, no /proc, no gdb.

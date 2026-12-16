@@ -1,0 +1,12 @@
+baseline ['G0=True', 'G1=True', 'G2=True', 'G3=True', 'G4=True', 'G5=True', 'G6=True', 'G7=True', 'G8=True']
+NO-OP MU10 baseline_repeat_identical=True all_pass=True
+MU1 target_gate=False
+MU2 target_gate=False
+MU3 target_gate=False
+MU4 target_gate=False
+MU5 target_gate=False
+MU6 target_gate=False
+MU7 target_gate=False
+MU8 target_gate=False
+MU9 target_gate=False
+digest 25e799d903fc5776

@@ -1,0 +1,22 @@
+# B47 terrain table template: terran.exe .data VA 0x6938e0 stride 32
+ 0 Farm               SET=0x00008000 CLR=0x00200000
+ 1 Soil Enricher      SET=0x00080000 CLR=0x00200000
+ 2 Mine               SET=0x00000010 CLR=0x81e00050
+ 3 Solar Collector    SET=0x00000040 CLR=0x81e00050
+ 4 Forest             SET=0x00200000 CLR=0x01e88070
+ 5 Road               SET=0x00000004 CLR=0x00000000
+ 6 Mag Tube           SET=0x00000008 CLR=0x00000000
+ 7 Bunker             SET=0x00000800 CLR=0x00040000
+ 8 Airbase            SET=0x00040000 CLR=0x00000800
+ 9 Sensor Array       SET=0x80000000 CLR=0x01c00050
+10 Fungus             SET=0x00000000 CLR=0x00000020
+11 Fungus             SET=0x00000020 CLR=0x00288050
+12 Condenser          SET=0x00400000 CLR=0x81e00050
+13 Echelon Mirror     SET=0x00800000 CLR=0x81e00050
+14 Thermal Borehole   SET=0x01000000 CLR=0x81e08050
+15 Aquifer            SET=0x00000000 CLR=0x00000000
+16 Raise Land         SET=0x00000000 CLR=0x00000000
+17 Lower Land         SET=0x00000000 CLR=0x00000000
+18 Level Terrain      SET=0x00000000 CLR=0x00000000
+19 Monolith           SET=0x00002000 CLR=0x30000400
+rows=20 digest=fc735089e18568cd
