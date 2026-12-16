@@ -78,6 +78,16 @@ def main(argv):
             if tok not in arch:
                 print("FAIL: stub token %r not in archive" % tok)
                 ok = False
+        # row coverage: every archived table row's claim text is in the stub, and the stub's
+        # claim-line count is rows + the instrument line - no row dropped, none invented
+        rows = [ln for ln in body.splitlines()
+                if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---")]
+        claims = [ln for ln in stub.splitlines() if ln.startswith("- ")]
+        missing = [r for r in rows if r.strip("|").split("|")[0].strip() not in stub]
+        cov = (not missing) and len(claims) == len(rows) + 1
+        print("%s rows: archived %d, stub claim lines %d (rows+1=%d), missing %d -> %s"
+              % (TAG, len(rows), len(claims), len(rows) + 1, len(missing), cov))
+        ok = ok and cov
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 

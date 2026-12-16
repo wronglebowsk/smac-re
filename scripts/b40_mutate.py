@@ -48,6 +48,12 @@ MUTANTS = [
     ("MU9", "        _RA.api_551d70(B, arg2, arg1, 0x2, 1)      # 0x53fcb3  f=arg2  p=arg1",
             "        _RA.api_551d70(B, arg1, arg2, 0x2, 1)      # 0x53fcb3", ["G4", "G5", "G7"],
      "the model's B write takes the argument names at face value: the pair writes the transposed cell and the seeded/execution/rival numbers move"),
+    ("MU11", "    ins2 = load()\n    d2 = dig(ins2)", "    ins2 = load()[:-1]\n    d2 = dig(ins2)", ["G8"],
+     "the second decode truncated: the two decodes no longer agree, so the digest-reproducibility gate reddens"),
+    ("MU12", '                _relocate(W, u, i, found[0], found[1], 2, "A")\n                count += 1\n                W.log.append(("notifyA", ox, oy, 2))',
+             '                _relocate(W, u, i, found[0], found[1], 2, "A")\n                count += 1\n                break\n                W.log.append(("notifyA", ox, oy, 2))',
+             ["G4", "G7"],
+     "the ring loop breaks after its first relocation: S8's one-unit-two-homes count falls to 1 (G4) and the distinct-unit rival stops differing from it (G7)"),
     ("MU10", '"""sim.expelhost - rung B40', '"""sim.expelhost - rung B40 ', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
 ]

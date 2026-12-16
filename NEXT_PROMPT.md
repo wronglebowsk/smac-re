@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (B40 s344 `d00951ee8e669e4f`; M393 s343-c6 `72f86628daea0dd9`. STATE: B1-B40 + M54A-M393; (ix) box-GATED; (x) OPEN-LEADS; #180 pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (B40 s344 `0e18b5762f3e6980`; M393 s343-c6 `72f86628daea0dd9`. STATE: B1-B40 + M54A-M393; (ix) box-GATED; (x) OPEN-LEADS; #180 pre-existing FAIL.)
 Overflow: `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill instrument-laws.md.
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
@@ -18,7 +18,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 from `BUILD_SPINE.md` in `sim/` (runnable acceptance, parity vs a recorded trace, no box/`/proc`/gdb;
 PR titled `B<n>`); ANALYSE ⇒ pick from this file. **B1-B40 MERGED** (cmds `NAMED` §CHAIN-BUILDS).
 **B41**: `track_mode.py` decides; author the rung in `BUILD_SPINE.md` BEFORE probing.
-**DOC CAP: NAMED 248,117/250,000 (1.9k free - ROTATE FIRST next fire; `b40_named_rotate.py` = pattern).**
+**DOC CAP: NAMED 248,618/250,000 (1.4k free - ROTATE FIRST next fire; `b40_named_rotate.py` = pattern).**
 
 ## THE LEDGER
 
@@ -94,7 +94,7 @@ verified PASS. Region-B pointers: §trim-s313-chain1 (sha1 `6f2ddbe32478`); per-
 - M381 (s341-c3): 0x2000 = PEACE; setter A 0x50393d (PACT third party + peace/commlink + strict might(ecx) > might(esi), peer's own scalar); setter B 0x506cf1 = not-at-war only; both rows. 9/9 `2fa1a4100ec6f4f6`, 20/20.
 - B38 (s342) MERGED: `#SOCIO` 4x4x11 grid in `sim/socio.py` - M376's two vectors reproduced field-for-field, settings -> 11 totals, signature 12 add/4 reject; `0x92babc` does NOT feed `0x94e48c`. 9/9 `e0bb2deb53ecb96c`, 12 mutants. NEXT: pick (a).
 - B39 (s343-c1) MERGED: `sim/relapi.py` - four relation APIs, TWO words (A `0x94d448` / B `0x94d468`, 8 dwords apart, same 2095 row scale); `0x551c40` writes B both ways, the peace block `0x523f3c/4c/58` = `551a20(0x50)`+`551a20(0x1)`+`551c40(0x2000)`, `0x2000000` skips only when A-row bit0 is set. 12/12 `1c0a06e178521ef3`, 12 mutants. NEXT: `0x53fcb3`.
-- B40 (s344) MERGED: `sim/expelhost.py` - the expel host FUN_0053f9f0: unit sweep (stride 0x34) relocates arg2 units off arg1 land (0x5ab240+0x5ab320), counts each relocation, and ONLY on count>0 calls `0x551d70(f=arg2,p=arg1,0x2,1)` + `0x551cf0(f=arg2,p=arg1,0x100000,1)`; the ring sweep never breaks and falls through to the base teleport (one unit counts 2). 9/9 `d00951ee8e669e4f`, 10 mutants. NEXT: B41 per track_mode.
+- B40 (s344) MERGED: `sim/expelhost.py` - the expel host FUN_0053f9f0: unit sweep (stride 0x34) relocates arg2 units off arg1 land (0x5ab240+0x5ab320), counts each relocation, and ONLY on count>0 calls `0x551d70(f=arg2,p=arg1,0x2,1)` + `0x551cf0(f=arg2,p=arg1,0x100000,1)`; the ring sweep never breaks and falls through to the base teleport (one unit counts 2). 9/9 `0e18b5762f3e6980`, 12 mutants (11 killers + NO-OP MU10; every gate G0-G8 reddened). NEXT: B41 per track_mode.
 
 - M387 (s342-c5): M380's last 2 = a verbatim pair-dword copy gated by arg7; arg7==0 writes UNWRITTEN (store unguarded), only msg 0x16 reaches it. 11/11 `c0e46fd18f2fc313`, 20/20.
 - M390 (s343-c3): 0x4dabb0 DEAD-INF under every PE32 dispatch form (non-rebasable PE, 0 stored VA); 0x551cf0 arg4 = SET/CLEAR (26 one / 6 zero / 4 reg of 36). 47/47 `bafd75107d142bc4`, 16/16 mutants.

@@ -1582,7 +1582,8 @@ seeded bits (OR) and the lease cell stays 0; **G6** parity with M375's recorded 
 +2); **G8** the digests are pinned and reproduced on a second decode. Each gate has a named mutant in
 `scripts/b40_mutate.py`.
 DECLARED UNMODELED: the helper bodies (`0x5ac860`, `0x5ab130`, `0x5a5c00`, `0x5a6330`, `0x4738c0`,
-`0x473810`, `0x4e3700` = nearest-owned-base scan) - the model takes them as world oracles with the
+`0x473810`, `0x4e3700` = nearest-owned-base scan, modeled as a nearest-by-Manhattan oracle over the
+world's base list) - the model takes them as world oracles with the
 host's own use of their return values reproduced; the ring tables at `0x6784a0`/`0x6784c4` and the
 BSS flags at `0x92a394`/`0x92ae81` are zero at file time, so the ring geometry is a parameter; the
 noun of the cleared flag mask `0xfcffbdff` and of the unit's `+0x11`/`+0x27` fields; which of the 7

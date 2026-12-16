@@ -646,23 +646,26 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   (3) `disp==0x588` cannot see `0x927b18` - key on the AGGREGATE address.
 - **NEXT**: the masked-agenda reader set (which callers reach slot 0), or `+0x594`'s readers.
 
+
 ## Session 344 — B40: the expel host FUN_0053f9f0 — counter-gated `0x551d70(...,0x2)` + `0x551cf0(...,0x100000)`
 
 - **MODE**: `track_mode.py` -> `MODE=BUILD next_rung=B40`. B40 was not in `BUILD_SPINE.md`; authored there FIRST.
-- **ACCEPT**: `python3 -u -m sim.expelhost` -> `PASS B40: 9/9 gates` `d00951ee8e669e4f`
-  (`evidence/b40_expelhost.txt:45`), x2 identical; `scripts/b40_mutate.py` 10/10 NO-OP MU10
-  (`evidence/b40_mutate.txt:11`).
-- **LAW** (`:12`, `:16`): FUN_0053f9f0 (242 insns) sweeps units (`0x933278`, stride `0x34`) and relocates
+- **ACCEPT**: `python3 -u -m sim.expelhost` -> `PASS B40: 9/9 gates` `0e18b5762f3e6980`
+  (`evidence/b40_expelhost.txt:46`), x2 identical (`:45`); `scripts/b40_mutate.py` 12/12 = 11 killers +
+  NO-OP MU10 (`evidence/b40_mutate.txt:13`), every gate G0-G8 reddened.
+- **LAW** (`:12`, `:17`): FUN_0053f9f0 (242 insns) sweeps units (`0x933278`, stride `0x34`) and relocates
   arg2's units off arg1 land (`0x5ab240`+`0x5ab320` H): ring 8x4 (`0x6784a0`/`0x6784c4`, lim `0x20`)
-  anchored on the SAVED origin, never breaking, then FALLING THROUGH to nearest-base teleport
-  (`0x4e3700`, base `0x95da10`, scale 304) - one unit counts twice. Only count>0 calls
-  `0x551d70(f=arg2,p=arg1,0x2,1)` (word B) then `0x551cf0(f=arg2,p=arg1,0x100000,1)` (word A; lease 0).
-  Protocol NAMES transposed (f=[ebp+0xc]); 2 `inc` each after `call 0x5ab320`; `test/je` epilogue.
-- **FILTERS** (`:21`): owner +0xe, type byte 0xb, land>=0x60, tile owner +7, veto rec+8&3 -> rec+2&0xf,
-  mask `0xfcffbdff` x2, scales 52/52/304/144. **PARITY** `:38` (M375 line 66: 0053fcc4 / 0053fc90);
-  six rivals fail `:41`.
+  anchored on the SAVED origin, never breaking, then FALLING THROUGH to the base teleport
+  (`0x4e3700` = nearest-base ORACLE by Manhattan; base `0x95da10`, scale 304) - one unit counts 2.
+  Only count>0 calls `0x551d70(f=arg2,p=arg1,0x2,1)` (word B) then `0x551cf0(f=arg2,p=arg1,0x100000,1)`
+  (word A; lease 0). NAMES transposed (f=[ebp+0xc]); all 13 calls direct, family reached EXACTLY twice.
+- **FILTERS** (`:22`): owner +0xe, type byte 0xb, land>=0x60, tile owner +7, veto rec+8&3 -> rec+2&0xf,
+  mask `0xfcffbdff` x2, scales 52/52 (type-word seeded)/304/144. **PARITY** `:39` (M375 line 66:
+  0053fcc4 / 0053fc90); six rivals fail `:42`; digests twice `:45`.
+- **REVIEW #429**: 3 P1 + 7 P2 triaged and fixed in commit 2 (MU11 G8, MU12 fall-through, family call
+  census, counter pair law, chain seeds, tight pushes, nearest-base oracle, sha pins, rotate row
+  coverage, docs wording); reply on the PR.
 - **DOCS**: B31 -> `docs/named-archive-b40-b31-rows.md` sha1 `332942a7ea33acb393051761b97d742bc2849eee`
-  (`b40_named_rotate.py --verify` PASS); NAMED 248,117 B; live skill (newer superset) rsynced to `skill/`.
-- **UNMODELED**: helpers `0x5ac860/0x5ab130/0x5a5c00/0x5a6330/0x4738c0/0x473810/0x4e3700` as world
-  oracles; BSS ring tables/flags; noun of mask `0xfcffbdff` and `+0x11`/`+0x27`; live caller.
-- **NEXT**: `track_mode.py` (B41) / masked-agenda reader set (M393).
+  (8/8 rows; `b40_named_rotate.py --verify` PASS); NAMED 248,618 B; live skill (newer superset) rsynced.
+- **UNMODELED**: helper bodies as world oracles; BSS ring tables/flags; noun of mask `0xfcffbdff` and
+  `+0x11`/`+0x27`; live caller. **NEXT**: `track_mode.py` (B41) / masked-agenda reader set (M393).

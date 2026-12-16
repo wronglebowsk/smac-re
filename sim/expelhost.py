@@ -36,6 +36,11 @@ WORD_A = _RA.WORD_A
 WORD_B = _RA.WORD_B
 LEASE = _RA.LEASE
 
+# pinned source identities (printed AND asserted in G0 - a different dump/exe reddens it)
+DUMP_SHA = "7d3294cdf10bc708"                       # sha16 over [str(row) for row in ins]
+EXE_SHA1 = "a889fd11be2fc4cc421fd669dde3eeda93584f90"
+FAMILY = (0x551A20, 0x551C40, 0x551CF0, 0x551D70)  # the four relation APIs (B39)
+
 # the relation-family call sites inside the body, in address order
 SITE_570 = 0x53FCB3
 SITE_CF0 = 0x53FCC4
@@ -262,10 +267,18 @@ class World(object):
         return self.tile(x, y)[2]
 
     def base_at(self, x, y, fac):
+        """ORACLE for 0x4e3700 (declared unmodeled body): nearest base of `fac` by plain
+        Manhattan distance from (x, y), ties keep list order - the documented scan shape
+        (wrapped Manhattan, byte base+4 == player).  Uses (x, y): a far base listed first
+        still loses to a nearer one (S2)."""
+        best = None
         for bx, by, f in self.bases:
-            if f == fac:
-                return (bx, by)
-        return None
+            if f != fac:
+                continue
+            d = abs(bx - x) + abs(by - y)
+            if best is None or d < best[0]:
+                best = (d, (bx, by))
+        return best[1] if best else None
 
 
 RING_DX = [1, 1, 0, -1, -1, -1, 0, 1]
@@ -433,9 +446,11 @@ def accept(quiet=False):
     ins = load()
     idx = index(ins)
     body = list(ins[idx[ENTRY]:idx[ENTRY] + EXTENT])
+    dump_sha = sha16([str(x) for x in ins])
+    exe_sha = hashlib.sha1(open(EXE, "rb").read()).hexdigest()
     print("B40  the expel host FUN_0053f9f0 - unit sweep tail, counter gate, two relation writes")
-    print("dump %s sha1 %s" % (os.path.basename(TEXT), sha16([str(x) for x in ins])))
-    print("exe  %s sha1 %s" % (os.path.basename(EXE), hashlib.sha1(open(EXE, "rb").read()).hexdigest()))
+    print("dump %s sha1 %s" % (os.path.basename(TEXT), dump_sha))
+    print("exe  %s sha1 %s" % (os.path.basename(EXE), exe_sha))
     print("body %07x..%07x  %d insns" % (body[0][0], body[-1][0], len(body)))
 
     # ---- G0 pins
@@ -443,19 +458,27 @@ def accept(quiet=False):
     for addr, mn, op in ANCHORS:
         if addr not in idx or tuple(ins[idx[addr]]) != (addr, mn, op):
             bad.append((hex(addr), ins[idx[addr]][1:] if addr in idx else None, (mn, op)))
+    src_ok = (dump_sha == DUMP_SHA and exe_sha == EXE_SHA1)
     pin_ok = (len(ins) > 100000 and len(body) == EXTENT and body[0] == (0x53F9F0, "push", "ebp")
-              and body[-1] == (0x53FCD3, "ret", "") and not bad)
+              and body[-1] == (0x53FCD3, "ret", "") and not bad and src_ok)
     print()
-    print("G0  pins: %d dump rows; body %d insns push-ebp..ret; %d anchors; mismatches %s" %
-          (len(ins), len(body), len(ANCHORS), bad))
-    gate("G0", pin_ok, "entry 0x53f9f0, extent %d, %d anchors byte-for-byte (bad=%d)" %
-         (EXTENT, len(ANCHORS), len(bad)))
+    print("G0  pins: %d dump rows (sha %s); body %d insns push-ebp..ret; %d anchors; mismatches %s" %
+          (len(ins), dump_sha, len(body), len(ANCHORS), bad))
+    gate("G0", pin_ok, "entry 0x53f9f0, extent %d, %d anchors byte-for-byte (bad=%d); dump sha %s, "
+         "exe sha1 %s pinned" % (EXTENT, len(ANCHORS), len(bad), dump_sha, exe_sha[:12]))
 
     # ---- G1 relation-call census + arg provenance
     calls = argprov(body)
     rel = [(a, op, p) for a, op, p in calls if op in ("0x551d70", "0x551cf0")]
+    fam_hex = tuple("0x%x" % t for t in FAMILY)
+    direct = all(re.match(r"^0x[0-9a-f]+$", op) for _a, op, _p in calls)
+    fam = [(a, op) for a, op, _p in calls if op in fam_hex]
+    body_idx = {a: i for i, (a, _m, _o) in enumerate(body)}
+    tight = all(all(body[body_idx[a] - k][1] == "push" for k in (1, 2, 3, 4))
+                for a, _op, _p in rel)
     print()
-    print("G1  relation calls in the body: %d of %d calls" % (len(rel), len(calls)))
+    print("G1  calls in the body: %d (all direct=%s); family calls %s; four tight pushes=%s" %
+          (len(calls), direct, [(hex(a), op) for a, op in fam], tight))
     decoded = []
     for a, op, p in rel:
         args = list(reversed(p))     # cdecl: the LAST push is arg 1
@@ -465,35 +488,50 @@ def accept(quiet=False):
         (SITE_570, "0x551d70", [("ARG", 2), ("ARG", 1), ("IMM", 2), ("IMM", 1)]),
         (SITE_CF0, "0x551cf0", [("ARG", 2), ("ARG", 1), ("IMM", 0x100000), ("IMM", 1)]),
     ]
-    gate("G1", decoded == want,
-         "exactly two relation calls (0x53fcb3->551d70, 0x53fcc4->551cf0); both f=ARG2 p=ARG1; "
-         "masks 0x2 / 0x100000, mode 1 (decoded from the four pushes)")
+    gate("G1", decoded == want and direct and tight
+         and fam == [(SITE_570, "0x551d70"), (SITE_CF0, "0x551cf0")],
+         "all %d calls direct; the family {551a20,551c40,551cf0,551d70} is reached EXACTLY twice "
+         "(0x53fcb3->551d70, 0x53fcc4->551cf0), each with 4 immediately-preceding pushes; decoded "
+         "f=ARG2 p=ARG1, masks 0x2 / 0x100000, mode 1" % len(calls))
 
     # ---- G2 the counter cell and its guard
     writes = [(a, mn, op) for a, mn, op in body if op.startswith("DWORD PTR [ebp-0x4]")
               or op.startswith("BYTE PTR [ebp-0x4]")]
-    print()
-    print("G2  count-cell writers: %s" % [(hex(a), mn) for a, mn, _ in writes])
     incs = [a for a, mn, op in body if mn == "inc" and op == "eax" and a in COUNT_INC]
+    print()
+    print("G2  count-cell stores: %s" % [(hex(a), mn) for a, mn, _ in writes])
     print("    inc sites %s ; test/je %s/%s -> %s" %
           ([hex(a) for a in incs], hex(COUNT_TEST), hex(COUNT_JE),
            ins[idx[COUNT_JE]][2]))
     init_ok = (ins[idx[0x53F9FC]] == (0x53F9FC, "xor", "eax,eax")
                and ins[idx[0x53FA01]] == (0x53FA01, "mov", "DWORD PTR [ebp-0x4],eax"))
-    prev_ok = []
+    # the pairing law: each `inc eax` is followed by the store of eax, and reads the cell back
+    # within 4 instructions - so the counter really is read-modify-written at those two sites
+    pair_ok, pair_stores, prev_ok = [], [], []
     for a in COUNT_INC:
         i = idx[a]
+        nxt = ins[i + 1]
+        back = [ins[j][1:] for j in range(max(0, i - 4), i)]
+        pair_ok.append(nxt[1:] == ("mov", "DWORD PTR [ebp-0x4],eax")
+                       and ("mov", "eax,DWORD PTR [ebp-0x4]") in back)
+        pair_stores.append(nxt[0])
         near = [ins[j] for j in range(max(0, i - 20), i) if ins[j][1] == "call"]
         prev_ok.append(any(x[2] == "0x5ab320" for x in near))
+    store_addrs = [a for a, _mn, _op in writes]
+    stores_exact = sorted(store_addrs) == sorted([0x53FA01] + pair_stores)
     epi = [ins[idx[EPILOGUE] + k][1:] for k in range(4)]
     je_ok = (ins[idx[COUNT_TEST]][1:] == ("test", "eax,eax")
              and ins[idx[COUNT_JE]][1:] == ("je", "0x53fccf")
              and ins[idx[0x53FA07]][1:] == ("jle", "0x53fccf"))
+    print("    pairs (inc -> store, cell reload in window): %s stores at %s" %
+          (pair_ok, [hex(x) for x in pair_stores]))
     gate("G2", len(writes) == 3 and set(incs) == set(COUNT_INC) and init_ok
-         and all(prev_ok) and je_ok and epi == [("pop", "esi"), ("mov", "esp,ebp"), ("pop", "ebp"), ("ret", "")],
-         "count init 0 @0x53fa01, writes %d (init + 2 `inc`), each inc after `call 0x5ab320` %s; "
-         "`test eax,eax / je 0x53fccf` = epilogue %s (0 units `jle 0x53fccf` too)" %
-         (len(writes), prev_ok, epi))
+         and all(pair_ok) and stores_exact and all(prev_ok) and je_ok
+         and epi == [("pop", "esi"), ("mov", "esp,ebp"), ("pop", "ebp"), ("ret", "")],
+         "count cell: init mov 0 @0x53fa01; the 3 stores are exactly {init}+{store after each "
+         "`inc eax`} (%s), each `mov eax,[cell]` within 4 insns and `call 0x5ab320` within 20 "
+         "(%s); `test eax,eax / je 0x53fccf` = epilogue %s (0 units `jle 0x53fccf` too)" %
+         ([hex(x) for x in store_addrs], prev_ok, epi))
 
     # ---- G3 the filter chain decoded from the bytes
     disp = unit_displacements(body)
@@ -509,7 +547,14 @@ def accept(quiet=False):
     print("    scales: type %s (expect 52,52)  base %d (304)  domain %d (144)" % (sc_type, sc_base, sc_dom))
     print("    flag mask sites %d (%s)  stride sites %s  ring %s" %
           (len(masks), sorted(set(masks)), [hex(a) for a in stride], ring))
-    g3 = (disp == [0, 2, 4, 0xA, 0xE, 0x11, 0x27]
+    ctx = (ins[idx[0x53FA24]][1:] == ("movsx", "eax,WORD PTR [esi+0xa]")
+           and ins[idx[0x53FC60]][1:] == ("movsx", "eax,WORD PTR [esi+0xa]")
+           and ins[idx[0x53FC6A]][1:] == ("mov", "eax,DWORD PTR [edx*4+0x98ada8]")
+           and ins[idx[0x53FC2B]][1:] == ("movsx", "ecx,WORD PTR [eax+0x95da12]")
+           and ins[idx[0x53FC32]][1:] == ("movsx", "eax,WORD PTR [eax+0x95da10]")
+           and ins[idx[0x53FA93]][1:] == ("mov", "al,BYTE PTR [ecx+0x92ae81]")
+           and ins[idx[0x53FC13]][1:] == ("call", "0x4e3700"))
+    g3 = (ctx and (RING_LIMIT // 4) == len(RING_DX) == 8 and disp == [0, 2, 4, 0xA, 0xE, 0x11, 0x27]
           and sc_type == [52, 52] and sc_base == 304 and sc_dom == 144
           and masks == ["0xfcffbdff", "0xfcffbdff"] and stride == [0x53FC90]
           and ring == [("mov", "eax,DWORD PTR [edx+0x6784a0]"), ("mov", "edi,DWORD PTR [edx+0x6784c4]"),
@@ -523,8 +568,10 @@ def accept(quiet=False):
           and ins[idx[0x53FAC5]][1:] == ("mov", "cl,BYTE PTR ds:0x92a394"))
     gate("G3", g3,
          "filters: unit fields %s, owner +0xe vs arg2, type byte 0xb, land>=0x60, tile owner +7 vs "
-         "arg1, ring 8x4 (0x6784a0/dy 0x6784c4, limit 0x20), mask 0xfcffbdff x2, stride 0x34 @0x53fc90, "
-         "scales 52/52/304/144" % [hex(v) for v in disp])
+         "arg1, ring 8x4 (0x6784a0/dy 0x6784c4, limit 0x20 = 8 entries), mask 0xfcffbdff x2, stride "
+         "0x34 @0x53fc90; both 52 chains seeded by `movsx eax,[esi+0xa]` (2nd closes into "
+         "`[edx*4+0x98ada8]`), 304 chain feeds base x/y loads 0x95da10/12, 144 chain feeds "
+         "`[ecx+0x92ae81]`, 0x4e3700 called @0x53fc13" % [hex(v) for v in disp])
 
     # ---- G4 the model executes the host
     # S1 ring home only: the unit is moved to the ring tile, no base of its own exists
@@ -535,7 +582,7 @@ def accept(quiet=False):
     S1 = scenario("S1 ring-home", _world([_unit(10, 10, 2)], tiles, ac860={0: 1}))
     # S2 base teleport (direct: the 0x5ac860 oracle answers 0)
     S2 = scenario("S2 base-direct", _world([_unit(10, 10, 2)], {(10, 10): LAND(1)},
-                                           bases=[(20, 10, 2)], ac860={0: 0}))
+                                           bases=[(40, 10, 2), (20, 10, 2)], ac860={0: 0}))
     # S2b ring home AND the fall-through to the base: ONE unit, TWO relocations
     S2b = scenario("S2b ring+base", _world([_unit(10, 10, 2)], tiles,
                                            bases=[(20, 10, 2)], ac860={0: 1}))
@@ -598,7 +645,9 @@ def accept(quiet=False):
           and S8["B"][2][1] == 0x2 and S8["A"][2][1] == 0x100000
           and S10["n"] == 0 and S10["B"][2][1] == 0)
     gate("G4", g4,
-         "execution: S1 ring-home count 1 -> B[2][1]=2 A[2][1]=0x100000; S2 base-teleport count 1; "
+         "execution (path B's nearest-base 0x4e3700 is a DECLARED oracle: nearest by Manhattan, "
+         "far base listed first still loses - S2 picks (20,10) over (40,10)): S1 ring-home count 1 "
+         "-> B[2][1]=2 A[2][1]=0x100000; S2 base-teleport count 1; "
          "S2b ring+fallthrough count 2; S3/S4/S5/S10 count 0; S6 veto-then-home; S7 water-relay; "
          "S8 two homes -> count 2 from ONE unit; row=f arg2, col=p arg1 only")
 
@@ -653,7 +702,8 @@ def accept(quiet=False):
     def dig(ins_):
         b = ins_[index(ins_)[ENTRY]:index(ins_)[ENTRY] + EXTENT]
         return sha16(["%x:%s:%s" % (a, m, o) for a, m, o in b] +
-                     [str(x) for x in argprov(b) if x[1] in ("0x551d70", "0x551cf0")])
+                     [str(x) for x in argprov(b) if x[1] in ("0x551d70", "0x551cf0")] +
+                     ["rows=%d" % len(ins_)])
     d1 = dig(ins)
     ins2 = load()
     d2 = dig(ins2)

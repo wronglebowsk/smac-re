@@ -7,5 +7,7 @@ ok   MU6 reddens ['G4', 'G5']   an extra 0x40 bit in the A mask: the B37 lease c
 ok   MU7 reddens ['G6']   the address format shortened: the census no longer renders the 0053fcc4 M375's recorded line names
 ok   MU8 reddens ['G7']   the unconditional-tail rival defused: it no longer writes on the empty world, so the rival stops differing
 ok   MU9 reddens ['G4', 'G5', 'G7']   the model's B write takes the argument names at face value: the pair writes the transposed cell and the seeded/execution/rival numbers move
+ok   MU11 reddens ['G8']   the second decode truncated: the two decodes no longer agree, so the digest-reproducibility gate reddens
+ok   MU12 reddens ['G4', 'G7']   the ring loop breaks after its first relocation: S8's one-unit-two-homes count falls to 1 (G4) and the distinct-unit rival stops differing from it (G7)
 ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 10 mutants, NO-OP MU10
+RUN PASS 12 mutants, NO-OP MU10
