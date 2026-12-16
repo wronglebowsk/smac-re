@@ -474,3 +474,16 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 - round-2 prep: SLICE_QUEUE P3 rung -> B52; added P12/B53 (integrated pipeline + observables),
   P13/B54 (orders), P14/B55 (UI pane-flow), P15/B56 (SE in turn loop), P16/B57 (AI diplomacy);
   NEXT_PROMPT round bullet updated.
+
+
+
+
+## Session 347-b42 — B54: unit orders (alpha #ORDERS set in the turn loop)
+
+- **MODE**: P13/B54 READY; branch `milestone/b54`; spine §B54 first; no box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.orders` -> `PASS B54: 6/6 gates  digest d6aacd4ad0caf9f3` (`evidence/b54_orders.txt:20`), DIGEST == PREVIOUS (`:18-19`); `python3 -u scripts/b54_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b54_mutate.txt:9`), every gate G0-G5 reddened.
+- **MODEL** `sim/orders.py`: alpha `#ORDERS` 9 rows mapped 9/9 to issuer law + byte (rows 0-3 bytes 0/1/2/3, Move to 0x18, Move 0x19, Explore byte0|0x4000, Road to 0x1b, Tube to 0x1c; row index != byte for 4..8, digest 2dd5732812916f28; `evidence/b54_orders.txt:2-4`); terraform mode+4 20/20 (`:8`); `issue()` + `apply_round()`: hold/sentry/convoy stay, Move to walks on the 21-pair parity table under B7/B25 economy (3 MP/step, 6 MP/round, x wrap, clears on arrival), Explore walks to nearest unexplored, terraform +2 work/round via `sim.terrain.step`, clears on completion.
+- **PARITY**: G1 331 recorded verified transitions (sentry 291, hold 3, move-to-base 37) 0 mismatches (`:5-6`); G2 recorded bytes m39a 0x9/m41a 0xa/m38a 0x14/m37b 0xe == mode+4, save census 0x58=0x18|0x40 DECLARED (`:7-8`); G3 m37-m41 ladders: raise m38 10 events 4..24, m37 5 events, road 2 -> 0x108006, magtube 4 -> 0x10800e (`:9-13`); G4 loop: 3-step move arrives round 2, odd-parity dest never arrives, wrap 0->78, road terraform 2 rounds -> 0x108006 (`:14-15`).
+- **ROTATION**: NAMED headroom 2,776 B (<3 KB) -> settled FULL block B17 rotated VERBATIM to `docs/named-archive-b54-b17-rows.md` via `scripts/b54_named_rotate.py` (sha1 f2affa291ef08f7f6c6ab80a4fa06ac311063265; `--verify` PASS, 0 lost/invented, 4/4 claims); NAMED 246,834 -> 248,618 B.
+- **UNMODELED**: sentry patrol, convoy/road-to/tube-to execution, explore target policy, 0x40 order bit (0x58), +28 hold sub-mode, AI/UI choice; "sleep" is not an alpha row (hold 2 is inert).
+- **NEXT**: P13 DONE; next fire picks P14/B55 UI pane-flow.
