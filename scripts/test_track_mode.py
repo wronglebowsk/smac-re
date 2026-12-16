@@ -57,12 +57,12 @@ def main():
             print("%s %s -> %s" % ("ok  " if ok else "BAD ", name, out.splitlines()[0][:110]))
             if not ok:
                 fails.append(name)
-    # the SHIPPED queue: its actual head (s348: P17 READY -> BUILD the next rung B58) must parse
+    # the SHIPPED queue: its actual head (s349: P23 READY -> BUILD the next rung B64) must parse
     # cleanly and name the head slice and the rung derived from merged history
     rc, out = run([])
     lines = out.splitlines()
     ok = (rc == 0 and lines
-          and re.match(r"^MODE=BUILD analyse_since_build=\d+ last_build=B\d+ next_rung=B58 slice=P17 ", lines[0])
+          and re.match(r"^MODE=BUILD analyse_since_build=0 last_build=B59 next_rung=B64 slice=P23 ", lines[0])
           and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
           and out.count("MODE=") == 1
           and "attack-resolution law" not in out

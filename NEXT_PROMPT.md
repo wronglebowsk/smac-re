@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s348 round 3**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: a score rise updates the pins you moved (sim/play.py, sim/pipeline.py) only for golden-confirmed turns. NAMED headroom ~2.8 KB: rotate a settled FULL block first.
+- **s349 round 4 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: board-live state --new 3 / --sav 17 (evidence/b45_play.txt; re-run board = B64). p0 P23/B64 board live re-pin; b44 P24/B65 `--new` n_bases parity (turn 4); b42 P25/B66 human-slot units_ours parity (turn 18; --sav -> 30); b41 P26/B67 human order injection in sim.play (`--orders-file`); b46 P27/B68 UI in-game HUD step; b43 P28/B69 combat law vs a recorded fight. Ratchet only golden-confirmed turns. NAMED 244,796/250,000 B: rotate a full block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
