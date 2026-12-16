@@ -10,6 +10,7 @@ the expected head with no parse/history error. rc always 0.
     python3 scripts/test_track_mode.py
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -60,8 +61,10 @@ def main():
     # cleanly and name the head slice and the rung derived from merged history
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines and lines[0].startswith("MODE=BUILD ")
-          and "slice=P17 " in lines[0] and "next_rung=B58 " in lines[0]
+    ok = (rc == 0 and lines
+          and re.match(r"^MODE=BUILD analyse_since_build=\d+ last_build=B\d+ next_rung=B58 slice=P17 ", lines[0])
+          and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
+          and out.count("MODE=") == 1
           and "attack-resolution law" not in out
           and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
           and "next_rung=B?" not in out)
