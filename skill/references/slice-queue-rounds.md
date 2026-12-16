@@ -96,7 +96,7 @@ This file is the PROCEDURE for running many slices at once; the SKILL.md holds t
   endpoint hiccup overnight — set repeat 12-24. When spent, the job goes `enabled=false,
   state='completed'` and `cancel`/`pause` answer 'nothing to cancel / finished and has no scheduled runs left'.
 - Endpoint health is part of the round: `RuntimeError: Connection error.` on every lane at once = the
-  endpoint died, not the lanes. Check `ssh paul@192.168.1.12 systemctl is-active llama-swap` and
+  endpoint died, not the lanes. Check `ssh <user>@<host> systemctl is-active llama-swap` and
   `sudo -n grep 'systemctl.*llama-swap' /var/log/auth.log | tail` (an out-of-band `systemctl stop` was the
   cause); restart with `sudo -n systemctl start llama-swap`, verify `/v1/models` -> 200, then re-arm.
 - Progress check: each lane's worktree `git -C wt-<lane> status --short` / `log --oneline -1`; agent.log
