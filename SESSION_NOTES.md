@@ -286,3 +286,15 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
   2151/18 bases seed 915003633; m292 26t 2162/19 bases; m294 24t 2188/26 bases); P31/B72 orders batch 2
   (construction/founding); P32/B73 `sim.playcli` scripted end-to-end loop; P33/B74 `sim.uiinput` click
   dispatch; P34/B75 mid-run checkpoint/resume determinism.
+
+## Session 350-p0 — B71: second golden runs (`sim.goldens`)
+
+- **PICK**: P30/B71 READY on origin/main; branch `milestone/b71`; spine §B71 authored first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.goldens` -> `PASS B71: 7/7 gates  digest b69d138026a14a02` (`evidence/b71_goldens.txt:37`), rerun identical; `python3 -u scripts/b71_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b71_mutate.txt:10`).
+- **MODEL** `sim/goldens.py`: generic `load_run` + `check_rows`; `model_timeline(mode, 62)` = `sim.play` sav/new timelines 2150->2212 (digests 4670e68d7da7448b / 7f7bc4f15bfca634, obs agree every year); `compare(hdr, obs, models)` anchors the header start state at its year (matched modeled start) and scores the window with `sim.play.score`.
+- **TABLE** (`evidence/b71_goldens.txt:6,8,10`): m294adv d58f76dec2609890 37t 2151->2188 sav@2151 18/1/6 score 5 div t6 nb 19 vs 18; m292 c4db56cf3ca9bb7f 26t 2162->2188 sav@2162 20/1/6 (hdr 19/1/6) score 0 div t1 20 vs 21; m294 f2ee36fe5fabb6cf 24t 2188->2212 sav@2188 23/1/7 (hdr 26/1/6) score 0 div t1 23 vs 26; both modes alike.
+- **GATES**: G0 3 sha16 + headers; G1 structure 0 violations, runs distinct; G2 identity per run (self == turns/None, mid-row +1, drop-row turn); G3 timelines + anchors + 3 probes (start 2213, 2149, window past 40t horizon) print UNMODELED-START, score None, fail table gate; G4 score pins; G5 blob smac-goldens/1 2784 B digest; G6 determinism x2.
+- **MUTANTS**: MU1 sha pin->G0; MU2 header seed+1->G0; MU3 row10 nb+1->G1; MU4 table_ok True->G3; MU5 silent-0->G3; MU6 div pin->G4; MU7 salted digest->G5,G6; MU8 second-build sav states[2151]->G6; MU9 NO-OP.
+- **NO RATCHET**: sim.play/board pins untouched (SCORE 30/30). NAMED headroom 2,346 B -> B71 block added, no rotation.
+- **UNMODELED**: no law; no per-run start image built from a header (anchor = modeled timeline year); start deltas printed, not explained; score 0 = measured divergence at turn 1; traces m292_102305/m294prep not listed.
+- **NEXT**: P30 DONE; next READY slice on origin/main.

@@ -115,14 +115,14 @@ audit the NAMED registry by heading identity after the merge).
 - B45: PASS 9/9 `c3d0bb8416f0f16f` (evidence/b45_play.txt:44); 13/13.
 - B51: PASS 7/7 `5ead80dcdc5f76f7` (evidence/b51_diplo.txt:19); 12/12 NO-OP MU12.
 - B54: PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8.
-- B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
+- B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11.
 - B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
-- B53: PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
+- B53: PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9.
 - B63 (P22): `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10.
 - B62 (P21): `sim.uiwalk` PASS 7/7 `a9f7770701159c28` (evidence/b62_uiwalk.txt:15); 10/10 NO-OP MU11 (evidence/b62_mutate.txt:12).
-- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11).
-- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8 (evidence/b60_mutate.txt:9)
-- B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10 (evidence/b61_mutate.txt:16).
+- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9.
+- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8
+- B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10.
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
 - B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).
@@ -131,3 +131,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
+- B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 8/8 NO-OP MU9; scores 5/0/0.

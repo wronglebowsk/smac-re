@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   RUNS[0] sha16 pin zeroed: G0 pins gate reddens
+ok   MU2 reddens ['G0']   load_run seeds the header seed +1: G0 header literal gate reddens
+ok   MU3 reddens ['G1']   loaded row 10 state_after n_bases +1: G1 continuity/delta gate reddens (score/divergence and anchors untouched)
+ok   MU4 reddens ['G3']   table_ok forced True: the UNMODELED-START probes stop failing the table gate -> G3 reddens
+ok   MU5 reddens ['G3']   UNMODELED-START reported as ok score 0 (silent 0): the probes no longer print UNMODELED-START / score None -> G3 reddens
+ok   MU6 reddens ['G4']   m292 divergence pin turn 1 -> 2: G4 score table pin gate reddens
+ok   MU7 reddens ['G5', 'G6']   digest mixed with id(table): G5 digest != sha256(blob) and G6 two builds disagree
+ok   MU8 reddens ['G6']   second-build sav modeled timeline states[2151] n_bases +1: G6 determinism blob/digest disagree
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 8 mutants, NO-OP MU9
