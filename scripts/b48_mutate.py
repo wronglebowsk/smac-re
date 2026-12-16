@@ -29,13 +29,13 @@ MUTANTS = [
      "a pinned sha broken: the seed image no longer matches its recorded digest"),
     ("MU2", "    img1 = sow.build_image(sv0, year=by, cur=bc, tf=bt)",
             "    img1 = sow.build_image(sv0, year=sv0.year, cur=bc, tf=bt)",
-     ["G3", "G4", "G5", "G7", "G8"],
+     ["G3", "G4", "G5", "G6", "G7", "G8"],
      "the year dropped from the written image: no byte differs, the reload reads year 2150, "
-     "and the continuation ends 2155 not the direct 2158"),
-    ("MU3", 'paths["rules"], TOTAL)', 'paths["rules"], TOTAL - 1)', ["G1", "G5", "G8"],
-     "the direct oracle run shortened by one turn: G1's clock and the tail comparisons redden"),
-    ("MU4", 'paths["rules"], SPLIT)', 'paths["rules"], SPLIT + 1)', ["G2", "G4", "G5", "G7", "G8"],
-     "the first leg runs SPLIT+1 turns: the split prefix no longer equals direct history[:3]"),
+     "the continuation ends 2155 not 2158 and its non-energy rounds diverge (G6)"),
+    ("MU3", 'paths["rules"], TOTAL)', 'paths["rules"], TOTAL - 1)', ["G1", "G5", "G6", "G8"],
+     "the direct oracle run shortened by one turn: G1's clock, the tail comparisons and the G6 energy-only delta redden"),
+    ("MU4", 'paths["rules"], SPLIT)', 'paths["rules"], SPLIT + 1)', ["G2", "G3", "G4", "G5", "G6", "G7", "G8"],
+     "the first leg runs SPLIT+1 turns: the split prefix no longer equals direct history[:3] and the literal 2153/offset-84 pins bite"),
     ("MU5", "TOTAL - SPLIT, energy0=en_f)", "TOTAL - SPLIT)",
      ["G5"],
      "the energy ledger not carried across the reload: the continuation restarts at 0 and "
@@ -51,8 +51,8 @@ MUTANTS = [
             "sto, _bo = sohead.simulate(paths[\"sav\"], paths[\"map\"],\n"
             "                                                paths[\"rules\"], TOTAL)",
      ["G7"],
-     "the no-reload rival run for TOTAL turns: it ends 2158 == the direct year and G7's "
-     "off-by-the-clock clause reddens"),
+     "rival-leg control: the no-reload rival run for TOTAL turns ends 2158 == the direct "
+     "year and G7's comparison reddens (the clock-carry killers are MU2/MU9)"),
     ("MU8", "            fh.write(img2)", "            fh.write(img1)", ["G8"],
      "the second edge writes the first image instead of the recomposed one: the reload reads "
      "year 2153 not 2155 and the second continuation diverges"),
@@ -60,10 +60,10 @@ MUTANTS = [
      ["G4", "G7"],
      "the reload checked against the original save instead of the written image: the "
      "reload-identity and clock-carry gates redden"),
-    ("MU10", "    g = build(paths)", "    g = build(paths)\n    g[\"digest\"] += \"0\"",
+    ("MU10", "    g = build(paths)", "    g = build(paths)\n    g[\"st2\"][\"final\"][\"year\"] += 1",
      ["G9"],
-     "the second in-process build disagrees with the first: the digest-reproducibility gate "
-     "reddens"),
+     "the second in-process build's returned continuation state disagrees by a year: the "
+     "determinism gate over image bytes + canonical continuation state reddens"),
     ("MU11", '\"\"\"sim.roundtrip - rung B48', '\"\"\"sim.roundtrip -  rung B48', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
 ]

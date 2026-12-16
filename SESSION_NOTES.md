@@ -757,4 +757,5 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
 - **RIVALS** no energy carry -> 30 (round,faction) economy rows differ (`:20`); 5 turns from the original save ends 2155 != 2158 (`:21`); second write/reload edge at round 5: image2 == build_image from original, continuation == direct[5:] (`:22`).
 - **CHANGE** `sim/headless.py simulate(..., energy0=None)` (default all-zero; `python3 -u -m sim.newgame` still `PASS B41: 10/10 gates  digest 77d48caeb9fe3213`).
 - **UNMODELED** energy ledger is a side channel (save faction-energy field unpinned, B6 ASSUMED); cur/tf round-trip only at the boundary state; only savewriter-modeled fields exercised; no mid-round save.
+- **REVIEW #438** 10 findings triaged — fixed: G9 over image bytes + canonical continuation state (MU10 now perturbs returned state), shell-twice evidence file, G3 literal offset 84/0x66->0x69 + G4 literal cur 3/tf 0, full unit+base record byte compare, G6 energy-only delta, G1/G5 validator names, NAMED killer attribution; dismissed: whitespace-anchor harness convention (repo-wide, `--selftest` guards uniqueness).
 - **NEXT** P7/B47.

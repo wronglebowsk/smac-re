@@ -102,7 +102,10 @@ def build(paths):
         sv1 = sosave.parse(p1)
         cur1 = sosave._u32(sv1.data, sow.OFF_CUR)
         tf1 = sosave._u32(sv1.data, sow.OFF_TF) & sow.TF_MODEL_BIT
-        rec1 = (base_key(sv1) == base_key(sv0) and unit_key(sv1) == unit_key(sv0))
+        lo, hi = sv0.units_off, sv0.bases_off + sosave.BASE_LEN * sv0.n_bases
+        rec1 = (base_key(sv1) == base_key(sv0) and unit_key(sv1) == unit_key(sv0)
+                and sv1.data[lo:hi] == sv0.data[lo:hi]
+                and len(sv1.data[lo:hi]) == hi - lo)
 
         # ---- continuation with the carried ledger ----
         en_f = energy_of(stf)
@@ -118,9 +121,20 @@ def build(paths):
         _svr, _engr, str_, _br = sohead.simulate(p1, paths["map"], paths["rules"],
                                                  TOTAL - SPLIT)
         rv = tail_norm(str_["history"], SPLIT)
-        econ_diff = sum(1 for hr, hd in zip(rv, std["history"][SPLIT:])
-                        for er, ed in zip(hr["economy"], hd["economy"])
-                        if er != ed)
+        econ_diff, econ_only = 0, True
+        for hr, hd in zip(rv, std["history"][SPLIT:]):
+            if (hr["round"], hr["year"], hr["engine_states"]) != \
+                    (hd["round"], hd["year"], hd["engine_states"]):
+                econ_only = False
+            for er, ed in zip(hr["economy"], hd["economy"]):
+                if er != ed:
+                    econ_diff += 1
+                    if {k: v for k, v in er.items()
+                            if k not in ("energy_before", "energy_after")} != \
+                       {k: v for k, v in ed.items()
+                            if k not in ("energy_before", "energy_after")}:
+                        econ_only = False
+        econ_only = econ_only and len(rv) == len(std["history"][SPLIT:])
         _svo, _engo, sto, _bo = sohead.simulate(paths["sav"], paths["map"],
                                                 paths["rules"], TOTAL - SPLIT)
 
@@ -169,7 +183,8 @@ def build(paths):
             "modeled_bad": modeled_bad, "tail1": tail1, "cur1": cur1, "tf1": tf1,
             "rec1": rec1, "by": by, "bc": bc, "bt": bt, "en_f": en_f,
             "cont_json": cont_json, "dir_json": dir_json, "cont_sha": cont_sha,
-            "dir_sha": dir_sha, "econ_diff": econ_diff, "img2_eq": img2 == ref2,
+            "dir_sha": dir_sha, "econ_diff": econ_diff, "econ_only": econ_only,
+            "img2_eq": img2 == ref2,
             "cont1": cont1, "sv2_ok": sv2_ok, "yr2": yr2, "table": table, "digest": digest}
 
 
@@ -180,13 +195,16 @@ def acceptance(paths, results):
     a(("G0 pins: all %d recorded inputs sha256[:16]-pinned (mismatches %s)"
        % (len(PINS), bad), not bad))
     st = f["std"]
-    vg_d = sorted(o for _n, o, _d in f["vg_d"])
-    a(("G1 direct run: %d turns year %d -> %d, B6 validate %s, %d factions x %d "
-       "rounds, history %d"
-       % (TOTAL, f["sv0"].year, f["engd"].year, vg_d,
+    VMAP = ["year-increments-per-B3", "ends-in-human-phase",
+            "economy-every-round-per-faction", "energy-floor-zero"]
+    vg_dn = [n for n, _o, _d in f["vg_d"]]
+    vg_d = [o for _n, o, _d in f["vg_d"]]
+    a(("G1 direct run: %d turns year %d -> %d, B6 validate %s by name %s, %d factions "
+       "x %d rounds, history %d"
+       % (TOTAL, f["sv0"].year, f["engd"].year, vg_d, vg_dn,
           len(st["final"]["energy"]), TOTAL, len(st["history"])),
        f["engd"].year - f["sv0"].year == TOTAL and vg_d == [True] * 4
-       and len(f["vg_d"]) == 4 and len(st["history"]) == TOTAL
+       and vg_dn == VMAP and len(st["history"]) == TOTAL
        and all(len(h["economy"]) == 7 for h in st["history"])
        and len(st["final"]["energy"]) == 7))
     pre = canon(f["stf"]["history"]) == canon(st["history"][:SPLIT])
@@ -200,37 +218,43 @@ def acceptance(paths, results):
     want = [sow.OFF_YEAR + k for k in (0, 1)
             if ((f["by"] >> (8 * k)) & 0xFF)
             != ((f["sv0"].year >> (8 * k)) & 0xFF)]
-    a(("G3 written image: %d B == seed size, diff offsets %s == the changed bytes of "
-       "the year word (expected %s, nonempty %s), all inside modeled spans %s, tail "
+    a(("G3 written image: %d B == seed size, diff offsets %s == literal [84] (year "
+       "0x0866 -> 0x0869; expected %s, nonempty %s), all inside modeled spans %s, tail "
        "after bases identical %s, sha %s != seed"
        % (len(f["img1"]), f["diff1"], want, bool(want), not f["modeled_bad"],
           f["tail1"], f["img1_sha"][:16]),
-       len(f["img1"]) == f["sv0"].size and f["diff1"] == want and bool(want)
+       len(f["img1"]) == f["sv0"].size and f["diff1"] == want == [84] and bool(want)
+       and f["sv0"].year == 2150 and f["by"] == 2153
+       and (f["sv0"].data[84], f["img1"][84]) == (0x66, 0x69)
+       and f["sv0"].data[85] == f["img1"][85] == 0x08
        and not f["modeled_bad"] and f["tail1"]
        and f["img1_sha"] != hashlib.sha256(f["sv0"].data).hexdigest()))
-    a(("G4 reload through sim.save.parse: year %d == %d, cur %d, tf bit %d, bases %d, "
-       "units %d, %dx%d, tail_len %d, base+unit records equal %s"
+    a(("G4 reload through sim.save.parse: year %d == %d, cur %d == 3, tf bit %d == 0, "
+       "bases %d, units %d, %dx%d, tail_len %d, full unit+base record bytes equal %s"
        % (f["sv1"].year, f["by"], f["cur1"], f["tf1"], f["sv1"].n_bases,
           f["sv1"].n_units, f["sv1"].width, f["sv1"].height, f["sv1"].tail_len,
           f["rec1"]),
-       f["sv1"].year == f["by"] == f["sv0"].year + SPLIT
-       and f["cur1"] == f["bc"] and f["tf1"] == f["bt"]
+       f["sv1"].year == f["by"] == f["sv0"].year + SPLIT == 2153
+       and f["cur1"] == f["bc"] == 3 and f["tf1"] == f["bt"] == 0
        and f["sv1"].n_bases == f["sv0"].n_bases == 18
        and f["sv1"].n_units == f["sv0"].n_units == 67
        and (f["sv1"].width, f["sv1"].height) == (f["sv0"].width, f["sv0"].height) == (64, 64)
        and f["sv1"].tail_len == 10800 and f["rec1"]))
-    vg2 = sorted(o for _n, o, _d in f["vg2"])
+    vg2n = [n for n, _o, _d in f["vg2"]]
+    vg2 = [o for _n, o, _d in f["vg2"]]
     a(("G5 continuation %d turns from the reloaded image: history == direct[%d:] "
        "byte-identical (%s == %s), final == direct %s, year %d == direct %d, validate %s"
        % (TOTAL - SPLIT, SPLIT, f["cont_sha"], f["dir_sha"],
           f["st2"]["final"] == st["final"], f["st2"]["final"]["year"],
-          st["final"]["year"], vg2),
+          st["final"]["year"], vg2n),
        f["cont_json"] == f["dir_json"] and f["st2"]["final"] == st["final"]
        and f["st2"]["final"]["year"] == st["final"]["year"] == f["sv0"].year + TOTAL
-       and vg2 == [True] * 4 and len(f["st2"]["history"]) == TOTAL - SPLIT))
+       and vg2 == [True] * 4 and vg2n == VMAP
+       and len(f["st2"]["history"]) == TOTAL - SPLIT))
     a(("G6 discriminating: continuation WITHOUT the carried ledger differs from the "
-       "direct tail on %d (round,faction) economy rows (> 0)" % f["econ_diff"],
-       f["econ_diff"] > 0))
+       "direct tail on %d (round,faction) economy rows (> 0), energy fields ONLY "
+       "(clock/states/gross/upkeep/net equal: %s)" % (f["econ_diff"], f["econ_only"]),
+       f["econ_diff"] > 0 and f["econ_only"]))
     a(("G7 discriminating: no-reload rival from the original save ends year %d != "
        "direct %d (the reloaded image's year %d drives the %d-turn continuation)"
        % (f["sto"]["final"]["year"], st["final"]["year"],
@@ -244,10 +268,15 @@ def acceptance(paths, results):
        f["img2_eq"] and f["sv2_ok"] and f["yr2"] == f["st3"]["final"]["year"]
        and f["cont1"]))
     g = build(paths)
-    a(("G9 determinism: two builds, digest %s == %s, written-image sha %s == %s"
+    a(("G9 determinism: two builds, digest %s == %s, written-image sha %s == %s, "
+       "image bytes equal %s, canonical continuation state equal %s"
        % (f["digest"][:16], g["digest"][:16], f["img1_sha"][:16],
-          g["img1_sha"][:16]),
-       g["digest"] == f["digest"] and g["img1_sha"] == f["img1_sha"]))
+          g["img1_sha"][:16], g["img1"] == f["img1"],
+          g["cont_json"] == f["cont_json"]
+          and g["st2"]["final"] == f["st2"]["final"]),
+       g["digest"] == f["digest"] and g["img1_sha"] == f["img1_sha"]
+       and g["img1"] == f["img1"] and g["cont_json"] == f["cont_json"]
+       and g["st2"]["final"] == f["st2"]["final"]))
     f["digest2"], f["img_sha2"] = g["digest"], g["img1_sha"]
     return f
 

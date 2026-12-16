@@ -1,12 +1,12 @@
 ok   MU1 reddens ['G0']   a pinned sha broken: the seed image no longer matches its recorded digest
-ok   MU2 reddens ['G3', 'G4', 'G5', 'G7', 'G8']   the year dropped from the written image: no byte differs, the reload reads year 2150, and the continuation ends 2155 not the direct 2158
-ok   MU3 reddens ['G1', 'G5', 'G8']   the direct oracle run shortened by one turn: G1's clock and the tail comparisons redden
-ok   MU4 reddens ['G2', 'G4', 'G5', 'G7', 'G8']   the first leg runs SPLIT+1 turns: the split prefix no longer equals direct history[:3]
+ok   MU2 reddens ['G3', 'G4', 'G5', 'G6', 'G7', 'G8']   the year dropped from the written image: no byte differs, the reload reads year 2150, the continuation ends 2155 not 2158 and its non-energy rounds diverge (G6)
+ok   MU3 reddens ['G1', 'G5', 'G6', 'G8']   the direct oracle run shortened by one turn: G1's clock, the tail comparisons and the G6 energy-only delta redden
+ok   MU4 reddens ['G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']   the first leg runs SPLIT+1 turns: the split prefix no longer equals direct history[:3] and the literal 2153/offset-84 pins bite
 ok   MU5 reddens ['G5']   the energy ledger not carried across the reload: the continuation restarts at 0 and diverges from the direct tail
 ok   MU6 reddens ['G6']   the no-carry rival given the carried ledger: G6's discriminating diff drops to 0
-ok   MU7 reddens ['G7']   the no-reload rival run for TOTAL turns: it ends 2158 == the direct year and G7's off-by-the-clock clause reddens
+ok   MU7 reddens ['G7']   rival-leg control: the no-reload rival run for TOTAL turns ends 2158 == the direct year and G7's comparison reddens (the clock-carry killers are MU2/MU9)
 ok   MU8 reddens ['G8']   the second edge writes the first image instead of the recomposed one: the reload reads year 2153 not 2155 and the second continuation diverges
 ok   MU9 reddens ['G4', 'G7']   the reload checked against the original save instead of the written image: the reload-identity and clock-carry gates redden
-ok   MU10 reddens ['G9']   the second in-process build disagrees with the first: the digest-reproducibility gate reddens
+ok   MU10 reddens ['G9']   the second in-process build's returned continuation state disagrees by a year: the determinism gate over image bytes + canonical continuation state reddens
 ok   MU11 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
 RUN PASS 11 mutants, NO-OP MU11

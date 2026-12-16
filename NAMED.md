@@ -1,16 +1,16 @@
-## B48 (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a killer) — save/load round-trip: `sim/roundtrip.py` runs 8-turn `sim.headless` direct, then 3 turns -> `savewriter.build_image(year/cur/tf)` -> `sim.save.parse` -> 5 turns with carried energy == direct tail. `python3 -u -m sim.roundtrip` -> **`PASS B48: 10/10 gates`** `digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`), two builds identical; harness 11/11 (`evidence/b48_mutate.txt:12`).
+## B48 (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a named killer, some shared) — save/load round-trip: `sim/roundtrip.py` runs 8-turn `sim.headless` direct, then 3 turns -> `savewriter.build_image(year/cur/tf)` -> `sim.save.parse` -> 5 turns with carried energy == direct tail. `python3 -u -m sim.roundtrip` -> **`PASS B48: 10/10 gates`** `digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`), two builds identical; second shell run `evidence/b48_shell_twice.txt:2`; harness 11/11 (`evidence/b48_mutate.txt:12`).
 | claim | evidence | conf |
 |---|---|---|
 | G0 pins: 3 inputs sha256[:16]-pinned | `evidence/b48_roundtrip.txt:14` | V MU1 |
-| G1 direct 8 turns 2150->2158, B6 validate 4/4, 7 factions x 8 rounds | `:15` | V MU3 |
+| G1 direct 8 turns 2150->2158, B6 validate 4/4 by NAME, 7 factions x 8 rounds | `:15` | V MU3 |
 | G2 split 3 turns == direct history[0:3]; ends 2153, energy == direct r2 | `:16` | V MU4 |
-| G3 image 242,539 B, diff [84] = changed year byte only, modeled spans, tail identical | `:17` | V MU2 |
-| G4 reload via sim.save: year 2153 cur 3 tfbit 0, 18 bases/67 units equal, tail 10,800 | `:18` | V MU2/MU4/MU9 |
-| G5 continuation history == direct[3:] byte-identical (sha 2875e15651d0ada3), final == direct, 2158 | `:19` | V MU2/MU3/MU4/MU5 |
-| G6 discriminating: no energy carry differs on 30 economy rows | `:20` | V MU6 |
-| G7 discriminating: no-reload 5 turns ends 2155 != 2158 | `:21` | V MU2/MU7/MU9 |
-| G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU2/MU4/MU8 |
-| G9 determinism: digest 71c8184032c26df1 x2, image sha 16bf60882f62970c x2 | `:23` | V MU10 |
+| G3 image 242,539 B, diff [84] literal (0x66->0x69 at +84, +85=0x08), modeled spans, tail identical | `:17` | V MU2/MU4 |
+| G4 reload via sim.save: year 2153 cur 3 tfbit 0 (literals), 18 bases/67 units, full record bytes equal | `:18` | V MU2/MU4/MU9 |
+| G5 continuation history == direct[3:] byte-identical (sha 2875e15651d0ada3), final == direct, 4/4 by name | `:19` | V MU2/MU3/MU4/MU5 |
+| G6 discriminating: no energy carry differs on 30 economy rows, energy fields ONLY | `:20` | V MU2/MU3/MU4/MU6 |
+| G7 discriminating: no-reload 5 turns ends 2155 != 2158 | `:21` | V MU2/MU4/MU7/MU9 |
+| G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
+| G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
 ## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
 | claim | evidence | conf |
 |---|---|---|

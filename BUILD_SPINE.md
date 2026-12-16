@@ -1713,28 +1713,32 @@ bytes as building from the original. Tier A: every gate reads bytes/trace/number
 mutant in `scripts/b48_mutate.py` plus a NO-OP control.
 
 *Accept (runnable).* `python3 -u -m sim.roundtrip` prints
-`PASS B48: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; the module
-is also run twice from the shell) and writes `evidence/b48_roundtrip.txt` with gates G0-G9:
+`PASS B48: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; two shell
+runs recorded in `evidence/b48_shell_twice.txt:1-2`, both the same PASS line) and writes
+`evidence/b48_roundtrip.txt` with gates G0-G9:
 **G0** the 3 recorded inputs sha256[:16]-pinned; **G1** the direct run: 8 turns, year 2150 -> 2158,
-B6 validate 4/4, 7 factions x 8 rounds, history length 8; **G2** the split prefix (3 turns)
+B6 validate 4/4 BY NAME (year-increments-per-B3, ends-in-human-phase,
+economy-every-round-per-faction, energy-floor-zero), 7 factions x 8 rounds, history length 8; **G2** the split prefix (3 turns)
 matches direct history[0:3] byte-for-byte (canonical JSON sha) and ends year 2153 with energy equal
 to direct round 2; **G3** the written image: size 242,539 B, every differing byte inside the B8
-modeled spans and the differing offsets are EXACTLY the bytes of the year word that change
-(2150 -> 2153 = 0x0866 -> 0x0869: offset 84 only; cur 3
-and tf bit 0 already at model values), the tail after the base array byte-identical to the original
+modeled spans and the differing offsets are EXACTLY literal `[84]` (seed byte 0x66 -> 0x69 at
+offset 84, high byte 0x08 unchanged; year 2150 -> 2153 pinned literally), the tail after the base
+array byte-identical to the original
 tail, image sha differs from the original; **G4** the reload through `sim.save.parse`: year ==
-2153, cur word == 3, tf model bit == 0, n_bases 18, n_units 67, dims 64x64, tail_len 10,800,
-base and unit records equal the original; **G5** the continuation: 5 turns from the reloaded image
+2153, cur word == 3, tf model bit == 0 (all three pinned literally), n_bases 18, n_units 67,
+dims 64x64, tail_len 10,800, the FULL unit+base record byte slices equal the seed; **G5** the continuation: 5 turns from the reloaded image
 with the carried energy ledger has history == direct history[3:8] (canonical JSON byte-identical,
 sha printed), final year == 2158, final energy ledger == direct final, B6 validate 4/4;
 **G6 (discriminating)** the energy carry is load-bearing: the same continuation WITHOUT the
 carried ledger (energies re-zeroed) differs from the direct tail on a measured count of
-(round, faction) energy rows; **G7 (discriminating)** the clock carry is load-bearing: 5 turns
+(round, faction) economy rows AND only in `energy_before`/`energy_after` (clock, engine states,
+gross/upkeep/net equal); **G7 (discriminating)** the clock carry is load-bearing: 5 turns
 from the ORIGINAL save (year 2150, no reload) ends 2155 != the direct 2158, while the reloaded
 image's year drives the continuation to 2158; **G8** a second write/reload edge at round 5
 (play 2 -> write image2 from the re-parsed image -> reload -> play 3) equals direct history[5:8],
 and image2 is byte-identical to `build_image(sv, year=third.year, cur=third.cur, tf=third.tf)`;
-**G9** determinism: two in-process builds, identical digest and written-image sha.
+**G9** determinism: two in-process builds: identical digest, written-image sha AND image bytes,
+canonical continuation JSON and final state.
 
 *Parity oracle.* The direct 8-turn `sim.headless.simulate` run on the same pinned inputs is the
 oracle for the round-tripped run (continuation history + final state). Rival legs that FAIL the
