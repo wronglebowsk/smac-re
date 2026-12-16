@@ -1975,3 +1975,71 @@ the live witness of the negative box; CHANGECONQUEST's 0x14 (20) countdown set (
 who recomputes `base+0xcc` from the tile yields (a P7 terrain slice); the 2209->2210 autosave
 box residues (8 bases' box fell while their mineral storage changed - an unexplained same-round
 residue, reported not gated). No box time, no /proc, no gdb, no game-binary load.
+**B47 — terrain yields + terraforming: per-tile nutrient/mineral/energy yields from alpha `#RESOURCEINFO` and the terraforming ladder (slice P7, s346)**
+DEFINITION: `sim/terrain.py` models (a) the alpha tables — `#TERRAIN` 20 rows (work base `fields[4]`,
+tech pair, names) and `#RESOURCEINFO` 9 rows (nutrient/mineral/energy/psi; `*` ignored) — plus the
+20×32-byte runtime terrain table template at `.data` VA 0x6938e0 (dword +0x10 maskSET, +0x14 maskCLR,
++0x18 work; fields 0-3 and 7 filled from alpha at load, `shard_014.c:21588`); (b) the terraform
+accumulator law `FUN_004cce50` (`shard_012.c:690-857`): threshold = **2 × work**, work = alpha field 5
+adjusted per mode — case 3 (solar) `+ class5*w/2`, cases 5/6 (road/mag tube) base swapped to mode 6's
+when the tile has road bit 0x4, `+1` mask 0x80, `+2` fungus land 0x20, `+2` forest 0x200000 else
+`+ class5`, case 10 `/2` unit ability 0x2000, AI difficulty >3 `-1`; per-turn work 2 (4 with unit
+ability bit 0); COMPLETE clears table CLR bits, sets SET bits, modes 0x10/0x11 change elevation by ±1;
+(c) the per-tile yield law of `FUN_004e6960` (nutrient) / `FUN_004e6d40` (mineral) / `FUN_004e7070`
+(energy) (`shard_012.c:15298-15835`) for a wild tile (no base owner): base terrain + RESOURCEINFO
+increments (ocean, base, bonus `+2` per special resource type 1/2/3, forest, improved land, improved
+sea, monolith, borehole) with the >2 clamp that diverts overflow to psi unless the resource cap tech
+is present.
+RUNNABLE ACCEPT: `python3 -u -m sim.terrain` prints `PASS B47: <n>/<n> gates  digest <hex>` and writes
+`evidence/b47_terrain.txt`; `scripts/b47_table_extract.py` writes the static table oracle
+`evidence/b47_table.txt`; `python3 -u scripts/b47_mutate.py` reddens each gate with its named mutant
+(+ NO-OP), `evidence/b47_mutate.txt`.
+PARITY ORACLE: `data/alpha.json` `#TERRAIN`/`#RESOURCEINFO` (table ends); `.data` template extracted
+from `programs/terran.exe` (`evidence/b47_table.txt`); the recorded M37-M41 ladder:
+`evidence/m37c2_exec41.json:559,693,817,937,3712-3715` (raise 24/24, elev 4→5),
+`evidence/m38run2_exec41.json:645,1551-1554` (raise 24/24, elev 5→6),
+`evidence/m39a_gdb.log:69,74,79,485,486` + `evidence/m39a_issue.json:40,116` (road: STORE 0x9, 2/4→
+complete, mask 0x108002→0x108006, elev 6), `evidence/m40a_gdb.log:69,70` (road remap 5→6),
+`evidence/m41a_gdb.log:69,70,74,79,488` + `evidence/m41a_issue.json:37,113` (STORE 0xa, 2/8→4/8),
+`evidence/m41b_gdb.log:447,555,556` + `evidence/m41b_exec41.json:80` (mag tube 6/8, 8/8 complete,
+mask 0x108006→0x10800e, elev 6 unchanged); the recorded CHECK-line threshold census across
+`evidence/m37*_gdb.log`/`m37c2_exec41.json`/`m38run2_*`/`m39a_gdb.log`/`m41a/b_gdb.log`;
+`evidence/m38a_gdb.log:75` (STORE 0x14, mode 16) and `evidence/m37b_gdb.log:391-392` (ORDEREXEC
+order 0xe → TERRAFEXEC mode 10). Tile snapshots record elev/mask only; for the road/mag tile (45,7)
+class5=1 is inferred uniquely from the two recorded thresholds 4 (mask 0x108002) and 8 (0x108006).
+GATES (Tier A; each assertion class has named mutants in `scripts/b47_mutate.py`, NO-OP MU10 no-op
+wrapper + MU11 fresh-process digest/restore control):
+**G0** alpha tables: 20 TERRAIN rows, work vector == pinned, 9 RESOURCEINFO rows with numeric rows ==
+pinned; **G1** static template parity: parses `evidence/b47_table.txt` (20 rows; canonical row digest
+== its `rows=20 digest=` line), 20/20 (SET,CLR) equal, named bits forest 0x200000 / road 0x4 /
+magtube 0x8 / borehole 0x1000000 / monolith 0x2000 pinned independently, and the recorded byte
+structure `SET&CLR` self-overlap rows [2,3,4,12,13,14] clear-then-set **[RETRACTION: the earlier
+"CLR disjoint" claim is false for these six rows and is withdrawn]**; **G2** remaps + order byte
+(mode+4): 5→6 on road bit (M40), 0→1 on farm bit with Soil Enricher tech, 0→10 on fungus bit +
+elev>=4, reads the recorded STORE/ORDER bytes from `m39a:74` (0x9), `m41a:74` (0xa), `m38a:75`
+(0x14), `m37b:391` (0xe) and requires the formula to equal them; **G3** threshold arithmetic: plain
+threshold == 2×work for all 20 modes, solar class5 0/1/2 → 8/12/16, road elev6 class5=1 → 4, mag tube
+on roaded elev6 → 8, road through forest → 6; **G4** recorded ladder: exactly 17 CHECK (mode,
+threshold) pairs pinned by set digest e01537ba6924ba27 and per-file counts across all ten evidence
+files, all in the declared sample (elevs 3/5/6, class5 0/1/2, 9 masks, unit-ability), 10 cited
+landmark CHECK/COMPLETE lines read from the files, four landmarks (raise 24 at (45,7), road 4,
+mag tube 8) equal the model; **G5** execution replay parses TERRAFEXEC→CHECK→NOTYET/COMPLETE chains
+from `m37c2`/`m38run2`/`m39a`/`m41a`/`m41b` and drives `step()` over the recorded accum_old/
+accum_new/threshold sequence: raise 5→6 (10 events, 4→24), raise 4→5 (m37c2), road 2/C
+0x108002→0x108006, mag tube 2,4,6,C 0x108006→0x10800e, final elev/mask equal the recorded tile
+snapshots / `tile_mask`; **G6** RESOURCEINFO rows: ocean (1,0,0), base (2,1,1), forest (1,2,1),
+monolith (2,2,2), borehole (0,6,6) tuples, borehole without cap tech: mineral returns early 6,
+energy clamps 2 with +4 psi overflow; **G7** increments: bonus special resource k adds 2 to
+resource k only (full 3×3 delta matrix over ocean/land/forest, off-diagonal must be 0; wording
+narrowed from "bonus (2,2,2)"), farm +1 nutrient (class5<2), improved sea (+2,+1,+3), mineral +1
+with Adv. Eco Eng footnote, recycling facility bits 3/0x1a add (+1,+1,+1); **G8** determinism:
+all model outputs recomputed twice give the same digest.
+
+DECLARED UNMODELED: fungus-tile faction yields (faction-record fields `0x94d698/0x94d744/0x94d748`
+branch), base facility/faction-record yield modifiers beyond the recycling bits, the 8-neighbour
+echelon-mirror count for solar (`0x6784a0/0x6784c4` — model takes it as `mirrors=0`), the exact
+alpha→global identity of the three resource-cap techs (`DAT_0092a2c4/c8/cc` — modelled as one boolean
+cap tech) and of `DAT_0092a2a0`/`DAT_0092a29c` (set 0 / 2), the random class5 bump on raise
+(`0x5823c0` rand) and re-erosion neighbour updates, per-chain work multipliers (x2/x3/2 via globals
+`0x985b5c/0x985b44`), AI work +3, issue-time cost `FUN_004cc7b0`, per-mode completion side-effects
+(Condenser/Borehole/Aquifer/Level-mask-only), order-pump timing. No box, no /proc, no gdb.

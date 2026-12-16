@@ -1,0 +1,25 @@
+baseline ['G0=True', 'G1=True', 'G2=True', 'G3=True', 'G4=True', 'G5=True', 'G6=True', 'G7=True', 'G8=True']
+NO-OP MU10 baseline_repeat_identical=True all_pass=True
+MU1 target_gate=False
+MU2 target_gate=False
+MU2b target_gate=False
+MU2c target_gate=False
+MU2d target_gate=False
+MU3 target_gate=False
+MU3b target_gate=False
+MU3c target_gate=False
+MU4 target_gate=False
+MU5 target_gate=False
+MU5b target_gate=False
+MU5c target_gate=False
+MU5d target_gate=False
+MU6 target_gate=False
+MU6b target_gate=False
+MU6c target_gate=False
+MU7 target_gate=False
+MU8 target_gate=False
+MU8b target_gate=False
+MU9 target_gate=False
+NO-OP MU11 fresh_process_digest=77144b897485548a in_process_after_mutants=77144b897485548a baseline_digest=77144b897485548a equal=True globals_restored=True
+digest a8e5d540f0e0fb6f
+RUN PASS 20 mutants, NO-OP MU10 MU11  digest a8e5d540f0e0fb6f
