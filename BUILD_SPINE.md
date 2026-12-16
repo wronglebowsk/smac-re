@@ -1876,6 +1876,53 @@ engine stops in (cur == human, tf == 0); only fields `sim.savewriter` already mo
 (year@84, cur@800, tf bit 1@60, counts, own player, dims, unit x/y); no mid-round save; no box
 time, no /proc, no gdb.
 
+**B50 — unit support + morale: the alpha `#SOCSUPPORT`/`#SOCMORALE`/`#MORALE` law, the unit id
+map, and the mineral support charge applied in the per-round upkeep** (s346 lane B43, slice P10).
+`sim/support.py`.
+DEFINITION. Support is a MINERALS charge from the unit's HOME base, not an energy charge:
+`#SOCSUPPORT` has 8 rows keyed by the faction's SUPPORT rating -4..3 - ratings -4/-3 read "Each
+unit costs N to support" (2, then 1; no free units), ratings -2..2 read "Support N unit(s) free
+per base" (1,1,2,3,4 free, cost 1 beyond), rating 3 reads "Support 4 units OR up to the base size
+for free" (free = max(4, base pop)). Per base: charge = cost * max(0, garrison - free(policy,
+pop)), where garrison is the count of units whose home base (unit+0x2e, M318) is that base.
+`#SOCMORALE` has 9 rows keyed by the SE MORALE rating -4..4 mapping to level modifiers (-3,-2,-1,
+-1,0,+1,+1,+2,+3; ratings 2/3 also carry +2/+3 on defense), and `#MORALE` lists the 7 level names
+(Very Green .. Elite): unit morale level = clamp(base level + modifier, 0, 6). `#UNITS` has 14 unit
+rows (row 0 is the count); the runtime unit TYPE id is the 0-based row index: recorded live
+`base+0x50 = 2` is unit type 2 "Scout Patrol" (`evidence/m52b_watch.log:388`, id-to-name in
+named-archive-m32-m84e.md:312). `#RULES`' 59 rows contain exactly one row naming "support" - row
+10 "Minimum base size to support specialists" - so the per-unit support law is NOT in `#RULES`.
+The per-round upkeep pair is: energy stays B4's facility upkeep, minerals debit the base's
+support charge (no energy component).
+RUNNABLE ACCEPT: `python3 -u -m sim.support` prints
+`PASS B50: 7/7 gates  digest <hex>` and writes `evidence/b50_support.txt`.
+PARITY ORACLE: recorded idle-round evidence `evidence/m44d_idle.json` (12 rounds; our faction 3
+owns 0 bases, nmine 2..5, energy flat 15), `evidence/m45c_idle.json` (6 rounds 2315..2320, 1 base;
+end state 2320 = 1 base/1 unit/energy 19), `evidence/m45f_idle.json` (10 rounds 2320..2329, 1
+base pop 4, nmine 1->6, energy flat 19 over all 9 transitions while the support charge grows
+above zero), `evidence/m46e_econ.json` (post-founding: 1 base pop 4, nmine 6, energy 19 on both
+rounds); unit-name map from `evidence/m52b_watch.log:388` (q50=2 -> Scout Patrol).
+DECLARED UNMODELED: the Operations Director disband path when a base's minerals cannot pay the
+support charge (recorded qualitatively m56/m78: "The minerals output of ... is not sufficient to
+support ... The unit has been disbanded", d0<0 -> one unit per round; no recorded per-round
+popup/cadence hook is pinned, so no disband is simulated); GARRISON IDENTITY - the idle-round
+parity uses the recorded faction unit count `nmine` (scripts/m44_idle.py docstring: "our unit
+count") as the garrison, assuming every unit is homed at the faction's single recorded base (no
+per-unit home-base field is decoded from the .SAV for these traces) and the support charge is a
+model output (no recorded mineral delta isolates it; the only recorded bytes in the parity are
+the unit counts and the flat energy); which SE setting each faction holds at a given round (the
+model takes the rating as an argument - the recorded idle rounds are read at the zero/default
+rating and the per-faction rating is not decoded from the save); unit morale promotions/bonus
+sources beyond the SE modifier (default base level 1 = "Green" is INFERRED from the recorded HUD
+text in named-archive-m32-m84e.md:252/254); the defense bonus arithmetic beyond storing the
+table's two numbers; government/faction-trait modifiers to support or morale; live energy-ledger
+integration of the charge. No box, no /proc, no gdb.
+GATES (7): G0 input identity + digest-twice; G1 `#SOCSUPPORT` 8-row law + the `#RULES` negative;
+G2 `#SOCMORALE`/`#MORALE` law; G3 `#UNITS` id map vs recorded q50=2; G4 support-charge and
+morale-level sweep incl. the rating-3 base-size rule; G5 recorded-idle-round parity (energy
+unchanged while support charge > 0 minerals); G6 per-round upkeep composition + m46e recorded
+state. Mutants: `scripts/b50_mutate.py` (one killer per gate + NO-OP).
+
 **B45 (s346, slice P5) — `sim.play`: golden-trace parity and the SLICE SCORE (`sim/play.py`).**
 
 *Definition.* One command plays N turns fully headless and writes the canonical state trace
