@@ -1,16 +1,16 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B69; last merged build B66 `f6d3159e570d500d` (merge order); last analyse M393 `72f86628daea0dd9`. STATE: B1-B69 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B69; last merged build B66 `f6d3159e570d500d`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B69 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
 
-Compression CANNOT be relied on: whatever is not done by ~150k tokens is not done. TOOL CALLS:
+Compression CANNOT be relied on: what is not done by ~150k tokens is not done. TOOL CALLS:
 **0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse. JSON only, no XML; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
 `rm`/`git checkout --`; doc writes patch/append. **Batch: 5 static per census script, 1 box.**
-Caps (what `evidence.py budget` prints): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
+Caps (`evidence.py budget` prints): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
 SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split rule: settled text
 VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
@@ -28,10 +28,10 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   parity oracle, DECLARED UNMODELED), then implement in `sim/`, PR titled `B<n>`, no box/`/proc`/gdb.
   A slice whose accept needs a Wine recording names the exact recording command in its spec.
 - ANALYSE fire: answers **only** the recorded `blocked_on` question (one sentence), cites the slice id,
-  then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
+  then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s350 round 5 (same lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50 (record original past turn 30 on box n100, pin trace, 50-turn score); p0 P30/B71 `sim.goldens` over other traces (m294adv 37t, m292 26t, m294 24t); b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane only (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
+- **s350 round 5 (kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50 (record original past turn 30 on box n100, pin trace, 50-turn score); p0 P30/B71 `sim.goldens` over other traces (m294adv 37t, m292 26t, m294 24t); b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane only (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -44,15 +44,14 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
 2. `scripts/sim_preflight`-free sim work needs no box. **Box runs only** (parity recordings): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE,
-   harness uid 1000 — skill `wine-operations.md`).
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE, uid 1000; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
 
 ## LIVE FACTS / KIT
 
-- **BOX**: UP per s344 only as last seen — RE-CHECK `accept_ready.py` + `smac_preflight.py` before arming.
+- **BOX**: UP per s344 — RE-CHECK `accept_ready.py` + `smac_preflight.py` before arming.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
   faction fields = `docs/field-atlas-faction.md` (§M297 first — the 0x94d104 phrasing is WRONG).
@@ -131,3 +130,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
+- B73: sim.playcli PASS 6/6 `acd19ef6dffc1535` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
