@@ -323,7 +323,7 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
 - **FOUNDING (G3)**: Colony Pod (alpha `#UNITS` row 1, plan 8 Colonize, class 8) at (29,42): 304-B base record x29 y42 own4=fac=3 head 1d002a000303 -> 18->19, bases_ours 1->2, pod consumed 6->5, energy 69->69 (trace_m54g t0); save-array layout 18/18 heads digest 4f917df60d346ba3; 6 refusals unchanged (`:27`).
 - **CRAWLER (G4)**: alpha `#UNITS` row 6 Supply Crawler plan 10 + `#PLANS` row 10 Convoy + `#ORDERS` row 3 byte 3; type5/plan10/order3/owner3 on base (28,42) -> rec +0xbc 6->7, +0xc0 3->4; 4 negatives unchanged (`:33`).
 - **BATCH (G5)**: 12 actions (10+2): alpha row resolves + pinned non-empty diff; digest e8a6c613b23b7d8d twice; final world 7/4, tile (45,7) elev6 0x10800e; rival differs (`:48`).
-- **REVIEW #470**: 10 P2 triaged — mutate cite fixed :15->:16; added G0 PLANS[8]/tech col/m53m new=1/new=0 checks, G1 9 tile thresholds, G2 non-pay + no-remap negatives, G3 save layout digest; dismissed 1/9 digest notes and 5 synthetic-unit; G3 tail-zero declared B10.
-- **NAMED**: no rotation (~249k < 250k); B72 at top.
+- **REVIEW #470**: 10 P2 triaged — mutate cite :15->:16; added G0 PLANS[8]/tech col/m53m checks, G1 9 tile thresholds, G2 non-pay/no-remap negatives, G3 save layout digest; dismissed 1/9 digest notes and 5 synthetic-unit; G3 tail-zero B10.
+- **NAMED**: rotated M259-M261 verbatim to `docs/named-archive-s350-b72-rows.md` (sha1 bdbece2c…, `evidence/b72_named_rotate.txt:1-3`), stub 532 B; NAMED 249,008.
 - **UNMODELED/OPEN**: road-to/tube-to 0x1b/0x1c; crawler yield >+1; founder tail (B10); cost base-distance; raise footprint; trace_m54g turn counters.
 - **NEXT**: P31 DONE; next READY slice on origin/main.
