@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -87,9 +88,9 @@ def write_plan_file(path=PLAN_EVID):
 def hud_of(trace, plan=None):
     """The HUD text-summary numbers from the run's final snapshot + events."""
     last = trace["observables"][-1]
-    human = trace["start"]["own_player"]
+    human = int(trace["start"]["own_player"])
     fac = last["factions"][str(human)]
-    ev = [e for e in trace["events"] if e["faction"] == human]
+    ev = [e for e in trace["events"] if int(e["faction"]) == human]
     hc = Counter(e["kind"] for e in ev)
     return {
         "schema": "smac-hud/1",
@@ -438,7 +439,8 @@ def accept(out_path=EVID, turns=TURNS):
              "player 3 bases 23/ours 1 units 122/ours 9 energy 119 techs 0, HUD2 totals "
              "energy 1508 techs 6 human_order 0 human_exec 0; plan 6t year 2156 turn 6 "
              "bases 18/1 units 118/6 energy 75 techs 0, HUD2 totals energy 791 techs 3 "
-             "human_order 3 human_exec 8; parsed fields == state hud == last per_turn row")
+             "human_order 3 human_exec 8; all 9 parsed HUD fields == state hud; the last "
+             "per_turn row matches its 6 fields (turn, year, bases, units, energy, techs)")
 
         # ---------------- G4: optional save image ----------------
         p2_path = os.path.join(tmp, "plan2.json")
@@ -449,6 +451,7 @@ def accept(out_path=EVID, turns=TURNS):
         img2 = open(img2_path, "rb").read() if os.path.exists(img2_path) else b""
         start_img = sonew.start_image(sonew.DEFAULTS)
         sv0 = sosave.parse(soP.DEFAULT_SAV)
+        start_eq = start_img == sv0.data
         sv1 = sosave.parse(img1_path) if os.path.exists(img1_path) else None
         img_parse_ok = (sv1 is not None and len(img1) == len(start_img) == 242539
                         and sv1.year == 2156 and sv1.own_player == 3
@@ -470,18 +473,25 @@ def accept(out_path=EVID, turns=TURNS):
         diffs = [i for i in range(len(img1)) if i < len(start_img)
                  and img1[i] != start_img[i]]
         diff_ok = bool(diffs) and all(i in allowed for i in diffs)
+        raw_cur = struct.unpack_from("<I", img1, sow.OFF_CUR)[0] if img1 else -1
+        tf_in = struct.unpack_from("<I", img1, sow.OFF_TF)[0] if img1 else -1
+        tf_st = struct.unpack_from("<I", start_img, sow.OFF_TF)[0]
+        cur_ok = raw_cur == 3
+        tf_ok = ((tf_in & ~sow.TF_MODEL_BIT) == (tf_st & ~sow.TF_MODEL_BIT)
+                 and (tf_in & sow.TF_MODEL_BIT) == 0)
         no6_path = os.path.join(tmp, "no6.json")
         imgno_path = os.path.join(tmp, "no6.SAV")
         rc_no6, out_no6 = _cli(["--turns", "6", "--out", no6_path,
                                 "--save-image", imgno_path])
         imgno = open(imgno_path, "rb").read() if os.path.exists(imgno_path) else b""
         svn = sosave.parse(imgno_path) if os.path.exists(imgno_path) else None
+        noplan_diff = bool(imgno) and (hashlib.sha256(imgno).hexdigest()
+                                       != hashlib.sha256(img1).hexdigest())
         noplan_img_ok = (rc_no6 == 0 and svn is not None and svn.year == 2156
                          and all((svn.units[i]["x"], svn.units[i]["y"])
                                  == (sv0.units[i]["x"], sv0.units[i]["y"])
                                  for i in range(sv0.n_units))
-                         and hashlib.sha256(imgno).hexdigest()
-                         != hashlib.sha256(img1).hexdigest())
+                         and noplan_diff)
         sm = re.search(r"save-image \S+ (\d+) B sha ([0-9a-f]{16})", out_p)
         print_ok = (sm is not None and int(sm.group(1)) == 242539
                     and sm.group(2) == sha16_bytes(img1))
@@ -492,20 +502,25 @@ def accept(out_path=EVID, turns=TURNS):
         opt_ok = (rc_o == 0 and sorted(os.listdir(opt_dir)) == ["state.json"]
                   and "save-image" not in out_o)
         say("")
-        say("G4  save image: img1 %d B sha %s == img2 %s; parse %s; other-units unchanged %s; "
-            "diffs %d in modeled spans %s; no-plan 6t image all-units-start %s sha differs %s; "
-            "printed %s; omitted flag writes no image %s"
-            % (len(img1), sha16_bytes(img1), img1 == img2, img_parse_ok, other_ok,
-               len(diffs), diff_ok, noplan_img_ok,
-               imgno is not None and imgno != img1, print_ok, opt_ok))
+        say("G4  save image: img1 %d B sha %s == img2 %s; parse %s; start bytes == save %s; "
+            "other-units unchanged %s; diffs %d in modeled spans %s; cur %d ok %s tf bit %d "
+            "ok %s; no-plan 6t image all-units-start %s sha differs %s; printed %s; omitted "
+            "flag writes no image %s"
+            % (len(img1), sha16_bytes(img1), img1 == img2, img_parse_ok, start_eq, other_ok,
+               len(diffs), diff_ok, raw_cur, cur_ok,
+               tf_in & sow.TF_MODEL_BIT if tf_in >= 0 else -1, tf_ok,
+               noplan_img_ok, noplan_diff, print_ok, opt_ok))
         gate("G4", rc_p == 0 and rc_p2 == 0 and img1 == img2 and img_parse_ok
-             and other_ok and diff_ok and noplan_img_ok and print_ok and opt_ok
+             and start_eq and other_ok and diff_ok and cur_ok and tf_ok
+             and noplan_img_ok and print_ok and opt_ok
              and "Traceback" not in out_p and "Traceback" not in out_p2,
-             "the optional save image is a B8 savewriter image over the start bytes: 242,539 B, "
+             "the optional save image is a B8 savewriter image over the start bytes (B58 "
+             "identity, equal to the parsed DEFAULT_SAV): 242,539 B, "
              "parses as year 2156 / own 3 / 67 units / 18 bases, cid0 (34,42), cid7 (22,42), "
              "cid3 and cid11 at (28,42), every other unit at its start tile; all differing bytes "
-             "fall in modeled header spans or the two moved unit x/y spans; identical bytes "
-             "twice; the no-plan 6-turn image leaves every unit at its start tile and differs; "
+             "fall in modeled header spans or the two moved unit x/y spans; header cur == 3 "
+             "and tf bit == 0 with pass-through bits preserved; identical bytes "
+             "twice; the no-plan 6-turn image leaves every unit at its start tile and differs (sha16); "
              "printed sha == file sha; without --save-image no image is written")
 
         # ---------------- G5: determinism x2 ----------------

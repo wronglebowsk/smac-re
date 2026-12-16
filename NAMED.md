@@ -1,4 +1,4 @@
-## B73 (s350-b41, P32, 6/6) — `sim.playcli` play CLI: new game + plan via sim.orders -> B44 loop -> HUD text + optional B8 image. `python3 -u -m sim.playcli` -> **`PASS B73: 6/6 gates`** `digest acd19ef6dffc1535` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
+## B73 (s350-b41, P32, 6/6) — `sim.playcli` play CLI: new game + plan via sim.orders -> B44 loop -> HUD text + optional B8 image. `python3 -u -m sim.playcli` -> **`PASS B73: 6/6 gates`** `digest 73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
 | claim | ev | conf |
 |---|---|---|
 | G0 pins, plan 515732d2f8a128cd, ORDERS 0x18/4 | `evidence/b73_playcli.txt:5` | V MU1 |

@@ -36,7 +36,7 @@ MUTANTS = [
     ("MU4", '        "units_ours": fac["units"],', '        "units_ours": fac["units"] + 1,',
      ["G3"], "the HUD units_ours field is one too high: only G3's printed-vs-state gate reddens"),
     ("MU5", '                moves[i] = (u["x"], u["y"])', '                pass',
-     ["G4"], "the save image drops the moved human-unit x/y: only G4's image gate reddens"),
+     ["G4"], "the save image drops every computed unit move (this run: the plan's two human moves): only G4's image gate reddens"),
     ("MU6", '        "schema": STATE_SCHEMA,',
      '        "schema": STATE_SCHEMA, "nonce": __import__("time").time_ns(),',
      ["G5"], "the state document carries a wall-clock nonce: only G5 determinism reddens"),
