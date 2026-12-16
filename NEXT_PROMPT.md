@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s350 round 5 (kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50; p0 P30/B71 `sim.goldens`; b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
+- **s350 round 5 (kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50; p0 P30/B71 `sim.goldens`; b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane (b43). Ratchet golden-confirmed only. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -51,11 +51,11 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
 ## LIVE FACTS / KIT
 
-- **BOX**: UP per s344 — RE-CHECK `accept_ready.py` + `smac_preflight.py`.
+- **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
-  faction fields = `docs/field-atlas-faction.md` (§M297 first — the 0x94d104 phrasing is WRONG).
-- **What `sim/` runs today** (cmds in NAMED §CHAIN-BUILDS; `python3 -u -m sim.<mod>`): map/rules/save/
+  faction fields = `docs/field-atlas-faction.md`.
+- **What `sim/` runs today**: map/rules/save/
   turn (B3), economy+base (B4, B27-B30), savewriter (B8), units/movesim (B7, B25), headless (B6),
   basefound/hubfound/podscan (B10/B13/B14/B35), queue/production (B11/B12), **play (B45) = end-to-end
   entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
@@ -132,4 +132,5 @@ audit the NAMED registry by heading identity after the merge).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
 - B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
 - B73: sim.playcli PASS 6/6 `73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
+- B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (evidence/b75_checkpoint.txt:22); 8mut NO-OP MU8 (evidence/b75_mutate.txt:10).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 NO-OP MU12 (`evidence/b71_mutate.txt:13`).
