@@ -1,3 +1,16 @@
+## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins: 6 inputs sha256[:16]-pinned (sav/log/census/trace/map/rules) | `evidence/b41_newgame.txt:38` | V MU9 |
+| G1 seed == golden start: save (18,2150,3) == census PRE, trace start 2150/18 | `:39` | V MU7 |
+| G2 pod 52-B round-trip: x/y/owner read back from the record 7/7; events' FOUND == golden | `:40` | V MU6 |
+| G3 B14 scan: self-argmax esi==0 own site value>0 7/7; ungated loses fac1(27,29) | `:41` | V MU1 |
+| G4 B13 dispatch: gated founds own tile 7/7 == golden; distant never; ungated at FAR_TARGET (not own tile) | `:42` | V MU2/MU6/MU12 |
+| G5 op stream 9/9 pre-counts == recorded cnt, all landed, peak 24 end 23 == POST 23 | `:43` | V MU3 |
+| G6 write -> re-parse: +5x304 B = 244,059 B, tail identical, 23/23 records | `:44` | V MU3/MU5 |
+| G7 m289 post-founding parity: count 23, 5 survivors present, 2 destroyed absent, 7 factions | `:45` | V MU3/MU4/MU5 |
+| G8 B6 plays the re-parsed image 5 turns 2150->2155, validate 4/4, 7x5 rounds | `:46` | V MU8 |
+| G9 determinism: digest 77d48caeb9fe3213 x2, image sha 1be1d97caa11e29d x2 | `:47` | V MU11 |
 ## B46 (s346, BUILD Tier B 8/8, no V rows) — UI skeleton: `sim/ui.py` routes the Script.txt pane corpus -> main menu -> new-game setup screen with decoded PCX/FLIC/CVR, headless render. `python3 -u -m sim.ui --shot` -> **`PASS B46: 8/8 gates`** `2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes a 1280x768 PNG, 104,671 colors, deterministic, gate row `evidence/b46_ui.txt:31`); discriminating rival mutant `scripts/b46_mutate.py` 2/2 incl. NO-OP (`evidence/b46_mutate.txt:2`), MU1 fails G6 (`evidence/b46_mutate.txt:3`).
 | claim | evidence | conf |
 |---|---|---|

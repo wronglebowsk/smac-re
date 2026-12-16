@@ -22,7 +22,7 @@ inside a field):
 
 ## QUEUE
 
-P1 | B41 | READY | new game from scratch in sim: map + start pods -> founder law for all 7 factions -> state written and re-parsed, `sim.headless` plays it | accept: `python3 -u -m sim.newgame` prints PASS B41 and writes `evidence/b41_newgame.txt`; the state re-parses through `sim.savewriter` and matches the m289 golden record's post-founding observables | blocked_on: -
+P1 | B41 | DONE | new game from scratch in sim: map + start pods -> founder law for all 7 factions -> state written and re-parsed, `sim.headless` plays it | accept: `python3 -u -m sim.newgame` prints PASS B41 and writes `evidence/b41_newgame.txt`; the state re-parses through `sim.savewriter` and matches the m289 golden record's post-founding observables | blocked_on: -
 P2 | B42 | READY | research: tech choice -> discovery turn from `data/alpha.json` `#TECHNOLOGY` rates; research ledger per round | accept: `python3 -u -m sim.research` prints PASS B42 and writes `evidence/b42_research.txt`; discovery turn equals the recorded Wine trace named in the rung | blocked_on: -
 P3 | B43 | READY | unit orders + combat: order bytes (B25 move exists), attack resolution, damage/morale per alpha rules | accept: `python3 -u -m sim.combat` prints PASS B43 and writes `evidence/b43_combat.txt`; outcomes equal the recorded fights named in the rung | blocked_on: -
 P4 | B44 | READY | AI turn loop: AI factions expand (hubfound/podscan), build (queue/completion B11-B13/B35), research; 50 turns headless with no player input | accept: `python3 -u -m sim.ai` prints PASS B44 and writes `evidence/b44_ai.txt`; 50-turn run with per-faction action counts printed | blocked_on: -
