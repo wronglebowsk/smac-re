@@ -114,18 +114,19 @@ audit the NAMED registry by heading identity after the merge).
 Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393 — all in
 `NAMED.md`; none on the slice path.
 
-- B41 (s346, P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
-- B46 (s346): `sim/ui.py` `python3 -m sim.ui --shot` -> `PASS B46: 8/8 gates digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png`.
+- B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
+- B46: `sim/ui.py` `python3 -m sim.ui --shot` -> `PASS B46: 8/8 gates digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png`.
 - B47 (s346, P7): `python3 -m sim.terrain` -> `PASS B47: 9/9 gates  35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); 20 mutants NO-OP MU10/11 (`evidence/b47_mutate.txt:25`).
 - P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC needs terranx.exe+80 builtins (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`); P0 DONE.
-- B57 (s347, P16): `python3 -m sim.aidiplo` -> `PASS B57: 8/8 gates digest 53c80686f54baf50` (`evidence/b57_aidiplo.txt:41`); mutants 12/12 NO-OP MU10 (`evidence/b57_mutate.txt:13`).
+- B57 (P16): `python3 -m sim.aidiplo` -> `PASS B57: 8/8 gates digest 53c80686f54baf50` (`evidence/b57_aidiplo.txt:41`); mutants 12/12 NO-OP MU10 (`evidence/b57_mutate.txt:13`).
 - B43: P3 BLOCKED — no recorded fight; probe `PASS B43-PROBE: 3/3` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`); see SLICE_QUEUE P3 blocked_on.
 - B42 (s346-b42): `PASS B42: 7/7` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); mutants 11/11 (`evidence/b42_mutate.txt:12`).
 - B44 DONE (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest 4c5edb1a92011258; 50 turns 2150->2200; mutants 10/10 (`evidence/b44_mutate.txt:11`).
-- B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); mutants 11/11 NO-OP MU11 (`evidence/b48_mutate.txt:12`).
-- B50 (s346): `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
-- B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
-- B55 (s347): `python3 -m sim.uiflow` -> `PASS B55: 7/7 gates digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`); mutants 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
+- B48: `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); mutants 11/11 NO-OP MU11 (`evidence/b48_mutate.txt:12`).
+- B50: `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
+- B49: `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
+- B55: `python3 -m sim.uiflow` -> `PASS B55: 7/7 gates digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`); mutants 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13.
-- B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`).
-- B54 (P13): `python3 -u -m sim.orders` -> `PASS B54: 6/6 gates digest 275acfd0f4fd3856` (`evidence/b54_orders.txt:21`); `scripts/b54_mutate.py` 9/9 NO-OP MU8 (`evidence/b54_mutate.txt:10`); 331 transitions + m37-m41 ladders; P13 DONE.
+- B51: `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`).
+- B54 (P13): `python3 -u -m sim.orders` -> `PASS B54: 6/6 gates digest 275acfd0f4fd3856` (`evidence/b54_orders.txt:21`); 9/9 NO-OP MU8 (`evidence/b54_mutate.txt:10`); 331 transitions + m37-m41 ladders; P13 DONE.
+- P3-ANS: `PASS 6/6` `440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), 9 mutants NO-OP.
