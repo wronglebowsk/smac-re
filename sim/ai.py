@@ -219,10 +219,13 @@ def snapshot(w, eng, rnd, events):
             "events": [e for e in events if e["turn"] == rnd]}
 
 
-def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None):
+def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
+             hooks=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
-    Default None keeps the B44 run (and its digest) unchanged."""
+    `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
+    and "round_end"(w, rnd, events, counts) called before the AI phases and before the
+    economy each round; default None keeps the B44 run (and its digest) unchanged."""
     sav_path = sav_path or DEFAULT_SAV
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
@@ -245,6 +248,8 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
         phase.append(s)
     phases_per_round = []
     for rnd in range(turns):
+        if hooks and hooks.get("round_start"):
+            hooks["round_start"](w, rnd, events, counts)
         # ---- the AI phases of this round
         for f in phase:
             if f == human:
@@ -362,6 +367,8 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
                                      "mult": mult, "param": param, "rem": rem,
                                      "acc_before": acc0, "acc_after": w.acc[f],
                                      "threshold": thr0, "discover": disc})
+        if hooks and hooks.get("round_end"):
+            hooks["round_end"](w, rnd, events, counts)
         # ---- the round ends: B4/B29 economy for every faction
         for f in range(8):
             fr = soecon.faction_round(f, w.bases, w.upkeep)

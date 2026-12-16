@@ -2141,3 +2141,58 @@ modelled as one `tick()` = one pass); the expel host's helper oracles (B40: near
 base, ring geometry) and which caller fires it; the policy ordering of multiple actions in a turn
 (the model applies calls in the caller's order); save/UI integration and AI attitude use of B. No
 box, no /proc, no gdb.
+
+**B53 (s347, slice P12) — INTEGRATED TURN PIPELINE: terrain yields + growth + support/morale + research + AI in ONE 50-turn run (`sim/pipeline.py`).**
+
+*Definition.* P12 wires the s346 slices into one headless game loop over the B41 new-game
+state (`sim.newgame` on the m89 seed 137844099, 23 bases, 7 factions, year 2150) for 50 turns.
+`sim.pipeline` reuses the B44 AI loop (`sim.ai.simulate` with optional round hooks) and adds,
+per round, every base:
+  * **terrain** (`sim.terrain.yields` on the base tile read from the save's own 64x64 grid with
+    the base-square bit set and the base facility bitmap passed in): energy yield -> base +0xfc
+    gross, mineral yield -> base +0xd0 production income, nutrient yield -> growth `cc`;
+  * **growth** (`sim.growth.step` / `growth_factor` / `threshold`, human rate 10, AI rate 9,
+    SE growth 0, pop box at base+0x3c, cc from the terrain nutrient yield): pop increments and
+    box persist per base; a `grow` event is recorded;
+  * **support/morale** (`sim.support.round_upkeep` with `#SOCSUPPORT` rating 0 and the unit home
+    assignment declared below): minerals debit base storage, `morale_for` gives each base's
+    morale level (Green, base level 1);
+  * **research** (B44 M99 accrual): discoveries emit `discover` events, named through
+    `sim.research.load_rows()`;
+  * **AI** (B44): expansion, build policy and the B3/B4 round walk/economy unchanged.
+The accept prints per-turn observables (year, per-faction energy/pop/techs/bases/units, per-base
+pop/box/morale/yields, events) and the B45 SLICE SCORE comparator result.
+
+*Accept (runnable).* `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` prints
+`PASS B53: <n>/<n> gates  digest <hex16>` and writes `evidence/b53_pipeline.txt` with gates G0-G7:
+**G0** the recorded inputs pinned (B41 new-game digest/image sha, alpha sha, map/save pins), start
+state year 2150 / 23 bases / 7 factions; **G1** 50 turns 2150 -> 2200, 50 per-turn snapshots with
+8 factions carrying energy/pop/techs/bases/units and per-base pop/box/morale/yields; **G2**
+terrain wiring: every base's gross/income/cc equals the sim.terrain yield triple of its tile,
+including at least one recycling-bonus base; **G3** growth events: >=1 `grow` event, faction pop
+equals the sum of its base pops every turn, pop total rises; **G4** research discoveries: >=1
+`discover` event, each tech_index names a live tech row, discover count equals techs added;
+**G5** support/morale: >=1 base pays a support charge, storage never negative, every base reports
+the Morale level 1 name `Green`; **G6** SLICE SCORE via `sim.play.score` against the m289 golden
+observables is >= the B45 `--new` baseline (0) and the comparator is demonstrated live; **G7**
+determinism: two in-process builds give identical trace digest and blob (plus two shell runs in
+`evidence/b53_shell_twice.txt`).
+
+*Parity oracle.* The B45 `--new` trace (`sim.play --new --turns 50 --seed 137844099`,
+SLICE SCORE baseline 0) for the four golden observables (year, n_bases, bases_ours, units_ours),
+plus the B44 action-accounting invariants (founds == bases delta, completes-founds == units
+delta, discovers == techs) and the B47/B49/B50 records for the re-used yield/growth/support
+laws (not re-derived here).
+
+*Mutants (gates).* `python3 -u scripts/b53_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>` —
+one named killer per gate in a copy of `sim/pipeline.py` plus the NO-OP control; every V row in
+`NAMED.md ## B53` names its MU.
+
+*DECLARED UNMODELED:* worked-ring tile assignment (only the base tile's own yield triple is
+used; special resources = 0); terraforming state changes; base +0x3c/+0xcc recorded values are
+replaced by the pipeline's carried box and the terrain nutrient cc for every base; unit home base
+field (+0x2e) is not decoded by `sim.save`, so a unit's home is the base on its tile else the
+faction's first base; per-faction SE ratings fixed at 0 (support/morale), difficulty scale 10,
+base level 1 Green; the human faction takes zero actions and zero research (B44 contract) but
+its bases still get terrain/growth/support; no RNG is modeled (seed is header-only as in B45);
+starvation/base destruction path is implemented by `growth.step` but does not fire in 50 turns.

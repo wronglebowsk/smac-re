@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s347 round 2 (same 6 lanes/worktrees/cron jobs; each lane's kickoff file /home/paul/reverse/s346/lane-<lane>.md IS the current round)**: b43: answer P3's attack-resolution question first (P3 BLOCKED = MODE=ANALYSE fire: docs/attack-resolution-law.md, evidence/p3_attack_law.txt, NAMED ## P3-ANS, then P3 READY), next fire builds P3/B52; b41 P12/B53 pipeline, b42 P13/B54 orders, b46 P14/B55 UI flow, b44 P15/B56 SE settings, p0 P16/B57 AI diplomacy. NAMED headroom 2.8 KB (<3 KB): rotate one settled FULL block first.
+- **s347 round 2 (lane kickoff /home/paul/reverse/s346/lane-<lane>.md)**: b43: answer P3's attack-resolution question first (P3 BLOCKED = MODE=ANALYSE fire: docs/attack-resolution-law.md, evidence/p3_attack_law.txt, NAMED ## P3-ANS, then P3 READY), next fire builds P3/B52; b42 P13/B54 orders, b46 P14/B55 UI flow, b44 P15/B56 SE settings, p0 P16/B57 AI diplomacy.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -65,7 +65,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **B1-B50 MERGED (B45 this PR)**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
   head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
   `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 249,064/250,000 (0.9k free - ROTATE FIRST; `b45_named_rotate*.py`).**
+- **DOC CAP: NAMED 248,721/250,000 (1.3k free; B45 rotated by B53).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -117,7 +117,7 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B41 (s346, P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`); P1 DONE.
 - B46 (s346): `sim/ui.py` `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d` (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 deterministic; 1,357 panes, router, PCX/FLIC/CVR; turn.flc is 20 frames not 19 — skill corrected).
 - B47 (s346, P7): `python3 -u -m sim.terrain` -> `PASS B47: 9/9 gates  35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); 20 mutants NO-OP MU10/11 (`evidence/b47_mutate.txt:25`); queue P7 DONE.
-- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC v0.3-75cb87e runs under Xvfb+llvmpipe but programs/ has 56/80 builtins (no terranx.exe, 0 wav) -> "Unable to find SMAC installation", research/AI/save absent (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE; B41/B46 landed; next P7/B47.
+- P0 DECISION (s346): **BUILD on sim** — `docs/ADOPT-VS-BUILD.md`; GLSMAC cannot load the SMAC data (`evidence/p0_adopt_vs_build.txt:142-144,146-165,176-191`). P0 DONE.
 - B43: P3 BLOCKED — no recorded fight; probe `PASS B43-PROBE: 3/3` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`); see SLICE_QUEUE P3 blocked_on.
 - B42 (s346-b42): `PASS B42: 7/7` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); mutants 11/11 (`evidence/b42_mutate.txt:12`).
 - B44 DONE (`evidence/b44_ai.txt:44`): `python3 -u -m sim.ai` -> PASS B44 9/9 digest 4c5edb1a92011258; 50 turns 2150->2200 (6 founds / 52 completions / 6 discoveries; human 0); mutants 10/10 (`evidence/b44_mutate.txt:11`).
@@ -126,3 +126,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13; P5 DONE.
 - B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.
+- B53 (s347, P12): `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` -> `PASS B53: 8/8 gates  digest 6b45159fc55b25b7` (`evidence/b53_pipeline.txt:77`), shell x2 (`evidence/b53_shell_twice.txt:1-2`); 9/9 NO-OP MU9 (`evidence/b53_mutate.txt:10`); SLICE SCORE 0 == B45 baseline; P12 DONE.
