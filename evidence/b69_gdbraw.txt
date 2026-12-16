@@ -1,0 +1,1032 @@
+B69 combat record - live fight capture (original terran.exe under Wine, gdb 17.1 -batch attach)
+provenance: save m54b_clean.SAV (year 2150, 18 bases, 67 units, human slot 3); driver scripts/smac_play.py --turns 22 --no-orders --no-verify --tag b69r2 (evidence/trace_b69r2_*.jsonl is the run trace); game launched by scripts/m54a_load.py --relaunch
+probe: break *0x502cd0 (FUN_00502cd0 entry, args at [esp+4..]); break *0x504f6e (round compare cmp edi,edx; jle -> defender hits)
+columns: rA/rD = rand()%A and rand()%D of the round; A/D = strengths in the function's locals [ebp-0xc]/[ebp-0x20]; attoff/defoff = unit index*52; dmg_att/dmg_def = damage bytes 0x933288+off BEFORE the round's hit; at/dt = unit type index (0x933282+off); am/dm = morale byte (0x93329c+off)
+unit record 0x933278 stride 52: type +0xa, owner +0xe, damage +0x10, morale +0x24; design row 0x98ad88 stride 52: chassis +0x24, weapon +0x25, armor +0x26, reactor +0x27, plan +0x2a (dumped at save load)
+ENTRY a1=67 a2=3 a3=15 a4=13 a5=0 a6=0
+ENTRY a1=52 a2=7 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=65 a2=3 a3=15 a4=13 a5=0 a6=0
+ENTRY a1=52 a2=7 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=52 a2=7 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=40 a2=3 a3=26 a4=54 a5=0 a6=0
+ENTRY a1=40 a2=3 a3=26 a4=54 a5=0 a6=1
+ROUND rA=266 rD=224 A=604 D=448 attoff=2080 defoff=988 dmg_att=0 dmg_def=0 at=2 dt=8 am=1 dm=1
+ROUND rA=463 rD=150 A=604 D=448 attoff=2080 defoff=988 dmg_att=0 dmg_def=1 at=2 dt=8 am=1 dm=1
+ROUND rA=63 rD=36 A=604 D=448 attoff=2080 defoff=988 dmg_att=0 dmg_def=2 at=2 dt=8 am=1 dm=1
+ROUND rA=49 rD=358 A=604 D=448 attoff=2080 defoff=988 dmg_att=0 dmg_def=3 at=2 dt=8 am=1 dm=1
+ROUND rA=375 rD=43 A=604 D=448 attoff=2080 defoff=988 dmg_att=1 dmg_def=3 at=2 dt=8 am=1 dm=1
+ROUND rA=274 rD=110 A=604 D=448 attoff=2080 defoff=988 dmg_att=1 dmg_def=4 at=2 dt=8 am=1 dm=1
+ROUND rA=85 rD=217 A=604 D=448 attoff=2080 defoff=988 dmg_att=1 dmg_def=5 at=2 dt=8 am=1 dm=1
+ROUND rA=387 rD=344 A=604 D=448 attoff=2080 defoff=988 dmg_att=2 dmg_def=5 at=2 dt=8 am=1 dm=1
+ROUND rA=195 rD=131 A=604 D=448 attoff=2080 defoff=988 dmg_att=2 dmg_def=6 at=2 dt=8 am=1 dm=1
+ROUND rA=321 rD=430 A=604 D=448 attoff=2080 defoff=988 dmg_att=2 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=244 rD=349 A=604 D=448 attoff=2080 defoff=988 dmg_att=3 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=592 rD=428 A=604 D=448 attoff=2080 defoff=988 dmg_att=4 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=471 rD=113 A=604 D=448 attoff=2080 defoff=988 dmg_att=4 dmg_def=8 at=2 dt=8 am=1 dm=1
+ROUND rA=595 rD=410 A=604 D=448 attoff=2080 defoff=988 dmg_att=4 dmg_def=9 at=2 dt=8 am=1 dm=1
+ENTRY a1=72 a2=6 a3=12 a4=8 a5=0 a6=0
+ENTRY a1=72 a2=0 a3=14 a4=8 a5=0 a6=0
+ENTRY a1=72 a2=0 a3=14 a4=8 a5=0 a6=1
+ROUND rA=271 rD=119 A=280 D=288 attoff=3744 defoff=2132 dmg_att=0 dmg_def=2 at=64 dt=323 am=1 dm=2
+ROUND rA=138 rD=131 A=280 D=288 attoff=3744 defoff=2132 dmg_att=0 dmg_def=3 at=64 dt=323 am=1 dm=2
+ROUND rA=15 rD=51 A=280 D=288 attoff=3744 defoff=2132 dmg_att=0 dmg_def=4 at=64 dt=323 am=1 dm=2
+ROUND rA=249 rD=90 A=280 D=288 attoff=3744 defoff=2132 dmg_att=1 dmg_def=4 at=64 dt=323 am=1 dm=2
+ROUND rA=238 rD=32 A=280 D=288 attoff=3744 defoff=2132 dmg_att=1 dmg_def=5 at=64 dt=323 am=1 dm=2
+ROUND rA=22 rD=67 A=280 D=288 attoff=3744 defoff=2132 dmg_att=1 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=141 rD=191 A=280 D=288 attoff=3744 defoff=2132 dmg_att=2 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=133 rD=173 A=280 D=288 attoff=3744 defoff=2132 dmg_att=3 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=195 rD=210 A=280 D=288 attoff=3744 defoff=2132 dmg_att=4 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=22 rD=87 A=280 D=288 attoff=3744 defoff=2132 dmg_att=5 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=27 rD=104 A=280 D=288 attoff=3744 defoff=2132 dmg_att=6 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=170 rD=98 A=280 D=288 attoff=3744 defoff=2132 dmg_att=7 dmg_def=6 at=64 dt=323 am=1 dm=2
+ROUND rA=174 rD=123 A=280 D=288 attoff=3744 defoff=2132 dmg_att=7 dmg_def=7 at=64 dt=323 am=1 dm=2
+ROUND rA=241 rD=107 A=280 D=288 attoff=3744 defoff=2132 dmg_att=7 dmg_def=8 at=64 dt=323 am=1 dm=2
+ROUND rA=268 rD=62 A=280 D=288 attoff=3744 defoff=2132 dmg_att=7 dmg_def=9 at=64 dt=323 am=1 dm=2
+ENTRY a1=67 a2=2 a3=13 a4=9 a5=0 a6=0
+ENTRY a1=67 a2=2 a3=13 a4=9 a5=0 a6=1
+ROUND rA=350 rD=51 A=640 D=256 attoff=3484 defoff=3692 dmg_att=0 dmg_def=7 at=323 dt=64 am=1 dm=2
+ROUND rA=232 rD=215 A=640 D=256 attoff=3484 defoff=3692 dmg_att=0 dmg_def=8 at=323 dt=64 am=1 dm=2
+ROUND rA=213 rD=172 A=640 D=256 attoff=3484 defoff=3692 dmg_att=0 dmg_def=9 at=323 dt=64 am=1 dm=2
+ENTRY a1=39 a2=0 a3=27 a4=51 a5=0 a6=0
+ENTRY a1=39 a2=0 a3=27 a4=51 a5=0 a6=1
+ROUND rA=50 rD=35 A=691 D=448 attoff=2028 defoff=3796 dmg_att=4 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=527 rD=42 A=691 D=448 attoff=2028 defoff=3796 dmg_att=4 dmg_def=1 at=2 dt=8 am=2 dm=1
+ROUND rA=141 rD=191 A=691 D=448 attoff=2028 defoff=3796 dmg_att=4 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=298 rD=373 A=691 D=448 attoff=2028 defoff=3796 dmg_att=5 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=214 rD=366 A=691 D=448 attoff=2028 defoff=3796 dmg_att=6 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=631 rD=244 A=691 D=448 attoff=2028 defoff=3796 dmg_att=7 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=258 rD=16 A=691 D=448 attoff=2028 defoff=3796 dmg_att=7 dmg_def=3 at=2 dt=8 am=2 dm=1
+ROUND rA=177 rD=368 A=691 D=448 attoff=2028 defoff=3796 dmg_att=7 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=102 rD=276 A=691 D=448 attoff=2028 defoff=3796 dmg_att=8 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=508 rD=416 A=691 D=448 attoff=2028 defoff=3796 dmg_att=9 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=99 rD=134 A=691 D=448 attoff=2028 defoff=3796 dmg_att=9 dmg_def=5 at=2 dt=8 am=2 dm=1
+ENTRY a1=72 a2=1 a3=29 a4=51 a5=0 a6=1
+ROUND rA=210 rD=87 A=420 D=576 attoff=3744 defoff=1872 dmg_att=5 dmg_def=0 at=8 dt=2 am=2 dm=3
+ROUND rA=166 rD=282 A=420 D=576 attoff=3744 defoff=1872 dmg_att=5 dmg_def=1 at=8 dt=2 am=2 dm=3
+ROUND rA=44 rD=198 A=420 D=576 attoff=3744 defoff=1872 dmg_att=6 dmg_def=1 at=8 dt=2 am=2 dm=3
+ROUND rA=198 rD=157 A=420 D=576 attoff=3744 defoff=1872 dmg_att=7 dmg_def=1 at=8 dt=2 am=2 dm=3
+ROUND rA=284 rD=418 A=420 D=576 attoff=3744 defoff=1872 dmg_att=7 dmg_def=2 at=8 dt=2 am=2 dm=3
+ROUND rA=404 rD=420 A=420 D=576 attoff=3744 defoff=1872 dmg_att=8 dmg_def=2 at=8 dt=2 am=2 dm=3
+ROUND rA=126 rD=290 A=420 D=576 attoff=3744 defoff=1872 dmg_att=9 dmg_def=2 at=8 dt=2 am=2 dm=3
+ENTRY a1=71 a2=1 a3=6 a4=52 a5=0 a6=1
+ROUND rA=398 rD=30 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=0 at=8 dt=0 am=1 dm=1
+ROUND rA=184 rD=18 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=1 at=8 dt=0 am=1 dm=1
+ROUND rA=335 rD=17 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=2 at=8 dt=0 am=1 dm=1
+ROUND rA=196 rD=38 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=3 at=8 dt=0 am=1 dm=1
+ROUND rA=318 rD=214 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=4 at=8 dt=0 am=1 dm=1
+ROUND rA=343 rD=213 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=5 at=8 dt=0 am=1 dm=1
+ROUND rA=363 rD=51 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=6 at=8 dt=0 am=1 dm=1
+ROUND rA=74 rD=171 A=420 D=224 attoff=3692 defoff=2288 dmg_att=0 dmg_def=7 at=8 dt=0 am=1 dm=1
+ROUND rA=101 rD=193 A=420 D=224 attoff=3692 defoff=2288 dmg_att=1 dmg_def=7 at=8 dt=0 am=1 dm=1
+ROUND rA=152 rD=0 A=420 D=224 attoff=3692 defoff=2288 dmg_att=2 dmg_def=7 at=8 dt=0 am=1 dm=1
+ROUND rA=355 rD=103 A=420 D=224 attoff=3692 defoff=2288 dmg_att=2 dmg_def=8 at=8 dt=0 am=1 dm=1
+ROUND rA=163 rD=165 A=420 D=224 attoff=3692 defoff=2288 dmg_att=2 dmg_def=9 at=8 dt=0 am=1 dm=1
+ROUND rA=133 rD=137 A=420 D=224 attoff=3692 defoff=2288 dmg_att=3 dmg_def=9 at=8 dt=0 am=1 dm=1
+ROUND rA=232 rD=60 A=420 D=224 attoff=3692 defoff=2288 dmg_att=4 dmg_def=9 at=8 dt=0 am=1 dm=1
+ENTRY a1=63 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=61 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=63 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=7 a3=13 a4=9 a5=0 a6=0
+ENTRY a1=65 a2=3 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=30 a2=7 a3=13 a4=9 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=30 a2=7 a3=13 a4=9 a5=0 a6=1
+ROUND rA=290 rD=60 A=720 D=256 attoff=1560 defoff=3380 dmg_att=0 dmg_def=0 at=131 dt=323 am=3 dm=1
+ROUND rA=512 rD=217 A=720 D=256 attoff=1560 defoff=3380 dmg_att=0 dmg_def=1 at=131 dt=323 am=3 dm=1
+ROUND rA=285 rD=167 A=720 D=256 attoff=1560 defoff=3380 dmg_att=0 dmg_def=2 at=131 dt=323 am=3 dm=1
+ROUND rA=164 rD=254 A=720 D=256 attoff=1560 defoff=3380 dmg_att=0 dmg_def=3 at=131 dt=323 am=3 dm=1
+ROUND rA=354 rD=60 A=720 D=256 attoff=1560 defoff=3380 dmg_att=1 dmg_def=3 at=131 dt=323 am=3 dm=1
+ROUND rA=637 rD=174 A=720 D=256 attoff=1560 defoff=3380 dmg_att=1 dmg_def=4 at=131 dt=323 am=3 dm=1
+ROUND rA=431 rD=158 A=720 D=256 attoff=1560 defoff=3380 dmg_att=1 dmg_def=5 at=131 dt=323 am=3 dm=1
+ROUND rA=432 rD=206 A=720 D=256 attoff=1560 defoff=3380 dmg_att=1 dmg_def=6 at=131 dt=323 am=3 dm=1
+ROUND rA=54 rD=247 A=720 D=256 attoff=1560 defoff=3380 dmg_att=1 dmg_def=7 at=131 dt=323 am=3 dm=1
+ROUND rA=445 rD=251 A=720 D=256 attoff=1560 defoff=3380 dmg_att=2 dmg_def=7 at=131 dt=323 am=3 dm=1
+ROUND rA=607 rD=236 A=720 D=256 attoff=1560 defoff=3380 dmg_att=2 dmg_def=8 at=131 dt=323 am=3 dm=1
+ROUND rA=104 rD=29 A=720 D=256 attoff=1560 defoff=3380 dmg_att=2 dmg_def=9 at=131 dt=323 am=3 dm=1
+ENTRY a1=30 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=15 a4=11 a5=0 a6=1
+ROUND rA=202 rD=31 A=576 D=448 attoff=1560 defoff=3276 dmg_att=2 dmg_def=0 at=131 dt=2 am=3 dm=1
+ROUND rA=432 rD=63 A=576 D=448 attoff=1560 defoff=3276 dmg_att=2 dmg_def=1 at=131 dt=2 am=3 dm=1
+ROUND rA=514 rD=278 A=576 D=448 attoff=1560 defoff=3276 dmg_att=2 dmg_def=2 at=131 dt=2 am=3 dm=1
+ROUND rA=176 rD=405 A=576 D=448 attoff=1560 defoff=3276 dmg_att=2 dmg_def=3 at=131 dt=2 am=3 dm=1
+ROUND rA=312 rD=265 A=576 D=448 attoff=1560 defoff=3276 dmg_att=3 dmg_def=3 at=131 dt=2 am=3 dm=1
+ROUND rA=89 rD=143 A=576 D=448 attoff=1560 defoff=3276 dmg_att=3 dmg_def=4 at=131 dt=2 am=3 dm=1
+ROUND rA=299 rD=8 A=576 D=448 attoff=1560 defoff=3276 dmg_att=4 dmg_def=4 at=131 dt=2 am=3 dm=1
+ROUND rA=274 rD=197 A=576 D=448 attoff=1560 defoff=3276 dmg_att=4 dmg_def=5 at=131 dt=2 am=3 dm=1
+ROUND rA=101 rD=329 A=576 D=448 attoff=1560 defoff=3276 dmg_att=4 dmg_def=6 at=131 dt=2 am=3 dm=1
+ROUND rA=517 rD=75 A=576 D=448 attoff=1560 defoff=3276 dmg_att=5 dmg_def=6 at=131 dt=2 am=3 dm=1
+ROUND rA=248 rD=226 A=576 D=448 attoff=1560 defoff=3276 dmg_att=5 dmg_def=7 at=131 dt=2 am=3 dm=1
+ROUND rA=128 rD=69 A=576 D=448 attoff=1560 defoff=3276 dmg_att=5 dmg_def=8 at=131 dt=2 am=3 dm=1
+ROUND rA=8 rD=251 A=576 D=448 attoff=1560 defoff=3276 dmg_att=5 dmg_def=9 at=131 dt=2 am=3 dm=1
+ROUND rA=283 rD=444 A=576 D=448 attoff=1560 defoff=3276 dmg_att=6 dmg_def=9 at=131 dt=2 am=3 dm=1
+ROUND rA=10 rD=324 A=576 D=448 attoff=1560 defoff=3276 dmg_att=7 dmg_def=9 at=131 dt=2 am=3 dm=1
+ROUND rA=284 rD=177 A=576 D=448 attoff=1560 defoff=3276 dmg_att=8 dmg_def=9 at=131 dt=2 am=3 dm=1
+ENTRY a1=70 a2=4 a3=14 a4=12 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=70 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=61 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=61 a2=4 a3=14 a4=12 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=62 a2=1 a3=15 a4=11 a5=0 a6=1
+ROUND rA=153 rD=282 A=800 D=448 attoff=3224 defoff=3640 dmg_att=0 dmg_def=0 at=130 dt=2 am=4 dm=1
+ROUND rA=233 rD=117 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=0 at=130 dt=2 am=4 dm=1
+ROUND rA=667 rD=185 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=1 at=130 dt=2 am=4 dm=1
+ROUND rA=380 rD=45 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=2 at=130 dt=2 am=4 dm=1
+ROUND rA=253 rD=248 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=3 at=130 dt=2 am=4 dm=1
+ROUND rA=761 rD=142 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=4 at=130 dt=2 am=4 dm=1
+ROUND rA=468 rD=319 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=5 at=130 dt=2 am=4 dm=1
+ROUND rA=115 rD=301 A=800 D=448 attoff=3224 defoff=3640 dmg_att=1 dmg_def=6 at=130 dt=2 am=4 dm=1
+ROUND rA=564 rD=238 A=800 D=448 attoff=3224 defoff=3640 dmg_att=2 dmg_def=6 at=130 dt=2 am=4 dm=1
+ROUND rA=384 rD=53 A=800 D=448 attoff=3224 defoff=3640 dmg_att=2 dmg_def=7 at=130 dt=2 am=4 dm=1
+ROUND rA=104 rD=362 A=800 D=448 attoff=3224 defoff=3640 dmg_att=2 dmg_def=8 at=130 dt=2 am=4 dm=1
+ROUND rA=608 rD=284 A=800 D=448 attoff=3224 defoff=3640 dmg_att=3 dmg_def=8 at=130 dt=2 am=4 dm=1
+ROUND rA=769 rD=117 A=800 D=448 attoff=3224 defoff=3640 dmg_att=3 dmg_def=9 at=130 dt=2 am=4 dm=1
+ENTRY a1=49 a2=1 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=61 a2=5 a3=13 a4=11 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=15 a4=11 a5=0 a6=1
+ROUND rA=485 rD=234 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=0 at=130 dt=2 am=5 dm=1
+ROUND rA=799 rD=19 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=1 at=130 dt=2 am=5 dm=1
+ROUND rA=496 rD=94 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=2 at=130 dt=2 am=5 dm=1
+ROUND rA=649 rD=166 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=3 at=130 dt=2 am=5 dm=1
+ROUND rA=559 rD=51 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=4 at=130 dt=2 am=5 dm=1
+ROUND rA=553 rD=162 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=5 at=130 dt=2 am=5 dm=1
+ROUND rA=747 rD=309 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=6 at=130 dt=2 am=5 dm=1
+ROUND rA=595 rD=56 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=7 at=130 dt=2 am=5 dm=1
+ROUND rA=842 rD=209 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=8 at=130 dt=2 am=5 dm=1
+ROUND rA=395 rD=110 A=880 D=448 attoff=2496 defoff=3172 dmg_att=0 dmg_def=9 at=130 dt=2 am=5 dm=1
+ENTRY a1=54 a2=0 a3=3 a4=5 a5=0 a6=0
+ENTRY a1=54 a2=0 a3=3 a4=5 a5=0 a6=1
+ROUND rA=462 rD=165 A=512 D=192 attoff=2808 defoff=1820 dmg_att=0 dmg_def=0 at=131 dt=1 am=2 dm=1
+ROUND rA=75 rD=8 A=512 D=192 attoff=2808 defoff=1820 dmg_att=0 dmg_def=1 at=131 dt=1 am=2 dm=1
+ROUND rA=304 rD=78 A=512 D=192 attoff=2808 defoff=1820 dmg_att=0 dmg_def=2 at=131 dt=1 am=2 dm=1
+ROUND rA=33 rD=85 A=512 D=192 attoff=2808 defoff=1820 dmg_att=0 dmg_def=3 at=131 dt=1 am=2 dm=1
+ROUND rA=294 rD=153 A=512 D=192 attoff=2808 defoff=1820 dmg_att=1 dmg_def=3 at=131 dt=1 am=2 dm=1
+ROUND rA=506 rD=153 A=512 D=192 attoff=2808 defoff=1820 dmg_att=1 dmg_def=4 at=131 dt=1 am=2 dm=1
+ROUND rA=166 rD=179 A=512 D=192 attoff=2808 defoff=1820 dmg_att=1 dmg_def=5 at=131 dt=1 am=2 dm=1
+ROUND rA=30 rD=83 A=512 D=192 attoff=2808 defoff=1820 dmg_att=2 dmg_def=5 at=131 dt=1 am=2 dm=1
+ROUND rA=199 rD=39 A=512 D=192 attoff=2808 defoff=1820 dmg_att=3 dmg_def=5 at=131 dt=1 am=2 dm=1
+ROUND rA=510 rD=189 A=512 D=192 attoff=2808 defoff=1820 dmg_att=3 dmg_def=6 at=131 dt=1 am=2 dm=1
+ROUND rA=293 rD=176 A=512 D=192 attoff=2808 defoff=1820 dmg_att=3 dmg_def=7 at=131 dt=1 am=2 dm=1
+ROUND rA=443 rD=7 A=512 D=192 attoff=2808 defoff=1820 dmg_att=3 dmg_def=8 at=131 dt=1 am=2 dm=1
+ROUND rA=391 rD=11 A=512 D=192 attoff=2808 defoff=1820 dmg_att=3 dmg_def=9 at=131 dt=1 am=2 dm=1
+ENTRY a1=46 a2=7 a3=4 a4=4 a5=0 a6=0
+ENTRY a1=46 a2=7 a3=4 a4=4 a5=0 a6=1
+ROUND rA=300 rD=201 A=576 D=360 attoff=2392 defoff=728 dmg_att=0 dmg_def=0 at=131 dt=320 am=3 dm=1
+ROUND rA=533 rD=163 A=576 D=360 attoff=2392 defoff=728 dmg_att=0 dmg_def=1 at=131 dt=320 am=3 dm=1
+ROUND rA=89 rD=303 A=576 D=360 attoff=2392 defoff=728 dmg_att=0 dmg_def=2 at=131 dt=320 am=3 dm=1
+ROUND rA=309 rD=70 A=576 D=360 attoff=2392 defoff=728 dmg_att=1 dmg_def=2 at=131 dt=320 am=3 dm=1
+ROUND rA=453 rD=303 A=576 D=360 attoff=2392 defoff=728 dmg_att=1 dmg_def=3 at=131 dt=320 am=3 dm=1
+ROUND rA=380 rD=307 A=576 D=360 attoff=2392 defoff=728 dmg_att=1 dmg_def=4 at=131 dt=320 am=3 dm=1
+ROUND rA=336 rD=256 A=576 D=360 attoff=2392 defoff=728 dmg_att=1 dmg_def=5 at=131 dt=320 am=3 dm=1
+ROUND rA=39 rD=62 A=576 D=360 attoff=2392 defoff=728 dmg_att=1 dmg_def=6 at=131 dt=320 am=3 dm=1
+ROUND rA=390 rD=188 A=576 D=360 attoff=2392 defoff=728 dmg_att=2 dmg_def=6 at=131 dt=320 am=3 dm=1
+ROUND rA=204 rD=42 A=576 D=360 attoff=2392 defoff=728 dmg_att=2 dmg_def=7 at=131 dt=320 am=3 dm=1
+ROUND rA=390 rD=135 A=576 D=360 attoff=2392 defoff=728 dmg_att=2 dmg_def=8 at=131 dt=320 am=3 dm=1
+ROUND rA=155 rD=355 A=576 D=360 attoff=2392 defoff=728 dmg_att=2 dmg_def=9 at=131 dt=320 am=3 dm=1
+ROUND rA=99 rD=207 A=576 D=360 attoff=2392 defoff=728 dmg_att=3 dmg_def=9 at=131 dt=320 am=3 dm=1
+ROUND rA=228 rD=29 A=576 D=360 attoff=2392 defoff=728 dmg_att=4 dmg_def=9 at=131 dt=320 am=3 dm=1
+ENTRY a1=12 a2=3 a3=4 a4=6 a5=0 a6=0
+ENTRY a1=45 a2=7 a3=4 a4=4 a5=0 a6=0
+ENTRY a1=12 a2=4 a3=3 a4=5 a5=0 a6=0
+ENTRY a1=52 a2=0 a3=4 a4=4 a5=0 a6=0
+ENTRY a1=63 a2=7 a3=23 a4=51 a5=0 a6=0
+ENTRY a1=66 a2=3 a3=23 a4=53 a5=0 a6=0
+ENTRY a1=66 a2=3 a3=23 a4=53 a5=0 a6=1
+ROUND rA=42 rD=390 A=504 D=640 attoff=3432 defoff=3276 dmg_att=0 dmg_def=0 at=8 dt=2 am=1 dm=1
+ROUND rA=414 rD=600 A=504 D=640 attoff=3432 defoff=3276 dmg_att=1 dmg_def=0 at=8 dt=2 am=1 dm=1
+ROUND rA=130 rD=247 A=504 D=640 attoff=3432 defoff=3276 dmg_att=2 dmg_def=0 at=8 dt=2 am=1 dm=1
+ROUND rA=244 rD=131 A=504 D=640 attoff=3432 defoff=3276 dmg_att=3 dmg_def=0 at=8 dt=2 am=1 dm=1
+ROUND rA=473 rD=519 A=504 D=640 attoff=3432 defoff=3276 dmg_att=3 dmg_def=1 at=8 dt=2 am=1 dm=1
+ROUND rA=129 rD=382 A=504 D=640 attoff=3432 defoff=3276 dmg_att=4 dmg_def=1 at=8 dt=2 am=1 dm=1
+ROUND rA=481 rD=354 A=504 D=640 attoff=3432 defoff=3276 dmg_att=5 dmg_def=1 at=8 dt=2 am=1 dm=1
+ROUND rA=209 rD=348 A=504 D=640 attoff=3432 defoff=3276 dmg_att=5 dmg_def=2 at=8 dt=2 am=1 dm=1
+ROUND rA=282 rD=80 A=504 D=640 attoff=3432 defoff=3276 dmg_att=6 dmg_def=2 at=8 dt=2 am=1 dm=1
+ROUND rA=481 rD=210 A=504 D=640 attoff=3432 defoff=3276 dmg_att=6 dmg_def=3 at=8 dt=2 am=1 dm=1
+ROUND rA=483 rD=463 A=504 D=640 attoff=3432 defoff=3276 dmg_att=6 dmg_def=4 at=8 dt=2 am=1 dm=1
+ROUND rA=22 rD=491 A=504 D=640 attoff=3432 defoff=3276 dmg_att=6 dmg_def=5 at=8 dt=2 am=1 dm=1
+ROUND rA=213 rD=101 A=504 D=640 attoff=3432 defoff=3276 dmg_att=7 dmg_def=5 at=8 dt=2 am=1 dm=1
+ROUND rA=87 rD=509 A=504 D=640 attoff=3432 defoff=3276 dmg_att=7 dmg_def=6 at=8 dt=2 am=1 dm=1
+ROUND rA=468 rD=52 A=504 D=640 attoff=3432 defoff=3276 dmg_att=8 dmg_def=6 at=8 dt=2 am=1 dm=1
+ROUND rA=142 rD=604 A=504 D=640 attoff=3432 defoff=3276 dmg_att=8 dmg_def=7 at=8 dt=2 am=1 dm=1
+ROUND rA=471 rD=591 A=504 D=640 attoff=3432 defoff=3276 dmg_att=9 dmg_def=7 at=8 dt=2 am=1 dm=1
+ENTRY a1=28 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=51 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=23 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=51 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=41 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=41 a2=1 a3=12 a4=6 a5=0 a6=1
+ROUND rA=513 rD=519 A=576 D=800 attoff=2132 defoff=2236 dmg_att=0 dmg_def=0 at=131 dt=321 am=3 dm=2
+ROUND rA=485 rD=300 A=576 D=800 attoff=2132 defoff=2236 dmg_att=1 dmg_def=0 at=131 dt=321 am=3 dm=2
+ROUND rA=163 rD=774 A=576 D=800 attoff=2132 defoff=2236 dmg_att=1 dmg_def=1 at=131 dt=321 am=3 dm=2
+ROUND rA=376 rD=67 A=576 D=800 attoff=2132 defoff=2236 dmg_att=2 dmg_def=1 at=131 dt=321 am=3 dm=2
+ROUND rA=239 rD=784 A=576 D=800 attoff=2132 defoff=2236 dmg_att=2 dmg_def=2 at=131 dt=321 am=3 dm=2
+ROUND rA=399 rD=509 A=576 D=800 attoff=2132 defoff=2236 dmg_att=3 dmg_def=2 at=131 dt=321 am=3 dm=2
+ROUND rA=0 rD=387 A=576 D=800 attoff=2132 defoff=2236 dmg_att=4 dmg_def=2 at=131 dt=321 am=3 dm=2
+ROUND rA=511 rD=49 A=576 D=800 attoff=2132 defoff=2236 dmg_att=5 dmg_def=2 at=131 dt=321 am=3 dm=2
+ROUND rA=286 rD=315 A=576 D=800 attoff=2132 defoff=2236 dmg_att=5 dmg_def=3 at=131 dt=321 am=3 dm=2
+ROUND rA=358 rD=398 A=576 D=800 attoff=2132 defoff=2236 dmg_att=6 dmg_def=3 at=131 dt=321 am=3 dm=2
+ROUND rA=207 rD=721 A=576 D=800 attoff=2132 defoff=2236 dmg_att=7 dmg_def=3 at=131 dt=321 am=3 dm=2
+ROUND rA=425 rD=26 A=576 D=800 attoff=2132 defoff=2236 dmg_att=8 dmg_def=3 at=131 dt=321 am=3 dm=2
+ROUND rA=112 rD=578 A=576 D=800 attoff=2132 defoff=2236 dmg_att=8 dmg_def=4 at=131 dt=321 am=3 dm=2
+ROUND rA=160 rD=89 A=576 D=800 attoff=2132 defoff=2236 dmg_att=9 dmg_def=4 at=131 dt=321 am=3 dm=2
+ROUND rA=196 rD=113 A=576 D=800 attoff=2132 defoff=2236 dmg_att=9 dmg_def=5 at=131 dt=321 am=3 dm=2
+ROUND rA=335 rD=209 A=576 D=800 attoff=2132 defoff=2236 dmg_att=9 dmg_def=6 at=131 dt=321 am=3 dm=2
+ROUND rA=11 rD=559 A=576 D=800 attoff=2132 defoff=2236 dmg_att=9 dmg_def=7 at=131 dt=321 am=3 dm=2
+ENTRY a1=51 a2=0 a3=4 a4=4 a5=0 a6=0
+ENTRY a1=51 a2=0 a3=4 a4=4 a5=0 a6=1
+ROUND rA=497 rD=340 A=512 D=360 attoff=2652 defoff=624 dmg_att=3 dmg_def=0 at=131 dt=320 am=2 dm=1
+ROUND rA=276 rD=66 A=512 D=360 attoff=2652 defoff=624 dmg_att=3 dmg_def=1 at=131 dt=320 am=2 dm=1
+ROUND rA=442 rD=309 A=512 D=360 attoff=2652 defoff=624 dmg_att=3 dmg_def=2 at=131 dt=320 am=2 dm=1
+ROUND rA=479 rD=236 A=512 D=360 attoff=2652 defoff=624 dmg_att=3 dmg_def=3 at=131 dt=320 am=2 dm=1
+ROUND rA=137 rD=150 A=512 D=360 attoff=2652 defoff=624 dmg_att=3 dmg_def=4 at=131 dt=320 am=2 dm=1
+ROUND rA=300 rD=181 A=512 D=360 attoff=2652 defoff=624 dmg_att=4 dmg_def=4 at=131 dt=320 am=2 dm=1
+ROUND rA=316 rD=195 A=512 D=360 attoff=2652 defoff=624 dmg_att=4 dmg_def=5 at=131 dt=320 am=2 dm=1
+ROUND rA=342 rD=204 A=512 D=360 attoff=2652 defoff=624 dmg_att=4 dmg_def=6 at=131 dt=320 am=2 dm=1
+ROUND rA=165 rD=179 A=512 D=360 attoff=2652 defoff=624 dmg_att=4 dmg_def=7 at=131 dt=320 am=2 dm=1
+ROUND rA=105 rD=341 A=512 D=360 attoff=2652 defoff=624 dmg_att=5 dmg_def=7 at=131 dt=320 am=2 dm=1
+ROUND rA=210 rD=242 A=512 D=360 attoff=2652 defoff=624 dmg_att=6 dmg_def=7 at=131 dt=320 am=2 dm=1
+ROUND rA=391 rD=299 A=512 D=360 attoff=2652 defoff=624 dmg_att=7 dmg_def=7 at=131 dt=320 am=2 dm=1
+ROUND rA=402 rD=231 A=512 D=360 attoff=2652 defoff=624 dmg_att=7 dmg_def=8 at=131 dt=320 am=2 dm=1
+ROUND rA=395 rD=102 A=512 D=360 attoff=2652 defoff=624 dmg_att=7 dmg_def=9 at=131 dt=320 am=2 dm=1
+ENTRY a1=28 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=49 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=57 a2=3 a3=14 a4=10 a5=0 a6=0
+ENTRY a1=57 a2=3 a3=14 a4=10 a5=0 a6=0
+ENTRY a1=41 a2=3 a3=14 a4=10 a5=0 a6=0
+ENTRY a1=41 a2=3 a3=14 a4=10 a5=0 a6=1
+ROUND rA=386 rD=296 A=512 D=704 attoff=2132 defoff=2236 dmg_att=0 dmg_def=0 at=322 dt=130 am=1 dm=5
+ROUND rA=117 rD=3 A=512 D=704 attoff=2132 defoff=2236 dmg_att=0 dmg_def=1 at=322 dt=130 am=1 dm=5
+ROUND rA=104 rD=66 A=512 D=704 attoff=2132 defoff=2236 dmg_att=0 dmg_def=2 at=322 dt=130 am=1 dm=5
+ROUND rA=263 rD=432 A=512 D=704 attoff=2132 defoff=2236 dmg_att=0 dmg_def=3 at=322 dt=130 am=1 dm=5
+ROUND rA=252 rD=625 A=512 D=704 attoff=2132 defoff=2236 dmg_att=1 dmg_def=3 at=322 dt=130 am=1 dm=5
+ROUND rA=118 rD=621 A=512 D=704 attoff=2132 defoff=2236 dmg_att=2 dmg_def=3 at=322 dt=130 am=1 dm=5
+ROUND rA=230 rD=463 A=512 D=704 attoff=2132 defoff=2236 dmg_att=3 dmg_def=3 at=322 dt=130 am=1 dm=5
+ROUND rA=453 rD=4 A=512 D=704 attoff=2132 defoff=2236 dmg_att=4 dmg_def=3 at=322 dt=130 am=1 dm=5
+ROUND rA=88 rD=344 A=512 D=704 attoff=2132 defoff=2236 dmg_att=4 dmg_def=4 at=322 dt=130 am=1 dm=5
+ROUND rA=209 rD=234 A=512 D=704 attoff=2132 defoff=2236 dmg_att=5 dmg_def=4 at=322 dt=130 am=1 dm=5
+ROUND rA=321 rD=459 A=512 D=704 attoff=2132 defoff=2236 dmg_att=6 dmg_def=4 at=322 dt=130 am=1 dm=5
+ROUND rA=299 rD=131 A=512 D=704 attoff=2132 defoff=2236 dmg_att=7 dmg_def=4 at=322 dt=130 am=1 dm=5
+ROUND rA=196 rD=531 A=512 D=704 attoff=2132 defoff=2236 dmg_att=7 dmg_def=5 at=322 dt=130 am=1 dm=5
+ROUND rA=291 rD=425 A=512 D=704 attoff=2132 defoff=2236 dmg_att=8 dmg_def=5 at=322 dt=130 am=1 dm=5
+ROUND rA=232 rD=679 A=512 D=704 attoff=2132 defoff=2236 dmg_att=9 dmg_def=5 at=322 dt=130 am=1 dm=5
+ENTRY a1=47 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=47 a2=4 a3=14 a4=10 a5=0 a6=0
+ENTRY a1=47 a2=4 a3=14 a4=10 a5=0 a6=1
+ROUND rA=356 rD=437 A=640 D=512 attoff=2444 defoff=2236 dmg_att=0 dmg_def=0 at=323 dt=130 am=1 dm=2
+ROUND rA=137 rD=486 A=640 D=512 attoff=2444 defoff=2236 dmg_att=1 dmg_def=0 at=323 dt=130 am=1 dm=2
+ROUND rA=180 rD=77 A=640 D=512 attoff=2444 defoff=2236 dmg_att=2 dmg_def=0 at=323 dt=130 am=1 dm=2
+ROUND rA=103 rD=159 A=640 D=512 attoff=2444 defoff=2236 dmg_att=2 dmg_def=1 at=323 dt=130 am=1 dm=2
+ROUND rA=469 rD=73 A=640 D=512 attoff=2444 defoff=2236 dmg_att=3 dmg_def=1 at=323 dt=130 am=1 dm=2
+ROUND rA=534 rD=224 A=640 D=512 attoff=2444 defoff=2236 dmg_att=3 dmg_def=2 at=323 dt=130 am=1 dm=2
+ROUND rA=612 rD=221 A=640 D=512 attoff=2444 defoff=2236 dmg_att=3 dmg_def=3 at=323 dt=130 am=1 dm=2
+ROUND rA=209 rD=395 A=640 D=512 attoff=2444 defoff=2236 dmg_att=3 dmg_def=4 at=323 dt=130 am=1 dm=2
+ROUND rA=146 rD=268 A=640 D=512 attoff=2444 defoff=2236 dmg_att=4 dmg_def=4 at=323 dt=130 am=1 dm=2
+ROUND rA=603 rD=483 A=640 D=512 attoff=2444 defoff=2236 dmg_att=5 dmg_def=4 at=323 dt=130 am=1 dm=2
+ROUND rA=223 rD=353 A=640 D=512 attoff=2444 defoff=2236 dmg_att=5 dmg_def=5 at=323 dt=130 am=1 dm=2
+ROUND rA=231 rD=230 A=640 D=512 attoff=2444 defoff=2236 dmg_att=6 dmg_def=5 at=323 dt=130 am=1 dm=2
+ROUND rA=294 rD=479 A=640 D=512 attoff=2444 defoff=2236 dmg_att=6 dmg_def=6 at=323 dt=130 am=1 dm=2
+ROUND rA=438 rD=221 A=640 D=512 attoff=2444 defoff=2236 dmg_att=7 dmg_def=6 at=323 dt=130 am=1 dm=2
+ROUND rA=474 rD=58 A=640 D=512 attoff=2444 defoff=2236 dmg_att=7 dmg_def=7 at=323 dt=130 am=1 dm=2
+ROUND rA=255 rD=305 A=640 D=512 attoff=2444 defoff=2236 dmg_att=7 dmg_def=8 at=323 dt=130 am=1 dm=2
+ROUND rA=143 rD=72 A=640 D=512 attoff=2444 defoff=2236 dmg_att=8 dmg_def=8 at=323 dt=130 am=1 dm=2
+ROUND rA=19 rD=128 A=640 D=512 attoff=2444 defoff=2236 dmg_att=8 dmg_def=9 at=323 dt=130 am=1 dm=2
+ROUND rA=188 rD=178 A=640 D=512 attoff=2444 defoff=2236 dmg_att=9 dmg_def=9 at=323 dt=130 am=1 dm=2
+ENTRY a1=54 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=55 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=33 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=55 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=22 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=55 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=28 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=55 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=15 a2=3 a3=12 a4=30 a5=0 a6=0
+ENTRY a1=43 a2=7 a3=12 a4=28 a5=0 a6=0
+ENTRY a1=55 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=55 a2=4 a3=14 a4=10 a5=0 a6=0
+ENTRY a1=55 a2=4 a3=14 a4=10 a5=0 a6=1
+ROUND rA=91 rD=25 A=512 D=512 attoff=2860 defoff=1404 dmg_att=0 dmg_def=0 at=322 dt=130 am=1 dm=2
+ROUND rA=238 rD=433 A=512 D=512 attoff=2860 defoff=1404 dmg_att=0 dmg_def=1 at=322 dt=130 am=1 dm=2
+ROUND rA=344 rD=385 A=512 D=512 attoff=2860 defoff=1404 dmg_att=1 dmg_def=1 at=322 dt=130 am=1 dm=2
+ROUND rA=222 rD=427 A=512 D=512 attoff=2860 defoff=1404 dmg_att=2 dmg_def=1 at=322 dt=130 am=1 dm=2
+ROUND rA=326 rD=101 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=1 at=322 dt=130 am=1 dm=2
+ROUND rA=358 rD=186 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=2 at=322 dt=130 am=1 dm=2
+ROUND rA=360 rD=79 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=3 at=322 dt=130 am=1 dm=2
+ROUND rA=502 rD=87 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=4 at=322 dt=130 am=1 dm=2
+ROUND rA=485 rD=280 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=5 at=322 dt=130 am=1 dm=2
+ROUND rA=27 rD=177 A=512 D=512 attoff=2860 defoff=1404 dmg_att=3 dmg_def=6 at=322 dt=130 am=1 dm=2
+ROUND rA=449 rD=262 A=512 D=512 attoff=2860 defoff=1404 dmg_att=4 dmg_def=6 at=322 dt=130 am=1 dm=2
+ROUND rA=266 rD=499 A=512 D=512 attoff=2860 defoff=1404 dmg_att=4 dmg_def=7 at=322 dt=130 am=1 dm=2
+ROUND rA=268 rD=56 A=512 D=512 attoff=2860 defoff=1404 dmg_att=5 dmg_def=7 at=322 dt=130 am=1 dm=2
+ROUND rA=381 rD=197 A=512 D=512 attoff=2860 defoff=1404 dmg_att=5 dmg_def=8 at=322 dt=130 am=1 dm=2
+ROUND rA=345 rD=324 A=512 D=512 attoff=2860 defoff=1404 dmg_att=5 dmg_def=9 at=322 dt=130 am=1 dm=2
+ENTRY a1=45 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=42 a2=7 a3=12 a4=28 a5=0 a6=1
+ROUND rA=73 rD=79 A=672 D=700 attoff=2184 defoff=780 dmg_att=0 dmg_def=0 at=8 dt=256 am=3 dm=1
+ROUND rA=182 rD=599 A=672 D=700 attoff=2184 defoff=780 dmg_att=1 dmg_def=0 at=8 dt=256 am=3 dm=1
+ROUND rA=523 rD=394 A=672 D=700 attoff=2184 defoff=780 dmg_att=2 dmg_def=0 at=8 dt=256 am=3 dm=1
+ROUND rA=186 rD=241 A=672 D=700 attoff=2184 defoff=780 dmg_att=2 dmg_def=1 at=8 dt=256 am=3 dm=1
+ROUND rA=556 rD=623 A=672 D=700 attoff=2184 defoff=780 dmg_att=3 dmg_def=1 at=8 dt=256 am=3 dm=1
+ROUND rA=189 rD=244 A=672 D=700 attoff=2184 defoff=780 dmg_att=4 dmg_def=1 at=8 dt=256 am=3 dm=1
+ROUND rA=30 rD=240 A=672 D=700 attoff=2184 defoff=780 dmg_att=5 dmg_def=1 at=8 dt=256 am=3 dm=1
+ROUND rA=436 rD=31 A=672 D=700 attoff=2184 defoff=780 dmg_att=6 dmg_def=1 at=8 dt=256 am=3 dm=1
+ROUND rA=240 rD=259 A=672 D=700 attoff=2184 defoff=780 dmg_att=6 dmg_def=2 at=8 dt=256 am=3 dm=1
+ROUND rA=523 rD=234 A=672 D=700 attoff=2184 defoff=780 dmg_att=7 dmg_def=2 at=8 dt=256 am=3 dm=1
+ROUND rA=436 rD=559 A=672 D=700 attoff=2184 defoff=780 dmg_att=7 dmg_def=3 at=8 dt=256 am=3 dm=1
+ROUND rA=13 rD=608 A=672 D=700 attoff=2184 defoff=780 dmg_att=8 dmg_def=3 at=8 dt=256 am=3 dm=1
+ROUND rA=198 rD=133 A=672 D=700 attoff=2184 defoff=780 dmg_att=9 dmg_def=3 at=8 dt=256 am=3 dm=1
+ROUND rA=291 rD=435 A=672 D=700 attoff=2184 defoff=780 dmg_att=9 dmg_def=4 at=8 dt=256 am=3 dm=1
+ENTRY a1=68 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=51 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=41 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=32 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=22 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=27 a2=7 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=52 a2=3 a3=15 a4=11 a5=0 a6=0
+ENTRY a1=71 a2=7 a3=16 a4=56 a5=0 a6=1
+ROUND rA=467 rD=202 A=546 D=224 attoff=3692 defoff=3588 dmg_att=0 dmg_def=0 at=8 dt=0 am=1 dm=1
+ROUND rA=309 rD=205 A=546 D=224 attoff=3692 defoff=3588 dmg_att=0 dmg_def=1 at=8 dt=0 am=1 dm=1
+ROUND rA=320 rD=66 A=546 D=224 attoff=3692 defoff=3588 dmg_att=0 dmg_def=2 at=8 dt=0 am=1 dm=1
+ROUND rA=526 rD=55 A=546 D=224 attoff=3692 defoff=3588 dmg_att=0 dmg_def=3 at=8 dt=0 am=1 dm=1
+ROUND rA=63 rD=106 A=546 D=224 attoff=3692 defoff=3588 dmg_att=0 dmg_def=4 at=8 dt=0 am=1 dm=1
+ROUND rA=41 rD=165 A=546 D=224 attoff=3692 defoff=3588 dmg_att=1 dmg_def=4 at=8 dt=0 am=1 dm=1
+ROUND rA=131 rD=24 A=546 D=224 attoff=3692 defoff=3588 dmg_att=2 dmg_def=4 at=8 dt=0 am=1 dm=1
+ROUND rA=437 rD=34 A=546 D=224 attoff=3692 defoff=3588 dmg_att=2 dmg_def=5 at=8 dt=0 am=1 dm=1
+ROUND rA=358 rD=141 A=546 D=224 attoff=3692 defoff=3588 dmg_att=2 dmg_def=6 at=8 dt=0 am=1 dm=1
+ROUND rA=265 rD=204 A=546 D=224 attoff=3692 defoff=3588 dmg_att=2 dmg_def=7 at=8 dt=0 am=1 dm=1
+ROUND rA=96 rD=214 A=546 D=224 attoff=3692 defoff=3588 dmg_att=2 dmg_def=8 at=8 dt=0 am=1 dm=1
+ROUND rA=313 rD=87 A=546 D=224 attoff=3692 defoff=3588 dmg_att=3 dmg_def=8 at=8 dt=0 am=1 dm=1
+ROUND rA=530 rD=80 A=546 D=224 attoff=3692 defoff=3588 dmg_att=3 dmg_def=9 at=8 dt=0 am=1 dm=1
+ENTRY a1=57 a2=2 a3=10 a4=56 a5=0 a6=1
+ROUND rA=436 rD=176 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=0 at=8 dt=2 am=2 dm=2
+ROUND rA=426 rD=267 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=1 at=8 dt=2 am=2 dm=2
+ROUND rA=211 rD=188 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=2 at=8 dt=2 am=2 dm=2
+ROUND rA=392 rD=11 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=3 at=8 dt=2 am=2 dm=2
+ROUND rA=264 rD=65 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=4 at=8 dt=2 am=2 dm=2
+ROUND rA=543 rD=623 A=546 D=720 attoff=2964 defoff=1768 dmg_att=0 dmg_def=5 at=8 dt=2 am=2 dm=2
+ROUND rA=381 rD=249 A=546 D=720 attoff=2964 defoff=1768 dmg_att=1 dmg_def=5 at=8 dt=2 am=2 dm=2
+ROUND rA=257 rD=631 A=546 D=720 attoff=2964 defoff=1768 dmg_att=1 dmg_def=6 at=8 dt=2 am=2 dm=2
+ROUND rA=397 rD=90 A=546 D=720 attoff=2964 defoff=1768 dmg_att=2 dmg_def=6 at=8 dt=2 am=2 dm=2
+ROUND rA=28 rD=166 A=546 D=720 attoff=2964 defoff=1768 dmg_att=2 dmg_def=7 at=8 dt=2 am=2 dm=2
+ROUND rA=194 rD=78 A=546 D=720 attoff=2964 defoff=1768 dmg_att=3 dmg_def=7 at=8 dt=2 am=2 dm=2
+ROUND rA=115 rD=526 A=546 D=720 attoff=2964 defoff=1768 dmg_att=3 dmg_def=8 at=8 dt=2 am=2 dm=2
+ROUND rA=320 rD=687 A=546 D=720 attoff=2964 defoff=1768 dmg_att=4 dmg_def=8 at=8 dt=2 am=2 dm=2
+ROUND rA=56 rD=648 A=546 D=720 attoff=2964 defoff=1768 dmg_att=5 dmg_def=8 at=8 dt=2 am=2 dm=2
+ROUND rA=389 rD=241 A=546 D=720 attoff=2964 defoff=1768 dmg_att=6 dmg_def=8 at=8 dt=2 am=2 dm=2
+ROUND rA=425 rD=57 A=546 D=720 attoff=2964 defoff=1768 dmg_att=6 dmg_def=9 at=8 dt=2 am=2 dm=2
+ENTRY a1=65 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=36 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=38 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=51 a2=3 a3=15 a4=9 a5=0 a6=0
+ENTRY a1=70 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=1
+ROUND rA=118 rD=211 A=320 D=400 attoff=1768 defoff=3380 dmg_att=0 dmg_def=0 at=2 dt=65 am=1 dm=4
+ROUND rA=238 rD=69 A=320 D=400 attoff=1768 defoff=3380 dmg_att=1 dmg_def=0 at=2 dt=65 am=1 dm=4
+ROUND rA=204 rD=129 A=320 D=400 attoff=1768 defoff=3380 dmg_att=1 dmg_def=1 at=2 dt=65 am=1 dm=4
+ROUND rA=179 rD=106 A=320 D=400 attoff=1768 defoff=3380 dmg_att=1 dmg_def=2 at=2 dt=65 am=1 dm=4
+ROUND rA=222 rD=152 A=320 D=400 attoff=1768 defoff=3380 dmg_att=1 dmg_def=3 at=2 dt=65 am=1 dm=4
+ROUND rA=198 rD=316 A=320 D=400 attoff=1768 defoff=3380 dmg_att=1 dmg_def=4 at=2 dt=65 am=1 dm=4
+ROUND rA=297 rD=83 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=4 at=2 dt=65 am=1 dm=4
+ROUND rA=292 rD=17 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=5 at=2 dt=65 am=1 dm=4
+ROUND rA=253 rD=207 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=6 at=2 dt=65 am=1 dm=4
+ROUND rA=203 rD=32 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=7 at=2 dt=65 am=1 dm=4
+ROUND rA=229 rD=170 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=8 at=2 dt=65 am=1 dm=4
+ROUND rA=252 rD=261 A=320 D=400 attoff=1768 defoff=3380 dmg_att=2 dmg_def=9 at=2 dt=65 am=1 dm=4
+ROUND rA=202 rD=44 A=320 D=400 attoff=1768 defoff=3380 dmg_att=3 dmg_def=9 at=2 dt=65 am=1 dm=4
+ENTRY a1=1 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=70 a2=6 a3=9 a4=55 a5=0 a6=0
+ENTRY a1=56 a2=2 a3=10 a4=56 a5=0 a6=0
+ENTRY a1=56 a2=2 a3=10 a4=56 a5=0 a6=1
+ROUND rA=441 rD=677 A=546 D=800 attoff=2912 defoff=3640 dmg_att=5 dmg_def=0 at=8 dt=2 am=3 dm=3
+ROUND rA=442 rD=214 A=546 D=800 attoff=2912 defoff=3640 dmg_att=6 dmg_def=0 at=8 dt=2 am=3 dm=3
+ROUND rA=61 rD=667 A=546 D=800 attoff=2912 defoff=3640 dmg_att=6 dmg_def=1 at=8 dt=2 am=3 dm=3
+ROUND rA=420 rD=41 A=546 D=800 attoff=2912 defoff=3640 dmg_att=7 dmg_def=1 at=8 dt=2 am=3 dm=3
+ROUND rA=429 rD=711 A=546 D=800 attoff=2912 defoff=3640 dmg_att=7 dmg_def=2 at=8 dt=2 am=3 dm=3
+ROUND rA=422 rD=134 A=546 D=800 attoff=2912 defoff=3640 dmg_att=8 dmg_def=2 at=8 dt=2 am=3 dm=3
+ROUND rA=435 rD=73 A=546 D=800 attoff=2912 defoff=3640 dmg_att=8 dmg_def=3 at=8 dt=2 am=3 dm=3
+ROUND rA=474 rD=66 A=546 D=800 attoff=2912 defoff=3640 dmg_att=8 dmg_def=4 at=8 dt=2 am=3 dm=3
+ROUND rA=126 rD=337 A=546 D=800 attoff=2912 defoff=3640 dmg_att=8 dmg_def=5 at=8 dt=2 am=3 dm=3
+ROUND rA=402 rD=286 A=546 D=800 attoff=2912 defoff=3640 dmg_att=9 dmg_def=5 at=8 dt=2 am=3 dm=3
+ROUND rA=480 rD=105 A=546 D=800 attoff=2912 defoff=3640 dmg_att=9 dmg_def=6 at=8 dt=2 am=3 dm=3
+ROUND rA=333 rD=459 A=546 D=800 attoff=2912 defoff=3640 dmg_att=9 dmg_def=7 at=8 dt=2 am=3 dm=3
+ENTRY a1=71 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=36 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=1
+ROUND rA=51 rD=236 A=720 D=800 attoff=1716 defoff=1976 dmg_att=0 dmg_def=0 at=130 dt=321 am=3 dm=2
+ROUND rA=21 rD=727 A=720 D=800 attoff=1716 defoff=1976 dmg_att=1 dmg_def=0 at=130 dt=321 am=3 dm=2
+ROUND rA=574 rD=549 A=720 D=800 attoff=1716 defoff=1976 dmg_att=2 dmg_def=0 at=130 dt=321 am=3 dm=2
+ROUND rA=313 rD=134 A=720 D=800 attoff=1716 defoff=1976 dmg_att=2 dmg_def=1 at=130 dt=321 am=3 dm=2
+ROUND rA=209 rD=106 A=720 D=800 attoff=1716 defoff=1976 dmg_att=2 dmg_def=2 at=130 dt=321 am=3 dm=2
+ROUND rA=51 rD=635 A=720 D=800 attoff=1716 defoff=1976 dmg_att=2 dmg_def=3 at=130 dt=321 am=3 dm=2
+ROUND rA=8 rD=35 A=720 D=800 attoff=1716 defoff=1976 dmg_att=3 dmg_def=3 at=130 dt=321 am=3 dm=2
+ROUND rA=158 rD=343 A=720 D=800 attoff=1716 defoff=1976 dmg_att=4 dmg_def=3 at=130 dt=321 am=3 dm=2
+ROUND rA=175 rD=381 A=720 D=800 attoff=1716 defoff=1976 dmg_att=5 dmg_def=3 at=130 dt=321 am=3 dm=2
+ROUND rA=580 rD=171 A=720 D=800 attoff=1716 defoff=1976 dmg_att=6 dmg_def=3 at=130 dt=321 am=3 dm=2
+ROUND rA=260 rD=237 A=720 D=800 attoff=1716 defoff=1976 dmg_att=6 dmg_def=4 at=130 dt=321 am=3 dm=2
+ROUND rA=451 rD=282 A=720 D=800 attoff=1716 defoff=1976 dmg_att=6 dmg_def=5 at=130 dt=321 am=3 dm=2
+ROUND rA=716 rD=503 A=720 D=800 attoff=1716 defoff=1976 dmg_att=6 dmg_def=6 at=130 dt=321 am=3 dm=2
+ROUND rA=20 rD=672 A=720 D=800 attoff=1716 defoff=1976 dmg_att=6 dmg_def=7 at=130 dt=321 am=3 dm=2
+ROUND rA=68 rD=206 A=720 D=800 attoff=1716 defoff=1976 dmg_att=7 dmg_def=7 at=130 dt=321 am=3 dm=2
+ROUND rA=713 rD=147 A=720 D=800 attoff=1716 defoff=1976 dmg_att=8 dmg_def=7 at=130 dt=321 am=3 dm=2
+ROUND rA=235 rD=413 A=720 D=800 attoff=1716 defoff=1976 dmg_att=8 dmg_def=8 at=130 dt=321 am=3 dm=2
+ROUND rA=596 rD=40 A=720 D=800 attoff=1716 defoff=1976 dmg_att=9 dmg_def=8 at=130 dt=321 am=3 dm=2
+ROUND rA=575 rD=261 A=720 D=800 attoff=1716 defoff=1976 dmg_att=9 dmg_def=9 at=130 dt=321 am=3 dm=2
+ENTRY a1=67 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=1 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=42 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=34 a2=2 a3=20 a4=10 a5=0 a6=1
+ROUND rA=340 rD=123 A=360 D=360 attoff=1768 defoff=3640 dmg_att=3 dmg_def=0 at=2 dt=65 am=2 dm=3
+ROUND rA=260 rD=169 A=360 D=360 attoff=1768 defoff=3640 dmg_att=3 dmg_def=1 at=2 dt=65 am=2 dm=3
+ROUND rA=36 rD=159 A=360 D=360 attoff=1768 defoff=3640 dmg_att=3 dmg_def=2 at=2 dt=65 am=2 dm=3
+ROUND rA=211 rD=180 A=360 D=360 attoff=1768 defoff=3640 dmg_att=4 dmg_def=2 at=2 dt=65 am=2 dm=3
+ROUND rA=256 rD=53 A=360 D=360 attoff=1768 defoff=3640 dmg_att=4 dmg_def=3 at=2 dt=65 am=2 dm=3
+ROUND rA=125 rD=141 A=360 D=360 attoff=1768 defoff=3640 dmg_att=4 dmg_def=4 at=2 dt=65 am=2 dm=3
+ROUND rA=50 rD=59 A=360 D=360 attoff=1768 defoff=3640 dmg_att=5 dmg_def=4 at=2 dt=65 am=2 dm=3
+ROUND rA=239 rD=116 A=360 D=360 attoff=1768 defoff=3640 dmg_att=6 dmg_def=4 at=2 dt=65 am=2 dm=3
+ROUND rA=45 rD=216 A=360 D=360 attoff=1768 defoff=3640 dmg_att=6 dmg_def=5 at=2 dt=65 am=2 dm=3
+ROUND rA=340 rD=331 A=360 D=360 attoff=1768 defoff=3640 dmg_att=7 dmg_def=5 at=2 dt=65 am=2 dm=3
+ROUND rA=216 rD=199 A=360 D=360 attoff=1768 defoff=3640 dmg_att=7 dmg_def=6 at=2 dt=65 am=2 dm=3
+ROUND rA=334 rD=10 A=360 D=360 attoff=1768 defoff=3640 dmg_att=7 dmg_def=7 at=2 dt=65 am=2 dm=3
+ROUND rA=195 rD=338 A=360 D=360 attoff=1768 defoff=3640 dmg_att=7 dmg_def=8 at=2 dt=65 am=2 dm=3
+ROUND rA=172 rD=172 A=360 D=360 attoff=1768 defoff=3640 dmg_att=8 dmg_def=8 at=2 dt=65 am=2 dm=3
+ROUND rA=167 rD=217 A=360 D=360 attoff=1768 defoff=3640 dmg_att=9 dmg_def=8 at=2 dt=65 am=2 dm=3
+ENTRY a1=51 a2=1 a3=16 a4=56 a5=0 a6=0
+ENTRY a1=65 a2=5 a3=14 a4=56 a5=0 a6=0
+ENTRY a1=24 a2=6 a3=10 a4=46 a5=0 a6=0
+ENTRY a1=24 a2=6 a3=10 a4=46 a5=0 a6=1
+ROUND rA=211 rD=390 A=691 D=448 attoff=1248 defoff=3744 dmg_att=0 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=265 rD=371 A=691 D=448 attoff=1248 defoff=3744 dmg_att=1 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=559 rD=306 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=169 rD=135 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=1 at=2 dt=8 am=2 dm=1
+ROUND rA=247 rD=132 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=502 rD=90 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=3 at=2 dt=8 am=2 dm=1
+ROUND rA=642 rD=190 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=150 rD=295 A=691 D=448 attoff=1248 defoff=3744 dmg_att=2 dmg_def=5 at=2 dt=8 am=2 dm=1
+ROUND rA=593 rD=37 A=691 D=448 attoff=1248 defoff=3744 dmg_att=3 dmg_def=5 at=2 dt=8 am=2 dm=1
+ROUND rA=196 rD=110 A=691 D=448 attoff=1248 defoff=3744 dmg_att=3 dmg_def=6 at=2 dt=8 am=2 dm=1
+ROUND rA=686 rD=272 A=691 D=448 attoff=1248 defoff=3744 dmg_att=3 dmg_def=7 at=2 dt=8 am=2 dm=1
+ROUND rA=53 rD=101 A=691 D=448 attoff=1248 defoff=3744 dmg_att=3 dmg_def=8 at=2 dt=8 am=2 dm=1
+ROUND rA=423 rD=64 A=691 D=448 attoff=1248 defoff=3744 dmg_att=4 dmg_def=8 at=2 dt=8 am=2 dm=1
+ROUND rA=400 rD=43 A=691 D=448 attoff=1248 defoff=3744 dmg_att=4 dmg_def=9 at=2 dt=8 am=2 dm=1
+ENTRY a1=65 a2=5 a3=14 a4=56 a5=0 a6=1
+ROUND rA=297 rD=190 A=546 D=640 attoff=3380 defoff=2652 dmg_att=2 dmg_def=0 at=8 dt=2 am=2 dm=1
+ROUND rA=174 rD=360 A=546 D=640 attoff=3380 defoff=2652 dmg_att=2 dmg_def=1 at=8 dt=2 am=2 dm=1
+ROUND rA=118 rD=635 A=546 D=640 attoff=3380 defoff=2652 dmg_att=3 dmg_def=1 at=8 dt=2 am=2 dm=1
+ROUND rA=177 rD=133 A=546 D=640 attoff=3380 defoff=2652 dmg_att=4 dmg_def=1 at=8 dt=2 am=2 dm=1
+ROUND rA=407 rD=482 A=546 D=640 attoff=3380 defoff=2652 dmg_att=4 dmg_def=2 at=8 dt=2 am=2 dm=1
+ROUND rA=369 rD=449 A=546 D=640 attoff=3380 defoff=2652 dmg_att=5 dmg_def=2 at=8 dt=2 am=2 dm=1
+ROUND rA=63 rD=205 A=546 D=640 attoff=3380 defoff=2652 dmg_att=6 dmg_def=2 at=8 dt=2 am=2 dm=1
+ROUND rA=200 rD=85 A=546 D=640 attoff=3380 defoff=2652 dmg_att=7 dmg_def=2 at=8 dt=2 am=2 dm=1
+ROUND rA=93 rD=218 A=546 D=640 attoff=3380 defoff=2652 dmg_att=7 dmg_def=3 at=8 dt=2 am=2 dm=1
+ROUND rA=375 rD=625 A=546 D=640 attoff=3380 defoff=2652 dmg_att=8 dmg_def=3 at=8 dt=2 am=2 dm=1
+ROUND rA=459 rD=225 A=546 D=640 attoff=3380 defoff=2652 dmg_att=9 dmg_def=3 at=8 dt=2 am=2 dm=1
+ROUND rA=50 rD=468 A=546 D=640 attoff=3380 defoff=2652 dmg_att=9 dmg_def=4 at=8 dt=2 am=2 dm=1
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=54 a2=4 a3=15 a4=5 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=49 a2=4 a3=15 a4=5 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=65 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=1 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=41 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=73 a2=1 a3=50 a4=32 a5=0 a6=1
+ROUND rA=185 rD=475 A=546 D=512 attoff=3796 defoff=3172 dmg_att=0 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=356 rD=453 A=546 D=512 attoff=3796 defoff=3172 dmg_att=1 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=355 rD=398 A=546 D=512 attoff=3796 defoff=3172 dmg_att=2 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=236 rD=287 A=546 D=512 attoff=3796 defoff=3172 dmg_att=3 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=274 rD=385 A=546 D=512 attoff=3796 defoff=3172 dmg_att=4 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=221 rD=468 A=546 D=512 attoff=3796 defoff=3172 dmg_att=5 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=283 rD=327 A=546 D=512 attoff=3796 defoff=3172 dmg_att=6 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=391 rD=426 A=546 D=512 attoff=3796 defoff=3172 dmg_att=7 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=401 rD=381 A=546 D=512 attoff=3796 defoff=3172 dmg_att=8 dmg_def=0 at=8 dt=11 am=1 dm=2
+ROUND rA=66 rD=443 A=546 D=512 attoff=3796 defoff=3172 dmg_att=8 dmg_def=1 at=8 dt=11 am=1 dm=2
+ROUND rA=300 rD=171 A=546 D=512 attoff=3796 defoff=3172 dmg_att=9 dmg_def=1 at=8 dt=11 am=1 dm=2
+ROUND rA=119 rD=121 A=546 D=512 attoff=3796 defoff=3172 dmg_att=9 dmg_def=2 at=8 dt=11 am=1 dm=2
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=1
+ROUND rA=692 rD=489 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=0 at=130 dt=322 am=4 dm=1
+ROUND rA=720 rD=664 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=1 at=130 dt=322 am=4 dm=1
+ROUND rA=627 rD=168 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=2 at=130 dt=322 am=4 dm=1
+ROUND rA=218 rD=179 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=3 at=130 dt=322 am=4 dm=1
+ROUND rA=220 rD=19 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=4 at=130 dt=322 am=4 dm=1
+ROUND rA=69 rD=426 A=800 D=720 attoff=2496 defoff=2808 dmg_att=0 dmg_def=5 at=130 dt=322 am=4 dm=1
+ROUND rA=620 rD=84 A=800 D=720 attoff=2496 defoff=2808 dmg_att=1 dmg_def=5 at=130 dt=322 am=4 dm=1
+ROUND rA=726 rD=321 A=800 D=720 attoff=2496 defoff=2808 dmg_att=1 dmg_def=6 at=130 dt=322 am=4 dm=1
+ROUND rA=619 rD=317 A=800 D=720 attoff=2496 defoff=2808 dmg_att=1 dmg_def=7 at=130 dt=322 am=4 dm=1
+ROUND rA=768 rD=525 A=800 D=720 attoff=2496 defoff=2808 dmg_att=1 dmg_def=8 at=130 dt=322 am=4 dm=1
+ROUND rA=548 rD=372 A=800 D=720 attoff=2496 defoff=2808 dmg_att=1 dmg_def=9 at=130 dt=322 am=4 dm=1
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=74 a2=4 a3=15 a4=5 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=49 a2=4 a3=15 a4=5 a5=0 a6=0
+ENTRY a1=48 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=64 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=1 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=41 a2=4 a3=11 a4=7 a5=0 a6=0
+ENTRY a1=41 a2=4 a3=11 a4=7 a5=0 a6=1
+ROUND rA=114 rD=588 A=576 D=864 attoff=2132 defoff=1716 dmg_att=3 dmg_def=9 at=323 dt=130 am=2 dm=3
+ROUND rA=557 rD=716 A=576 D=864 attoff=2132 defoff=1716 dmg_att=4 dmg_def=9 at=323 dt=130 am=2 dm=3
+ROUND rA=571 rD=536 A=576 D=864 attoff=2132 defoff=1716 dmg_att=5 dmg_def=9 at=323 dt=130 am=2 dm=3
+ENTRY a1=47 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=47 a2=0 a3=16 a4=4 a5=0 a6=1
+ROUND rA=557 rD=173 A=880 D=720 attoff=2444 defoff=3796 dmg_att=1 dmg_def=0 at=130 dt=324 am=5 dm=1
+ROUND rA=691 rD=161 A=880 D=720 attoff=2444 defoff=3796 dmg_att=1 dmg_def=1 at=130 dt=324 am=5 dm=1
+ROUND rA=691 rD=173 A=880 D=720 attoff=2444 defoff=3796 dmg_att=1 dmg_def=2 at=130 dt=324 am=5 dm=1
+ROUND rA=447 rD=633 A=880 D=720 attoff=2444 defoff=3796 dmg_att=1 dmg_def=3 at=130 dt=324 am=5 dm=1
+ROUND rA=439 rD=523 A=880 D=720 attoff=2444 defoff=3796 dmg_att=2 dmg_def=3 at=130 dt=324 am=5 dm=1
+ROUND rA=454 rD=403 A=880 D=720 attoff=2444 defoff=3796 dmg_att=3 dmg_def=3 at=130 dt=324 am=5 dm=1
+ROUND rA=835 rD=138 A=880 D=720 attoff=2444 defoff=3796 dmg_att=3 dmg_def=4 at=130 dt=324 am=5 dm=1
+ROUND rA=608 rD=209 A=880 D=720 attoff=2444 defoff=3796 dmg_att=3 dmg_def=5 at=130 dt=324 am=5 dm=1
+ROUND rA=622 rD=294 A=880 D=720 attoff=2444 defoff=3796 dmg_att=3 dmg_def=6 at=130 dt=324 am=5 dm=1
+ROUND rA=246 rD=269 A=880 D=720 attoff=2444 defoff=3796 dmg_att=3 dmg_def=7 at=130 dt=324 am=5 dm=1
+ROUND rA=62 rD=524 A=880 D=720 attoff=2444 defoff=3796 dmg_att=4 dmg_def=7 at=130 dt=324 am=5 dm=1
+ROUND rA=867 rD=9 A=880 D=720 attoff=2444 defoff=3796 dmg_att=5 dmg_def=7 at=130 dt=324 am=5 dm=1
+ROUND rA=509 rD=333 A=880 D=720 attoff=2444 defoff=3796 dmg_att=5 dmg_def=8 at=130 dt=324 am=5 dm=1
+ROUND rA=629 rD=210 A=880 D=720 attoff=2444 defoff=3796 dmg_att=5 dmg_def=9 at=130 dt=324 am=5 dm=1
+ENTRY a1=52 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=1 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=48 a2=4 a3=15 a4=5 a5=0 a6=0
+ENTRY a1=47 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=63 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=1 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=40 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=33 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=23 a2=1 a3=28 a4=48 a5=0 a6=0
+ENTRY a1=23 a2=1 a3=28 a4=48 a5=0 a6=1
+ROUND rA=74 rD=336 A=691 D=448 attoff=1196 defoff=1352 dmg_att=0 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=234 rD=303 A=691 D=448 attoff=1196 defoff=1352 dmg_att=1 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=47 rD=364 A=691 D=448 attoff=1196 defoff=1352 dmg_att=2 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=499 rD=242 A=691 D=448 attoff=1196 defoff=1352 dmg_att=3 dmg_def=0 at=2 dt=8 am=2 dm=1
+ROUND rA=427 rD=347 A=691 D=448 attoff=1196 defoff=1352 dmg_att=3 dmg_def=1 at=2 dt=8 am=2 dm=1
+ROUND rA=463 rD=29 A=691 D=448 attoff=1196 defoff=1352 dmg_att=3 dmg_def=2 at=2 dt=8 am=2 dm=1
+ROUND rA=415 rD=127 A=691 D=448 attoff=1196 defoff=1352 dmg_att=3 dmg_def=3 at=2 dt=8 am=2 dm=1
+ROUND rA=51 rD=197 A=691 D=448 attoff=1196 defoff=1352 dmg_att=3 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=91 rD=57 A=691 D=448 attoff=1196 defoff=1352 dmg_att=4 dmg_def=4 at=2 dt=8 am=2 dm=1
+ROUND rA=14 rD=121 A=691 D=448 attoff=1196 defoff=1352 dmg_att=4 dmg_def=5 at=2 dt=8 am=2 dm=1
+ROUND rA=581 rD=303 A=691 D=448 attoff=1196 defoff=1352 dmg_att=5 dmg_def=5 at=2 dt=8 am=2 dm=1
+ROUND rA=237 rD=36 A=691 D=448 attoff=1196 defoff=1352 dmg_att=5 dmg_def=6 at=2 dt=8 am=2 dm=1
+ROUND rA=574 rD=204 A=691 D=448 attoff=1196 defoff=1352 dmg_att=5 dmg_def=7 at=2 dt=8 am=2 dm=1
+ROUND rA=262 rD=53 A=691 D=448 attoff=1196 defoff=1352 dmg_att=5 dmg_def=8 at=2 dt=8 am=2 dm=1
+ROUND rA=257 rD=328 A=691 D=448 attoff=1196 defoff=1352 dmg_att=5 dmg_def=9 at=2 dt=8 am=2 dm=1
+ROUND rA=158 rD=189 A=691 D=448 attoff=1196 defoff=1352 dmg_att=6 dmg_def=9 at=2 dt=8 am=2 dm=1
+ROUND rA=127 rD=105 A=691 D=448 attoff=1196 defoff=1352 dmg_att=7 dmg_def=9 at=2 dt=8 am=2 dm=1
+ENTRY a1=65 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=22 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=33 a2=6 a3=19 a4=9 a5=0 a6=0
+ENTRY a1=22 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=46 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=46 a2=0 a3=16 a4=4 a5=0 a6=1
+ROUND rA=553 rD=317 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=0 at=130 dt=322 am=5 dm=1
+ROUND rA=724 rD=8 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=1 at=130 dt=322 am=5 dm=1
+ROUND rA=375 rD=88 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=2 at=130 dt=322 am=5 dm=1
+ROUND rA=588 rD=219 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=3 at=130 dt=322 am=5 dm=1
+ROUND rA=635 rD=339 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=4 at=130 dt=322 am=5 dm=1
+ROUND rA=160 rD=182 A=880 D=720 attoff=2392 defoff=2444 dmg_att=5 dmg_def=5 at=130 dt=322 am=5 dm=1
+ROUND rA=223 rD=19 A=880 D=720 attoff=2392 defoff=2444 dmg_att=6 dmg_def=5 at=130 dt=322 am=5 dm=1
+ROUND rA=250 rD=207 A=880 D=720 attoff=2392 defoff=2444 dmg_att=6 dmg_def=6 at=130 dt=322 am=5 dm=1
+ROUND rA=133 rD=355 A=880 D=720 attoff=2392 defoff=2444 dmg_att=6 dmg_def=7 at=130 dt=322 am=5 dm=1
+ROUND rA=131 rD=181 A=880 D=720 attoff=2392 defoff=2444 dmg_att=7 dmg_def=7 at=130 dt=322 am=5 dm=1
+ROUND rA=73 rD=415 A=880 D=720 attoff=2392 defoff=2444 dmg_att=8 dmg_def=7 at=130 dt=322 am=5 dm=1
+ROUND rA=796 rD=652 A=880 D=720 attoff=2392 defoff=2444 dmg_att=9 dmg_def=7 at=130 dt=322 am=5 dm=1
+ROUND rA=263 rD=179 A=880 D=720 attoff=2392 defoff=2444 dmg_att=9 dmg_def=8 at=130 dt=322 am=5 dm=1
+ROUND rA=60 rD=696 A=880 D=720 attoff=2392 defoff=2444 dmg_att=9 dmg_def=9 at=130 dt=322 am=5 dm=1
+ENTRY a1=32 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=32 a2=1 a3=12 a4=6 a5=0 a6=1
+ROUND rA=337 rD=93 A=640 D=480 attoff=1664 defoff=52 dmg_att=0 dmg_def=0 at=130 dt=11 am=2 dm=4
+ROUND rA=338 rD=57 A=640 D=480 attoff=1664 defoff=52 dmg_att=0 dmg_def=1 at=130 dt=11 am=2 dm=4
+ROUND rA=124 rD=444 A=640 D=480 attoff=1664 defoff=52 dmg_att=0 dmg_def=2 at=130 dt=11 am=2 dm=4
+ROUND rA=20 rD=23 A=640 D=480 attoff=1664 defoff=52 dmg_att=1 dmg_def=2 at=130 dt=11 am=2 dm=4
+ROUND rA=124 rD=406 A=640 D=480 attoff=1664 defoff=52 dmg_att=2 dmg_def=2 at=130 dt=11 am=2 dm=4
+ROUND rA=568 rD=367 A=640 D=480 attoff=1664 defoff=52 dmg_att=3 dmg_def=2 at=130 dt=11 am=2 dm=4
+ROUND rA=551 rD=278 A=640 D=480 attoff=1664 defoff=52 dmg_att=3 dmg_def=3 at=130 dt=11 am=2 dm=4
+ROUND rA=243 rD=242 A=640 D=480 attoff=1664 defoff=52 dmg_att=3 dmg_def=4 at=130 dt=11 am=2 dm=4
+ROUND rA=639 rD=106 A=640 D=480 attoff=1664 defoff=52 dmg_att=3 dmg_def=5 at=130 dt=11 am=2 dm=4
+ROUND rA=229 rD=402 A=640 D=480 attoff=1664 defoff=52 dmg_att=3 dmg_def=6 at=130 dt=11 am=2 dm=4
+ROUND rA=447 rD=334 A=640 D=480 attoff=1664 defoff=52 dmg_att=4 dmg_def=6 at=130 dt=11 am=2 dm=4
+ROUND rA=76 rD=100 A=640 D=480 attoff=1664 defoff=52 dmg_att=4 dmg_def=7 at=130 dt=11 am=2 dm=4
+ROUND rA=52 rD=396 A=640 D=480 attoff=1664 defoff=52 dmg_att=5 dmg_def=7 at=130 dt=11 am=2 dm=4
+ROUND rA=632 rD=137 A=640 D=480 attoff=1664 defoff=52 dmg_att=6 dmg_def=7 at=130 dt=11 am=2 dm=4
+ROUND rA=206 rD=100 A=640 D=480 attoff=1664 defoff=52 dmg_att=6 dmg_def=8 at=130 dt=11 am=2 dm=4
+ROUND rA=255 rD=205 A=640 D=480 attoff=1664 defoff=52 dmg_att=6 dmg_def=9 at=130 dt=11 am=2 dm=4
+ENTRY a1=21 a2=2 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=21 a2=2 a3=20 a4=10 a5=0 a6=1
+ROUND rA=466 rD=137 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=0 at=130 dt=65 am=3 dm=4
+ROUND rA=317 rD=199 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=1 at=130 dt=65 am=3 dm=4
+ROUND rA=596 rD=145 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=2 at=130 dt=65 am=3 dm=4
+ROUND rA=639 rD=35 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=3 at=130 dt=65 am=3 dm=4
+ROUND rA=621 rD=334 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=4 at=130 dt=65 am=3 dm=4
+ROUND rA=60 rD=371 A=720 D=400 attoff=1092 defoff=3276 dmg_att=0 dmg_def=5 at=130 dt=65 am=3 dm=4
+ROUND rA=362 rD=14 A=720 D=400 attoff=1092 defoff=3276 dmg_att=1 dmg_def=5 at=130 dt=65 am=3 dm=4
+ROUND rA=89 rD=200 A=720 D=400 attoff=1092 defoff=3276 dmg_att=1 dmg_def=6 at=130 dt=65 am=3 dm=4
+ROUND rA=491 rD=271 A=720 D=400 attoff=1092 defoff=3276 dmg_att=2 dmg_def=6 at=130 dt=65 am=3 dm=4
+ROUND rA=474 rD=323 A=720 D=400 attoff=1092 defoff=3276 dmg_att=2 dmg_def=7 at=130 dt=65 am=3 dm=4
+ROUND rA=137 rD=372 A=720 D=400 attoff=1092 defoff=3276 dmg_att=2 dmg_def=8 at=130 dt=65 am=3 dm=4
+ROUND rA=473 rD=109 A=720 D=400 attoff=1092 defoff=3276 dmg_att=3 dmg_def=8 at=130 dt=65 am=3 dm=4
+ROUND rA=573 rD=137 A=720 D=400 attoff=1092 defoff=3276 dmg_att=3 dmg_def=9 at=130 dt=65 am=3 dm=4
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=39 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=60 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=25 a2=3 a3=20 a4=10 a5=0 a6=0
+ENTRY a1=25 a2=3 a3=20 a4=10 a5=0 a6=1
+ROUND rA=222 rD=121 A=576 D=280 attoff=1300 defoff=1664 dmg_att=0 dmg_def=0 at=131 dt=2 am=3 dm=1
+ROUND rA=143 rD=187 A=576 D=280 attoff=1300 defoff=1664 dmg_att=0 dmg_def=1 at=131 dt=2 am=3 dm=1
+ROUND rA=15 rD=44 A=576 D=280 attoff=1300 defoff=1664 dmg_att=1 dmg_def=1 at=131 dt=2 am=3 dm=1
+ROUND rA=486 rD=227 A=576 D=280 attoff=1300 defoff=1664 dmg_att=2 dmg_def=1 at=131 dt=2 am=3 dm=1
+ROUND rA=290 rD=36 A=576 D=280 attoff=1300 defoff=1664 dmg_att=2 dmg_def=2 at=131 dt=2 am=3 dm=1
+ROUND rA=448 rD=211 A=576 D=280 attoff=1300 defoff=1664 dmg_att=2 dmg_def=3 at=131 dt=2 am=3 dm=1
+ROUND rA=121 rD=143 A=576 D=280 attoff=1300 defoff=1664 dmg_att=2 dmg_def=4 at=131 dt=2 am=3 dm=1
+ROUND rA=193 rD=237 A=576 D=280 attoff=1300 defoff=1664 dmg_att=3 dmg_def=4 at=131 dt=2 am=3 dm=1
+ROUND rA=447 rD=108 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=4 at=131 dt=2 am=3 dm=1
+ROUND rA=455 rD=35 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=5 at=131 dt=2 am=3 dm=1
+ROUND rA=474 rD=142 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=6 at=131 dt=2 am=3 dm=1
+ROUND rA=123 rD=31 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=7 at=131 dt=2 am=3 dm=1
+ROUND rA=219 rD=125 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=8 at=131 dt=2 am=3 dm=1
+ROUND rA=230 rD=103 A=576 D=280 attoff=1300 defoff=1664 dmg_att=4 dmg_def=9 at=131 dt=2 am=3 dm=1
+ENTRY a1=59 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=38 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=37 a2=5 a3=10 a4=6 a5=0 a6=0
+ENTRY a1=38 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=71 a2=6 a3=17 a4=11 a5=0 a6=1
+ROUND rA=533 rD=331 A=630 D=512 attoff=3692 defoff=2132 dmg_att=0 dmg_def=0 at=8 dt=130 am=1 dm=2
+ROUND rA=279 rD=111 A=630 D=512 attoff=3692 defoff=2132 dmg_att=0 dmg_def=1 at=8 dt=130 am=1 dm=2
+ROUND rA=270 rD=323 A=630 D=512 attoff=3692 defoff=2132 dmg_att=0 dmg_def=2 at=8 dt=130 am=1 dm=2
+ROUND rA=496 rD=24 A=630 D=512 attoff=3692 defoff=2132 dmg_att=1 dmg_def=2 at=8 dt=130 am=1 dm=2
+ROUND rA=600 rD=153 A=630 D=512 attoff=3692 defoff=2132 dmg_att=1 dmg_def=3 at=8 dt=130 am=1 dm=2
+ROUND rA=56 rD=154 A=630 D=512 attoff=3692 defoff=2132 dmg_att=1 dmg_def=4 at=8 dt=130 am=1 dm=2
+ROUND rA=71 rD=173 A=630 D=512 attoff=3692 defoff=2132 dmg_att=2 dmg_def=4 at=8 dt=130 am=1 dm=2
+ROUND rA=543 rD=2 A=630 D=512 attoff=3692 defoff=2132 dmg_att=3 dmg_def=4 at=8 dt=130 am=1 dm=2
+ROUND rA=481 rD=154 A=630 D=512 attoff=3692 defoff=2132 dmg_att=3 dmg_def=5 at=8 dt=130 am=1 dm=2
+ROUND rA=373 rD=481 A=630 D=512 attoff=3692 defoff=2132 dmg_att=3 dmg_def=6 at=8 dt=130 am=1 dm=2
+ROUND rA=188 rD=281 A=630 D=512 attoff=3692 defoff=2132 dmg_att=4 dmg_def=6 at=8 dt=130 am=1 dm=2
+ROUND rA=203 rD=79 A=630 D=512 attoff=3692 defoff=2132 dmg_att=5 dmg_def=6 at=8 dt=130 am=1 dm=2
+ROUND rA=470 rD=419 A=630 D=512 attoff=3692 defoff=2132 dmg_att=5 dmg_def=7 at=8 dt=130 am=1 dm=2
+ROUND rA=585 rD=47 A=630 D=512 attoff=3692 defoff=2132 dmg_att=5 dmg_def=8 at=8 dt=130 am=1 dm=2
+ROUND rA=555 rD=214 A=630 D=512 attoff=3692 defoff=2132 dmg_att=5 dmg_def=9 at=8 dt=130 am=1 dm=2
+ENTRY a1=1 a2=5 a3=28 a4=42 a5=0 a6=1
+ROUND rA=52 rD=14 A=126 D=880 attoff=52 defoff=312 dmg_att=0 dmg_def=0 at=8 dt=2 am=1 dm=4
+ROUND rA=58 rD=354 A=126 D=880 attoff=52 defoff=312 dmg_att=0 dmg_def=1 at=8 dt=2 am=1 dm=4
+ROUND rA=44 rD=113 A=126 D=880 attoff=52 defoff=312 dmg_att=1 dmg_def=1 at=8 dt=2 am=1 dm=4
+ROUND rA=125 rD=700 A=126 D=880 attoff=52 defoff=312 dmg_att=2 dmg_def=1 at=8 dt=2 am=1 dm=4
+ROUND rA=35 rD=861 A=126 D=880 attoff=52 defoff=312 dmg_att=3 dmg_def=1 at=8 dt=2 am=1 dm=4
+ROUND rA=25 rD=14 A=126 D=880 attoff=52 defoff=312 dmg_att=4 dmg_def=1 at=8 dt=2 am=1 dm=4
+ROUND rA=12 rD=388 A=126 D=880 attoff=52 defoff=312 dmg_att=4 dmg_def=2 at=8 dt=2 am=1 dm=4
+ROUND rA=7 rD=321 A=126 D=880 attoff=52 defoff=312 dmg_att=5 dmg_def=2 at=8 dt=2 am=1 dm=4
+ROUND rA=26 rD=486 A=126 D=880 attoff=52 defoff=312 dmg_att=6 dmg_def=2 at=8 dt=2 am=1 dm=4
+ROUND rA=110 rD=383 A=126 D=880 attoff=52 defoff=312 dmg_att=7 dmg_def=2 at=8 dt=2 am=1 dm=4
+ROUND rA=78 rD=482 A=126 D=880 attoff=52 defoff=312 dmg_att=8 dmg_def=2 at=8 dt=2 am=1 dm=4
+ROUND rA=0 rD=514 A=126 D=880 attoff=52 defoff=312 dmg_att=9 dmg_def=2 at=8 dt=2 am=1 dm=4
+ENTRY a1=30 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=12 a4=6 a5=0 a6=1
+ROUND rA=577 rD=330 A=720 D=400 attoff=1560 defoff=2912 dmg_att=6 dmg_def=0 at=130 dt=325 am=3 dm=2
+ROUND rA=260 rD=19 A=720 D=400 attoff=1560 defoff=2912 dmg_att=6 dmg_def=1 at=130 dt=325 am=3 dm=2
+ROUND rA=177 rD=345 A=720 D=400 attoff=1560 defoff=2912 dmg_att=6 dmg_def=2 at=130 dt=325 am=3 dm=2
+ROUND rA=170 rD=398 A=720 D=400 attoff=1560 defoff=2912 dmg_att=7 dmg_def=2 at=130 dt=325 am=3 dm=2
+ROUND rA=554 rD=313 A=720 D=400 attoff=1560 defoff=2912 dmg_att=8 dmg_def=2 at=130 dt=325 am=3 dm=2
+ROUND rA=675 rD=36 A=720 D=400 attoff=1560 defoff=2912 dmg_att=8 dmg_def=3 at=130 dt=325 am=3 dm=2
+ROUND rA=247 rD=333 A=720 D=400 attoff=1560 defoff=2912 dmg_att=8 dmg_def=4 at=130 dt=325 am=3 dm=2
+ROUND rA=602 rD=325 A=720 D=400 attoff=1560 defoff=2912 dmg_att=9 dmg_def=4 at=130 dt=325 am=3 dm=2
+ROUND rA=642 rD=147 A=720 D=400 attoff=1560 defoff=2912 dmg_att=9 dmg_def=5 at=130 dt=325 am=3 dm=2
+ROUND rA=708 rD=273 A=720 D=400 attoff=1560 defoff=2912 dmg_att=9 dmg_def=6 at=130 dt=325 am=3 dm=2
+ROUND rA=43 rD=202 A=720 D=400 attoff=1560 defoff=2912 dmg_att=9 dmg_def=7 at=130 dt=325 am=3 dm=2
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=34 a2=1 a3=12 a4=6 a5=0 a6=1
+ROUND rA=97 rD=52 A=576 D=400 attoff=1768 defoff=1716 dmg_att=0 dmg_def=2 at=131 dt=323 am=3 dm=2
+ROUND rA=546 rD=38 A=576 D=400 attoff=1768 defoff=1716 dmg_att=0 dmg_def=3 at=131 dt=323 am=3 dm=2
+ROUND rA=179 rD=179 A=576 D=400 attoff=1768 defoff=1716 dmg_att=0 dmg_def=4 at=131 dt=323 am=3 dm=2
+ROUND rA=561 rD=268 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=4 at=131 dt=323 am=3 dm=2
+ROUND rA=330 rD=69 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=5 at=131 dt=323 am=3 dm=2
+ROUND rA=277 rD=160 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=6 at=131 dt=323 am=3 dm=2
+ROUND rA=462 rD=212 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=7 at=131 dt=323 am=3 dm=2
+ROUND rA=530 rD=373 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=8 at=131 dt=323 am=3 dm=2
+ROUND rA=74 rD=64 A=576 D=400 attoff=1768 defoff=1716 dmg_att=1 dmg_def=9 at=131 dt=323 am=3 dm=2
+ENTRY a1=30 a2=1 a3=12 a4=6 a5=0 a6=0
+ENTRY a1=30 a2=1 a3=12 a4=6 a5=0 a6=1
+ROUND rA=169 rD=290 A=576 D=400 attoff=1560 defoff=2756 dmg_att=0 dmg_def=7 at=131 dt=325 am=3 dm=2
+ROUND rA=410 rD=90 A=576 D=400 attoff=1560 defoff=2756 dmg_att=1 dmg_def=7 at=131 dt=325 am=3 dm=2
+ROUND rA=561 rD=89 A=576 D=400 attoff=1560 defoff=2756 dmg_att=1 dmg_def=8 at=131 dt=325 am=3 dm=2
+ROUND rA=394 rD=154 A=576 D=400 attoff=1560 defoff=2756 dmg_att=1 dmg_def=9 at=131 dt=325 am=3 dm=2
+ENTRY a1=27 a2=6 a3=41 a4=27 a5=0 a6=0
+ENTRY a1=27 a2=6 a3=41 a4=27 a5=0 a6=1
+ROUND rA=582 rD=252 A=777 D=448 attoff=1404 defoff=3900 dmg_att=2 dmg_def=0 at=2 dt=8 am=3 dm=1
+ROUND rA=250 rD=390 A=777 D=448 attoff=1404 defoff=3900 dmg_att=2 dmg_def=1 at=2 dt=8 am=3 dm=1
+ROUND rA=318 rD=293 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=1 at=2 dt=8 am=3 dm=1
+ROUND rA=147 rD=123 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=2 at=2 dt=8 am=3 dm=1
+ROUND rA=331 rD=259 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=3 at=2 dt=8 am=3 dm=1
+ROUND rA=412 rD=59 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=4 at=2 dt=8 am=3 dm=1
+ROUND rA=550 rD=209 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=5 at=2 dt=8 am=3 dm=1
+ROUND rA=550 rD=377 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=6 at=2 dt=8 am=3 dm=1
+ROUND rA=170 rD=421 A=777 D=448 attoff=1404 defoff=3900 dmg_att=3 dmg_def=7 at=2 dt=8 am=3 dm=1
+ROUND rA=642 rD=300 A=777 D=448 attoff=1404 defoff=3900 dmg_att=4 dmg_def=7 at=2 dt=8 am=3 dm=1
+ROUND rA=85 rD=283 A=777 D=448 attoff=1404 defoff=3900 dmg_att=4 dmg_def=8 at=2 dt=8 am=3 dm=1
+ROUND rA=109 rD=407 A=777 D=448 attoff=1404 defoff=3900 dmg_att=5 dmg_def=8 at=2 dt=8 am=3 dm=1
+ROUND rA=291 rD=112 A=777 D=448 attoff=1404 defoff=3900 dmg_att=6 dmg_def=8 at=2 dt=8 am=3 dm=1
+ROUND rA=136 rD=78 A=777 D=448 attoff=1404 defoff=3900 dmg_att=6 dmg_def=9 at=2 dt=8 am=3 dm=1
+ENTRY a1=64 a2=7 a3=18 a4=10 a5=0 a6=1
+ROUND rA=293 rD=402 A=630 D=512 attoff=3328 defoff=1456 dmg_att=5 dmg_def=0 at=8 dt=130 am=2 dm=2
+ROUND rA=279 rD=54 A=630 D=512 attoff=3328 defoff=1456 dmg_att=6 dmg_def=0 at=8 dt=130 am=2 dm=2
+ROUND rA=403 rD=215 A=630 D=512 attoff=3328 defoff=1456 dmg_att=6 dmg_def=1 at=8 dt=130 am=2 dm=2
+ROUND rA=508 rD=158 A=630 D=512 attoff=3328 defoff=1456 dmg_att=6 dmg_def=2 at=8 dt=130 am=2 dm=2
+ROUND rA=413 rD=79 A=630 D=512 attoff=3328 defoff=1456 dmg_att=6 dmg_def=3 at=8 dt=130 am=2 dm=2
+ROUND rA=32 rD=296 A=630 D=512 attoff=3328 defoff=1456 dmg_att=6 dmg_def=4 at=8 dt=130 am=2 dm=2
+ROUND rA=273 rD=472 A=630 D=512 attoff=3328 defoff=1456 dmg_att=7 dmg_def=4 at=8 dt=130 am=2 dm=2
+ROUND rA=287 rD=56 A=630 D=512 attoff=3328 defoff=1456 dmg_att=8 dmg_def=4 at=8 dt=130 am=2 dm=2
+ROUND rA=211 rD=416 A=630 D=512 attoff=3328 defoff=1456 dmg_att=8 dmg_def=5 at=8 dt=130 am=2 dm=2
+ROUND rA=10 rD=272 A=630 D=512 attoff=3328 defoff=1456 dmg_att=9 dmg_def=5 at=8 dt=130 am=2 dm=2
+ENTRY a1=33 a2=0 a3=16 a4=4 a5=0 a6=0
+ENTRY a1=33 a2=0 a3=16 a4=4 a5=0 a6=1
+ROUND rA=323 rD=268 A=576 D=800 attoff=1716 defoff=1976 dmg_att=0 dmg_def=6 at=131 dt=322 am=3 dm=2
+ROUND rA=435 rD=389 A=576 D=800 attoff=1716 defoff=1976 dmg_att=0 dmg_def=7 at=131 dt=322 am=3 dm=2
+ROUND rA=267 rD=90 A=576 D=800 attoff=1716 defoff=1976 dmg_att=0 dmg_def=8 at=131 dt=322 am=3 dm=2
+ROUND rA=415 rD=458 A=576 D=800 attoff=1716 defoff=1976 dmg_att=0 dmg_def=9 at=131 dt=322 am=3 dm=2
+ROUND rA=39 rD=611 A=576 D=800 attoff=1716 defoff=1976 dmg_att=1 dmg_def=9 at=131 dt=322 am=3 dm=2
+ROUND rA=554 rD=624 A=576 D=800 attoff=1716 defoff=1976 dmg_att=2 dmg_def=9 at=131 dt=322 am=3 dm=2
+ROUND rA=95 rD=31 A=576 D=800 attoff=1716 defoff=1976 dmg_att=3 dmg_def=9 at=131 dt=322 am=3 dm=2
+ENTRY a1=47 a2=1 a3=46 a4=40 a5=0 a6=0
+ENTRY a1=47 a2=1 a3=46 a4=40 a5=0 a6=1
+ROUND rA=270 rD=356 A=691 D=448 attoff=2444 defoff=4212 dmg_att=2 dmg_def=0 at=11 dt=8 am=2 dm=1
+ROUND rA=341 rD=252 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=0 at=11 dt=8 am=2 dm=1
+ROUND rA=670 rD=19 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=1 at=11 dt=8 am=2 dm=1
+ROUND rA=576 rD=87 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=2 at=11 dt=8 am=2 dm=1
+ROUND rA=481 rD=401 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=3 at=11 dt=8 am=2 dm=1
+ROUND rA=645 rD=360 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=4 at=11 dt=8 am=2 dm=1
+ROUND rA=499 rD=311 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=5 at=11 dt=8 am=2 dm=1
+ROUND rA=218 rD=52 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=6 at=11 dt=8 am=2 dm=1
+ROUND rA=196 rD=193 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=7 at=11 dt=8 am=2 dm=1
+ROUND rA=270 rD=31 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=8 at=11 dt=8 am=2 dm=1
+ROUND rA=600 rD=346 A=691 D=448 attoff=2444 defoff=4212 dmg_att=3 dmg_def=9 at=11 dt=8 am=2 dm=1
+ENTRY a1=67 a2=4 a3=52 a4=48 a5=0 a6=0
+ENTRY a1=79 a2=6 a3=48 a4=56 a5=0 a6=0
+ENTRY a1=79 a2=6 a3=48 a4=56 a5=0 a6=1
+ROUND rA=445 rD=137 A=739 D=448 attoff=4108 defoff=4524 dmg_att=0 dmg_def=0 at=8 dt=8 am=1 dm=1
+ROUND rA=198 rD=440 A=739 D=448 attoff=4108 defoff=4524 dmg_att=0 dmg_def=1 at=8 dt=8 am=1 dm=1
+ROUND rA=439 rD=304 A=739 D=448 attoff=4108 defoff=4524 dmg_att=1 dmg_def=1 at=8 dt=8 am=1 dm=1
+ROUND rA=198 rD=285 A=739 D=448 attoff=4108 defoff=4524 dmg_att=1 dmg_def=2 at=8 dt=8 am=1 dm=1
+ROUND rA=112 rD=163 A=739 D=448 attoff=4108 defoff=4524 dmg_att=2 dmg_def=2 at=8 dt=8 am=1 dm=1
+ROUND rA=636 rD=266 A=739 D=448 attoff=4108 defoff=4524 dmg_att=3 dmg_def=2 at=8 dt=8 am=1 dm=1
+ROUND rA=513 rD=10 A=739 D=448 attoff=4108 defoff=4524 dmg_att=3 dmg_def=3 at=8 dt=8 am=1 dm=1
+ROUND rA=414 rD=405 A=739 D=448 attoff=4108 defoff=4524 dmg_att=3 dmg_def=4 at=8 dt=8 am=1 dm=1
+ROUND rA=68 rD=404 A=739 D=448 attoff=4108 defoff=4524 dmg_att=3 dmg_def=5 at=8 dt=8 am=1 dm=1
+ROUND rA=541 rD=435 A=739 D=448 attoff=4108 defoff=4524 dmg_att=4 dmg_def=5 at=8 dt=8 am=1 dm=1
+ROUND rA=134 rD=115 A=739 D=448 attoff=4108 defoff=4524 dmg_att=4 dmg_def=6 at=8 dt=8 am=1 dm=1
+ROUND rA=702 rD=280 A=739 D=448 attoff=4108 defoff=4524 dmg_att=4 dmg_def=7 at=8 dt=8 am=1 dm=1
+ROUND rA=468 rD=104 A=739 D=448 attoff=4108 defoff=4524 dmg_att=4 dmg_def=8 at=8 dt=8 am=1 dm=1
+ROUND rA=578 rD=31 A=739 D=448 attoff=4108 defoff=4524 dmg_att=4 dmg_def=9 at=8 dt=8 am=1 dm=1
+ENTRY a1=66 a2=6 a3=49 a4=47 a5=0 a6=0
+ENTRY a1=66 a2=6 a3=49 a4=47 a5=0 a6=1
+ROUND rA=530 rD=58 A=739 D=448 attoff=3432 defoff=4524 dmg_att=0 dmg_def=0 at=2 dt=8 am=1 dm=1
+ROUND rA=76 rD=164 A=739 D=448 attoff=3432 defoff=4524 dmg_att=0 dmg_def=1 at=2 dt=8 am=1 dm=1
+ROUND rA=658 rD=172 A=739 D=448 attoff=3432 defoff=4524 dmg_att=1 dmg_def=1 at=2 dt=8 am=1 dm=1
+ROUND rA=435 rD=1 A=739 D=448 attoff=3432 defoff=4524 dmg_att=1 dmg_def=2 at=2 dt=8 am=1 dm=1
+ROUND rA=671 rD=292 A=739 D=448 attoff=3432 defoff=4524 dmg_att=1 dmg_def=3 at=2 dt=8 am=1 dm=1
+ROUND rA=502 rD=48 A=739 D=448 attoff=3432 defoff=4524 dmg_att=1 dmg_def=4 at=2 dt=8 am=1 dm=1
+ROUND rA=190 rD=441 A=739 D=448 attoff=3432 defoff=4524 dmg_att=1 dmg_def=5 at=2 dt=8 am=1 dm=1
+ROUND rA=699 rD=304 A=739 D=448 attoff=3432 defoff=4524 dmg_att=2 dmg_def=5 at=2 dt=8 am=1 dm=1
+ROUND rA=78 rD=56 A=739 D=448 attoff=3432 defoff=4524 dmg_att=2 dmg_def=6 at=2 dt=8 am=1 dm=1
+ROUND rA=170 rD=333 A=739 D=448 attoff=3432 defoff=4524 dmg_att=2 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=173 rD=229 A=739 D=448 attoff=3432 defoff=4524 dmg_att=3 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=288 rD=321 A=739 D=448 attoff=3432 defoff=4524 dmg_att=4 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=581 rD=125 A=739 D=448 attoff=3432 defoff=4524 dmg_att=5 dmg_def=7 at=2 dt=8 am=1 dm=1
+ROUND rA=293 rD=415 A=739 D=448 attoff=3432 defoff=4524 dmg_att=5 dmg_def=8 at=2 dt=8 am=1 dm=1
+ROUND rA=180 rD=190 A=739 D=448 attoff=3432 defoff=4524 dmg_att=6 dmg_def=8 at=2 dt=8 am=1 dm=1
+ROUND rA=677 rD=49 A=739 D=448 attoff=3432 defoff=4524 dmg_att=7 dmg_def=8 at=2 dt=8 am=1 dm=1
+ROUND rA=684 rD=105 A=739 D=448 attoff=3432 defoff=4524 dmg_att=7 dmg_def=9 at=2 dt=8 am=1 dm=1
+ENTRY a1=38 a2=0 a3=28 a4=42 a5=0 a6=0
+ENTRY a1=38 a2=0 a3=28 a4=42 a5=0 a6=1
+ROUND rA=111 rD=126 A=400 D=400 attoff=1976 defoff=260 dmg_att=0 dmg_def=0 at=2 dt=2 am=2 dm=4
+ROUND rA=173 rD=202 A=400 D=400 attoff=1976 defoff=260 dmg_att=1 dmg_def=0 at=2 dt=2 am=2 dm=4
+ROUND rA=122 rD=340 A=400 D=400 attoff=1976 defoff=260 dmg_att=2 dmg_def=0 at=2 dt=2 am=2 dm=4
+ROUND rA=362 rD=200 A=400 D=400 attoff=1976 defoff=260 dmg_att=3 dmg_def=0 at=2 dt=2 am=2 dm=4
+ROUND rA=251 rD=10 A=400 D=400 attoff=1976 defoff=260 dmg_att=3 dmg_def=1 at=2 dt=2 am=2 dm=4
+ROUND rA=182 rD=232 A=400 D=400 attoff=1976 defoff=260 dmg_att=3 dmg_def=2 at=2 dt=2 am=2 dm=4
+ROUND rA=224 rD=299 A=400 D=400 attoff=1976 defoff=260 dmg_att=4 dmg_def=2 at=2 dt=2 am=2 dm=4
+ROUND rA=386 rD=101 A=400 D=400 attoff=1976 defoff=260 dmg_att=5 dmg_def=2 at=2 dt=2 am=2 dm=4
+ROUND rA=280 rD=296 A=400 D=400 attoff=1976 defoff=260 dmg_att=5 dmg_def=3 at=2 dt=2 am=2 dm=4
+ROUND rA=29 rD=321 A=400 D=400 attoff=1976 defoff=260 dmg_att=6 dmg_def=3 at=2 dt=2 am=2 dm=4
+ROUND rA=59 rD=362 A=400 D=400 attoff=1976 defoff=260 dmg_att=7 dmg_def=3 at=2 dt=2 am=2 dm=4
+ROUND rA=103 rD=364 A=400 D=400 attoff=1976 defoff=260 dmg_att=8 dmg_def=3 at=2 dt=2 am=2 dm=4
+ROUND rA=266 rD=92 A=400 D=400 attoff=1976 defoff=260 dmg_att=9 dmg_def=3 at=2 dt=2 am=2 dm=4
+ROUND rA=215 rD=182 A=400 D=400 attoff=1976 defoff=260 dmg_att=9 dmg_def=4 at=2 dt=2 am=2 dm=4
+ROUND rA=264 rD=38 A=400 D=400 attoff=1976 defoff=260 dmg_att=9 dmg_def=5 at=2 dt=2 am=2 dm=4
+ROUND rA=362 rD=257 A=400 D=400 attoff=1976 defoff=260 dmg_att=9 dmg_def=6 at=2 dt=2 am=2 dm=4
+ROUND rA=89 rD=284 A=400 D=400 attoff=1976 defoff=260 dmg_att=9 dmg_def=7 at=2 dt=2 am=2 dm=4
+ENTRY a1=87 a2=4 a3=14 a4=56 a5=0 a6=1
+ROUND rA=398 rD=436 A=546 D=720 attoff=4524 defoff=1924 dmg_att=0 dmg_def=0 at=8 dt=2 am=1 dm=2
+ROUND rA=221 rD=191 A=546 D=720 attoff=4524 defoff=1924 dmg_att=1 dmg_def=0 at=8 dt=2 am=1 dm=2
+ROUND rA=197 rD=212 A=546 D=720 attoff=4524 defoff=1924 dmg_att=1 dmg_def=1 at=8 dt=2 am=1 dm=2
+ROUND rA=48 rD=26 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=1 at=8 dt=2 am=1 dm=2
+ROUND rA=394 rD=279 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=2 at=8 dt=2 am=1 dm=2
+ROUND rA=336 rD=97 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=3 at=8 dt=2 am=1 dm=2
+ROUND rA=228 rD=39 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=4 at=8 dt=2 am=1 dm=2
+ROUND rA=99 rD=23 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=5 at=8 dt=2 am=1 dm=2
+ROUND rA=325 rD=18 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=6 at=8 dt=2 am=1 dm=2
+ROUND rA=9 rD=123 A=546 D=720 attoff=4524 defoff=1924 dmg_att=2 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=37 rD=361 A=546 D=720 attoff=4524 defoff=1924 dmg_att=3 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=224 rD=393 A=546 D=720 attoff=4524 defoff=1924 dmg_att=4 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=115 rD=454 A=546 D=720 attoff=4524 defoff=1924 dmg_att=5 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=111 rD=308 A=546 D=720 attoff=4524 defoff=1924 dmg_att=6 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=405 rD=674 A=546 D=720 attoff=4524 defoff=1924 dmg_att=7 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=174 rD=35 A=546 D=720 attoff=4524 defoff=1924 dmg_att=8 dmg_def=7 at=8 dt=2 am=1 dm=2
+ROUND rA=534 rD=645 A=546 D=720 attoff=4524 defoff=1924 dmg_att=8 dmg_def=8 at=8 dt=2 am=1 dm=2
+ROUND rA=254 rD=218 A=546 D=720 attoff=4524 defoff=1924 dmg_att=9 dmg_def=8 at=8 dt=2 am=1 dm=2
+ROUND rA=407 rD=79 A=546 D=720 attoff=4524 defoff=1924 dmg_att=9 dmg_def=9 at=8 dt=2 am=1 dm=2
+ENTRY a1=21 a2=1 a3=40 a4=42 a5=0 a6=1
+ROUND rA=151 rD=201 A=546 D=512 attoff=1092 defoff=2288 dmg_att=0 dmg_def=2 at=8 dt=11 am=1 dm=2
+ROUND rA=411 rD=286 A=546 D=512 attoff=1092 defoff=2288 dmg_att=1 dmg_def=2 at=8 dt=11 am=1 dm=2
+ROUND rA=22 rD=316 A=546 D=512 attoff=1092 defoff=2288 dmg_att=1 dmg_def=3 at=8 dt=11 am=1 dm=2
+ROUND rA=204 rD=235 A=546 D=512 attoff=1092 defoff=2288 dmg_att=2 dmg_def=3 at=8 dt=11 am=1 dm=2
+ROUND rA=487 rD=8 A=546 D=512 attoff=1092 defoff=2288 dmg_att=3 dmg_def=3 at=8 dt=11 am=1 dm=2
+ROUND rA=533 rD=111 A=546 D=512 attoff=1092 defoff=2288 dmg_att=3 dmg_def=4 at=8 dt=11 am=1 dm=2
+ROUND rA=244 rD=503 A=546 D=512 attoff=1092 defoff=2288 dmg_att=3 dmg_def=5 at=8 dt=11 am=1 dm=2
+ROUND rA=145 rD=380 A=546 D=512 attoff=1092 defoff=2288 dmg_att=4 dmg_def=5 at=8 dt=11 am=1 dm=2
+ROUND rA=59 rD=267 A=546 D=512 attoff=1092 defoff=2288 dmg_att=5 dmg_def=5 at=8 dt=11 am=1 dm=2
+ROUND rA=119 rD=177 A=546 D=512 attoff=1092 defoff=2288 dmg_att=6 dmg_def=5 at=8 dt=11 am=1 dm=2
+ROUND rA=516 rD=123 A=546 D=512 attoff=1092 defoff=2288 dmg_att=7 dmg_def=5 at=8 dt=11 am=1 dm=2
+ENTRY a1=65 a2=6 a3=46 a4=50 a5=0 a6=0
+ENTRY a1=65 a2=6 a3=46 a4=50 a5=0 a6=1
+ROUND rA=90 rD=297 A=739 D=448 attoff=3380 defoff=4472 dmg_att=0 dmg_def=0 at=65 dt=8 am=1 dm=1
+ROUND rA=470 rD=267 A=739 D=448 attoff=3380 defoff=4472 dmg_att=1 dmg_def=0 at=65 dt=8 am=1 dm=1
+ROUND rA=69 rD=87 A=739 D=448 attoff=3380 defoff=4472 dmg_att=1 dmg_def=1 at=65 dt=8 am=1 dm=1
+ROUND rA=546 rD=293 A=739 D=448 attoff=3380 defoff=4472 dmg_att=2 dmg_def=1 at=65 dt=8 am=1 dm=1
+ROUND rA=216 rD=352 A=739 D=448 attoff=3380 defoff=4472 dmg_att=2 dmg_def=2 at=65 dt=8 am=1 dm=1
+ROUND rA=182 rD=445 A=739 D=448 attoff=3380 defoff=4472 dmg_att=3 dmg_def=2 at=65 dt=8 am=1 dm=1
+ROUND rA=377 rD=428 A=739 D=448 attoff=3380 defoff=4472 dmg_att=4 dmg_def=2 at=65 dt=8 am=1 dm=1
+ROUND rA=52 rD=158 A=739 D=448 attoff=3380 defoff=4472 dmg_att=5 dmg_def=2 at=65 dt=8 am=1 dm=1
+ROUND rA=448 rD=201 A=739 D=448 attoff=3380 defoff=4472 dmg_att=6 dmg_def=2 at=65 dt=8 am=1 dm=1
+ROUND rA=97 rD=348 A=739 D=448 attoff=3380 defoff=4472 dmg_att=6 dmg_def=3 at=65 dt=8 am=1 dm=1
+ROUND rA=453 rD=379 A=739 D=448 attoff=3380 defoff=4472 dmg_att=7 dmg_def=3 at=65 dt=8 am=1 dm=1
+ROUND rA=510 rD=385 A=739 D=448 attoff=3380 defoff=4472 dmg_att=7 dmg_def=4 at=65 dt=8 am=1 dm=1
+ROUND rA=737 rD=147 A=739 D=448 attoff=3380 defoff=4472 dmg_att=7 dmg_def=5 at=65 dt=8 am=1 dm=1
+ROUND rA=99 rD=394 A=739 D=448 attoff=3380 defoff=4472 dmg_att=7 dmg_def=6 at=65 dt=8 am=1 dm=1
+ROUND rA=390 rD=131 A=739 D=448 attoff=3380 defoff=4472 dmg_att=8 dmg_def=6 at=65 dt=8 am=1 dm=1
+ROUND rA=13 rD=212 A=739 D=448 attoff=3380 defoff=4472 dmg_att=8 dmg_def=7 at=65 dt=8 am=1 dm=1
+ROUND rA=127 rD=241 A=739 D=448 attoff=3380 defoff=4472 dmg_att=9 dmg_def=7 at=65 dt=8 am=1 dm=1
+ENTRY a1=64 a2=5 a3=47 a4=47 a5=0 a6=0
+ENTRY a1=64 a2=5 a3=47 a4=47 a5=0 a6=1
+ROUND rA=229 rD=24 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=0 at=64 dt=8 am=1 dm=1
+ROUND rA=437 rD=274 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=1 at=64 dt=8 am=1 dm=1
+ROUND rA=699 rD=70 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=2 at=64 dt=8 am=1 dm=1
+ROUND rA=548 rD=440 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=3 at=64 dt=8 am=1 dm=1
+ROUND rA=719 rD=377 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=4 at=64 dt=8 am=1 dm=1
+ROUND rA=437 rD=252 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=5 at=64 dt=8 am=1 dm=1
+ROUND rA=40 rD=246 A=739 D=448 attoff=3328 defoff=4472 dmg_att=0 dmg_def=6 at=64 dt=8 am=1 dm=1
+ROUND rA=198 rD=348 A=739 D=448 attoff=3328 defoff=4472 dmg_att=1 dmg_def=6 at=64 dt=8 am=1 dm=1
+ROUND rA=34 rD=319 A=739 D=448 attoff=3328 defoff=4472 dmg_att=2 dmg_def=6 at=64 dt=8 am=1 dm=1
+ROUND rA=447 rD=341 A=739 D=448 attoff=3328 defoff=4472 dmg_att=3 dmg_def=6 at=64 dt=8 am=1 dm=1
+ROUND rA=488 rD=364 A=739 D=448 attoff=3328 defoff=4472 dmg_att=3 dmg_def=7 at=64 dt=8 am=1 dm=1
+ROUND rA=652 rD=350 A=739 D=448 attoff=3328 defoff=4472 dmg_att=3 dmg_def=8 at=64 dt=8 am=1 dm=1
+ROUND rA=662 rD=125 A=739 D=448 attoff=3328 defoff=4472 dmg_att=3 dmg_def=9 at=64 dt=8 am=1 dm=1
+ENTRY a1=78 a2=0 a3=15 a4=55 a5=0 a6=0
+ENTRY a1=83 a2=4 a3=14 a4=56 a5=0 a6=0
+ENTRY a1=83 a2=4 a3=14 a4=56 a5=0 a6=1
+ROUND rA=27 rD=626 A=546 D=640 attoff=4316 defoff=4056 dmg_att=8 dmg_def=0 at=8 dt=384 am=2 dm=1
+ROUND rA=463 rD=258 A=546 D=640 attoff=4316 defoff=4056 dmg_att=9 dmg_def=0 at=8 dt=384 am=2 dm=1
+ROUND rA=336 rD=589 A=546 D=640 attoff=4316 defoff=4056 dmg_att=9 dmg_def=1 at=8 dt=384 am=2 dm=1
+ENTRY a1=20 a2=1 a3=40 a4=42 a5=0 a6=1
+ROUND rA=47 rD=1 A=546 D=2 attoff=1040 defoff=2964 dmg_att=6 dmg_def=0 at=8 dt=7 am=2 dm=1
+ENTRY a1=27 a2=4 a3=57 a4=13 a5=0 a6=0
+ENTRY a1=29 a2=0 a3=58 a4=12 a5=0 a6=0
+ENTRY a1=61 a2=2 a3=48 a4=50 a5=0 a6=0
+ENTRY a1=61 a2=2 a3=48 a4=50 a5=0 a6=1
+ROUND rA=222 rD=26 A=844 D=448 attoff=3172 defoff=4212 dmg_att=2 dmg_def=7 at=64 dt=8 am=2 dm=2
+ROUND rA=248 rD=218 A=844 D=448 attoff=3172 defoff=4212 dmg_att=2 dmg_def=8 at=64 dt=8 am=2 dm=2
+ROUND rA=806 rD=181 A=844 D=448 attoff=3172 defoff=4212 dmg_att=2 dmg_def=9 at=64 dt=8 am=2 dm=2
+DESIGNS
+DESIGN 0 name="Colony Pod" chassis=0 weapon=14 armor=0 reactor=1 plan=8
+DESIGN 1 name="Formers" chassis=0 weapon=15 armor=0 reactor=1 plan=9
+DESIGN 2 name="Scout Patrol" chassis=0 weapon=0 armor=0 reactor=1 plan=3
+DESIGN 7 name="Alien Artifact" chassis=0 weapon=19 armor=0 reactor=1 plan=12
+DESIGN 8 name="Mind Worms" chassis=0 weapon=12 armor=9 reactor=1 plan=1
+DESIGN 11 name="Unity Rover" chassis=1 weapon=0 armor=0 reactor=1 plan=3
+DESIGN 64 name="Scout Rover" chassis=1 weapon=0 armor=0 reactor=1 plan=3
+DESIGN 65 name="" chassis=0 weapon=0 armor=0 reactor=0 plan=0
+DESIGN 130 name="Laser Infantry" chassis=0 weapon=1 armor=1 reactor=1 plan=1
+DESIGN 131 name="Recon Rover" chassis=1 weapon=1 armor=0 reactor=1 plan=0
+DESIGN 256 name="Synthmetal Sentinels" chassis=0 weapon=0 armor=1 reactor=1 plan=2
+DESIGN 320 name="Scout Rover" chassis=1 weapon=0 armor=0 reactor=1 plan=3
+DESIGN 321 name="Synthmetal Garrison" chassis=0 weapon=0 armor=1 reactor=1 plan=2
+DESIGN 322 name="Laser Squad" chassis=0 weapon=1 armor=1 reactor=1 plan=1
+DESIGN 323 name="Recon Rover" chassis=1 weapon=1 armor=0 reactor=1 plan=0
+DESIGN 324 name="" chassis=0 weapon=0 armor=0 reactor=0 plan=0
+DESIGN 325 name="" chassis=0 weapon=0 armor=0 reactor=0 plan=0
+DESIGN 384 name="Synthmetal Sentinels" chassis=0 weapon=0 armor=1 reactor=1 plan=2

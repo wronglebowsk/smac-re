@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   capture shape pin fights 54 not 55: G0 reddens
+ok   MU2 reddens ['G0']   G0 tie->defender anchor looks for the wrong compare text: shard anchor False, G0 reddens
+ok   MU3 reddens ['G1']   hit rule expects the struck damage byte +2: every attacker-hit pair fails, G1 reddens
+ok   MU4 reddens ['G2']   maxHP constant 12 not 10: independent maxHP disagrees with combat.max_hp, G2 reddens
+ok   MU5 reddens ['G2']   observed hit increment off by +1: damage law mismatch, G2 reddens
+ok   MU6 reddens ['G3']   replay feeds the roll pair in the wrong order: resolve outcomes diverge, G3 reddens
+ok   MU7 reddens ['G4']   strength seed compares A against 2x attack_strength: exact_a becomes 0, G4 reddens
+ok   MU8 reddens ['G4']   strength seed compares D against 2x defense_strength: exact_d becomes 0, G4 reddens
+ok   MU9 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 9 mutants, NO-OP MU9
