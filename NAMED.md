@@ -29,6 +29,13 @@
 | G4 image 242539 B 2156 cid0/7 moved, 3 diffs x2 | `evidence/b73_playcli.txt:17` | V MU5 |
 | G5 state digest d1381b300aba68a5 x2 == sha16 file | `evidence/b73_playcli.txt:20` | V MU6 |
 | OPEN: UI issuer; image pass-through grid/bases/block-A; HUD text; AI pos | `evidence/b73_playcli.txt:21` | OPEN |
+## B71 (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11 mutants NO-OP MU12 (`evidence/b71_mutate.txt:13`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start 2151/18, 2162/19, 2188/26) | `evidence/b71_goldens.txt:14` | V MU1 MU2 |
+| G1 structure 0 viol, distinct; G2 comparator identity | `evidence/b71_goldens.txt:17`, `:20` | V MU3 MU9 |
+| G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo +1): 3 probes UNMODELED-START fail table gate | `evidence/b71_goldens.txt:23-27` | V MU4 MU5 MU10 |
+| G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 | `evidence/b71_goldens.txt:6,8,10`, `:33`, `:36` | V MU6 MU7 MU8 MU9 MU11 |
 
 ## B72 (s350-b42, P31, 6/6, 15mut NO-OP MU15) — orders batch 2 (`sim/orders2.py`). `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 | claim | ev | conf |
@@ -597,35 +604,11 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - METHOD LAW -> skill `references/instrument-laws.md`: EVALUATE a multiplier chain, never slice it [V (method)]
 - path tokens: `scripts/m276_fold_stride.py` `evidence/m276_fold.txt` `evidence/m273w3.gdblog` `scripts/m275_rowslot_defuse.py`
 
-## B8 (s220, PASS 10/10) - `sim/savewriter.py`: the save-WRITE leg - a .SAV recomposed from the state model
-- Identity round-trip: an unmutated `build_image(m54b_clean.SAV)` == the original 242,539 B
-  byte-for-byte; `scripts/decode_save.py --sections --anchors` prints the identical table for both.
-- MODELED bytes (composed from the model, never lifted): version word, n_units/n_bases,
-  year@84 (0x985B00), cur_player@800 (0x985DCC), turn_flags@60 bit 1 (0x985AE8; remaining bits
-  pass-through), own player@808 (DAT_0091b5b4), map dims @79,372, each unit record's x/y.
-  PASS-THROUGH (declared): block A/B, small table, 16,000 section, middles 3,584+26,624+4,096,
-  grid, coarse region map, tail incl. the trailer, un-modeled record bytes.
-- Mutation fit: 5 engine presses -> written year 2150->2155 re-parses; diff confined to modeled
-  spans (1 B); move x->x+2 lands exactly in record 0's x-bytes (222,783). Rivals fail the SAME
-  fit: the pure re-emitter (lift_all) passes identity but carries the OLD year; UNIT_LEN+4 fails
-  identity (242,807 B). Gate-shape lesson: cross-file map-dims equality is a false premise
-  (m54b_clean is a 64x64 save; planet.MP is 80x80) - the identity gate arbitrates dims.
-- Command: `python3 -m sim.selftest --b8 programs/saves/m54b_clean.SAV programs/maps/planet.MP
-  --turns 5` -> `PASS B8: 10/10 gates` (`evidence/b8_savewrite.txt`).
+## B8 - ROTATED VERBATIM to `docs/named-archive-b71-b8-b9-rows.md` (sha1 `0b161f54a0dd90bcb59916030fc3b16e01a4fc04`, 1377 B): (s220, PASS 10/10) - `sim/savewriter.py`: the save-WRITE leg - a .SAV recomposed from the state model. One line per archived claim:
+- path tokens: `scripts/decode_save.py` `evidence/b8_savewrite.txt`
 
-## B9 (s223, BUILD, golden-trace pairing - R3's first piece) 7/7
-- The golden trace evidence/trace_m54b40b_20261024_212833.jsonl is the ORIGINAL terran.exe on the SAME
-  save the sim loads (m54b_clean.SAV, 2150, our 3): 40 presses, one row per turn, state_before/after of
-  (year, cur_player, turn_flags, n_bases). sim/parity.py presses the B3 engine that many turns and pairs
-  every recorded snapshot as an ordered subsequence of the emission (m30 law: recorded rows may not be
-  skipped, model rows may be extra). 41/41 snapshots covered, 0 missing; before(0)==save start,
-  before(t)==after(t-1); year_before==2150+turn all 40.
-- RIVALS: swapped order and year_after=0 each miss the (2190,7,2) witness (recorded turn 39: year fired
-  while cur is still 7) - one snapshot pins both the walk order and the year edge.
-- FRONTIER: n_bases model const 18 vs recorded 18->26 (delta +8) - the sim has no AI base-founder; the
-  delta is the finding (census pick), not a gate input.
-- Command: `python3 -m sim.selftest --b9 programs/saves/m54b_clean.SAV` -> `PASS B9: 7/7 gates`
-  (`evidence/b9_golden_parity.txt`); `python3 -m sim.parity` CLI exit 0.
+## B9 - ROTATED VERBATIM to `docs/named-archive-b71-b8-b9-rows.md` (sha1 `e4bfe53906c307336e873c6c8171e5ee3ff3a1e6`, 1148 B): (s223, BUILD, golden-trace pairing - R3's first piece) 7/7. One line per archived claim:
+- path tokens: `evidence/trace_m54b40b_20261024_212833.jsonl` `sim/parity.py` `evidence/b9_golden_parity.txt`
 
 ## M282 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `c366f6084af0be744bc8a716a2503afda4db6455`, 1599 B): (s225, 7/7 static) - AI bases are founded by the SAME function as the player's; FUN_004e47d0 is the only live base-array. One line per archived claim:
 - path tokens: `scripts/m282_base_founder.py` `evidence/m282_base_founder.txt`

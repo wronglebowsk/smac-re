@@ -327,3 +327,15 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
 - **NAMED**: rotated M259-M261 verbatim to `docs/named-archive-s350-b72-rows.md` (sha1 bdbece2c…, `evidence/b72_named_rotate.txt:1-2`), stub 532 B; NAMED 249,008.
 - **UNMODELED/OPEN**: road-to/tube-to 0x1b/0x1c; crawler yield >+1; founder tail (B10); cost base-d; footprint; trace_m54g counters.
 - **NEXT**: P31 DONE; next READY slice on origin/main.
+## Session 350-p0 — B71: second golden runs (`sim.goldens`)
+
+- **PICK**: P30/B71 READY on origin/main; branch `milestone/b71`; spine §B71 authored first.
+- **ACCEPT**: `python3 -u -m sim.goldens` -> `PASS B71: 7/7 gates  digest b69d138026a14a02` (`evidence/b71_goldens.txt:37`), rerun identical; `python3 -u scripts/b71_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU12` (`evidence/b71_mutate.txt:13`).
+- **MODEL** `sim/goldens.py`: generic `load_run` + `check_rows`; `model_timeline(mode, 62)` = sav/new timelines 2150->2212 ; `compare(hdr, obs, models)` anchors the header start state at its year (matched modeled start) and scores the window with `sim.play.score`.
+- **TABLE** (`evidence/b71_goldens.txt:6,8,10`): m294adv 37t 2151->2188 sav@2151 18/1/6 score 5 div t6 nb 19 vs 18; m292 26t 2162->2188 sav@2162 20/1/6 (hdr 19/1/6) score 0 div t1 20 vs 21; m294 24t 2188->2212 sav@2188 23/1/7 (hdr 26/1/6) score 0 div t1 23 vs 26.
+- **GATES**: G0 3 sha16 + headers; G1 structure 0 violations, runs distinct; G2 identity (self, mid-row +1, drop-row); G3 timelines + anchors + 3 probes (start 2213, 2149, window past 40t horizon) print UNMODELED-START, score None, fail table gate; G4 score pins; G5 blob smac-goldens/1 2784 B digest; G6 determinism x2.
+- **MUTANTS**: MU1 sha pin->G0; MU2 seed+1->G0; MU3 row10 nb+1->G1; MU4 table_ok True->G3; MU5 silent-0->G3; MU6 div pin->G4; MU7 salted digest->G5,G6; MU8 2nd-build states[2151]->G6; MU9 forced-identity score->G2,G4,G5,G6; MU10 anchor year+1->G3; MU11 score-1->G4,G5; MU12 NO-OP.
+- **NO RATCHET**: sim.play/board pins untouched (SCORE 30/30). NAMED headroom 2,346 B -> B71 block added, no rotation.
+- **UNMODELED**: no law; no per-run start image built from a header (anchor = modeled timeline year); start deltas printed, not explained; score 0 = measured divergence at turn 1.
+- **MERGE**: origin's B74/B73 first + B71; rotated **B8+B9** VERBATIM -> `docs/named-archive-b71-b8-b9-rows.md` (`b71_named_rotate.py --verify` PASS; NAMED 249,135).
+- **NEXT**: P30 DONE; next READY slice.

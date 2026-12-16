@@ -1,0 +1,37 @@
+B71  sim.goldens: generic recorded-run loader/comparator for the other trace_*.jsonl runs
+     comparator = sim.play.score over ['year', 'n_bases', 'bases_ours', 'units_ours']; modeled starts = sim.play sav (m54b_clean + B59 expansion + B66 human slot, preferred) and new (B58 image + B65 expansion + B66), both 2150/18/1/6/player 3, horizon 62 turns -> year 2212
+     match = modeled state at the run's header start year (anchor); start nb/uo deltas printed, not required 0; no modeled state at that year or window past the horizon -> UNMODELED-START
+
+TABLE  run      trace sha16      window             matched modeled start (mode@year state; hdr; deltas)  score  first divergence
+    m294adv  d58f76dec2609890 37t y2151->y2188    sav@2151 18/1/6 (hdr 18/1/6; d nb +0 uo +0)         5  turn 6 n_bases sim 19 != golden 18
+    m294adv  candidates: sav@2151 18/1/6 match True nb_delta +0 uo_delta +0 score 5 | new@2151 18/1/6 match True nb_delta +0 uo_delta +0 score 5
+    m292     c4db56cf3ca9bb7f 26t y2162->y2188    sav@2162 20/1/6 (hdr 19/1/6; d nb +1 uo +0)         0  turn 1 n_bases sim 20 != golden 21
+    m292     candidates: sav@2162 20/1/6 match True nb_delta +1 uo_delta +0 score 0 | new@2162 20/1/6 match True nb_delta +1 uo_delta +0 score 0
+    m294     f2ee36fe5fabb6cf 24t y2188->y2212    sav@2188 23/1/7 (hdr 26/1/6; d nb -3 uo +1)         0  turn 1 n_bases sim 23 != golden 26
+    m294     candidates: sav@2188 23/1/7 match True nb_delta -3 uo_delta +1 score 0 | new@2188 23/1/7 match True nb_delta -3 uo_delta +1 score 0
+
+G0  pins observed {'m294adv': 'd58f76dec2609890', 'm292': 'c4db56cf3ca9bb7f', 'm294': 'f2ee36fe5fabb6cf'} expected {'m294adv': 'd58f76dec2609890', 'm292': 'c4db56cf3ca9bb7f', 'm294': 'f2ee36fe5fabb6cf'} bad [] | m294adv seed 915003633 turns 37 load None start 2151/18/1/6 p3 final y2188 ; m292 seed 533343815 turns 26 load None start 2162/19/1/6 p3 final y2188 ; m294 seed 1230858161 turns 24 load None start 2188/26/1/6 p3 final y2212
+ok   G0 pins + headers  3 recorded traces sha256[:16] observed == pins; every header: tag/seed/turns/load None/--no-orders/start state/final year == pinned literals (m294adv seed 915003633 turns 37 load None start 2151/18/1/6 p3 final y2188; m292 seed 533343815 turns 26 load None start 2162/19/1/6 p3 final y2188; m294 seed 1230858161 turns 24 load None start 2188/26/1/6 p3 final y2212)
+
+G1  m294adv rows 37 turns 0..36 years 2151..2188 nb_change_turns 8 violations 0 [] ; m292 rows 26 turns 0..25 years 2162..2188 nb_change_turns 7 violations 0 [] ; m294 rows 24 turns 0..23 years 2188..2212 nb_change_turns 4 violations 0 [] | distinct True
+ok   G1 header/row structure  every run: rows == header turns, turn stamps 0..n-1, year_before = start year + i, year_after +1 == state_after.year, row 0 state_before == header start state, state_before[i] == state_after[i-1] on ['year', 'n_bases', 'bases_ours', 'units_ours'], delta keys on those fields == changed fields (0 violations); the 3 recorded run row series are pairwise distinct
+
+G2  m294adv self 37/None nb@19 -> {'turn': 19, 'field': 'n_bases', 'sim': 20, 'golden': 19} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0} ; m292 self 26/None nb@14 -> {'turn': 14, 'field': 'n_bases', 'sim': 23, 'golden': 22} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0} ; m294 self 24/None nb@13 -> {'turn': 13, 'field': 'n_bases', 'sim': 30, 'golden': 29} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0} | cross-run divergences True
+ok   G2 comparator identity  per run: score(obs, obs) == (turns, None); a mid-row n_bases +1 diverges at that turn/field with sim = golden+1; dropping the first row diverges at turn 1 field turn; every cross-run comparison diverges (m294adv self 37/None nb@19 -> {'turn': 19, 'field': 'n_bases', 'sim': 20, 'golden': 19} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0}; m292 self 26/None nb@14 -> {'turn': 14, 'field': 'n_bases', 'sim': 23, 'golden': 22} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0}; m294 self 24/None nb@13 -> {'turn': 13, 'field': 'n_bases', 'sim': 30, 'golden': 29} drop@1 -> {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0})
+
+G3  timelines: sav start 2150/18/1/6 p3 turns 62 years 2151..2212 digest 4670e68d7da7448b ; new start 2150/18/1/6 p3 turns 62 years 2151..2212 digest 7f7bc4f15bfca634 | modes agree on every modeled year True
+    matched modeled starts: m294adv sav@2151 18/1/6 d nb +0 uo +0 ; m292 sav@2162 20/1/6 d nb +1 uo +0 ; m294 sav@2188 23/1/7 d nb -3 uo +1
+    probe-start-after-horizon -> UNMODELED-START score None printed True fails_table True
+    probe-start-before-modeled -> UNMODELED-START score None printed True fails_table True
+    probe-window-past-horizon -> UNMODELED-START score None printed True fails_table True
+ok   G3 modeled starts + UNMODELED-START  both modeled timelines ['sav', 'new'] cover 2151..2212 contiguously from the 2150/18/1/6/player-3 start and agree on every year; every listed run anchors (matched modeled start == pinned state + deltas: m294adv sav@2151 18/1/6 d nb +0 uo +0; m292 sav@2162 20/1/6 d nb +1 uo +0; m294 sav@2188 23/1/7 d nb -3 uo +1); 3 probes (probe-start-after-horizon, probe-start-before-modeled, probe-window-past-horizon) print UNMODELED-START with score None and fail the table gate
+
+G4  m294adv score 5 div {'turn': 6, 'field': 'n_bases', 'sim': 19, 'golden': 18} ; m292 score 0 div {'turn': 1, 'field': 'n_bases', 'sim': 20, 'golden': 21} ; m294 score 0 div {'turn': 1, 'field': 'n_bases', 'sim': 23, 'golden': 26}
+ok   G4 score table  measured comparator score/divergence per run == pins and both modeled starts agree: m294adv score 5 div {'turn': 6, 'field': 'n_bases', 'sim': 19, 'golden': 18}; m292 score 0 div {'turn': 1, 'field': 'n_bases', 'sim': 20, 'golden': 21}; m294 score 0 div {'turn': 1, 'field': 'n_bases', 'sim': 23, 'golden': 26} (0 is a measured divergence at turn 1, not an unmeasured run)
+
+G5  artifact smac-goldens/1 round-trip True digest b69d138026a14a02 (2784 B)
+ok   G5 artifact blob  canonical JSON blob 2784 B (schema smac-goldens/1, comparator sim.play.score, fields ['year', 'n_bases', 'bases_ours', 'units_ours'], horizon 62) parses back equal to the table; run order, sha16 and scores match the pins; digest = sha256(blob)[:16] b69d138026a14a02
+
+G6  determinism: second build blob identical True digest b69d138026a14a02 / b69d138026a14a02; table rows 3, UNMODELED-START in rows False
+ok   G6 determinism + table shape  two in-process builds (fresh modeled timelines each) give the identical blob and digest b69d138026a14a02; rendered table has 3 run rows, each carries its tag and score, none UNMODELED-START
+PASS B71: 7/7 gates  digest b69d138026a14a02
