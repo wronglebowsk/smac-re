@@ -1698,6 +1698,125 @@ convention/inference, not byte-derived); widget geometry beyond pane width `xs`;
 unresolved); CVR voxel rendering (parse+validate only, no isometric blit); `#wave` sounds; `$NAME123` /
 `$<n:a:b>` substitutions (rendered raw); every dialog pane not named by a gate. No box, no /proc, no gdb.
 
+**B43 — unit orders + combat: order bytes, attack resolution, damage/morale per alpha rules (slice P3, s346)**
+DEFINITION: the order layer every fight hangs off — (a) the alpha `#ORDERS` table as the order-value
+space (9 rows, order byte == row index; unit record `+17` carries it per `## B25`/NAMED registry), (b) the
+hotkey -> order transitions as recorded in the SIX live traces
+`evidence/trace_m102hit{1,2,3}_r{0,1}_*.jsonl` (`key "l"`, `order_before 0 -> order_after 1`, name
+`sentry`, `verified true`), and (c) the combat-rule inputs the alpha file ships: the 21 `RULES` rows whose
+own comment names a "Combat" percent modifier (rows 21-41), the 7-row `#MORALE` ladder, and the 21-row
+`#WEAPONS` strength column (`fields[2]`).
+RUNNABLE ACCEPT: `python3 -u -m sim.combat` prints `PASS B43: <n>/<n> gates  digest <hex>` and writes
+`evidence/b43_combat.txt`; `python3 -u scripts/b43_mutate.py` reddens every gate with its named mutant
+and the NO-OP control reddens nothing.
+PARITY ORACLE: the six recorded order transitions above vs the alpha `#ORDERS` bytes (two independent
+artifacts must agree on `key -> order value -> table row`); the RULES/MORALE/WEAPONS gates compare the
+model's numbers to `data/alpha.json` field bytes.
+DECLARED UNMODELED: **attack resolution** — the hit-chance/damage/morale-loss law of terran.exe is NOT
+settled: `0x4cffa0 issue_attack_or_engage` and `0x4cdc70 exec_action_with_target` (shard_012) are
+INFERRED to resolve TARGET SEARCH (range rings, unit/base adjacency scans; from the NAMED names, not
+gated), not damage arithmetic; `docs/pick-archive.md`
+("Generate a combat/tech/victory pick before taking one: no footing exists") and no fight outcome is
+recorded anywhere in `evidence/` (the `m102hit*` logs are rebuild-store "hits", not combat; the six
+`trace_m102hit*` runs record order sets only); `scripts/smac_play.py` (3066 lines) has NO attack-order
+support, so the Wine recording that would settle it must first add one — the recording to run is
+`sudo -n python3 scripts/smac_preflight.py` then `python3 -u scripts/smac_play.py --turns 3
+--orders-per-turn 1 --tag b43fight` once `attack` is a supported order label, capturing per-fight
+hp/morale deltas; the RULES row semantics beyond their own comments (how each percent is APPLIED);
+the noun of unit-record hp/defense bytes. STATUS: BLOCKED on the resolution law (see `SLICE_QUEUE.md`
+P3 `blocked_on`). No box time, no /proc, no gdb in this fire.
+BLOCKED PROOF (s346-b43): `scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0`
+(`evidence/b43_blocked.txt:16`; digest `:15` over the rendered gate lines, artifacts read twice and
+identical) + `scripts/b43_mutate.py` -> 11/11 mutants + NO-OP MU4 (`evidence/b43_mutate.txt:12`).
+No `sim.combat` exists; the slice stays BLOCKED.
+
+**B42 — research: tech table index map, chooser eligibility law, depth/rescale law, discovery-ledger
+and completion->pick-same-round parity** (s346 lane B42). `sim/research.py`.
+DEFINITION. The engine's live tech table is the 89 `TECHNOLOGY` rows of `data/alpha.json` with row 0
+(Biogenetics) dropped: live index = alpha index - 1 (proven by 10 recorded live names, Session 141,
+`docs/sessions/sessions-141-141.md`; re-verified here 6/6 + the prereq-name resolution census).
+Row record (stride 44 = 0xb dwords at `0x92fdd4`): four rate ints at rec-0x10..-0x4
+(`FUN_005a6d90` takes their max, `FUN_005aa260` returns the -0x4 one), prereq1 at +0, prereq2 at +4
+(`FUN_005a6cd0`, `ghidra_out/shard_015.c:20154`), 8-byte name at +16. The chooser `FUN_005aa030(fac)`
+(`shard_015.c:22025`) loops i<0x59 (`:22045`) and admits candidate i iff both prereqs are structurally
+valid (> -2; the prereq's own structure checked one level, range 0..0x57) and KNOWN to the faction -
+known(tech) = bit `fac&31` of the byte array `0x985c1c + tech` (`:20154-20171`); prereq -1 means
+always-known; faction must be > 0. Score = `FUN_005a90a0` (3980 B, UNMODELED); with debug bit
+`DAT_00985ac4&0x200` the score rescales `score = (score<<8) / max(depth(p1),depth(p2))` where depth is
+the prereq-tree recursion `FUN_005a6d40` (`:20174-20192`, bound 0x59, seed 1); non-human candidate
+rolls `_rand() % (score+1)` (0 when score<1), human `FUN_00625af1` (UNMODELED); strict-max wins, first
+index wins ties, no eligible candidate returns -1; with the 0x200 bit a human faction holding labs
+short-circuits to its current project `DAT_0098adee`. Ledger: a project accumulates per-round lab
+income and completes when cumulative >= its rate (`FUN_005aaa20` consumes the index at `0x5aaac1`);
+completion fires the chooser in the SAME round and the returned index lands in the faction slot
+(`0x94d7fc + fac*stride`-domain, addresses per trace).
+RUNNABLE ACCEPT: `python3 -u -m sim.research` prints
+`PASS B42: 7/7 gates  digest <hex>` and writes `evidence/b42_research.txt`.
+PARITY ORACLE: the recorded Wine traces `evidence/m90tech1.gdblog` + `evidence/m90tech2.gdblog`
+(M90, Session 141) - recorded (round, faction, chosen index) pairs r74 fac4->22 fac5->22; r77
+fac5->36 fac7->32; r79 fac2->32 fac6->13; completions CONS(fac4,k5,r74), CONS(fac7,k48,r77),
+CONS(fac2,k36,r79), CONS(fac6,k32,r79); the sim must reproduce (a) the 7-way index agreement
+TECH/CHR/ST/RB per pick, (b) completion->pick same-round for all 4 pairs, (c) no pick on
+CTRL-only rounds (r75, r76, r78), (d) the recorded picks eligible under the law given the
+recorded known-facts, and (e) cross-recording slot-address stability for fac5 (0x957ba8).
+DECLARED UNMODELED: `FUN_005a90a0` scoring (which candidate wins among several eligible is
+score-weighted random - the sim consumes the recorded index as an observation); the human leg
+`FUN_00625af1`; which of the four rate ints is the RDT cost (field identity by offset is proven,
+semantic name is not); `bVar14` (shard_009.c:9359); the `0x200`-bit continuation datum
+`DAT_0098adee`; the 12 alpha rows whose prereq fields read `Disable` (User-tech slots); the M90
+corroboration "+0=30 (Solids)/+4=7 (Chaos)" for live Alloys, which does NOT match the alpha
+Subat(11)/IndAuto(45) prereqs under the live=alpha-1 map - flagged OPEN, not used by any gate.
+The engine chooser loop tests slot 0x58 (i<0x59) but alpha.json supplies 88 live rows after the
+row-0 drop; slot 0x58 is outside the modeled candidate set (elig false) - UNMODELED. The ledger's
+completion-check timing relative to each round's lab income (and the rate-0 degenerate case) is not
+pinned by the M90 trace, which records completion rounds and not lab income; `choose()` refuses a
+human faction unless a human callback is supplied because FUN_00625af1 is UNMODELED.
+**B44 — THE AI TURN LOOP: expansions, builds and research run 50 headless turns with no player input**
+(`sim/ai.py` = the loop and its gates; s346 lane b44 authors this rung, as B14-B35 did). P4 is the
+first capability slice that puts the settled legs behind a turn loop: the B3 round walk drives the
+8 faction phases; the human phase (slot 3) takes NO orders; every AI faction expands (B14 pod scan +
+B13 hubfound dispatch + B10 ledger + B35 founder facility grant), builds (B11 queue + B12 completion
+CREATE + B30/B34/B35 facility bitmap) and researches (the M99 per-base `+0x104` accrual into the
+faction block's advance accumulator `+0x3c8` against its threshold `+0x3d0`).
+`python3 -u -m sim.ai` must print `PASS B44: 9/9 gates  digest <hex>` and write `evidence/b44_ai.txt`,
+and the 50-turn run must print the per-faction action-count table.
+**G0** the recorded oracles parse: `evidence/m30_turn_trace.jsonl` 67 rows, the `m289` golden 7
+foundings with pre-op counts `[18,19,20,20,21,22,23]`, the m56 head-2 recorded price 9, `m44d` 12
+idle rounds, the save is year 2150 with 18 bases and the design table's slot 0 is "Colony Pod";
+**G1** the round walk: the recorded `evidence/m30_turn_trace.jsonl` replayed through `sim.turn` is
+matched 67/67 as an ordered subsequence, and the 50-turn run is 50 presses, year 2150 -> 2200,
+ending in the human phase `(3, 0)`, 8 phases per round; **G2** human idle: the human faction (3) has
+ZERO actions over all 50 turns while every AI faction with bases gets actions (the discriminating
+assertion: an action credited to the human reddens it); **G3** expansion law: every founding in the
+run is a B13 `dispatch` that returns `("found", fac, x, y)` at the pod's OWN tile (the pod record's
+fields, never a scanned target), the site is `podscan.scan_esi == 0` on the grown occupancy, the
+ledger count rises by exactly 1, the founded record carries the B35 founder facility signature
+{1,3,6,7,26}, and the recorded `evidence/m289_gdb_raw.log` 7 foundings replay self-argmax 7/7
+count-strict on the pre-op counts [18,19,20,20,21,22,23] with the ledger ending at 23 (the parity oracle); a non-self-argmax pod cannot found (rival); **G4** build
+law: the recorded `evidence/trace_m56_build_20261026_145157.jsonl` still reproduces the r0 arrival
+`(29,42,2,3,0)` and no r1..r9 arrival, the price used is the RECORDED per-visit price parsed from
+that trace (head 2 = 9, never a recomputed price_of), and every completion in the run pays only when
+`storage + income >= price`, leaves `storage + income - price`, pops ONE item keeping the stale tail
+(B11) and appends the new 52-B unit record at the base tile (B12) whose bytes re-decode to the base tile/head/owner/order 0; **G5** research law: per faction
+the M99 accrual `param_2 = ((clamp(mult,-5,5)+10) * raw * 10 + rem) // 100` with `raw = SUM base
++0x104` and the `rem` at block `+0x3d8` feeds the accumulator `+0x3c8`; a discovery fires iff
+`threshold (+0x3d0) >= 0 and acc >= threshold` (a -1 memo from the M98 invalidation suppresses it), zeroes the acc, advances the tech index (`+0x1ac`) and is counted; the
+run records at least one discovery and no discovery occurs with acc < threshold; **G6** economy law:
+every round for every faction `energy_next = max(0, energy + gross - upkeep)` with `gross = SUM
+base+0xfc` and upkeep from the B29-derived item table (B4's law), the initial energy read from the
+faction block (`block_A + 0x220`), **G7** rivals fail on printed numbers (a loop that founds on `esi >= 9`, one that pays
+without the income term, one that grants a discovery below threshold, one that lets the human act);
+**G8** determinism: the run twice yields identical event-log digests and the evidence file pins them.
+Each gate G0-G8 has a named killer mutant in `scripts/b44_mutate.py` (10 mutants: 9 killers + NO-OP MU10).
+DECLARED UNMODELED: pod MOVEMENT (the walk target is B14's wrapped ring sum, but the per-turn move
+is a declared 2-tile step; terrain/road movement costs, the M27 6-MP budget and the order-0x62
+execution are B25/P7's); the AI's CHOICE policy (which base queues which item, which unit scans) -
+the sim's policy is a declared fixture: every base with an empty queue queues item 2 (the recorded
+m56 head) and pop-1 bases queue item 0 (Colony Pod); pod identity = the save's own 512x52 design
+table (offset `units_pred - 30720`, stride 52) name "Colony Pod"; the threshold recompute
+`FUN_005aab70` after a discovery (the carried threshold is reused and the next tech is tech+1); the
+new base's `+0xfc` income and its queue/storage (composed as 0); combat, diplomacy and terraform
+actions (P3/P11/B47). No box time, no /proc, no gdb, no game-binary load.
 **B48 (s346, slice P8) — SAVE/LOAD ROUND-TRIP: the `sim.headless` state written through `sim.savewriter`, reloaded through `sim.save`, and the run continues identically (`sim/roundtrip.py`).**
 
 *Definition.* The rung closes the save half of the sim loop. Starting from the recorded save

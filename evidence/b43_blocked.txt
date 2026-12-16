@@ -1,0 +1,17 @@
+B43  unit orders + combat - BLOCKED PROBE (s346-b43)
+what is proved: order bytes + alpha combat inputs; what is blocked: attack resolution
+    evidence/trace_m102hit1_r0_20261029_095050.jsonl:2 unit=2 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+    evidence/trace_m102hit1_r1_20261029_095127.jsonl:2 unit=6 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+    evidence/trace_m102hit2_r0_20261029_095445.jsonl:2 unit=10 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+    evidence/trace_m102hit2_r1_20261029_095518.jsonl:2 unit=13 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+    evidence/trace_m102hit3_r0_20261029_100047.jsonl:2 unit=5 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+    evidence/trace_m102hit3_r1_20261029_100135.jsonl:2 unit=18 key='l' label='sentry' before=0 after=1 order_name='sentry' verified=True
+ok   G0 6/6 recorded transitions: key 'l' order 0->1 'sentry' verified; alpha #ORDERS[1] = ['Sentry/Board Transport', 'L'] hotkey 'L'
+    #ORDERS=9 row1=['Sentry/Board Transport', 'L'] #MORALE=7 #WEAPONS=21 combat RULES rows=21 (indices 21..41)
+ok   G1 alpha combat inputs: ORDERS 9 (row1 ['Sentry/Board Transport', 'L']), MORALE 7, WEAPONS 21, combat RULES 21 rows == 21..41
+    smac_play.py lines=3066 attack-occurrences=0 order-labels=51 bad-labels=[]; jsonl with hp/damage/morale/fight keys=0/392; pick-archive:1288 quote=True; shard_012 names present=True
+ok   G2 no fight oracle: smac_play attack occurrences 0 (expect 0), order-label attack/combat/fight=0 (expect 0), fight-key jsonl 0 (expect 0), pick-archive:1288 quote True, shard_012 names True
+
+digest 38b534c38cbadbc0 / 38b534c38cbadbc0
+PASS B43-PROBE: 3/3 gates  digest 38b534c38cbadbc0
+STATUS: BLOCKED - no recorded fight exists to pin attack resolution (see SLICE_QUEUE.md P3 blocked_on; rung B43 in BUILD_SPINE.md)

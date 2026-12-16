@@ -1,0 +1,44 @@
+B44  AI turn loop: expansion (B14 scan + B13 dispatch + B10 ledger + B35 grant),
+     build (B11 queue + B12 completion), research (M99 accrual + M98 threshold);
+     50 turns headless, no player input
+
+G0  recorded oracles: m30 rows 67, m289 foundings 7 (cnt [18, 19, 20, 20, 21, 22, 23]), m56 head-2 price 9, m44d rounds 12
+    save: year 2150 bases 18 units 67 human 3; design table at 192063 (slot0 'Colony Pod', slot2 'Scout Patrol'); alpha Colony Pod cost 8
+ok   G0 recorded oracles  m30 67 rows; m289 7 foundings cnt [18,19,20,20,21,22,23]; head 2 price 9; design slot 0 = Colony Pod; alpha cost 8
+
+G1  m30 replay through sim.turn: matched 67/67 rows (cycles 20, emitted 220)
+    run: 50 presses, year 2150 -> 2200, final (cur, tf) = (3, 0), phases/round all 8 slots
+ok   G1 round walk  B3 trace 67/67; 50 turns, year 2150->2200, every round walks all 8 slots
+
+PER-FACTION ACTION COUNTS over 50 turns (human = slot 3, NO player input):
+  fac     found     walk continue      msg    queue complete discover   bases  units  energy
+    0         0        0        0        0        0        0        0       0      8      10
+    1         0        0        0        0        9        7        1       2     11     128
+    2         0        0        0        0       10        6        1       4     25     362
+    3         0        0        0        0        0        0        0       1      6     119
+    4         0        0        0        0       17       14        1       3     21     679
+    5         0        0      190        0       13       10        1       3     20     260
+    6         6       10        6        0       25       15        1      10     19       0
+    7         0        0        0        0        1        0        1       1      3      37
+ok   G2 human idle  human actions 0; 6 AI factions acted; human base pop 3
+
+G3  foundings in run: 6 (all esi==0: True, all from a Colony Pod: True); golden m289 7 foundings self-argmax 7/7 (pre-op counts [18, 19, 20, 20, 21, 22, 23], ledger 18->23, ok); founder sig True
+    founds: t3 fac6 (24,56), t3 fac6 (23,55), t4 fac6 (12,48), t5 fac6 (26,52), t5 fac6 (25,53), t6 fac6 (20,48)
+ok   G3 expansion law  6 founds at esi==0 from Colony Pods, ledger count-strict; golden 7/7 self-argmax pre-op counts [18, 19, 20, 20, 21, 22, 23] ledger 18->23; founder signature {1,3,6,7,26} on every new base
+
+G4  recorded m56 fit: r0 arrival [(29, 42, 2, 3, 0)] (recorded [(1, 45, 0, 6, 24), (3, 13, 11, 2, 24), (4, 14, 7, 2, 24), (4, 62, 1, 6, 0), (7, 57, 1, 6, 27), (8, 54, 0, 6, 24), (11, 29, 1, 4, 0), (11, 55, 1, 6, 24), (12, 30, 0, 4, 24), (12, 52, 2, 6, 24), (20, 10, 2, 1, 2), (22, 52, 1, 6, 0), (29, 42, 2, 3, 0), (29, 53, 2, 6, 0), (30, 50, 8, 0, 0), (58, 58, 8, 0, 0), (59, 59, 8, 0, 88)]), r1..r9 arrivals 0, no-income rival r0 []
+    loop: 75 queued (pending 1 each: True), 52 completions (gate/pay/pop ok: True, record 52 B + fields == B12: True, unit array 113 == 67-6+52: True, price 2->9 0->8: True)
+ok   G4 build law  recorded r0 (29,42,2,3,0) only; no-income rival reproduces 0; 52 loop completions gate+pay+pop+52-B record; price 9 (parsed) / 8 (alpha)
+
+G5  research rows 300, discoveries 6: t1 fac5 Information Networks, t4 fac4 Nonlinear Mathematics, t4 fac6 Superconductor, t6 fac1 Industrial Base, t10 fac2 Centauri Ecology, t49 fac7 Biogenetics
+ok   G5 research law  acc += param (M99 scaled/100, rem at +0x3d8); discovery iff threshold>=0 and acc>=threshold (-1 memo suppresses); acc zeroed after discovery; 6 discoveries
+
+G6  economy rows 400 (8 x 50), gross>0 350, upkeep>0 300; energy0 == block A 0x220: True [10, 28, 112, 69, 229, 60, 102, 37]; energy end [10, 128, 362, 119, 679, 260, 0, 37]
+ok   G6 economy law  energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 read from block A +0x220; gross = SUM base+0xfc, upkeep B29 table
+
+G7  rivals: walk-as-found would found 10 times at tiles whose scan returned esi>=9 (True, model founds 0 there); no-income-term completion reproduces 0 of the recorded r0 arrivals (model 1); eager-discover rival fires on 74 rows below/with-invalid threshold (model 0); human-driven rival has 6 units to act (model human actions 0)
+ok   G7 rivals fail  each rival scores differently on the printed numbers
+
+digest 4c5edb1a92011258 / 4c5edb1a92011258  (94190 B observable log)
+ok   G8 determinism  two full runs give the identical digest 4c5edb1a92011258
+PASS B44: 9/9 gates  digest 4c5edb1a92011258
