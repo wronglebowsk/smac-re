@@ -4,7 +4,9 @@ One command plays N turns fully headless and writes the canonical state trace `s
 the comparator scores it field-by-field against the original's recorded run.
 
   * `--new`  : start from B58's start image (the m289 turn-0 state: 18 bases, sim.newgame.start_image)
-               then play `turns` rounds with the B44 AI loop, human slot idle;
+               then play `turns` rounds with the B44 AI loop + the B65 recorded m289 expansion
+               stream (sim.foundparity.recorded_expansion: the start image is the pinned seed
+               bytes), human slot idle;
   * `--sav <file>` : save (default programs/saves/m54b_clean.SAV) + the B59 recorded m289
                expansion stream (sim.foundparity.recorded_expansion) + the B44 AI loop;
   * `--seed S` : the RUN seed recorded in the trace header (the recorded m289 run's seed is
@@ -63,8 +65,8 @@ GOLDEN_NB = [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20,
 GOLDEN_BO = [1] * 30
 GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
 # the pinned scores (G3/G4/G7)
-SCORE_NEW = 3        # --new: B58 start = the m289 turn-0 state (18 bases); turns 1-3 match;
-                     # turn 4 nb 20 vs 18 (the B44 AI founds 2 bases at 0-based turn 3)
+SCORE_NEW = 17       # --new: B58 start + B65 recorded expansion -> n_bases 30/30; turns 1-17
+                     # equal on all four fields; turn 18 units_ours 6 vs 5 (P19/B60's field)
 SCORE_SAV = 17       # --sav m54b_clean: B59 recorded expansion -> n_bases matches the golden
                      # 30/30; turns 1-17 equal on all four fields; turn 18 units_ours 6 vs 5
 IDLE_SCORE = 6       # rival: sim.headless (no AI) matches 6 turns (nb diverges at turn 7)
@@ -140,6 +142,7 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     sav_path = sav_path or DEFAULT_SAV
     golden = golden or load_golden(GOLDEN)
     ng, snaps, b41, img_sha = None, [], None, None
+    from . import foundparity as sofp
     if mode == "new":
         ng = sonew.build(sonew.DEFAULTS)
         start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)
@@ -149,9 +152,10 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
             p = os.path.join(tmpd, "b45_newgame.SAV")
             with open(p, "wb") as fh:
                 fh.write(start_img)
-            res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps)
+            exp = sofp.recorded_expansion(p)   # B65: recorded m289 expansion for --new
+            res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps,
+                                expansion=exp)
     else:
-        from . import foundparity as sofp
         exp = sofp.recorded_expansion(sav_path)    # B59: recorded m289 expansion stream
         res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps,
                             expansion=exp)
@@ -165,7 +169,8 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                    "save": os.path.basename(sav_path) if mode == "sav" else None,
                    "map": os.path.basename(map_path), "rules": os.path.basename(rules_path),
                    "newgame_b41_digest": b41, "newgame_image_sha": img_sha,
-                   "newgame_post_image_sha": (ng["img_sha"][:16] if ng else None)},
+                   "newgame_post_image_sha": (ng["img_sha"][:16] if ng else None),
+                   "expansion_recorded": exp is not None},
         "start": {"year": w.sv.year, "n_bases": w.sv.n_bases, "n_units": w.sv.n_units,
                   "own_player": human,
                   "factions": sorted({sobase.decode(w.sv.data, b["off"])["owner"]
@@ -224,8 +229,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("B45  sim.play: golden-trace parity and the SLICE SCORE (smac-sim-state/2)")
     R.say("     golden = evidence/%s (the original's recorded 30-turn run, seed 137844099);"
           % os.path.basename(GOLDEN))
-    R.say("     --new = B58 start image (m289 turn-0 state) + B44 AI loop; --sav = save + "
-          "B59 recorded expansion (sim.foundparity) + B44 AI loop")
+    R.say("     --new = B58 start image (m289 turn-0 state) + B65 recorded expansion + B44 "
+          "AI loop; --sav = save + B59 recorded expansion (sim.foundparity) + B44 AI loop")
 
     # ---------------- G0: pins + golden parse ----------------
     paths = {"golden": GOLDEN, "log": GOLDEN_LOG, "census": CENSUS,
@@ -310,15 +315,17 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     sc_new, div_new = score(obs_new, gobs)
     R.say("")
     R.say("G3  --new SLICE SCORE=%d  %s" % (sc_new, div_str(div_new)))
-    lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(3) for f in FIELDS)
+    lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(17) for f in FIELDS)
+    nb_new = [o["n_bases"] for o in obs_new]
     R.gate("G3 new SLICE SCORE",
-           sc_new == SCORE_NEW and div_new == {"turn": 4, "field": "n_bases",
-                                               "sim": 20, "golden": 18} and lead_new
+           sc_new == SCORE_NEW and div_new == {"turn": 18, "field": "units_ours",
+                                               "sim": 6, "golden": 5} and lead_new
+           and nb_new[:30] == GOLDEN_NB
            and obs_new[0]["turn"] == gobs[0]["turn"]
            and obs_new[0]["year"] == gobs[0]["year"],
-           "score %d (pinned %d): start state == golden turn-0, turns 1-3 equal on all four "
-           "fields (turn-1 row 18/1/6); first divergence %s (the B44 AI founds 2 bases at "
-           "0-based turn 3; the recording's first founding is after turn 6 - B59)"
+           "score %d (pinned %d): start state == golden turn-0, turns 1-17 equal on all four "
+           "fields; first divergence %s (P19/B60's human-slot field); n_bases == GOLDEN_NB "
+           "30/30 via the B65 recorded expansion (turn 4 now 18 not 20)"
            % (sc_new, SCORE_NEW, div_str(div_new)))
 
     # ---------------- G4: --sav run and SLICE SCORE (pinned) ----------------

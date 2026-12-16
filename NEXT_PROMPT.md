@@ -57,11 +57,10 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
   faction fields = `docs/field-atlas-faction.md` (§M297 first — the 0x94d104 phrasing is WRONG).
-- **What `sim/` runs today** (cmds in NAMED §CHAIN-BUILDS; `python3 -u -m sim.<mod>`):
-  `map`/`rules`/`save`/`turn` (B3) / `economy`+`base` (B4, B27-B30) / `savewriter` (B8) / `units`,
-  `movesim` (B7, B25) / `headless` (B6: turn clock + idle energy; units never move, no AI) /
-  `basefound`, `hubfound`, `podscan` (B10, B13, B14, B35) / `queue`, `production` (B11, B12) /
-  **`play` (B45) = end-to-end entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
+- **What `sim/` runs today** (cmds in NAMED §CHAIN-BUILDS; `python3 -u -m sim.<mod>`): map/rules/save/
+  turn (B3), economy+base (B4, B27-B30), savewriter (B8), units/movesim (B7, B25), headless (B6),
+  basefound/hubfound/podscan (B10/B13/B14/B35), queue/production (B11/B12), **play (B45) = end-to-end
+  entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 
@@ -104,8 +103,6 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393.
-
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
@@ -130,3 +127,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
+- B65 (P24): sim.newfound PASS 7/7 `2ba91d20d2b7de7f` (`evidence/b65_newfound.txt:27`); 9mut NO-OP MU9; --new nb 30/30, play --new SLICE SCORE 3->17 (`evidence/b65_play.txt:45`); B53 e29afba1c1377442.

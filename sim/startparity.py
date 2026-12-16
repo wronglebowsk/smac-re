@@ -45,7 +45,7 @@ GOLDEN_CNT = [18, 19, 20, 20, 21, 22, 23]
 B41_DIGEST = "77d48caeb9fe3213"     # sim.newgame.build table digest
 B41_IMAGE = "1be1d97caa11e29d"      # sim.newgame.build POST image sha16
 START_IMAGE = "74d0f44ab9b9290b"    # start_image sha16 == seed sav pin (writer identity)
-SCORE_NEW = soplay.SCORE_NEW        # the ratcheted pin (3)
+SCORE_NEW = soplay.SCORE_NEW        # the ratcheted pin (17)
 TURNS = soplay.TURNS               # the shipped sim.play --new window (50 turns)
 FIELDS = ("year", "n_bases", "bases_ours", "units_ours")
 
@@ -228,13 +228,14 @@ def accept(out_path=OUT, turns=TURNS):
              soplay.div_str(div_new), sc_r, soplay.div_str(div_r)))
     R.gate("G5 --new golden turn-1 row + score pin",
            start_ok and turn1_ok and tr["turns"] == soplay.TURNS == 50
-           and sc_new == SCORE_NEW == 3
-           and div_new == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
+           and sc_new == SCORE_NEW == 17
+           and div_new == {"turn": 18, "field": "units_ours", "sim": 6, "golden": 5}
            and sc_r == 0 and div_r == {"turn": 1, "field": "n_bases", "sim": 23,
                                        "golden": 18},
            "--new (50-turn sim.play window) begins at the turn-0 state and holds the golden "
-           "turn-1 row (18/1/6); score %d == pin %d (turn 4: nb 20 != 18 - B44 AI founds at "
-           "turn 3, B59 owns the stream); the old POST-image start scores %d (turn 1: 23 != 18)"
+           "turn-1 row (18/1/6); score %d == pin %d (turn 18: units_ours 6 != 5 - P25/B66's "
+           "field; n_bases 30/30 via the B65 recorded expansion); the old POST-image start "
+           "scores %d (turn 1: 23 != 18)"
            % (sc_new, SCORE_NEW, sc_r))
 
     # ---------------- G6: determinism ----------------
