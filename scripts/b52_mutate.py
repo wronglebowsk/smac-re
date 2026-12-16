@@ -50,6 +50,11 @@ MUTANTS = [
      "promotion increments by 2 not 1: G5 raw byte 3->5 not 3->4, reddens"),
     ("MU11", '"""sim.combat - rung B52', '"""sim.combat -  rung B52', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
+    ("MU12", "b_atk = _fn_body(s12, 0x4fe720)", "b_atk = _fn_body(s12, 0x4fe930)", ["G0"],
+     "G0 attack anchor read from FUN_004fe930 instead of FUN_004fe720: scoped anchor reddens G0"),
+    ("MU13", 'return psi_ratios()["def"][def_type.domain] * WEAPON_SCALE',
+     'return psi_ratios()["att"][def_type.domain] * WEAPON_SCALE', ["G1"],
+     "psi armor reads the attack-ratio row (3/1/1) not defense (2/1/1): G1 psi def base 24 not 16, reddens"),
 ]
 
 

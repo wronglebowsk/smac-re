@@ -7,9 +7,10 @@ Law (docs/attack-resolution-law.md, P3-ANS evidence/p3_attack_law.txt):
   * A = 32 * weapon * (effective morale + 6); D = 32 * armor * (m + 6)
     (8.8 fixed point: 256 == 1.00; weapon/armor strength from alpha #WEAPONS /
     #DEFENSES column 2, negative = Psi).
-  * Psi strength = RULES rows 17..19 ratio indexed by the target's triad domain
-    (Land 3:2, Sea 1:1, Air 1:1) << 3.  Special plan byte 0x0c (#PLANS row 12
-    Artifact) makes D = 1 and max HP = 1.
+  * Psi strength = RULES rows 17..19 ratio indexed by the defender's triad domain
+    (attacker weapon uses the target unit's domain; psi armor uses the armored
+    unit's OWN domain, FUN_005ac440 param_1) (Land 3:2, Sea 1:1, Air 1:1) << 3.
+    Special plan byte 0x0c (#PLANS row 12 Artifact) makes D = 1 and max HP = 1.
   * Max HP = 10 * clamp(reactor, 1, 3).
   * Modifiers: x = ((100 + rule) * x) // 100 (penalties (100 - rule)); applied in
     caller order; caller supplies the triggered (row, penalty) list because the
@@ -327,13 +328,19 @@ def gate_g0():
                 and MORALE_BONUS == 6 and HP_PER_REACTOR == 10 and REACTOR_CLAMP == (1, 3)
                 and SPECIAL_PLAN == 0x0c and COMBAT_ROWS == tuple(range(21, 42)))
     s12, s15 = _shard(SHARD012), _shard(SHARD015)
+    b_atk = _fn_body(s12, 0x4fe720)
+    b_def = _fn_body(s12, 0x4fe930)
+    b_res = _fn_body(s12, 0x502cd0)
+    b_mod = _fn_body(s12, 0x4febe0)
+    w_att = _fn_body(s15, 0x5ac310)
+    w_def = _fn_body(s15, 0x5ac440)
     anchors = {
-        "atk": "return iVar3 * (param_1 + 6) * 4;" in s12,
-        "def": "return iVar2 * param_2;" in s12,
-        "tie": "if (iVar5 <= iVar6) break;" in s12,
-        "psi8": s15.count("<< 3") >= 4,
-        "mod+": "((DAT_0092a328 + 100) * local_8) / 100;" in s12,
-        "mod-": "((100 - DAT_0092a324) * local_8) / 100;" in s12,
+        "atk": "return iVar3 * (param_1 + 6) * 4;" in b_atk and "FUN_005ac310" in b_atk,
+        "def": "return iVar2 * param_2;" in b_def,
+        "tie": "if (iVar5 <= iVar6) break;" in b_res,
+        "psi8": w_att.count("<< 3") >= 2 and w_def.count("<< 3") >= 1,
+        "mod+": "((DAT_0092a328 + 100) * local_8) / 100;" in b_mod,
+        "mod-": "((100 - DAT_0092a324) * local_8) / 100;" in b_mod,
     }
     ok = counts_ok and names_ok and triad_ok and plan12 and const_ok and all(anchors.values())
     rows = [
@@ -376,6 +383,9 @@ def gate_g1():
                armor_base(UnitType(weapon=0, armor=9, domain=2))) == (16, 8, 8)
     psi_str = attack_strength(Unit(worm, 2), Unit(land, 2)) == 768 \
         and defense_strength(Unit(psid_type, 2), Unit(worm, 2)) == 512
+    psid_air = UnitType(weapon=0, armor=9, domain=2)
+    cross_dom = (defense_strength(Unit(psid_type, 2), Unit(air, 2)) == 512
+                 and defense_strength(Unit(psid_air, 2), Unit(land, 2)) == 256)
     art = UnitType(weapon=0, armor=0, reactor=1, plan=12)
     spec_ok = defense_strength(Unit(art, 2), Unit(scout, 2)) == 1 and max_hp(art) == 1 \
         and defense_strength(Unit(UnitType(weapon=0, armor=0, reactor=1, plan=8), 2),
@@ -386,19 +396,22 @@ def gate_g1():
     anch_ok = "(byte)(&DAT_0092ae81)" in s15 and "(&DAT_0092a2dc)" in s15 \
         and "(&DAT_0092a2e8)" in s15
     ok = (disp_ok and base_ok and alpha_ok and psi_att and psi_def and psi_str
-          and spec_ok and hp_ok and anch_ok)
+          and cross_dom and spec_ok and hp_ok and anch_ok)
     rows = [
         "    baseline W1/A1/m2: A=%d D=%d (display %d/%d hundredths); W4/A2/m3: A=%d D=%d "
         "(%d/%d); m0: A=%d D=%d" % (base_a, base_d, odds_display(base_a), odds_display(base_d),
                                     heavy_a, heavy_d, odds_display(heavy_a), odds_display(heavy_d),
                                     zero_a, zero_d),
-        "    psi bases att land/sea/air=%d/%d/%d, def=%d/%d/%d; psi A(m2)=%d D(m2)=%d" % (
+        "    psi bases att land/sea/air=%d/%d/%d, def=%d/%d/%d; psi A(m2)=%d D(m2)=%d; "
+        "psi-armor domain is the defender's own (land def vs air att=%d, air def vs land att=%d)" % (
             weapon_base(worm, land), weapon_base(worm, sea), weapon_base(worm, air),
             armor_base(UnitType(weapon=0, armor=9, domain=0)),
             armor_base(UnitType(weapon=0, armor=9, domain=1)),
             armor_base(UnitType(weapon=0, armor=9, domain=2)),
             attack_strength(Unit(worm, 2), Unit(land, 2)),
-            defense_strength(Unit(psid_type, 2), Unit(worm, 2))),
+            defense_strength(Unit(psid_type, 2), Unit(worm, 2)),
+            defense_strength(Unit(psid_type, 2), Unit(air, 2)),
+            defense_strength(Unit(psid_air, 2), Unit(land, 2))),
         "    special plan 0x0c -> D=1 maxHP=1 (%s); reactor clamp raw 0..4 -> maxHP %s" % (
             spec_ok, hp),
         _line(ok, "G1", "strength law: A=32*W*(m+6), D=32*A*(m+6) (8.8 fixed; 256=1.00, "
@@ -587,7 +600,8 @@ HEAD = ["B52  combat resolution - attack-resolution law (docs/attack-resolution-
 DECLARED = ("DECLARED UNMODELED: modifier trigger truth table (caller passes rows), multi-defender "
             "stack loop, retreat, artillery/bombard/airdrop, AI odds-only path, 0x92ae85 domain "
             "weapon x3/2 + 0x0b probe special, SE effective morale (caller), caller rescaled extra "
-            "promotion gate, COMBATWIN/LOSS/SURVIVE messages, no live recorded fight oracle")
+            "promotion gate, PRNG distribution/seed of _rand() (model assumes uniform rand()%n with "
+            "an injected rng), COMBATWIN/LOSS/SURVIVE messages, no live recorded fight oracle")
 GATES = (("G0", gate_g0), ("G1", gate_g1), ("G2", gate_g2),
          ("G3", gate_g3), ("G4", gate_g4), ("G5", gate_g5))
 

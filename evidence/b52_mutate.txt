@@ -9,4 +9,6 @@ ok   MU8 reddens ['G2']   expected RULES row 21 value 24 not alpha's 25: G2 valu
 ok   MU9 reddens ['G1', 'G4']   special plan 0x0c maxHP 2 not 1: G1 special check and G4 one-hit kill both redden
 ok   MU10 reddens ['G5']   promotion increments by 2 not 1: G5 raw byte 3->5 not 3->4, reddens
 ok   MU11 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 11 mutants, NO-OP MU11
+ok   MU12 reddens ['G0']   G0 attack anchor read from FUN_004fe930 instead of FUN_004fe720: scoped anchor reddens G0
+ok   MU13 reddens ['G1']   psi armor reads the attack-ratio row (3/1/1) not defense (2/1/1): G1 psi def base 24 not 16, reddens
+RUN PASS 13 mutants, NO-OP MU11
