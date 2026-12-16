@@ -1,0 +1,58 @@
+B61  combat in the AI turn loop - B54 attack orders (0x18 move_to) + B52 combat law
+     inside the B44 50-turn run; declared attack-policy fixture (m54b_clean.SAV, 2150)
+
+G0  pins: design +0x24 chassis +0x25 weapon +0x26 armor +0x27 reactor +0x2a plan (stride 52); ORDER_ATTACK=0x18 == orders.ORDER_BYTE['move_to']; ring8 == STEP_TABLE[:8] even parity; alpha 21/10/7/4/13/3
+    save m54b_clean.SAV year=2150 bases=18 units=67 human=3 actors=[1, 2, 4, 5, 6, 7]; samples: slot0 'Colony Pod' w14 s0; slot130 'Laser Infantry' w1 a1 plan1; slot8 'Mind Worms' w12 a9; slot7 plan 12; slot9 chassis 3 domain 1; unhooked B44 digest=4c5edb1a92011258 pinned=4c5edb1a92011258
+ok   G0 design offsets/stride, alpha counts 21/10/7/4/13/3, order byte 0x18, ring8 == STEP_TABLE[:8] even parity, save m54b_clean.SAV 2150/18/67/human 3/actors [1, 2, 4, 5, 6, 7], 5 design decode samples, unhooked B44 digest == 4c5edb1a92011258
+
+PER-TURN COMBAT TABLE (turn | attack orders | fights | attacker wins | defender wins):
+  t00    57    23    12    11
+  t01    44    25    15    10
+  t02    30    17    10     7
+  t03    23    11     6     5
+  t04    19    12     5     7
+  t05    11     8     6     2
+  t06     8     2     1     1
+  t07     7     2     2     0
+  t08     7     2     2     0
+  t09     7     2     2     0
+  t10     7     2     1     1
+  t11     6     1     0     1
+  t12     5     0     0     0
+  t13     5     1     0     1
+  t14     4     0     0     0
+  t15     4     0     0     0
+  t16     4     1     1     0
+  t17     4     2     1     1
+  t18     3     3     1     2
+  t19     1     1     1     0
+  ALL    256   115    66    49
+
+PER-FACTION COMBAT COUNTS (owner side: orders issued, fights, wins, losses, kills):
+  fac  orders  fights   wins  losses   kills
+    0      44      29      34       8      34
+    1      12      10       4      11       4
+    2     136      43      44      23      44
+    3       0       0       1       6       1
+    4      24      15       8      21       8
+    5      19      11      16      20      16
+    6      19       5       8      23       8
+    7       2       2       0       3       0
+ok   G1 50-turn run 2150->2200: pinned 256 attack orders, 115 combat events (66 attacker / 49 defender wins), per-turn and per-faction tables sum to the totals, human slot 3 issued 0
+
+G2  combat-law invariants over 115 fights: {'hp': 0, 'law': 0, 'morale_loss': 0, 'persist': 0, 'promote': 0, 'rounds': 0, 'winner': 0}
+ok   G2 every fight satisfies the B52 law: A/D == combat.attack_strength/defense_strength recomputed from the stored design/morale params, maxHP 10*clamp(reactor,1,3), hp == maxHP - damage, loser damage >= maxHP and survivor < maxHP, one hit per round, loser morale unchanged, winner promotion +1 only when eligible (cap 6, auto at <= 2), damage/morale persist across fights and into the final world
+
+G3  movement-law over 256 attack orders: violations {}; arrived=115, orders-without-fight=0, fights-without-order=0
+ok   G3 every attack order is a B54 move_to (byte 0x18, cleared on arrival), <= 2 steps costing 3 MP each (<= 6), every step in STEP_TABLE (wrapped x), y in bounds, parity preserved, end == target tile iff arrived, a fresh OrderUnit.issue + apply_round replay equals the recorded path, and every fight matches one arrived order (0 unmatched both ways)
+
+G4  world invariants: {'dead_acts': 0, 'dead_present': 0, 'dead_target': 0, 'dup_cid': 0, 'friendly': 0, 'human_actions': 0, 'self': 0, 'unarmed': 0, 'wrong_owner': 0}; accounting 67 initial + 52 complete - 2 found - 115 combats == 2 expected vs 2 final units (acct_ok=True, pins 67+52-2-115==2=True); dead-check probe dead_acts=1 dead_target=1
+ok   G4 no friendly fire, no self fight, no unarmed attacker, no action for a human-owned unit, every order/fight by a unit owned by the acting faction, cid identity consistent, no dead unit acts or is targeted (probe: a forged event naming a dead unit is caught), no dead unit survives in the world; pinned accounting 67 + 52 complete - 2 found - 115 combats == 2 final units
+
+G5  digest bbfea0776373c7b0 / bbfea0776373c7b0  anchors bbfea0776373c7b0 / bbfea0776373c7b0  pinned=bbfea0776373c7b0  (8 B payload, B44-base f3ea6efe7e881ac0)
+ok   G5 two full 50-turn runs and two fresh anchor replays give the identical digest bbfea0776373c7b0
+
+G6  rivals: friendly-fire friendly=149 orders=117 combats=96; unarmed unarmed=45 orders=274 combats=113; silent orders=0 combats=0; human-units human_actions=14 wrong_owner=14; teleport combat_without_order=8 orders=0 combats=8
+ok   G6 each rival's exact printed numbers are pinned and fail the model's invariants: friendly-fire 149, unarmed 45, silent 0 orders/0 fights, human-units 14 human actions / 14 wrong-owner, teleport 8 fights without a B54 order
+DECLARED UNMODELED: real attack-from-ring action/stacking legality/base defense, artillery/bombard/airdrop/retreat, stack loop, combat modifier triggers (empty), SE/faction effective morale (fixed 2), design upgrades, live AI target-priority policy and caller, PRNG distribution/seed (LCG fixture), messages/cleanup
+PASS B61: 7/7 gates  digest 849cb36490d8aa38
