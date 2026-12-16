@@ -48,6 +48,8 @@ def make_stub(body, digest):
             conf = cells[-1][:16] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+        elif l.startswith("- ") and not l.startswith("- path tokens:"):
+            out.append(l[:150])
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):

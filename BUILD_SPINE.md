@@ -2395,7 +2395,7 @@ home = -1 (unhomed, flag 0x04000000). The model runs 30 rounds with the human ph
   * **support** (reuses B50 `#SOCSUPPORT` rating 0: 2 free, 1 mineral/unit beyond): the
     charge counts homed units from unit+0x2e (M318) -> f0 = max(0, homed-2); recorded f0 = 3
     at 5 homed matches exactly;
-  * **net mineral income** d0 = c0 - f0 (M97 FUN_004e93f0) -> 0 at start; storage += d0;
+  * **net mineral income** d0 = c0 - f0 - e0 (M97 FUN_004e93f0; e0 = 0 in the save) -> 0 at start; storage += d0;
   * **production** (reuses B11/B12): head 2 price 9 (recorded for University Base in
     `evidence/trace_m56_build_20261026_182354.jsonl`), gate storage >= price, PAY, CREATE a
     Scout Patrol; clamp `if storage > max(0,min(d0,10)): storage = clamp` (M48d/M52a);
@@ -2421,9 +2421,9 @@ series (units_ours, bases_ours) == golden field-for-field for 30 turns; G4 event
 decomposition (losses 17-19, builds 23 and 28, 0 disbands, 0 founds, 0 grows; d0 never
 < 0; cadence 5 == ceil(9/2)); G5 turn-stage capture audit: golden state_after rows whose
 capture is mid-transition (cur_player != 3 or turn_flags & 2) are listed; clean captures
-carry the full drop and both rises, and the mid-turn row 17 drop is corroborated by the
-clean row 18 count; G6 rivals fail on the printed numbers (no-production, all-homed
-attrition, produced-homed, price+1, one-loss-short) + digest twice.
+carry the full drop and both rises, and the mid-turn turn-18 drop is corroborated by the
+clean turns 19 and 20 counts (4 then 3); G6 rivals fail on the printed numbers (no-production, all-homed
+attrition, produced-homed, price-1, one-loss-short) + digest twice.
 
 *Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl` rows 2-31 (state_before/
 state_after/cur_player/turn_flags), `evidence/trace_m56_build_20261026_182354.jsonl`

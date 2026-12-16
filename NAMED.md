@@ -5,7 +5,7 @@
 | G2 growth inert: B49 step box 5 cc 0 T 40 -> 0 grows, pop 3 | `evidence/b60_humanparity.txt:13` | V MU3 |
 | G3-G4 series == golden 6->3->5 field-for-field: losses r17-19 (unhomed first) -> 3 homed d0 2; builds r23,28 5 apart == ceil(9/2); 0 disband/found/grow | `evidence/b60_humanparity.txt:47`, `:50` | V MU4 MU5 |
 | G5 capture audit: mid-turn state_after turns [5,10,15,16,18,26,30]; rises 24,29 + drops 19,20 clean; turn-18 drop corroborated | `evidence/b60_humanparity.txt:53` | V MU6 |
-| G6 rivals no_production 23, all_homed 21, produced_homed 28, price+1 23, one_loss_short 19; digest x2 | `evidence/b60_humanparity.txt:56` | V MU7 MU8 |
+| G6 rivals (units/bases comparator) 23/21/28/27/19 all <30, five distinct scores; digest x2 | `evidence/b60_humanparity.txt:56` | V MU7 MU8 |
 | OPEN: combat target rule, produced-unit home +0x2e support-exempt (inferred), SE rating 0, no sim.ai/play wiring | `evidence/b60_humanparity.txt:57` | OPEN |
 
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
@@ -208,7 +208,31 @@
 | M375 parity 0053fcc4/0053fc90; 6 rivals fail; digests twice (dump-row count hashed) | `:39`, `:42`, `:45` | V MU7/MU8/MU11 G6/G7/G8 |
 
 ## B10 - ROTATED VERBATIM to `docs/named-archive-b60-b10-rows.md` (sha1 `2a66cbbe6e8765a71628b2e650640b4a51464000`, 2858 B): (s226, BUILD, base-founder/destroyer leg - R2's new-game leg) 18/18 — FULL rows moved VERBATIM to `docs/named-archive-b10-rows.md` (s304-cha. One line per archived claim:
-- path tokens: `evidence/b10_basefound.txt` `docs/named-archive-founding-table.md`
+- Ledger = M282 founder FUN_004e47d0(faction,x,y) + destroyer FUN_004e4e10 + golden-curve pairing (B3 engine pressed through the trace's 40 turns, 8 p
+- FOUNDER: count<0x200 guard; 304-B record appended at start+count*0x130 (x u16+0, y u16+2, faction +4/+5); count+1. DESTROYER: count-1 with LAST-reco
+- CURVE: n_bases 18->26 on all 40 snapshots; t23 -1 = real destruction. WRITE: only the bases-count prefix dword changes, tail byte-identical, re-pars
+- RIVALS: no-leg keeps 18 (32 divergences); all-events-on-turn-0 diverges at t0. BOUNDED BY B21: delta-derived schedules are LOSSY about ops (7-op cur
+- Command: `python3 -m sim.selftest --b10 programs/saves/m54b_clean.SAV` -> `PASS B10: 18/18 gates` (evidence/b10_basefound.txt); CLI exit 0; B8/B9 gr
+- `0x5c9fc5` `ui_layout_three_parts(rect, obj)` (M)
+- `0x5dd09c` `draw_rect_stateful(x, y, w, h, a, b)` (M)
+- `0x598340` `file_open_and_dispatch(file)` — magic sniffing (H)
+- `0x597a70` `load_map_or_scenario(file, mode, is_map)` (H)
+- `0x596540` `read_decode_block(dest, nbytes, count=1, file)` (H)
+- `0x596850` `load_save_state(file, mode)` (M)
+- `0x64b9e0` compiler helper (security cookie / `_ftol2` class) (H)
+- `0x4d3770` `unit_order_hold(unit_index, u16 mode)` — writes the order byte (H)
+- `0x5ab240` `unit_remove_from_map(unit_index)` — unlink + sentinel (H)
+- `0x584350` `unit_broadcast(idx)` — event `0x2101` (M)
+- `0x5ab320` `unit_set_position(unit_index, x, y)` — **the move-exec primitive** (H)
+- `0x5a58e0` `unit_move_stack(unit_index, x, y)` — move every unit stacked on this one's tile (H)
+- `0x5a5a80` `unit_restack(unit_index)` — clear the tile to scratch (-3,-3), then move the stack back (H)
+- `0x5a5cd0` `unit_park(unit_index, mode)` — push a unit off the map to scratch (M)
+- `0x502c40` `unit_step(unit_index, dir, parity, …)` — one tile in one of 8 directions (H)
+- `0x502cd0` `unit_move_to(unit_index, ?, dest_x, dest_y, …)` — the move executor (H)
+- `0x4bf1e0` `unit_commit_move(unit_index, from_x, from_y, to_x, to_y)` — mover + effects + message (M)
+- `0x585720` `unit_action_resolve(unit, param, mode)` — per-unit action executor (AI + end of turn) (M)
+- `0x5abb40` `unit_array_compact()` — slides records down with `rep movsd` (H)
+- path tokens: `docs/named-archive-founding-table.md`
 
 ## M389 (s343-c2, 60/60) — 5 OPEN mask args = verbs. `scripts/m389_family_mask.py` -> **`PASS M389: 60/60`** `05a36a50540466f3` (`evidence/m389_family_mask.txt:113`); 27/27 (`evidence/m389_mutate.txt:31`).
 | claim | ev | conf |
@@ -313,9 +337,8 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - M265 the 7 blocks are class-`0x675964` objects: ctor FUN_00469650, exactly 7 call sites, `[ebp+0x8]` gates `mov [this+0],0x675964` (the only mention image-wide) (G1/G2); `[desc+4]` IS the base-subobject offset (`0x675964->0x21a6c`, `0x6763fc->0x22050`, `0x678458->0x23d94`, each matching the `add ecx,K` feeding `call 0x5e3b80`) (G5); `+0xc..+0x1dd6c` = **201 x 608-B elements** (ctor/dtor `0x62514b`/`0x62516c`), the 201st ending 8 B before the `+0x1dd74` the load-side clears (G3); the `0x6725ac`/`0x6725a4` vptr pair (delta `0x444`) is stored at 5 sites in 1 ctor + 4 destructors (G4, roles corrected by `## M267-M268`); `0x21a6c + 0xa14 = 0x22480` = the allocation exactly (G6); dispatch goes through `[desc+4]` (G7).
 - M266 FUN_00583c70 is dead code, not a split body or a duplicate: 0 occurrences in .text operands AND 0 as an LE dword anywhere in the image, all 8 sections (G8); `0x583c20` rets at `0x583c6b` + four `0x90` pads + a real prologue (G9); 1 of 8 functions in `0x583000..0x584300` with `n_callers==0`, all 8 with 0 address-taken dwords (G10); its 159-insn mnemonic signature matches 0 other functions >=40 insns (G12); it is a terrain-record helper of FUN_00583c20's family (G11).
 
-## B5 (s207, BUILD track, PASS 9/9) — `sim/units.py`: the arrow-key step and its movement-point economy, executable
-
-`python3 -m sim.selftest --replay-m27` -> `PASS B5: 9/9 gates on evidence/m27_solowrap.log + evidence/m27_solowrap2.log` (rc=0, green on inv 1; console `evidence/b5_replay_m27.txt`). Model: DIR_DX (1,2,1,0,-1,-2,-1,0) / DIR_DY (-1,0,1,2,1,0,-1,-2) = the 8-entry ring read out of the image at `0x6784a0`/`0x6784c4` (`evidence/m248_region_values.txt:3`, ring-first; the centre-first `0x67850c`/`0x678990` readout at `:2` is the same ring shifted one index — checked, and all 8 pairs preserve (x+y) parity). `STEP_MP = 3` = alpha `#RULES` field 0, the scale FUN_005ac550 multiplies (`return DAT_0092a278 * moves`); `MP_PER_TURN = 6` = 2 moves. can-act = FUN_005acc00's `total - spent > 0` (admits spent 0 and 3, refuses at 6). x wraps by the width as FUN_00502c40 does (79+2 -> 1, 0-2 -> 78 on the 80-wide map); y is bounds-checked, never wrapped (y=79 + dir 3 refused). Tile view `(w/2)*y + (x>>1)` with the column in `x&1` reads the same 22 B as `sim/map.py`'s `cell_index` and as the packed 44-B record. Parity: the trace-proven start 117@(43,11) -> (45,11) == recorded; 6/6 re-stamps of other units match the replay's held positions; from the §M27 pre-state (41,11) the destinations are 2/2/1/1 steps = 6/6/3/3 MP, all within the 6-MP round. OPEN: per-terrain move cost (ASSUMED uniform 3), the bonus behind `moves = 2`, and rec118's first step (outside the trace window).
+## B5 - ROTATED VERBATIM to `docs/named-archive-b60-b5-b6-rows.md` (sha1 `47afad30358f49e2f318dbc21476f98dbe96fd3d`, 1497 B): (s207, BUILD track, PASS 9/9) — `sim/units.py`: the arrow-key step and its movement-point economy, executable. One line per archived claim:
+- path tokens: `evidence/m27_solowrap.log` `evidence/m27_solowrap2.log` `evidence/b5_replay_m27.txt` `evidence/m248_region_values.txt:3` `sim/map.py`
 
 ## M267-M271 -- ROTATED VERBATIM by `scripts/m384_named_rotate.py` to `docs/named-archive-m384-m267-rows.md` (sha1 `2ddf6942c6cc`); the block was the settled M267-M271 vtable/ctor round, full rows already at `docs/named-archive-m332-rows.md`.
 
@@ -326,15 +349,14 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 | entry bps at 0x597ee0 / 0x596850 never fire although the chain runs | archive:9 | archived |
 | boot window control | archive:10 | archived |
 | new-game generation and save-load are DISJOINT paths | archive:11 | archived |
-## B6 (s212, PASS 6/6) - `sim/headless.py`: the headless run; R1 DONE
-
-| fact | evidence | status |
-|---|---|---|
-| `python3 -m sim.headless --sav programs/saves/m54b_clean.SAV --map programs/maps/planet.MP --turns 10 --dump sim_state.json` exits 0 and prints PASS B6 | `evidence/b6_headless.txt:1-5` (the direct run) | V (runnable) |
-| year 2150 -> 2160 = exactly +1/press per the B3 engine (year_after = order[-1] = 7); ends (cur,tf) = (3,0) = the human phase | same, gates 1-2 | V (parity vs B3's recorded model) |
-| the dump is DETERMINISTIC: two runs -> identical bytes, sha256 2efbc782e2075a26... , 8,455 B | `python3 -m sim.selftest --b6 <sav> <map> --turns 10` -> `PASS B6: 6/6 gates`, `evidence/b6_headless.txt:6-12` | V |
-| economy runs for the 7 base-owning factions every round with the B4 floor (energy >= 0); initial faction energy = 0 is ASSUMED (no pinned .SAV read) and listed in the dump's `assumed` array | dump `schema smac-sim-state/1` | ASSUMED (declared) |
-| units re-charge 6 MP per round (0x51f730 REFRESH, M37) and never move - R1 has no AI; declared in `assumed` | same | ASSUMED (declared) |
+## B6 - ROTATED VERBATIM to `docs/named-archive-b60-b5-b6-rows.md` (sha1 `2342035e44a122b233aa9c2eb94800fd14bc6c2f`, 1121 B): (s212, PASS 6/6) - `sim/headless.py`: the headless run; R1 DONE. One line per archived claim:
+- fact [status]
+- `python3 -m sim.headless --sav programs/saves/m54b_clean.SAV --map programs/maps/planet.MP --turns 10 --dump sim_state.json` exits [V (runnable)]
+- year 2150 -> 2160 = exactly +1/press per the B3 engine (year_after = order[-1] = 7); ends (cur,tf) = (3,0) = the human phase [V (parity vs B3']
+- the dump is DETERMINISTIC: two runs -> identical bytes, sha256 2efbc782e2075a26... , 8,455 B [V]
+- economy runs for the 7 base-owning factions every round with the B4 floor (energy >= 0); initial faction energy = 0 is ASSUMED (no [ASSUMED (declare]
+- units re-charge 6 MP per round (0x51f730 REFRESH, M37) and never move - R1 has no AI; declared in `assumed` [ASSUMED (declare]
+- path tokens: `evidence/b6_headless.txt:1-5` `evidence/b6_headless.txt:6-12`
 
 ## M273 (STUB - block VERBATIM: `docs/named-archive-m357-rows.md`, sha1 `22154fba5a8d33fe`)
 | fact / evidence / status | archive:7 | archived |

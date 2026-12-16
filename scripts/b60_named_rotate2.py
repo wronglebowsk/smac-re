@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""b60_named_rotate.py — rotate the settled FULL NAMED block ## M248/M249 VERBATIM to
-docs/named-archive-b60-b10-rows.md to make headroom for the ## B60 block.
+"""b60_named_rotate2.py — rotate the settled FULL NAMED block ## B10 VERBATIM to
+docs/named-archive-b60-b10-rows.md (second B60 rotation for headroom).
 
-    python3 scripts/b60_named_rotate.py           # rotate (idempotent)
-    python3 scripts/b60_named_rotate.py --verify  # sha1 + bidirectional token coverage
+    python3 scripts/b60_named_rotate2.py           # rotate (idempotent)
+    python3 scripts/b60_named_rotate2.py --verify  # sha1 + bidirectional token coverage
 """
 import argparse
 import hashlib
@@ -16,7 +16,7 @@ NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b60-b10-rows.md")
 TAG = "B10"
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
-HEADER = ("# NAMED.md block %s - ROTATED VERBATIM (byte-exact) by scripts/b60_named_rotate.py "
+HEADER = ("# NAMED.md block %s - ROTATED VERBATIM (byte-exact) by scripts/b60_named_rotate2.py "
           "(s348 lane b42, B60 second rotation)\n\n" % TAG)
 
 
@@ -48,6 +48,8 @@ def make_stub(body, digest):
             conf = cells[-1][:16] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+        elif l.startswith("- ") and not l.startswith("- path tokens:"):
+            out.append(l[:150])
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):

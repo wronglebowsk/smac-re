@@ -1,4 +1,4 @@
-# NAMED.md block B10 - ROTATED VERBATIM (byte-exact) by scripts/b60_named_rotate.py (s348 lane b42, B60 second rotation)
+# NAMED.md block B10 - ROTATED VERBATIM (byte-exact) by scripts/b60_named_rotate2.py (s348 lane b42, B60 second rotation)
 
 ~~~B10
 ## B10 (s226, BUILD, base-founder/destroyer leg - R2's new-game leg) 18/18 — FULL rows moved VERBATIM to `docs/named-archive-b10-rows.md` (s304-chain2 headroom rotation, sha1 d298981e8ece0d6e, byte-exact asserted); this stub governs.

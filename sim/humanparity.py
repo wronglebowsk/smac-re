@@ -8,7 +8,7 @@ golden window: bases_ours (1 every turn) and units_ours (6->3->5, golden pinned 
     Patrols on the base tile, 5 homed (unit+0x2e == 0) and 1 unhomed (home == -1).
   * support (B50 #SOCSUPPORT rating 0): charge = max(0, homed - 2), 1 mineral/unit; the
     recorded f0 == 3 at 5 homed is matched exactly.
-  * net income d0 = c0 - f0 (M97 FUN_004e93f0), storage += d0 per round.
+  * net income d0 = c0 - f0 - e0 (M97 FUN_004e93f0; e0 = 0 in the pinned save), storage += d0 per round.
   * production (B11/B12): head 2 price 9 (parsed from the m56 recording for University
     Base), gate storage >= price -> PAY, CREATE a Scout Patrol (declared support-exempt,
     home -1, INFERRED from the 5-round cadence), clamp storage if above max(0,min(d0,10)).
@@ -163,7 +163,7 @@ class Report:
 
 
 def score(sim_rows, gold):
-    """Field-for-field comparator over (turn, units_ours, bases_ours)."""
+    """Slice comparator over (turn, units_ours, bases_ours); year is gated separately in G3."""
     n = min(len(sim_rows), len(gold["units"]))
     for i in range(n):
         s = sim_rows[i]
@@ -311,7 +311,7 @@ def accept(out_path=EVID, turns=TURNS):
            and st["homed"] == 5 and st["unhomed"] == 1
            and [u["home"] for u in st["units"]] == [-1, 0, 0, 0, 0, 0],
            "alpha #SOCSUPPORT rating 0 parsed: 2 free, 1/unit -> charge(homed 5) = 3 == "
-           "recorded f0 3; c0 3 - f0 3 - e0 0 == recorded d0 0; home field at unit+0x2e "
+           "recorded f0 3; c0 3 - f0 3 - e0 0 == recorded d0 0 (d0 = c0-f0-e0 law); home field at unit+0x2e "
            "reads [-1,0,0,0,0,0] -> 5 homed, 1 unhomed")
 
     # ---------------- G2: growth inert ----------------
@@ -362,12 +362,12 @@ def accept(out_path=EVID, turns=TURNS):
     cad = builds[1] - builds[0] if len(builds) == 2 else -1
     R.say("")
     R.say("G4  builds %s losses %s disbands %s grows %s | d0 min/max %d/%d | "
-          "d0[20..23] %s | storage after build23 %d | cadence %d ceil(price/2) %d"
+          "d0 turns 20..23 %s | storage after build23 %d | cadence %d ceil(price/2) %d"
           % (builds, losses, disbands, grows, min(d0s), max(d0s),
              d0s[19:23], rows[23]["storage"], cad, (pinfo["price"] + 1) // 2))
     R.gate("G4 event decomposition",
            builds == [23, 28] and losses == [17, 18, 19] and disbands == [] and grows == []
-           and min(d0s) >= 0 and max(d0s) == 2 and d0s[20] == 2
+           and min(d0s) >= 0 and max(d0s) == 2 and d0s[19:23] == [1, 2, 2, 2]
            and rows[23]["storage"] == 0 and cad == 5
            and cad == (pinfo["price"] + 1) // 2
            and final["total"] == 5 and final["homed"] == 3 and final["unhomed"] == 2,
@@ -408,8 +408,8 @@ def accept(out_path=EVID, turns=TURNS):
                                         turns=turns, attr="all_homed"),
         "produced_homed": simulate(st, pinfo["price"], loss_rounds,
                                    turns=turns, produced_homed=True),
-        "price_plus_1": simulate(st, pinfo["price"], loss_rounds,
-                                 turns=turns, price_extra=1),
+        "price_minus_1": simulate(st, pinfo["price"], loss_rounds,
+                                  turns=turns, price_extra=-1),
         "one_loss_short": simulate(st, pinfo["price"], loss_rounds[:2], turns=turns),
     }
     rv = {}
@@ -423,10 +423,10 @@ def accept(out_path=EVID, turns=TURNS):
     R.gate("G6 rivals fail + determinism",
            d1 == d2 and blob == blob2
            and all(v[0] < 30 and v[1] is not None for v in rv.values())
-           and len({v[0] for v in rv.values()}) >= 4,
-           "two in-process builds identical digest %s; every rival scores < 30 (different "
-           "printed numbers): %s"
-           % (d1, ", ".join("%s=%d/%s" % (k, v[0], v[1]["field"] if v[1] else "match")
+           and len({v[0] for v in rv.values()}) == len(rv),
+           "two in-process builds identical digest %s; every rival scores < 30 on the "
+           "units/bases comparator, five distinct scores: %s"
+           % (d1, ", ".join("%s=%d@turn%d/%s" % (k, v[0], v[1]["turn"], v[1]["field"])
                             for k, v in rv.items())))
 
     n_ok = sum(1 for _n, ok in R.gates if ok)
