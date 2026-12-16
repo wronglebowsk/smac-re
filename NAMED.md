@@ -23,12 +23,17 @@
 | G7 discriminating: no-reload 5 turns ends 2155 != 2158 | `:21` | V MU2/MU4/MU7/MU9 |
 | G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
 | G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
-## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
+
+## B49 (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growth: nutrient box +0x3c, threshold factor*(pop+1), caps 7/14, +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`), digest twice (`:8-9`); harness 10/10 (`evidence/b49_mutate.txt:11`).
 | claim | evidence | conf |
 |---|---|---|
-| glsmac prebuilt v0.3-75cb87e so version banner under LIBGL_ALWAYS_SOFTWARE=1 xvfb-run; 4 deps installed (ldd not-found 4 pre-scan -> 0 post) | `evidence/p0_prescan_s345.txt:12`, `evidence/p0_adopt_vs_build.txt:142-144`, `:95-103` | OPEN (log-read; DECISION, no gate/mutant) |
-| data load FAILS: prompt "Unable to find SMAC installation"; programs/ 56/80 builtins, 24 missing (no terranx.exe, 0 wav, SMAX pcx) | `:151-154` OCR, `:155-165` audit, `:166-170` detection source | OPEN (log-read; DECISION, no gate/mutant) |
-| scripts 952 lines: research 0 matches in default scripts and src/, no AI identifier, no save module/.SAV, combat TODO | `:171-186`, `:187-191` | OPEN (log-read; DECISION, no gate/mutant) |
+| G0 alpha RULES 2/10/7/14, SOCGROWTH 10, DIFF 6 | `evidence/b49_growth.txt:1` | V MU1 |
+| G1 live store 40 pop7 factor10 (T=80); shape; clamps; difficulty 1->9 0->8 | `:2` | V MU2/MU10 |
+| G2 box += cc: live 40->37->34->31 cc-3; pairs 92/104 | `:3` | V MU3 |
+| G3 chain 116 pairs: 6 growths box>=9*(pop+1), box_new==cc_new | `:4` | V MU4 |
+| G4 +7 tick (recorded prev!=owner): Court 16..12, Morgan 39..35, Virgin Soil 3..0 | `:5` | V MU5 |
+| G5 capture 0x32 (disasm 4f3a89); tick CF parsed; prev==owner 20->18 | `:6` | V MU5/MU6 |
+| G6 caps 7/14+24/25; PE pop 7 refused; cap store 37 | `:7` | V MU3/MU7/MU9 |
 
 ## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
 | claim | evidence | conf |
@@ -1462,18 +1467,17 @@ ROTATED VERBATIM to `docs/named-archive-m345-rows.md` (sha1 `907d07053aedb079`);
 
 ## M352 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `f6cc962a472e93bd`, 1262 B)
 ## M353 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `80b9d14fbf760ad5`, 1914 B)
-## M354 (s329-chain2, STATIC 11/11) — SECTION A's identity: the positive chooser rows ARE the 0x98ad88 unit-type/design rows (M351's OPEN closed; the leg NOUNS of M349/M351 retracted). `:N` = a line of `evidence/m354_design_row.txt:1-91`
-| claim | evidence | conf / mutant |
-|---|---|---|
-| A rows are the 0x98ad88 rows, stride 0x34: three imul sites take the item from [ebp-0x2c] (filled from `[..*4+0x9267e4]` @0x4956d6) and reach +0x00 name, +0x29 weight, +0x2a class | `:1-8,72-73` | V MU1,MU2,MU3,MU19 |
-| A's flags fn 0x496050 over its PARSED extent 0x496050..0x4960c7 reads EXACTLY +0x2a and +0x30 (2 refs) and gates on item<0x40 / flags&4 (bit 2); B's 0x4960f0 over 0x4960f0..0x496150 has ALL 10 PTR operands on stack slots or its own 0x4961xx tables, 0 calls, returns {1,2,3}+xor | `:10-18,74-75` | V MU4-MU7,MU20 |
-| sign follows the SECTION: A `or al,0x20` @0x495a8d, B `or al,0x10` @0x495dff, modal `and eax,0x20`/`neg` @0x49772a/7c | `:37-41,76` | V MU8-MU10 |
-| builder 0x596000: `cmp 0x40`, `shl 6`, mask 0x8000003f (&0x3f==0x3f), store to 0x9267e4 — k<0x40 -> k, else owner*0x40\|(k&0x3f) (64 shared + 64 owner); item*0x34 via 13*i<<2 | `:19-36,77-78` | V MU11,MU12,MU21,MU26 |
-| validator 0x5a73f0 reads {+0x24,+0x2a,+0x2c,+0x30,+0x32}; flags bit0 @0x5a7402, class @0x5a748b, owner mask 1<<owner (`shl ebx,cl`) | `:79` | V MU13,MU14 |
-| field atlas (12 offsets consumed): +0 name, +0x20 abil, +0x24 domain, +0x25..+0x28 components, +0x29 weight, +0x2a class, +0x2c mask, +0x30 flags, +0x32 pre-req; the offset SET is gated (G8) and four SEMANTICS are gated (G10: name->std::string 0x64b9e0, weight x 0x4e40a0, class==8, +0x32 WORD -> tech table 0x92fdd4); the component NOUNS stay INFERRED | `:55-70,80,83-88` | V (set+4 semantics) MU3,MU14,MU22,MU24 / INFERRED (nouns) |
-| **RETRACTION (narrows M349/M351):** the decoder legs are identified by their TABLES: `test ecx,ecx`/`jge 0x4efa2c`/`neg ecx` pinned, head<0 reads the 0x984d38/0x30 cost +0x0c (M337 `#FACILITIES`), head>=0 LOADS+STORES the 0x98ad88 row +0x30. M349's per-leg nouns (neg=UNIT, +2=FACILITY) and M351's "unit row" for section B are INVERTED; the arithmetic and the sign split stand | `:42-54,81` | V MU15,MU16,MU23 |
-| ACCEPT `python3 -u scripts/m354_design_row.py` -> **`PASS M354: 11/11`** `dd5e689e8d9af320`, x2 identical (`evidence/m354_x2.txt:91`); `scripts/m354_mutate.py` **23/24 scored, NO-OP ['MU25']**, measured coverage ALL 11 gates {G1,G2,G3,G4,G5,G6,G6b,G7,G8,G9,G10} | `:91`, `evidence/m354_mutate.txt:30` | V MU0 |
-| OPEN: the game noun of +0x25..+0x28; whether the +0x30 bit2 stamp is the prototype build (INFERRED); NAMED M312 rotated VERBATIM to `docs/named-archive-m354-rows.md` (sha1 `5e8df0971a3d9bae`, `scripts/m354_named_rotate.py --verify` PASS) | - | lead |
+## M354 - ROTATED VERBATIM to `docs/named-archive-b49-m354-rows.md` (sha1 `dcbce44780d4873fa163d0d91eda60320507d97d`, 2774 B): (s329-chain2, STATIC 11/11) — SECTION A's identity: the positive chooser rows ARE the 0x98ad88 unit-type/design rows (M351's OPEN closed; th. One line per archived claim:
+- A rows are the 0x98ad88 rows, stride 0x34: three imul sites take the item from [ebp-0x2c] (filled from `[..*4+0x9267e4]` @0x4956d6) and [V MU1,MU2,MU3,MU]
+- A's flags fn 0x496050 over its PARSED extent 0x496050..0x4960c7 reads EXACTLY +0x2a and +0x30 (2 refs) and gates on item<0x40 / flags&4 [V MU4-MU7,MU20]
+- sign follows the SECTION: A `or al,0x20` @0x495a8d, B `or al,0x10` @0x495dff, modal `and eax,0x20`/`neg` @0x49772a/7c [V MU8-MU10]
+- builder 0x596000: `cmp 0x40`, `shl 6`, mask 0x8000003f (&0x3f==0x3f), store to 0x9267e4 — k<0x40 -> k, else owner*0x40\ [V MU11,MU12,MU21]
+- validator 0x5a73f0 reads {+0x24,+0x2a,+0x2c,+0x30,+0x32}; flags bit0 @0x5a7402, class @0x5a748b, owner mask 1<<owner (`shl ebx,cl`) [V MU13,MU14]
+- field atlas (12 offsets consumed): +0 name, +0x20 abil, +0x24 domain, +0x25..+0x28 components, +0x29 weight, +0x2a class, +0x2c mask, +0x30 [V (set+4 semanti]
+- **RETRACTION (narrows M349/M351):** the decoder legs are identified by their TABLES: `test ecx,ecx`/`jge 0x4efa2c`/`neg ecx` pinned, head<0 [V MU15,MU16,MU23]
+- ACCEPT `python3 -u scripts/m354_design_row.py` -> **`PASS M354: 11/11`** `dd5e689e8d9af320`, x2 identical (`evidence/m354_x2.txt:91`); [V MU0]
+- OPEN: the game noun of +0x25..+0x28; whether the +0x30 bit2 stamp is the prototype build (INFERRED); NAMED M312 rotated VERBATIM to [lead]
+- path tokens: `evidence/m354_design_row.txt:1-91` `scripts/m354_mutate.py` `evidence/m354_mutate.txt:30` `docs/named-archive-m354-rows.md` `scripts/m354_named_rotate.py`
 
 ## M355 — VERBATIM at `docs/named-archive-m368-rows.md` (sha1 `55fb00f1153bf459`, 1004 B)
 ## M364 (s334-chain2, STATIC 24/24) — the faction-relations bits have NOUNS: 0x1 = PACT, 0x8 = AT WAR (V, string-keyed); the other 11 are standing flags (INF). ev `evidence/m364_bitnouns.txt:131` - FULL rows VERBATIM at `docs/named-archive-m385-m364-rows.md` (sha1 `09e3ab976eac1c1e47bfca55e930439b54501bb2`, 1967 B); this stub governs.

@@ -1,0 +1,136 @@
+# B49 disasm excerpt: objdump -D -b binary -m i386 --adjust-vma=0x400000 programs/terran.exe (32-bit linear decode; file offset = VA - 0x400000)
+# Each section is a CONTIGUOUS address window of the function, disassembled straight (branches included);
+# it is NOT a hand-built loop: the tick section 0x4f5f1b-0x4f5f59 is four basic blocks joined by
+# je 0x4f5f59 (g7==0), jne 0x4f5f47 (prev!=owner), je 0x4f5f47 (g7==0), jne 0x4f5f59 (g7!=0).
+## 0x4f3a72-0x4f3a96 capture setter
+  4f3a72:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4f3a77:	33 c9                	xor    %ecx,%ecx
+  4f3a79:	8b d3                	mov    %ebx,%edx
+  4f3a7b:	8a 48 05             	mov    0x5(%eax),%cl
+  4f3a7e:	2b cb                	sub    %ebx,%ecx
+  4f3a80:	f7 d9                	neg    %ecx
+  4f3a82:	1a c9                	sbb    %cl,%cl
+  4f3a84:	33 ff                	xor    %edi,%edi
+  4f3a86:	c1 e2 06             	shl    $0x6,%edx
+  4f3a89:	83 e1 32             	and    $0x32,%ecx
+  4f3a8c:	03 d3                	add    %ebx,%edx
+  4f3a8e:	88 48 07             	mov    %cl,0x7(%eax)
+  4f3a91:	8b 0d fc 5a 98 00    	mov    0x985afc,%ecx
+## 0x4f5f1b-0x4f5f59 countdown tick (contiguous, with its branches: je 0x4f5f59 / jne 0x4f5f47 / je 0x4f5f47 / jne 0x4f5f59)
+  4f5f1b:	8a 48 07             	mov    0x7(%eax),%cl
+  4f5f1e:	84 c9                	test   %cl,%cl
+  4f5f20:	74 37                	je     0x4f5f59
+  4f5f22:	fe c9                	dec    %cl
+  4f5f24:	88 48 07             	mov    %cl,0x7(%eax)
+  4f5f27:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4f5f2c:	8a 50 05             	mov    0x5(%eax),%dl
+  4f5f2f:	8a 48 04             	mov    0x4(%eax),%cl
+  4f5f32:	3a d1                	cmp    %cl,%dl
+  4f5f34:	75 11                	jne    0x4f5f47
+  4f5f36:	8a 48 07             	mov    0x7(%eax),%cl
+  4f5f39:	84 c9                	test   %cl,%cl
+  4f5f3b:	74 0a                	je     0x4f5f47
+  4f5f3d:	fe c9                	dec    %cl
+  4f5f3f:	88 48 07             	mov    %cl,0x7(%eax)
+  4f5f42:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4f5f47:	8a 48 07             	mov    0x7(%eax),%cl
+  4f5f4a:	84 c9                	test   %cl,%cl
+  4f5f4c:	75 0b                	jne    0x4f5f59
+  4f5f4e:	8a 48 04             	mov    0x4(%eax),%cl
+  4f5f51:	88 48 05             	mov    %cl,0x5(%eax)
+  4f5f54:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4f5f59:	8a 48 08             	mov    0x8(%eax),%cl
+## 0x4ee586-0x4ee5d6 threshold = rate*(pop+1); boom gate
+  4ee586:	8b 0d b0 cb 68 00    	mov    0x68cbb0,%ecx
+  4ee58c:	51                   	push   %ecx
+  4ee58d:	6a 00                	push   $0x0
+  4ee58f:	56                   	push   %esi
+  4ee590:	e8 0b 5b ff ff       	call   0x4e40a0
+  4ee595:	8b 3d 60 0d 8f 00    	mov    0x8f0d60,%edi
+  4ee59b:	83 c4 0c             	add    $0xc,%esp
+  4ee59e:	8b d8                	mov    %eax,%ebx
+  4ee5a0:	a1 9c 5b 98 00       	mov    0x985b9c,%eax
+  4ee5a5:	0f be 57 06          	movsbl 0x6(%edi),%edx
+  4ee5a9:	42                   	inc    %edx
+  4ee5aa:	0f af da             	imul   %edx,%ebx
+  4ee5ad:	85 c0                	test   %eax,%eax
+  4ee5af:	7c 1e                	jl     0x4ee5cf
+  4ee5b1:	8d 0c c0             	lea    (%eax,%eax,8),%ecx
+  4ee5b4:	8d 14 48             	lea    (%eax,%ecx,2),%edx
+  4ee5b7:	33 c0                	xor    %eax,%eax
+  4ee5b9:	c1 e2 04             	shl    $0x4,%edx
+  4ee5bc:	33 c9                	xor    %ecx,%ecx
+  4ee5be:	8a 82 14 da 95 00    	mov    0x95da14(%edx),%al
+  4ee5c4:	3b c6                	cmp    %esi,%eax
+  4ee5c6:	0f 94 c1             	sete   %cl
+  4ee5c9:	8b c1                	mov    %ecx,%eax
+  4ee5cb:	85 c0                	test   %eax,%eax
+  4ee5cd:	75 0d                	jne    0x4ee5dc
+  4ee5cf:	83 3d 48 0c 8f 00 06 	cmpl   $0x6,0x8f0c48
+  4ee5d6:	0f 8c 3e 01 00 00    	jl     0x4ee71a
+## 0x4ee71a-0x4ee72c box >= threshold branch
+  4ee71a:	39 5f 3c             	cmp    %ebx,0x3c(%edi)
+  4ee71d:	0f 8c 97 01 00 00    	jl     0x4ee8ba
+  4ee723:	83 3d 48 0c 8f 00 fd 	cmpl   $0xfffffffd,0x8f0c48
+  4ee72a:	7f 0c                	jg     0x4ee738
+  4ee72c:	89 5f 3c             	mov    %ebx,0x3c(%edi)
+## 0x4ee7fa-0x4ee8c9 cap clamp T/2 store + pop growth store + accrual box += cc
+  4ee7fa:	be 19 00 00 00       	mov    $0x19,%esi
+  4ee7ff:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4ee804:	8b 0d b0 cb 68 00    	mov    0x68cbb0,%ecx
+  4ee80a:	33 d2                	xor    %edx,%edx
+  4ee80c:	51                   	push   %ecx
+  4ee80d:	8a 50 04             	mov    0x4(%eax),%dl
+  4ee810:	6a 00                	push   $0x0
+  4ee812:	52                   	push   %edx
+  4ee813:	e8 88 58 ff ff       	call   0x4e40a0
+  4ee818:	8b 0d 60 0d 8f 00    	mov    0x8f0d60,%ecx
+  4ee81e:	6a ff                	push   $0xffffffff
+  4ee820:	6a ff                	push   $0xffffffff
+  4ee822:	0f be 51 06          	movsbl 0x6(%ecx),%edx
+  4ee826:	42                   	inc    %edx
+  4ee827:	0f af c2             	imul   %edx,%eax
+  4ee82a:	99                   	cltd
+  4ee82b:	2b c2                	sub    %edx,%eax
+  4ee82d:	d1 f8                	sar    $1,%eax
+  4ee82f:	89 41 3c             	mov    %eax,0x3c(%ecx)
+  4ee832:	8d 04 76             	lea    (%esi,%esi,2),%eax
+  4ee835:	c1 e0 04             	shl    $0x4,%eax
+  4ee838:	8b 88 38 4d 98 00    	mov    0x984d38(%eax),%ecx
+  4ee83e:	51                   	push   %ecx
+  4ee83f:	6a 01                	push   $0x1
+  4ee841:	e8 5c 7d 13 00       	call   0x6265a2
+  4ee846:	6a 00                	push   $0x0
+  4ee848:	68 f8 cc 68 00       	push   $0x68ccf8
+  4ee84d:	6a 10                	push   $0x10
+  4ee84f:	68 00 08 00 00       	push   $0x800
+  4ee854:	68 04 cd 68 00       	push   $0x68cd04
+  4ee859:	e8 a2 08 fa ff       	call   0x48f100
+  4ee85e:	83 c4 30             	add    $0x30,%esp
+  4ee861:	eb 51                	jmp    0x4ee8b4
+  4ee863:	8b 3d 60 0d 8f 00    	mov    0x8f0d60,%edi
+  4ee869:	c7 47 3c 00 00 00 00 	movl   $0x0,0x3c(%edi)
+  4ee870:	a1 60 0d 8f 00       	mov    0x8f0d60,%eax
+  4ee875:	8a 58 06             	mov    0x6(%eax),%bl
+  4ee878:	fe c3                	inc    %bl
+  4ee87a:	88 58 06             	mov    %bl,0x6(%eax)
+  4ee87d:	8b 15 b0 cb 68 00    	mov    0x68cbb0,%edx
+  4ee883:	89 15 b4 cb 68 00    	mov    %edx,0x68cbb4
+  4ee889:	e8 d2 a4 ff ff       	call   0x4e8d60
+  4ee88e:	e8 4d 90 ff ff       	call   0x4e78e0
+  4ee893:	e8 28 aa ff ff       	call   0x4e92c0
+  4ee898:	e8 53 ab ff ff       	call   0x4e93f0
+  4ee89d:	e8 6e c1 ff ff       	call   0x4eaa10
+  4ee8a2:	8b 45 f0             	mov    -0x10(%ebp),%eax
+  4ee8a5:	8b 4d f4             	mov    -0xc(%ebp),%ecx
+  4ee8a8:	6a 02                	push   $0x2
+  4ee8aa:	50                   	push   %eax
+  4ee8ab:	51                   	push   %ecx
+  4ee8ac:	e8 2f 4f f8 ff       	call   0x4737e0
+  4ee8b1:	83 c4 0c             	add    $0xc,%esp
+  4ee8b4:	8b 3d 60 0d 8f 00    	mov    0x8f0d60,%edi
+  4ee8ba:	8b 97 cc 00 00 00    	mov    0xcc(%edi),%edx
+  4ee8c0:	8b 77 3c             	mov    0x3c(%edi),%esi
+  4ee8c3:	03 f2                	add    %edx,%esi
+  4ee8c5:	33 d2                	xor    %edx,%edx
+  4ee8c7:	89 77 3c             	mov    %esi,0x3c(%edi)
