@@ -171,6 +171,12 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
         if resume.get("mode") != mode:
             raise ValueError("checkpoint mode %r != requested mode %r"
                              % (resume.get("mode"), mode))
+        if resume.get("turns") != turns:
+            raise ValueError("checkpoint target turns %r != requested %r"
+                             % (resume.get("turns"), turns))
+        if not (0 < int(resume.get("next_round", 0)) < turns):
+            raise ValueError("checkpoint next_round %r invalid for turns %d"
+                             % (resume.get("next_round"), turns))
         snaps = list(resume["snaps"])
     run_turns = turns
     if checkpoint_path is not None and resume is None:
@@ -648,6 +654,8 @@ def main(argv=None):
     if not args.new and not args.sav:
         args.new = True
     sav = args.sav or DEFAULT_SAV
+    if (args.checkpoint or args.resume) and args.orders_file:
+        ap.error("--orders-file cannot be combined with --checkpoint/--resume")
     if args.checkpoint or args.resume:
         from . import checkpoint as socp
         mode = "sav" if args.sav and not args.new else "new"

@@ -33,9 +33,10 @@ MUTANTS = [
     ("MU2", CP,
      '"counts": {str(f): dict(counts[f]) for f in range(len(counts))},',
      '"counts": {str(f): dict(counts[f], found=counts[f].get("found", 0) + 1) '
-     'for f in range(len(counts))},', ["G1"],
+     'for f in range(len(counts))},', ["G1", "G6"],
      "the live action counts gain a phantom found: G1's counts == event-kind tallies check "
-     "reddens (resume ignores counts, so the trace still matches)"),
+     "reddens and the mutated payload also breaks G6's pinned checkpoint sha (resume ignores "
+     "counts, so the trace still matches)"),
     ("MU3", CP,
      "        setattr(w, name, list(cp[name]))",
      "        setattr(w, name, [0] * 8 if name == \"energy\" else list(cp[name]))",
@@ -122,15 +123,21 @@ def main(argv):
             fails.append(mid)
             lines.append("BAD  %s crashed (traceback) - a crash is not a red gate" % mid)
             continue
-        if "PASS B75" in out and not want:
-            noop = mid
-            lines.append("ok   %s NO-OP   %s" % (mid, why))
+        if not want:
+            if res.returncode == 0 and "PASS B75" in out and red == []:
+                noop = mid
+                lines.append("ok   %s NO-OP   %s" % (mid, why))
+            else:
+                fails.append(mid)
+                lines.append("BAD  %s NO-OP expected rc=0 + PASS B75 + no red, got rc=%d "
+                             "red=%s" % (mid, res.returncode, red))
             continue
-        if red == sorted(want):
+        if res.returncode == 1 and "PASS B75" not in out and red == sorted(want):
             lines.append("ok   %s reddens %s   %s" % (mid, red, why))
         else:
             fails.append(mid)
-            lines.append("BAD  %s expected %s got %s" % (mid, sorted(want), red))
+            lines.append("BAD  %s expected %s got %s (rc=%d)"
+                         % (mid, sorted(want), red, res.returncode))
     for ln in lines:
         print(ln)
     if fails or noop is None:

@@ -107,7 +107,10 @@ def capture_run(mode, seed, turns, at, sav_path, map_path, rules_path,
         "research": [dict(e) for e in research_log],
         "engine": {"year": eng.year, "cur": eng.cur, "tf": eng.tf,
                    "human": eng.human},
-        "expansion": {"installed": expansion is not None},
+        "expansion": {"installed": expansion is not None,
+                      "n_ops": len(expansion.ops) if expansion is not None else 0,
+                      "earliest": list(expansion.earliest)
+                      if expansion is not None else []},
         "slot": capture_slot(slot_hook),
         "snaps": [dict(s) for s in snaps],
     }
@@ -154,6 +157,14 @@ def restore_run(cp, w, eng, counts, events, econ_log, research_log,
         raise ValueError("bad checkpoint schema %r" % (cp.get("schema"),))
     if (cp.get("expansion") or {}).get("installed") and expansion is None:
         raise ValueError("checkpoint expects the recorded expansion stream, got None")
+    if cp.get("expansion") and cp["expansion"].get("installed"):
+        ex = cp["expansion"]
+        if (ex.get("n_ops") != len(expansion.ops)
+                or ex.get("earliest") != list(expansion.earliest)):
+            raise ValueError("checkpoint expansion stream mismatch "
+                             "(ops %r/%r earliest %r/%r)"
+                             % (ex.get("n_ops"), len(expansion.ops),
+                                ex.get("earliest"), list(expansion.earliest)))
     restore_world(w, cp["world"])
     for f in range(len(counts)):
         counts[f].clear()
@@ -162,7 +173,7 @@ def restore_run(cp, w, eng, counts, events, econ_log, research_log,
     econ_log.extend(dict(e) for e in cp["econ"])
     research_log.extend(dict(e) for e in cp["research"])
     e = cp["engine"]
-    eng.year, eng.cur, eng.tf = e["year"], e["cur"], e["tf"]
+    eng.year, eng.cur, eng.tf, eng.human = e["year"], e["cur"], e["tf"], e["human"]
     if cp.get("slot") is None:
         if slot_hook is not None:
             raise ValueError("checkpoint has no slot state but a slot hook was built")
@@ -322,6 +333,8 @@ def accept(out_path=EVID):
                   and cp["engine"] == {"year": 2150 + N_AT, "cur": 3, "tf": 0, "human": 3}
                   and row_eq and fac_eq and snap_eq and cp["events"] == ev_pre
                   and counts_ok
+                  and o["n_bases"] == 22 and o["units_ours"] == 3
+                  and len(cp["events"]) == 140 and slot_n == 3
                   and slot_n == trow["factions"]["3"]["units"] == o["units_ours"]
                   and (cp["expansion"] or {}).get("installed") is True)
             g1_ok = g1_ok and ok
@@ -334,8 +347,8 @@ def accept(out_path=EVID):
              "both modes: checkpoint at turn %d has schema/at/next_round/mode/seed/turns/"
              "sav sha16, snaps length %d matching the uninterrupted prefix rows, world "
              "factions/energy/queues == uninterrupted turn-%d observables, events == prefix, "
-             "counts == event-kind tallies per faction, "
-             "engine year 2150+%d cur 3 tf 0, slot ids == human units; %s"
+             "counts == event-kind tallies per faction, live literals nb 22 uo 3 events 140 "
+             "slot 3, engine year 2150+%d cur 3 tf 0, slot ids == human units; %s"
              % (N_AT, N_AT, N_AT, N_AT, "; ".join(g1_d)))
 
         # ---------------- G2: resume byte-identical through turn 50 ----------------
@@ -464,6 +477,16 @@ def accept(out_path=EVID):
         ds, nts = _resume_digest(outs)
         s_ok = rcs == 0 and ds is not None and ds != du_sav and nts == TURNS
 
+        bss = os.path.join(tmpd, "cp_bs.json")
+        cbz = load_checkpoint(cp_sav)
+        ai_i = next(i for i, b in enumerate(cbz["world"]["bases"])
+                    if b["owner"] != cbz["engine"]["human"])
+        cbz["world"]["bases"][ai_i]["storage"] += 100
+        _write_cp(bss, cbz)
+        rbs, outbs = _run(margs + ["--turns", str(TURNS), "--resume", bss])
+        dbs, ntbs = _resume_digest(outbs)
+        bs_ok = rbs == 0 and dbs is not None and dbs != du_sav and ntbs == TURNS
+
         bps = os.path.join(tmpd, "cp_bad_schema.json")
         cb = load_checkpoint(cp_sav)
         cb["schema"] = "bogus/0"
@@ -475,6 +498,12 @@ def accept(out_path=EVID):
                           "--resume", cp_sav])
         m_ok = rcm != 0
 
+        rct, outt = _run(margs + ["--turns", str(TURNS - 1), "--resume", cp_sav])
+        t_ok = rct != 0
+        rco, outo = _run(margs + ["--turns", str(TURNS), "--resume", cp_sav,
+                                  "--orders-file", os.devnull])
+        o_ok = rco != 0
+
         shps = os.path.join(tmpd, "cp_bad_sha.json")
         ch = load_checkpoint(cp_sav)
         ch["sav_sha16"] = "0" * 16
@@ -482,16 +511,19 @@ def accept(out_path=EVID):
         rch, outh = _run(margs + ["--turns", str(TURNS), "--resume", shps])
         h_ok = rch != 0
 
-        g5_ok = noop_ok and e_ok and s_ok and b_ok and m_ok and h_ok
+        g5_ok = noop_ok and e_ok and s_ok and bs_ok and b_ok and m_ok and h_ok and t_ok and o_ok
         say("")
         say("G5  negative controls: noop %s == %s | energy+1 %s != %s | snap+1 %s != %s | "
-            "schema rc %d | mode rc %d | savsha rc %d"
-            % (dn, du_sav, de, du_sav, ds, du_sav, rcb, rcm, rch))
+            "storage+100 %s != %s | schema rc %d | mode rc %d | savsha rc %d | turns rc %d | "
+            "orders+ckpt rc %d"
+            % (dn, du_sav, de, du_sav, ds, du_sav, dbs, du_sav, rcb, rcm, rch, rct, rco))
         gate("G5 tamper controls", g5_ok,
              "re-serialized unchanged checkpoint NO-OP resumes to the uninterrupted digest "
              "%s with identical blob; world energy[0]+1 resumes to %s != %s; prefix snapshot "
-             "energy+1 resumes to %s != %s; malformed schema rc %d, wrong mode rc %d, wrong "
-             "sav sha16 rc %d all rejected" % (dn, de, du_sav, ds, du_sav, rcb, rcm, rch))
+             "energy+1 resumes to %s != %s; AI base storage+100 resumes to %s != %s; malformed "
+             "schema rc %d, wrong mode rc %d, wrong sav sha16 rc %d, wrong turn target rc %d, "
+             "orders+checkpoint rc %d all rejected"
+             % (dn, de, du_sav, ds, du_sav, dbs, du_sav, rcb, rcm, rch, rct, rco))
 
         # ---------------- G6: determinism of the checkpoint cycle ----------------
         cp2 = os.path.join(tmpd, "cp_sav_2.json")
@@ -502,6 +534,7 @@ def accept(out_path=EVID):
         rc2, out2 = _run(margs + ["--turns", str(TURNS), "--resume", cp2], trace=rs2)
         d2, nt2 = _resume_digest(out2)
         g6_ok = (rc1 == 0 and rc2 == 0
+                 and runs["sav"]["cp_sha"] == "9815f0206c5f0a52"
                  and sha2 == runs["sav"]["cp_sha"]
                  and d2 == runs["sav"]["du"] and nt2 == TURNS
                  and open(rs2, encoding="utf-8").read() == runs["sav"]["u_blob"]
@@ -514,9 +547,9 @@ def accept(out_path=EVID):
             "resume blobs new/sav x2 identical"
             % (runs["sav"]["cp_sha"], sha2, d2, runs["sav"]["du"]))
         gate("G6 determinism", g6_ok,
-             "two independent checkpoint writes give the same payload sha256[:16] %s; "
-             "second resume digest %s == %s and blob == uninterrupted; both modes' two "
-             "resume blobs and digests identical"
+             "the checkpoint payload sha256[:16] is pinned to 9815f0206c5f0a52 and two "
+             "independent writes give %s; second resume digest %s == %s and blob == "
+             "uninterrupted; both modes' two resume blobs and digests identical"
              % (runs["sav"]["cp_sha"], d2, runs["sav"]["du"]))
 
     n_ok = sum(1 for _n, ok in gates if ok)
