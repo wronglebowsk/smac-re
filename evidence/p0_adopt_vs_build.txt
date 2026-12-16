@@ -1,0 +1,193 @@
+P0 ADOPT-VS-BUILD spike — s346 lane p0 (2026-12-16, host 12900hk, Ubuntu, cmake 4.2.3, ninja 1.13.2,
+gcc $(gcc --version|head -1|awk '{print $3}')) — every line below is a recorded command ('$ ') and its
+output. Line numbers are citable as evidence/p0_adopt_vs_build.txt:<n>.
+$ uname -a; lsb_release -ds; gcc --version|head -1; cmake --version|head -1; ninja --version; nproc
+Linux 12900hk 7.3.8-070308-generic #202612060115 SMP PREEMPT_DYNAMIC Sun Dec  6 01:46:38 UTC 2026 x86_64 GNU/Linux
+Ubuntu 26.04.1 LTS
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+cmake version 4.2.3
+1.13.2
+20
+[exit=0]
+$ sudo -n apt-get install -y libsdl2-image-2.0-0t64 libglew2.2t64 libossp-uuid16 libyaml-cpp0.8 2>&1 | tail -15
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package libsdl2-image-2.0-0t64
+E: Couldn't find any package by glob 'libsdl2-image-2.0-0t64'
+E: Couldn't find any package by regex 'libsdl2-image-2.0-0t64'
+E: Unable to locate package libglew2.2t64
+E: Couldn't find any package by glob 'libglew2.2t64'
+E: Couldn't find any package by regex 'libglew2.2t64'
+[exit=0]
+$ apt-cache policy libsdl2-image-2.0-0 libglew2.2 libossp-uuid16 libyaml-cpp0.8 2>&1 | head -24; echo "---SEARCH---"; apt-cache search --names-only "sdl2-image|glew|ossp-uuid|yaml-cpp" 2>&1 | head -20
+libsdl2-image-2.0-0:
+  Installed: (none)
+  Candidate: 2.8.8+dfsg-2
+  Version table:
+     2.8.8+dfsg-2 500
+        500 http://us.archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+libglew2.2:
+  Installed: (none)
+  Candidate: 2.2.0-4build2
+  Version table:
+     2.2.0-4build2 500
+        500 http://us.archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+libossp-uuid16:
+  Installed: (none)
+  Candidate: 1.6.6-1
+  Version table:
+     1.6.6-1 500
+        500 http://us.archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+libyaml-cpp0.8:
+  Installed: (none)
+  Candidate: 0.8.0+dfsg-9
+  Version table:
+     0.8.0+dfsg-9 500
+        500 http://us.archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+---SEARCH---
+libyaml-cpp-dev - YAML parser and emitter for C++ - development files
+libyaml-cpp0.8 - YAML parser and emitter for C++
+glew-utils - OpenGL Extension Wrangler - utilities
+haskell-sdl2-image-utils - Haskell bindings to SDL2_image
+libghc-sdl2-image-dev - Haskell bindings to SDL2_image
+libghc-sdl2-image-doc - Haskell bindings to SDL2_image; documentation
+libghc-sdl2-image-prof - Haskell bindings to SDL2_image; profiling libraries
+libglew-dev - OpenGL Extension Wrangler - development environment
+libglew2.2 - OpenGL Extension Wrangler - runtime environment
+libglewmx-dev - OpenGL Extension Wrangler MX - development environment
+libglewmx1.13 - OpenGL Extension Wrangler (Multiple Rendering Contexts)
+libossp-uuid-dev - OSSP uuid ISO-C and C++ - headers and static libraries
+libossp-uuid-perl - perl OSSP::UUID - OSSP uuid Perl Binding
+libossp-uuid16 - OSSP uuid ISO-C and C++ - shared library
+libsdl2-image-2.0-0 - Image loading library for Simple DirectMedia Layer 2, libraries
+libsdl2-image-dev - Image loading library for Simple DirectMedia Layer 2, development files
+libsdl2-image-tests - Image loading library for Simple DirectMedia Layer 2 - tests
+[exit=0]
+$ sudo -n apt-get install -y libsdl2-image-2.0-0 libglew2.2 libossp-uuid16 libyaml-cpp0.8 2>&1 | tail -8; echo "===LDD AFTER==="; ldd build/bin/GLSMAC 2>&1 | grep -c "not found"; ldd build/bin/GLSMAC 2>&1 | grep "not found" -t 300
+No services need to be restarted.
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ paul @ user service: hermes-gateway.service[58792]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+===LDD AFTER===
+0
+grep: invalid option -- 't'
+Usage: grep [OPTION]... PATTERNS [FILE]...
+Try 'grep --help' for more information.
+[exit=2]
+$ ldd build/bin/GLSMAC | grep -c "not found"; which Xvfb xvfb-run; echo "===HELP==="; LIBGL_ALWAYS_SOFTWARE=1 timeout 20 xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" ./build/bin/GLSMAC --help 2>&1 | head -40 -t 90
+0
+/usr/bin/Xvfb
+/usr/bin/xvfb-run
+===HELP===
+error: unexpected argument '-t' found
+
+  tip: to pass '-t' as a value, use '-- -t'
+
+Usage: head [OPTION]... [FILE]...
+
+For more information, try '--help'.
+[exit=1]
+$ ls -d GLSMAC_data 2>&1; ls GLSMAC_data 2>&1|head; echo "===HELP==="; LIBGL_ALWAYS_SOFTWARE=1 timeout 25 xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" ./build/bin/GLSMAC --help 2>&1 | head -45 90
+GLSMAC_data
+default
+mods
+tests
+===HELP===
+head: cannot open '90' for reading: No such file or directory
+[exit=1]
+$ echo "===HELP==="; LIBGL_ALWAYS_SOFTWARE=1 timeout 30 xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" ./build/bin/GLSMAC --help 2>&1 | head -50
+===HELP===
+
+Usage:
+	./build/bin/GLSMAC [options]
+
+Options:
+        --benchmark                            Disable VSync and FPS limit
+        --datapath DATA_PATH                   Specify path to GLSMAC_data directory (default: /home/paul/reverse/smac/glsmac/GLSMAC_data)
+        --gamename GAME NAME                   Specify game name for hosting game
+        --help                                 Show this message
+        --host                                 Host a TCP/IP game
+        --join ADDRESS                         Join a TCP/IP game
+        --mainscript SCRIPT_NAME               Specify alternate main script to run (default: main)
+        --maxips IPS                           Maximum allowed IPS (iterations per second, determine FPS, default: 500)
+        --mods MODS                            Comma-separated list of mods to load
+        --nosound                              Start without sound
+        --playername PLAYER NAME               Specify player name for hosting or joining games
+        --prefix GLSMAC_PREFIX                 Path to store GLSMAC data in (default: /home/paul/.local/share/glsmac)
+        --quickstart                           Skip intro and main menu and generate/load map directly
+        --quickstart-faction FACTION           Play as specific faction
+        --quickstart-map-clouds PERCENTAGE     Generate map with specific cloud cover
+        --quickstart-map-erosive PERCENTAGE    Generate map with specific erosive forces
+        --quickstart-map-lifeforms PERCENTAGE  Generate map with specific native lifeforms
+        --quickstart-map-ocean PERCENTAGE      Generate map with specific ocean coverage
+        --quickstart-mapfile MAP_FILE          Load from existing map file (*.gsm)
+        --quickstart-mapsize MAP_SIZE          Generate map of specific size (WxH)
+        --quickstart-seed SEED                 Generate map with specific seed (A:B:C:D)
+        --showfps                              Show FPS counter at top left corner
+        --single-thread                        Run everything in same thread
+        --skipintro                            Skip intro
+        --smacpath SMAC_PATH                   Specify path to SMAC directory (must contain SMACX too)
+        --smactype SMAC_TYPE                   Specify type of SMAC installation: gog, loki, steam, legacy (default: autodetect)
+        --version                              Show version of GLSMAC
+        --window-size WINDOW_SIZE              Size of window
+        --windowed                             Start in windowed mode
+        --worldscript SCRIPT_NAME              Specify alternate world generator script to run (default: default)
+[exit=0]
+=== continuation, 2026-12-16: run + data-load + script/API inventory ===
+$ LIBGL_ALWAYS_SOFTWARE=1 timeout 30 xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" ./build/bin/GLSMAC --version
+GLSMAC v0.3-75cb87e <https://github.com/afwbkbc/glsmac>
+License AGPLv3+: GNU Affero GPL <https://www.gnu.org/licenses/agpl-3.0.html>.
+[exit=0]
+$ (LIBGL_ALWAYS_SOFTWARE=1 timeout 40 xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" ./build/bin/GLSMAC --smacpath /home/paul/reverse/smac/programs --prefix /home/paul/reverse/wt-p0/scratch/glsmac_prefix --windowed --quickstart --nosound; echo "[exit=$?]") | head -10
+X connection to :100 broken (explicit kill or server shutdown).
+[exit=124]
+$ find scratch/glsmac_prefix -maxdepth 3
+scratch/glsmac_prefix/accounts.yml             (only file written in 40 s; no game started)
+$ Xvfb :98 -screen 0 1280x1024x24 & DISPLAY=:98 LIBGL_ALWAYS_SOFTWARE=1 ./build/bin/GLSMAC --smacpath /home/paul/reverse/smac/programs --prefix .../glsmac_prefix --windowed --nosound &
+$ sleep 12; ffmpeg -f x11grab -video_size 1280x1024 -i :98 -frames:v 1 scratch/glsmac_run1.png; tesseract scratch/glsmac_run1.png stdout
+Unable to find SMAC installation. Enter SMAC path:
+
+Cancel Ok
+$ ls terran.exe terranx.exe arialn.ttf arialnb.ttf arialnbi.ttf arialni.ttf arialb.ttf ariali.ttf arialr.ttf openinga.pcx   (cwd /home/paul/reverse/smac/programs)
+ls: cannot access 'terranx.exe': No such file or directory
+ls: cannot access 'arialb.ttf': No such file or directory
+ls: cannot access 'ariali.ttf': No such file or directory
+ls: cannot access 'arialr.ttf': No such file or directory
+arialn.ttf arialnb.ttf arialnbi.ttf arialni.ttf openinga.pcx terran.exe
+wav_count=0 ; *.exe = Ip.exe, terran.exe ; 217 pcx, 21 flc, 22 txt, 1 SAV
+$ python3 - <<'EOF'  # audit: filenames in ResourceManager m_resources_to_filenames (+ xS/xM macro expansion) vs programs/
+builtin resource filenames required=80 present=56 missing=24
+MISSING: CPU please don't go.wav, aliencit.pcx, amenu2.wav, angels.pcx, arialb.ttf, ariali.ttf, arialr.ttf, caretake.pcx, console2_a.pcx, console_x2_a.pcx, cpu turn complete.wav, cyborg.pcx, drone.pcx, flags.pcx, fungboy.pcx, menu down.wav, menu out.wav, menu up.wav, mmenu.wav, ok.wav, opening menu.wav, pirates.pcx, terranx.exe, usurper.pcx
+$ (source, glsmac clone, gitignored) src/resource/ResourceManager.cpp
+249-256  GOG/Steam detection: CheckFiles(path, {terran.exe, terranx.exe, arialnb.ttf, arialnbi.ttf, arialni.ttf}) && ResolveBuiltins(.wav -> fx)
+304-312  Legacy detection: CheckFiles(path, {terran.exe, terranx.exe, arialb.ttf, ariali.ttf, arialr.ttf}) && ResolveBuiltins(.wav -> fx, substitutes arialn.ttf/openinga.pcx)
+458-493  ResolveBuiltins loops ALL m_resources_to_filenames and returns false on the first unresolved file
+342      THROW "Unable to find SMAC distribution (tried paths: ...)" -> UI smacpath_prompt
+$ cat GLSMAC_data/default/rules.gls.js
+return {
+        starting_year: 2101,
+        year_advance: 1,
+};
+$ wc -l GLSMAC_data/default/rules.gls.js GLSMAC_data/default/game/*.gls.js GLSMAC_data/default/game/world/default.gls.js GLSMAC_data/default/game/event/attack_unit.gls.js GLSMAC_data/default/game/event/move_unit.gls.js
+4 rules.gls.js; 280 bases.gls.js; 33 events.gls.js; 43 facilities.gls.js; 70 game.gls.js; 49 pops.gls.js; 122 world/default.gls.js; 196 attack_unit.gls.js; 155 move_unit.gls.js (952 total)
+$ grep -rnicE 'research' GLSMAC_data/default/game/ GLSMAC_data/default/rules.gls.js | grep -v ':0$' || echo 'research: 0 matches in game+rules scripts'
+research: 0 matches in game+rules scripts
+$ grep -rn 'alpha.txt' GLSMAC_data/ src/   -> no output (alpha.txt is never read; rules.gls.js is a 4-line stub)
+$ grep -n 'TODO' GLSMAC_data/default/game/world/default.gls.js GLSMAC_data/default/game/event/attack_unit.gls.js GLSMAC_data/default/game/event/move_unit.gls.js
+world/default.gls.js:71 '// initial production choices (TODO: technologies)'
+attack_unit.gls.js:4 'const is_native = true; // TODO: non-native units'; :5,:28 'TODO: proper logic'
+move_unit.gls.js:86 return 'Destination tile contains foreign units (combat not implemented yet)'
+src/game/backend/Game.cpp:599 comment 'ai has always turn completed during turns of players' (only \bai\b hit in src/; no AI module)
+src/game/backend has no save/savedata module; Account.cpp only persists accounts.yml; no .SAV reader (grep alpha/.sav -> 0 hits)
+=== post-review evidence addition (s346-p0) ===
+$ grep -rnicE 'research|technology' src/ | grep -v ':0$' || echo 'src/: 0 files match research|technology'
+src/: 0 files match research|technology
+$ grep -rnE '\bAI\b' src/ | head -5
+(no output: no AI identifier in src/)
+
+
