@@ -704,6 +704,34 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
 - **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
 
+## Session 346-b41 — B41: new game from scratch in sim (pods -> scan/dispatch/ledger -> write -> re-parse -> play)
+
+- **BUILD** `python3 -u -m sim.newgame` -> `PASS B41: 10/10 gates  digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two in-process builds identical, written-image sha `1be1d97caa11e29d`; `python3 -u scripts/b41_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU10` (`evidence/b41_mutate.txt:13`).
+- **what**: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 `save.parse` -> B6 `headless.simulate` 5 turns; 6 inputs sha256[:16]-pinned (m54b_clean.SAV, m289 log/census/trace, planet.MP, alpha.json).
+- **numbers**: pod round-trip 7/7; scan 7/7 esi==0 site val>0 ([12,11,6,1,1,1,15]); ungated rival loses fac1(27,29); op stream 9/9 pre-counts match, peak 24 end 23 == census POST 23; 5 surviving / 2 LIFO-destroyed foundings; image grew exactly 5 x 304 B to 244,059 B, tail identical; re-parse 23/23 records; play year 2150->2155, 7 factions x 5 rounds.
+- **UNMODELED**: procedural planet generation + pod placement (`FUN_0059ce10`); pods are scenario markers, not in the unit array; 30-turn clock to POST year 2180 belongs to B21; base unit/queue interiors pass through.
+- **DOCS**: NAMED ## B41 block at top; BUILD_SPINE B41 section; NEXT_PROMPT result line; SLICE_QUEUE P1 -> DONE; live skill rsynced (newer superset: slice-queue-rounds ref + slice-lane-kickoff template).
+- **REVIEW #432**: 10 findings triaged — fixed G2 events/golden tie + narrowed cnt claim, G4 ungated target-coordinate check (+MU12), G7 owner-qualified absent check, G8 history rounds/distinct factions, real second digest printed, build() do_print removed; dismissed P2s (NAMED shorthand = repo convention; golden parity constants = oracle values; LIFO identity structural).
+- **NEXT**: P8/B48 save/load round-trip.
+
+## Session 346-b46 — B46: UI skeleton headless render (Tier B, 8/8)
+
+- **ACCEPT**: `python3 -u -m sim.ui --shot` -> `PASS B46: 8/8 gates  digest 2aadba087d2ed01d`
+  (`evidence/b46_ui.txt:32`), writes `evidence/b46_ui.png` (1280x768 RGB, 104,671 colors,
+  sha256 `11154e5e39255bfc5201a5219a64e812...` deterministic, `:31`). Discriminating gate:
+  SCENARIO->MAPMENU rival fails (`scripts/b46_mutate.py` 2/2 incl. NO-OP `:2`, MU1 `:3`,
+  `evidence/b46_mutate.txt:5`).
+- **GATES**: 1,357 panes (`:9`); TOPMENU 7 items (`:10`); 10 setup captions (`:11-20`); PCX
+  1024x768 (`:21-22`); CVR Ni.cvr v10.1 5/5 objs 12 frames 22,550 vox 149 colors (`:25`);
+  routes all exist (`:26-29`).
+- **CORRECTION**: `programs/turn.flc` (4,473 B) has **20** frames @128 with sizes
+  1081 + 5x196 + [132,120] + 4x196 + [120,132] + 5x196 + 16 = 4,345 -> EOF (`:23-24`).
+  The skill's "1081+18x196+16=4473" was arithmetically false (4,625); fixed in
+  `skill/references/ui-assets.md`. Frame 0 sha16 `ddf0b9bc6b8b7dc1`.
+- **UNMODELED**: pane->pane edges (chain order inferred), widget geometry beyond `xs`, TTF
+  text (PIL default font), FLIC chunk types beyond turn.flc frame 0, CVR voxel blit, `#wave`,
+  `$NAME` substitutions. No box/proc/gdb.
+- **NEXT**: P7/B47 terrain yields + terraforming.
 
 ## Session 346-b42 — B42: research slice (chooser eligibility, depth/rescale, ledger, M90 parity)
 
@@ -727,6 +755,8 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   0x98adee; the 89th engine slot 0x58 (alpha supplies 88 live rows, so it is out of the modeled
   candidate set); M90 Alloys prereq corroboration (+0=30/+4=7) does not match alpha Subat(11)/
   IndAuto(45) under alpha-1 — flagged OPEN, unused by gates.
-- **DOCS**: NAMED ## B42 added at top (no rotation needed: headroom 9.1 KB > 3 KB);
-  NEXT_PROMPT appended one result line; SLICE_QUEUE P2 -> DONE; BUILD_SPINE B42 section (authored
-  first) + slot-0x58 note. **NEXT**: `track_mode.py` -> P9/B49 on the next lane tick.
+- **DOCS**: NAMED ## B42 at rest after B41/B46; NEXT_PROMPT appended one result line; SLICE_QUEUE P2
+  -> DONE; BUILD_SPINE B42 section (authored first) + slot-0x58 note. **REVIEW #436**: 6 findings
+  triaged and fixed in commit 2 (human leg refused + MU10, rescale floor shape + MU11, pick-round
+  message, empty-mask leaf law, ledger timing declared). **NEXT**: `track_mode.py` -> P9/B49 on the
+  next lane tick.

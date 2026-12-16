@@ -1,0 +1,5 @@
+baseline ok=True
+NO-OP equal=True ok=True
+MU1 SCENARIO->MAPMENU ok=False (gate must fail)
+MU1 row: items_covered=True rival_SCENARIO_MAPMENU=True
+digest a9aefb58f0e7fd85
