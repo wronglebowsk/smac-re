@@ -1,12 +1,12 @@
-## B70 (s350-b43, P29, BLOCKED, probe 4/4, 6mut MU7) — golden-50 recording does not extend m289: original non-deterministic (`scripts/b70_probe.py`; P29 BLOCKED).
-`python3 -u scripts/b70_probe.py` -> **`PASS B70-PROBE: 4/4 gates`** `digest 5e85e4eeaba7fd1d` (`evidence/b70_blocked.txt:11`), `scripts/b70_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b70_mutate.txt:8`).
+## B70 (s350-b43, P29, BLOCKED, probe 4/4, 7mut MU7) — golden-50 recording does not extend m289: original non-deterministic (`scripts/b70_probe.py`).
+`scripts/b70_probe.py` -> **`PASS B70-PROBE: 4/4 gates`** `digest d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`), `scripts/b70_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/b70_mutate.txt:9`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 G50 trace sha16 7e9a0c60b2b30c43: 50 rows 2150->2200 from 2150/18/pl3/1/6; retry c9fb2a5304c06642 8 rows | `evidence/b70_blocked.txt:4` | V MU1 |
-| G1 prefix 10/30 rows equal m289; first div t6 n_bases 19 vs 18; uo 7 vs 6 t10 | `evidence/b70_blocked.txt:6` | V MU2 MU3 |
-| G2 retry vs m289 6/8 (t7 nb 18/19), vs b70 5/8 (t6 nb 18/19) | `evidence/b70_blocked.txt:8` | V MU4 MU5 |
-| G3 sim score vs fresh trace 5 both modes (t6 nb 18/19); vs m289 30/30 | `evidence/b70_blocked.txt:10` | V MU6 |
-| OPEN: extend golden past t30, keep 30/30 m289 scoreboard | `evidence/b70_blocked.txt:10` | OPEN |
+| G0 4 pins + seeds 1610377107/310993344/137844099: 50 rows 2150->2200 from 2150/18/pl3/1/6; retry 8 rows | `evidence/b70_blocked.txt:3` | V MU1 MU8 |
+| G1 prefix 10/30 rows; first mismatch k6 2156 b70 nb 19 vs m289 18; uo k10 2160 7 vs 6 | `evidence/b70_blocked.txt:5` | V MU2 MU3 |
+| G2 retry vs m289 6/8 k7 year 2157 18 vs 19; retry vs b70 5/8 k6 year 2156 18 vs 19 | `evidence/b70_blocked.txt:7` | V MU4 MU5 |
+| G3 sim score vs fresh trace 5 both modes (k6 2156 nb 18 vs 19); vs m289 30/30 | `evidence/b70_blocked.txt:9` | V MU6 |
+| OPEN: extend golden past t30, keep 30/30 m289 | `evidence/b70_blocked.txt:9` | OPEN |
 
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |

@@ -129,4 +129,4 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
-- B70 (P29) BLOCKED: fresh 50-turn trace misses m289 prefix (10/30 rows, t6 n_bases 19/18); retry diverges t6 -> non-deterministic; probe 4/4 `5e85e4eeaba7fd1d` (`evidence/b70_blocked.txt:11`).
+- B70 (P29) BLOCKED: fresh 50-turn trace misses m289 prefix (10/30 rows; k6 2156 b70 nb 19 vs m289 18); retry diverges k7/k6 -> original non-deterministic; probe 4/4 `d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`).

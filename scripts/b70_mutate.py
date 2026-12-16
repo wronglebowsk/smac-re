@@ -3,7 +3,8 @@
 
 Copies scripts/b70_probe.py, applies one anchor -> replacement, runs the mutant with
 B70_NOEVID=1 (never overwrites evidence/b70_blocked.txt) and compares the reddened gate
-set against the declaration.  The NO-OP control must redden nothing.
+set against the declaration.  MU1/MU8 exercise the g50 and sav pins separately; the NO-OP
+control must redden nothing.
 
   python3 -u scripts/b70_mutate.py
 """
@@ -21,16 +22,18 @@ MUTANTS = [
      "g50 sha16 pin off by one: G0 pins redden"),
     ("MU2", '"prefix_rows_equal": 10', '"prefix_rows_equal": 11', ["G1"],
      "expected equal prefix rows 11 not 10: G1 reddens"),
-    ("MU3", '"prefix_first_div": (6, "n_bases", 19, 18)', '"prefix_first_div": (6, "n_bases", 19, 19)', ["G1"],
-     "first-divergence golden value 19 not 18: G1 reddens"),
-    ("MU4", '"retry_m289": (6, 7, "n_bases", 18, 19)', '"retry_m289": (6, 6, "n_bases", 18, 19)', ["G2"],
-     "retry-vs-m289 divergence turn 6 not 7: G2 reddens"),
-    ("MU5", '"retry_b70": (5, 6, "n_bases", 18, 19)', '"retry_b70": (5, 5, "n_bases", 18, 19)', ["G2"],
-     "retry-vs-b70 divergence turn 5 not 6: G2 reddens"),
+    ("MU3", '"prefix_first": (6, 2156, 19, 18)', '"prefix_first": (6, 2156, 19, 19)', ["G1"],
+     "first-mismatch m289 n_bases 19 not 18: G1 reddens"),
+    ("MU4", '"retry_m289": (6, 7, 2157, 18, 19)', '"retry_m289": (6, 6, 2157, 18, 19)', ["G2"],
+     "retry-vs-m289 first-mismatch k 6 not 7: G2 reddens"),
+    ("MU5", '"retry_b70": (5, 6, 2156, 18, 19)', '"retry_b70": (5, 5, 2156, 18, 19)', ["G2"],
+     "retry-vs-b70 first-mismatch k 5 not 6: G2 reddens"),
     ("MU6", '"sim_scores": {"new": 5, "sav": 5}', '"sim_scores": {"new": 6, "sav": 5}', ["G3"],
      "sim --new score pin 6 not 5: G3 reddens"),
     ("MU7", 'say("B70 probe: fresh 50-turn recording', 'say("B70 probe:  fresh 50-turn recording', [],
      "NO-OP: one extra space in a printed line changes nothing, every gate stays green"),
+    ("MU8", '"sav": "74d0f44ab9b9290b"', '"sav": "74d0f44ab9b9290c"', ["G0"],
+     "sav sha16 pin off by one: sha16(SAV) compared against PINS reddens G0 (sav bytes gated)"),
 ]
 
 
@@ -38,8 +41,6 @@ def main():
     src = open(SRC, encoding="utf-8").read()
     fails = []
     for mid, anchor, repl, want, why in MUTANTS:
-        if anchor == repl:
-            continue
         if src.count(anchor) != 1:
             print("HARNESS ERROR %s anchor occurs %d times" % (mid, src.count(anchor)))
             return 2
