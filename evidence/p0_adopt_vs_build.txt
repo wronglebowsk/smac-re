@@ -184,4 +184,10 @@ attack_unit.gls.js:4 'const is_native = true; // TODO: non-native units'; :5,:28
 move_unit.gls.js:86 return 'Destination tile contains foreign units (combat not implemented yet)'
 src/game/backend/Game.cpp:599 comment 'ai has always turn completed during turns of players' (only \bai\b hit in src/; no AI module)
 src/game/backend has no save/savedata module; Account.cpp only persists accounts.yml; no .SAV reader (grep alpha/.sav -> 0 hits)
+=== post-review evidence addition (s346-p0) ===
+$ grep -rnicE 'research|technology' src/ | grep -v ':0$' || echo 'src/: 0 files match research|technology'
+src/: 0 files match research|technology
+$ grep -rnE '\bAI\b' src/ | head -5
+(no output: no AI identifier in src/)
+
 
