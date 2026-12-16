@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B58 `c3d0bb8416f0f16f`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B58 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B69; last merged build B66 `f6d3159e570d500d` (merge order); last analyse M393 `72f86628daea0dd9`. STATE: B1-B69 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s349 round 4 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: board-live state --new 3 / --sav 17 (evidence/b45_play.txt; re-run board = B64). p0 P23/B64 board live re-pin; b44 P24/B65 `--new` n_bases parity (turn 4); b42 P25/B66 human-slot units_ours parity (turn 18; --sav -> 30); b41 P26/B67 human order injection in sim.play (`--orders-file`); b46 P27/B68 UI in-game HUD step; b43 P28/B69 combat law vs a recorded fight. Ratchet golden-confirmed turns only.
+- **s350 round 5 (same lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30 both modes. b43 P29/B70 golden-50 (record original past turn 30 on box n100, pin trace, 50-turn score); p0 P30/B71 `sim.goldens` over other traces (m294adv 37t, m292 26t, m294 24t); b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane only (b43). Ratchet golden-confirmed turns only. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -121,7 +121,7 @@ audit the NAMED registry by heading identity after the merge).
 - B63 (P22): `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10.
 - B62 (P21): `sim.uiwalk` PASS 7/7 `a9f7770701159c28` (evidence/b62_uiwalk.txt:15); 10/10 NO-OP MU11 (evidence/b62_mutate.txt:12).
 - B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11).
-- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8 (evidence/b60_mutate.txt:9); human slot 6->3->5.
+- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (evidence/b60_humanparity.txt:57); 8/8 NO-OP MU8 (evidence/b60_mutate.txt:9)
 - B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10 (evidence/b61_mutate.txt:16).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
