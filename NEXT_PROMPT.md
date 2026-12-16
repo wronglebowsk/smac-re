@@ -39,7 +39,6 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   self-test if it branches.
 - **PARKED** (reopen only as a BLOCKED slice naming the need): bit archaeology M364-M393 family;
   netcode completion; UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
-- Old pick material (`docs/pick-archive.md`) is reference only.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -104,8 +103,6 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393.
-
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
@@ -130,4 +127,5 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (evidence/b61_aicombat.txt:58); 15/15 NO-OP MU10 (evidence/b61_mutate.txt:16).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
+- B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).
 - B64 (s349-p0, P23): `python3 -u -m sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 NO-OP MU9 (evidence/b64_mutate.txt:10); derived pins, wl P24/B65@4 new + P25/B66@18 both.

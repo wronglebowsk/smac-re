@@ -221,7 +221,7 @@ def snapshot(w, eng, rnd, events):
 
 def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
              hooks=None, diplo_hook=None, diplo_end=None, combat_hook=None,
-             expansion=None):
+             expansion=None, *, human_hook=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
     `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
@@ -235,7 +235,11 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     `expansion` (rung B59): optional object with `apply_round(w, rnd, events, counts)`,
     called once per round before the AI phases; it replaces the B44 pod-scan/walk
     EXPANSION block with the recorded m289 stream (sim.foundparity.RecordedExpansion).
-    None keeps the B44 run (and its digest 4c5edb1a92011258) byte-identical."""
+    None keeps the B44 run (and its digest 4c5edb1a92011258) byte-identical.
+    `human_hook` (rung B67): optional keyword-only callable
+    `(world, human, turn, counts, events)` called once per round at the human press
+    BEFORE the AI phases/expansion (None keeps every earlier digest byte-identical;
+    the human slot otherwise takes zero actions)."""
     sav_path = sav_path or DEFAULT_SAV
     map_path = map_path or DEFAULT_MAP
     rules_path = rules_path or DEFAULT_RULES
@@ -260,6 +264,8 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     for rnd in range(turns):
         if hooks and hooks.get("round_start"):
             hooks["round_start"](w, rnd, events, counts)
+        if human_hook is not None:
+            human_hook(w, human, rnd, counts, events)
         if expansion is not None:
             # B59: the recorded expansion stream (replaces the B44 pod scan/walk block)
             expansion.apply_round(w, rnd, events, counts)
