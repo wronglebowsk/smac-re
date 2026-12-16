@@ -34,7 +34,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **s346 overnight round (worktrees ~/reverse/wt-p0, wt-b41, wt-b42, wt-b43, wt-b44, wt-b46; one cron
   lane each)**: round 1 = P0 (decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46; round 2 = P5/B45 and
   P7-B51 (P7 terrain yields, P8 save/load round-trip, P9 pop growth, P10 support+morale, P11 diplo layer).
-  NAMED headroom 10.6 KB (B15/B16/B21/B23 rotated to `docs/named-archive-s346-rows.md`); lanes rotate a
+  NAMED headroom 9.1 KB (B15/B16/B21/B23/B20/M276/M328 rotated to `docs/named-archive-s346-rows.md`); lanes rotate a
   settled block of their own if the budget warns at close.
 - **P0 DECISION** (`docs/ADOPT-VS-BUILD.md`): one session — does glsmac build/run/load SMAC data
   and start a local single-player game here? Verdict picks glsmac (mechanics + UI) vs sim (laws + parity oracle).
