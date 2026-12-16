@@ -1,3 +1,13 @@
+## B60 (s348-b42, P19, 7/7 8mut NO-OP MU8) — human-slot no-orders parity (`sim/humanparity.py`). `python3 -u -m sim.humanparity` -> **`PASS B60: 7/7 gates`** `digest 0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 (`evidence/b60_mutate.txt:9`).
+| claim | evidence | conf |
+|---|---|---|
+| G0-G1 pins golden/save/alpha/m56; start 2150/18/human 3 base pop 3 head 2 box 5 cc 0 c0 3 f0 3 d0 0; 6 units 5 homed (+0x2e) 1 unhomed; price 9; support rating 0 free 2 -> charge(5)=3==f0 | `evidence/b60_humanparity.txt:7`, `:10` | V MU1 MU2 |
+| G2 growth inert: B49 step box 5 cc 0 T 40 -> 0 grows, pop 3 | `evidence/b60_humanparity.txt:13` | V MU3 |
+| G3-G4 series == golden 6->3->5 field-for-field: losses r17-19 (unhomed first) -> 3 homed d0 2; builds r23,28 5 apart == ceil(9/2); 0 disband/found/grow | `evidence/b60_humanparity.txt:47`, `:50` | V MU4 MU5 |
+| G5 capture audit: mid-turn state_after turns [5,10,15,16,18,26,30]; rises 24,29 + drops 19,20 clean; turn-18 drop corroborated | `evidence/b60_humanparity.txt:53` | V MU6 |
+| G6 rivals no_production 23, all_homed 21, produced_homed 28, price+1 23, one_loss_short 19; digest x2 | `evidence/b60_humanparity.txt:56` | V MU7 MU8 |
+| OPEN: combat target rule, produced-unit home +0x2e support-exempt (inferred), SE rating 0, no sim.ai/play wiring | `evidence/b60_humanparity.txt:57` | OPEN |
+
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
 |---|---|---|
@@ -197,35 +207,8 @@
 | exec: ring home + base teleport (nearest-base 0x4e3700 DECLARED oracle, Manhattan; far base listed first loses); ring no-break + fall-through counts 1 unit twice (S8=2); seeds OR; lease cell 0 | `:35-36` | V MU5/MU6/MU9/MU12 G4/G5 |
 | M375 parity 0053fcc4/0053fc90; 6 rivals fail; digests twice (dump-row count hashed) | `:39`, `:42`, `:45` | V MU7/MU8/MU11 G6/G7/G8 |
 
-## B10 (s226, BUILD, base-founder/destroyer leg - R2's new-game leg) 18/18 — FULL rows moved VERBATIM to `docs/named-archive-b10-rows.md` (s304-chain2 headroom rotation, sha1 d298981e8ece0d6e, byte-exact asserted); this stub governs.
-
-- Ledger = M282 founder FUN_004e47d0(faction,x,y) + destroyer FUN_004e4e10 + golden-curve pairing (B3 engine pressed through the trace's 40 turns, 8 per-turn deltas t8..t34).
-- FOUNDER: count<0x200 guard; 304-B record appended at start+count*0x130 (x u16+0, y u16+2, faction +4/+5); count+1. DESTROYER: count-1 with LAST-record compaction.
-- CURVE: n_bases 18->26 on all 40 snapshots; t23 -1 = real destruction. WRITE: only the bases-count prefix dword changes, tail byte-identical, re-parse n_bases 19, founded record shape-invisible to the name scan.
-- RIVALS: no-leg keeps 18 (32 divergences); all-events-on-turn-0 diverges at t0. BOUNDED BY B21: delta-derived schedules are LOSSY about ops (7-op curve vs 9-op log, 7/9 rows) - for OPS use the log.
-- Command: `python3 -m sim.selftest --b10 programs/saves/m54b_clean.SAV` -> `PASS B10: 18/18 gates` (evidence/b10_basefound.txt); CLI exit 0; B8/B9 green; box untouched.
-
-# NAMED — founding function table: moved VERBATIM to `docs/named-archive-founding-table.md` (s304-chain2, sha1 5e1635282e3cf2c9, byte-exact asserted); grep there for the evidence. One line per name kept:
-
-- `0x5c9fc5` `ui_layout_three_parts(rect, obj)` (M)
-- `0x5dd09c` `draw_rect_stateful(x, y, w, h, a, b)` (M)
-- `0x598340` `file_open_and_dispatch(file)` — magic sniffing (H)
-- `0x597a70` `load_map_or_scenario(file, mode, is_map)` (H)
-- `0x596540` `read_decode_block(dest, nbytes, count=1, file)` (H)
-- `0x596850` `load_save_state(file, mode)` (M)
-- `0x64b9e0` compiler helper (security cookie / `_ftol2` class) (H)
-- `0x4d3770` `unit_order_hold(unit_index, u16 mode)` — writes the order byte (H)
-- `0x5ab240` `unit_remove_from_map(unit_index)` — unlink + sentinel (H)
-- `0x584350` `unit_broadcast(idx)` — event `0x2101` (M)
-- `0x5ab320` `unit_set_position(unit_index, x, y)` — **the move-exec primitive** (H)
-- `0x5a58e0` `unit_move_stack(unit_index, x, y)` — move every unit stacked on this one's tile (H)
-- `0x5a5a80` `unit_restack(unit_index)` — clear the tile to scratch (-3,-3), then move the stack back (H)
-- `0x5a5cd0` `unit_park(unit_index, mode)` — push a unit off the map to scratch (M)
-- `0x502c40` `unit_step(unit_index, dir, parity, …)` — one tile in one of 8 directions (H)
-- `0x502cd0` `unit_move_to(unit_index, ?, dest_x, dest_y, …)` — the move executor (H)
-- `0x4bf1e0` `unit_commit_move(unit_index, from_x, from_y, to_x, to_y)` — mover + effects + message (M)
-- `0x585720` `unit_action_resolve(unit, param, mode)` — per-unit action executor (AI + end of turn) (M)
-- `0x5abb40` `unit_array_compact()` — slides records down with `rep movsd` (H)
+## B10 - ROTATED VERBATIM to `docs/named-archive-b60-b10-rows.md` (sha1 `2a66cbbe6e8765a71628b2e650640b4a51464000`, 2858 B): (s226, BUILD, base-founder/destroyer leg - R2's new-game leg) 18/18 — FULL rows moved VERBATIM to `docs/named-archive-b10-rows.md` (s304-cha. One line per archived claim:
+- path tokens: `evidence/b10_basefound.txt` `docs/named-archive-founding-table.md`
 
 ## M389 (s343-c2, 60/60) — 5 OPEN mask args = verbs. `scripts/m389_family_mask.py` -> **`PASS M389: 60/60`** `05a36a50540466f3` (`evidence/m389_family_mask.txt:113`); 27/27 (`evidence/m389_mutate.txt:31`).
 | claim | ev | conf |
@@ -276,14 +259,9 @@ The rotated tail is the B10 `## Not yet named` candidates plus the M24-M28 gdb/w
 ## M246 — VERBATIM at `docs/named-archive-m362-rows.md` (sha1 `5fc00420de391631`, 757 B)
 ## M247 - ROTATED VERBATIM to `docs/named-archive-b47b-m247-rows.md` (sha1 `0e4644cf6848346164acce31a3e2ccd97ae5af4d`, 739 B): (s197) — the region map's row stride is `Rw>>1`, not `(Rw+1)/2` — rows in the same archived region; this stub governs.. One line per archived claim:
 
-## M248/M249 (s198, PASS 5/5) — the region map's bytes are a per-region copy of terrain record +3, the map's REGION LABEL — rows in the same archived region; this stub governs.
-- region byte = record +3 of the FIRST land tile of a centre-first 9-diamond sample at (x*5+dx, y*5+dy), 0 if no land; x wraps mod DAT_0092a378, y bounded by DAT_0092a37c; the 9 (dx,dy) read from 0x67850c/0x678990 | `FUN_0058ce00` shard_015.c:4690-4752, G1 9/9 | V
-- stored == recomputed byte for byte: 19 files, 1809 cells, 0 mismatches, 38 wrapped samples | G2, `evidence/m248_region_values.txt` | V
-- exactly 1 reader fn (`FUN_00556690`), 1 writer fn (`FUN_0058ce00`); 17 other refs = alloc/free/file-io/null-guard/clear | G3 | V
-- record +3's ONLY writer is `FUN_00582d00`; 4 call sites, all map generation | G4 (18 record-array stores, 1 covers byte 3) | V
-- +3 plane identical across 17 saves, turns 50,51,52,53,60 | G4 | V
-- +3 < 0x40 on every land tile, >= 0x41 on every water tile, 0x40 unused (19 files); index into DAT_0094eda8 (stride 0x20bc), split at 0x40 | G5 | V (census), OPEN (what names the partition; 25 ids / 47 components, 130/16626 adjacencies differ)
-- instrument `scripts/m248_region_values_census.py` -> `evidence/m248_region_values.txt` | rc=0 | H
+## M248/M249 - ROTATED VERBATIM to `docs/named-archive-b60-m248-m249-rows.md` (sha1 `32e21eed70ce96c37b1ff338d4263b1b45f25aa8`, 1256 B): (s198, PASS 5/5) — the region map's bytes are a per-region copy of terrain record +3, the map's REGION LABEL — rows in the same archived reg. One line per archived claim:
+- path tokens: `evidence/m248_region_values.txt` `scripts/m248_region_values_census.py`
+
 ## B3 (s199, BUILD 6/6) - ROTATED VERBATIM to `docs/named-archive-b3-b4-rows.md` (sha1 `8c9ab788c9fc5aba551e0e274b44f53bc9fd9ddd`): `sim/turn.py` replays M30's turn trace. One line per claim, same gates and `path:line`:
 - parity rule = ORDERED SUBSEQUENCE (the trace is a 0.2 s change-set sample): matched 67/67, 220 emitted, 154 collapsed, 11/cycle - G1/G2 V (`evidence/b3_turn_replay.txt:2`)
 - the engine walks the 8 faction slots ASCENDING; our slot 3 is the only slot where tf==0 is ever seen (21 rows, all cur==3; own==3 in 67/67) - G1/G2 V (`evidence/b3_turn_replay.txt:1-2`)
