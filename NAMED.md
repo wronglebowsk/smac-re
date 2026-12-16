@@ -1,3 +1,10 @@
+## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
+| claim | evidence | conf |
+|---|---|---|
+| glsmac prebuilt v0.3-75cb87e runs under LIBGL_ALWAYS_SOFTWARE=1 xvfb-run after 4 deps (ldd not-found 4->0) | `evidence/p0_adopt_vs_build.txt:67-77`, `:143` | V (decision, no mutant) |
+| data load FAILS: "Unable to find SMAC installation"; programs/ 56/80 builtins (no terranx.exe, 0 wav, SMAX pcx) | `:151-169` | V (decision, no mutant) |
+| scripts 952 lines game+rules: research 0 matches, no AI module, no save module/.SAV, combat TODO | `:171-186` | V (decision, no mutant) |
+
 ## B40 (s344, BUILD 9/9, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G8 has a killer) — expel host FUN_0053f9f0: `B[f][p] |= 0x2` and `A[f][p] |= 0x100000` (f=arg2, p=arg1) fire ONLY when the unit sweep relocated >=1 unit (`sim/expelhost.py`). `python3 -u -m sim.expelhost` -> **`PASS B40: 9/9`** `0e18b5762f3e6980` (`evidence/b40_expelhost.txt:46`), x2 identical; harness 12/12 (`evidence/b40_mutate.txt:13`). B31 -> `docs/named-archive-b40-b31-rows.md` sha1 `332942a7ea33acb393051761b97d742bc2849eee` (8/8 rows verified).
 | claim | evidence | conf |
 |---|---|---|

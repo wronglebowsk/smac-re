@@ -703,3 +703,23 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   growth), P10 (B50 support+morale), P11 (B51 diplo action layer) so round 2 can run 6 lanes
   (P5/B45, P7-B51). Round 1 lanes: P0 (adopt-vs-build decision), P1/B41, P2/B42, P3/B43, P4/B44, P6/B46.
 - **operating model v2 unchanged** (track_mode -> MODE=DECISION slice=P0 on main).
+
+## Session 346-p0 — P0 DECISION: adopt-vs-build verdict = BUILD on sim
+
+- **spike** (`evidence/p0_adopt_vs_build.txt`, numbered command log):
+  `apt-get install -y libsdl2-image-2.0-0 libglew2.2 libossp-uuid16 libyaml-cpp0.8` took
+  `ldd build/bin/GLSMAC | grep -c "not found"` from 4 to 0 (`:67-77`, `:95-103`); prebuilt
+  `GLSMAC v0.3-75cb87e` (`:143`) runs under `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run` (`--version`
+  exit 0; `--help` `:103-140`). No fresh source build needed.
+- **data load FAILS**: `--smacpath /home/paul/reverse/smac/programs --windowed --quickstart`
+  ran 40 s (exit 124) writing only accounts.yml (`:146-150`); Xvfb :98 screenshot OCR =
+  "Unable to find SMAC installation. Enter SMAC path:" (`:151-154`). Detection needs
+  terran.exe + terranx.exe + fonts + wav and ResolveBuiltins needs every one of 80 builtins;
+  programs/ has 56/80 (`:155-169`): missing terranx.exe, all 9 wav, arialb/i/r.ttf, 11 SMAX pcx.
+- **scripts** (`:171-186`): game+rules 952 lines; `research` 0 matches; no AI module
+  (Game.cpp:599 comment only); no save module and no .SAV reader; combat placeholder
+  (`move_unit.gls.js:86` "combat not implemented yet", `attack_unit.gls.js` TODOs);
+  `rules.gls.js` 4-line stub, `alpha.txt` never read.
+- **verdict**: `docs/ADOPT-VS-BUILD.md` -> BUILD on sim (decision rule branch 2: data coupling
+  blocks a solo game, 3/6 capabilities missing/placeholder). P0 flipped DONE in
+  `SLICE_QUEUE.md`; P1-P11 untouched. NEXT: P1/B41.
