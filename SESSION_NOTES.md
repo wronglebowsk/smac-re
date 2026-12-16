@@ -296,3 +296,22 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
   2151/18 bases seed 915003633; m292 26t 2162/19 bases; m294 24t 2188/26 bases); P31/B72 orders batch 2
   (construction/founding); P32/B73 `sim.playcli` scripted end-to-end loop; P33/B74 `sim.uiinput` click
   dispatch; P34/B75 mid-run checkpoint/resume determinism.
+
+## Session 350-b46 — B74: UI click dispatch over B68 pane geometry
+
+- **PICK**: P33/B74 READY on origin/main; branch `milestone/b74`; spine §B74 first.
+- **ACCEPT**: `python3 -u -m sim.uiinput` -> `PASS B74: 6/6 gates  digest c3443ba32d057216` (`evidence/b74_uiinput.txt:13`), x2; `python3 -u scripts/b74_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b74_mutate.txt:8`). Path transcript 26 steps `evidence/b74_uiinput_path.txt:3-28`.
+- **MODEL**: `sim/uiinput.py` builds a region table per current screen from the B68 `sim.uiflow` models (`script_parsed.json` props geometry / `hud_pane_model` / `build_hud_model`): name `<PANE>/<kind>:<ident>` (labels START GAME, UNIV, TURN COMPLETE), rect, route action (`GOTO:`/`TERMINAL:`/`TOGGLE:`/`SELECT:`/`NONE`). `resolve(ui,x,y)` counts containing regions: 1 -> dispatch through `uiflow.UI.click` and assert log kind/ident; 0 -> REJECT OFF_PANE (outside screen/pane rect) or GAP (pane padding). 26-step path reuses `uiwalk.TOTAL_PLAN` at rect centres.
+- **GATES**: G0 1357 panes, 20 screens, 115 regions, counts (TOPMENU 7, FACTION 12, INGAME_HUD 4), table sha `6095c89db236b367`, per-screen disjoint+inside (`:7`); G1 26/26 resolved, log_match 26, plan_region 26/26, action_rel 26/26, ctl_match 26/26, state==direct-click control, faction 2 UNIV (`:8`); G2 26 name + 26 action pins (`:9`); G3 5 off-pane rejects + HUD chip gap, state/log unchanged, raw NOOP (`:10`); G4 centres+corners 115, full-800x600 lattice step 8 0 overlaps (`:11`); G5 digest `45267ddb7c5eca09` x2 (`:12`).
+- **REVIEW #467 fixes**: G4 sweep now covers the whole 0,0,800,600 screen (window printed) as prose says; G1 asserts region==plan expected widget (`plan_region`) and per-step control click result (`ctl_match`), state line prints faction name UNIV; G0 disjoint wording scoped per screen; removed dead n0 in G3; control replay tolerates MISS steps. Digest `1f30ff65206a1844` -> `c3443ba32d057216`.
+- **UNMODELED**: pure coordinate->region mapping; widget rows only (no hot zones/scrollbars); un-routed panes action NONE; off-pane no feedback; UI not wired into `sim.play`. No box.
+- **NEXT**: P33 DONE; next fire picks the next READY slice on origin/main.
+
+## Session 350-b41 — B73: scripted end-to-end play CLI
+
+- **PICK**: P32/B73 READY on origin/main; branch `milestone/b73`; spine §B73 first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.playcli` -> `PASS B73: 6/6 gates  digest 73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`), x2; `python3 -u scripts/b73_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/b73_mutate.txt:8`): MU1 G0; MU2 G1; MU3 G2-G4; MU4 G3; MU5 G4; MU6 G5.
+- **MODEL**: `sim/playcli.py`: `--plan F --turns N --out state.json [--save-image img.SAV]` calls `sim.play.play("new", plan=plan)` (B67 HumanOrders -> sim.orders.OrderUnit at the human press in the B44 loop) and writes `smac-playcli-state/1` (trace_digest, start, hud, per_turn, human orders/execs/units, final, plan sha); prints `HUD year=.. turn=.. player=.. bases=.. bases_ours=.. units=.. units_ours=.. energy=.. techs=..` + `HUD2 totals ...`; `--save-image` = B8 `build_image` over the start bytes with modeled year/cur/tf + moved surviving human x/y.
+- **NUMBERS**: no-plan CLI 50t trace_digest 953df090e2ab3b41 == `sim.play --new` == B66 pin (`evidence/b73_playcli.txt:8`), state digest b7f2232f4c8f02f4 x2; plan fixture `evidence/b73_plan.json` (sha 515732d2f8a128cd, 3 orders) 6t: 3 human_order (cids [0,3,7], bytes [0x18,4,0x18]) + 8 human_exec, cid0 -> (34,42) t1, cid7 -> (22,42) t2, cid3 terraform complete t3 0x101003->0x109003, state digest d1381b300aba68a5 x2; HUD 50t: year 2200 bases 23/1 units 122/9 energy 119 techs 0; plan 6t: 2156, 18/1, 118/6, 75, 0; save image 242,539 B sha 20a00dcdb1f8359b x2, 3 diff bytes in modeled spans; invalid plans (parity, unit, mode) rejected PlanError (`:11`).
+- **UNMODELED**: UI issuer; human home/morale/combat; save image passes through grid/bases/grown-lost units/block-A energy (only header + moved human x/y modeled); HUD text not rendered panes; AI ignores human positions; seed header-only.
+- **NEXT**: P32 DONE; next READY slice on origin/main.
