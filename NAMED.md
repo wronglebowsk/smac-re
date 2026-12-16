@@ -1,3 +1,16 @@
+## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 4eadb209c4b5d27f` (`evidence/b51_diplo.txt:8`), x2; 12/12 (`evidence/b51_mutate.txt:13`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 offsets/mask pins + pair independence | `evidence/b51_diplo.txt:1` | V MU1 |
+| G1 B36 16-event transcript replay on A, symmetric | `evidence/b51_diplo.txt:2` | V MU2 MU3 |
+| G2 B39 API + peace-host vectors | `evidence/b51_diplo.txt:3` | V MU4 MU5 MU6 |
+| G3 B37 lease trace t29/30/40, expiry [79], digest a068538690fbe406 | `evidence/b51_diplo.txt:4` | V MU7 MU10 |
+| G4 B40 11 expel scenarios S1-S10 (S9 0x42/0x100010) | `evidence/b51_diplo.txt:5` | V MU8 MU9 |
+| G5 integrated ladder+lease+host+expel+expiry | `evidence/b51_diplo.txt:6` | V MU2 MU3 MU5 MU7 MU8 MU9 MU10 |
+| G6 anchors twice 8d8761619a61bb05 + recorded vectors | `evidence/b51_diplo.txt:7` | V MU11 |
+| OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:8` | OPEN |
+| ACCEPT digest 4eadb209c4b5d27f x2; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU12 |
+
 ## B50 (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9b` (`evidence/b50_support.txt:10`), x2 identical (`:8-9`); 8/8 NO-OP MU8 (`evidence/b50_mutate.txt:9`).
 | claim | evidence | conf |
 |---|---|---|
@@ -326,37 +339,23 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 | declared ASSUMED in the dump `smac-sim-move/1`: positions come from the save (load-restore not modeled - M106 kernel write); the gesture is applied to EVERY unit (the trace's 117-120 live in a different save); uniform 3 MP cost | dump `assumed` | ASSUMED (declared) |
 
 ## M277 — VERBATIM at `docs/named-archive-m362-rows.md` (sha1 `6aa8eebae1f0d955`, 513 B)
-## M278 (s219, PASS 7/7) - block 0 is the player-index-0 real row AND the unowned fallback; no neutral/player slot
+## M278 - ROTATED VERBATIM to `docs/named-archive-b51-m278-m280-rows.md` (sha1 `d6952e20ceae47d7bc413292546056df465d9594`, 1961 B): (s219, PASS 7/7) - block 0 is the player-index-0 real row AND the unowned fallback; no neutral/player slot. One line per archived claim:
+- fact [status]
+- writer1 block index (inc 0x51df61, FUN_0051dcb0): ebx = BYTE[0x95da14+304*i], i returned by FUN_004e37f0 (base-table [V (bytes)]
+- no qualifying base -> ebx=-1 and the clamp `xor ebx,ebx` (0x51df24) lands it in BLOCK 0 immediately before the fold; [V (bytes)]
+- writer2 block index (add -10 0x564ab1, FUN_0055f650 AI hub): esi=[ebp-0xc] with ONE store (0x55f71d) = [V (bytes)]
+- domain: the zero-init sweep 0x94eca8->0x95f288 steps 0x20bc exactly 8 times and the per-block min/max loop walks esi [V (bytes), V]
+- path tokens: `scripts/m278_block0_semantics.py` `evidence/m278_block0.txt`
 
-| fact | evidence | status |
-|---|---|---|
-| writer1 block index (inc 0x51df61, FUN_0051dcb0): ebx = BYTE[0x95da14+304*i], i returned by FUN_004e37f0 (base-table walk: `mov ebx,0x95da14`, `add ebx,0x130`, count ds:0x985af4, distance global ds:0x8f0d34, returns the record index) = base+4 = **owner player index** (M43 identity, 167/167 live); ebx-writer census up to the store = exactly 6 (3 sentinel `or ebx,-1`, zero-extend `xor`, owner-byte load, clamp `xor`) | `scripts/m278_block0_semantics.py` G2-G3, `evidence/m278_block0.txt` | V (bytes) |
-| no qualifying base -> ebx=-1 and the clamp `xor ebx,ebx` (0x51df24) lands it in BLOCK 0 immediately before the fold; the only ebx-conditional branches in the function re-enter the clamp/fold (guard-attributed census), none skips the store at ebx==0 | G2, G6 | V (bytes) |
-| writer2 block index (add -10 0x564ab1, FUN_0055f650 AI hub): esi=[ebp-0xc] with ONE store (0x55f71d) = BYTE[52*arg+0x933286] = the acting unit's **owner** (unit array 0x933278, owner @+14), `and eax,0xff`; entry cross-checks it vs ds:0x91b5b4 (current player) | G4 | V (bytes) |
-| domain: the zero-init sweep 0x94eca8->0x95f288 steps 0x20bc exactly 8 times and the per-block min/max loop walks esi 0..7 - the row family is EXACTLY 8 player-indexed blocks (fold stride 8380 = the step); no ninth neutral block, no +1 bias; the human is not block 0 by definition (M43: human cur=3; player 0 = destroyed-but-visited faction owning 199 tiles; "no separate faction-ID namespace") | G5-G6 + M43 recorded live | V (bytes), V (recorded) |
-
-ANSWER (s218 pick (a)): block 0 = player/faction-index-0's REAL row, DOUBLED as the
-unowned-verdict fallback via writer1's clamp - not a dedicated neutral column, not a player slot.
-
-Acceptance: `python3 scripts/m278_block0_semantics.py` -> `SUMMARY M278: 7/7 gates PASS`; zero box time.
-
-## M279 (s221, PASS 7/7) - the row-family layout: e8a8 is the same fold row as eaa8, byte arrays index block*8380+region, e9a8 is read-only
-
-| fact | evidence | status |
-|---|---|---|
-| e8a8's ONLY writer 0x51df3d (FUN_0051dcb0) is reached through the SAME fold chain as the eaa8 store: eax = 8380*b + 2*s at both stores; eax has 0 intervening writers between them | `scripts/m279_row_family_layout.py` G1, `evidence/m279_row_family.txt` | V (bytes) |
-| the three writer1 stores are a NESTED counter family: e8a8 UNCONDITIONAL (every walked tile), eaa8 behind {cl&0x18==0}+{[edi+5]&0xc0<0x80}+{[edi+8]&0x20==0}, eba8 behind those PLUS {ch&0x10} - 4 branches 0x51df49/59/5f/6e, all to 0x51df77 | G2 | V (bytes) |
-| e8a8's ONLY reader 0x45c088 (FUN_0045a920): `imul eax,eax,0x20bc` then WORD read at [eax+ecx*2+0x94e8a8] = 8380*[ebp-0x34] + 2*[ebp-0x64] - the per-block fold form; rival "block-0-only" refuted (no 8380 term there) | G3 | V (bytes) |
-| the FUN_00556690 ENTRY fold (0x556699-0x5566bc) evaluates to edx = 8380*arg stored at [ebp-0xc]; the BYTE arrays e5a8/e628/eca8/ed28/eda8 index [ebp-0xc] + region*1 = block*8380 + region, NOT the 2*region word form | G4 | V (bytes) |
-| image-wide census: 13 bases 0x94e4a8..0x94ee28, gaps all in {0x100 (WORD cell), 0x80 (BYTE cell)}; 7 pure-WORD (e4a8,e6a8,e8a8,e9a8,eaa8,eba8,ee28), 5 pure-BYTE (e5a8,e628,eca8,ed28,eda8); e7a8 mixed 14B/13W = WORD with byte sub-accesses (M256 stands) | G5 | V (bytes) |
-| e9a8: 2 sites, ZERO writers, both readers; readers DO ride the block fold - 0x568038 chain WITH seeds (edi=[ebp-0xc] OWNER, 65*edi opener @0x568021-29) = 8380*block+2*region, same at 0x5a9fd5 (block=arg, region=loop counter); G6's "(30,64,0)" was a mid-chain WINDOW ARTIFACT, RETRACTED by M280 | G6 (corrected), M280 | V (bytes) |
-
-ANSWER (s220 pick (b)): 0x94e8a8 is the same per-block WORD row as 0x94eaa8 -
-the writer1 fold feeds both (e8a8 unconditionally, eaa8/eba8 gated), and its
-only reader also carries the 8380 block stride. The family's WORD rows take the
-fold form 8380*block + 2*region; the BYTE rows take block*8380 + region.
-
-Acceptance: `python3 scripts/m279_row_family_layout.py` -> `SUMMARY M279: 7/7 gates PASS`; zero box time.
+## M279 - ROTATED VERBATIM to `docs/named-archive-b51-m278-m280-rows.md` (sha1 `bb3e4b1df4dbf6c822469e3fe05e5a590fa09786`, 2207 B): (s221, PASS 7/7) - the row-family layout: e8a8 is the same fold row as eaa8, byte arrays index block*8380+region, e9a8 i. One line per archived claim:
+- fact [status]
+- e8a8's ONLY writer 0x51df3d (FUN_0051dcb0) is reached through the SAME fold chain as the eaa8 store: eax = 8380*b + 2*s [V (bytes)]
+- the three writer1 stores are a NESTED counter family: e8a8 UNCONDITIONAL (every walked tile), eaa8 behind [V (bytes)]
+- e8a8's ONLY reader 0x45c088 (FUN_0045a920): `imul eax,eax,0x20bc` then WORD read at [eax+ecx*2+0x94e8a8] = [V (bytes)]
+- the FUN_00556690 ENTRY fold (0x556699-0x5566bc) evaluates to edx = 8380*arg stored at [ebp-0xc]; the BYTE arrays [V (bytes)]
+- image-wide census: 13 bases 0x94e4a8..0x94ee28, gaps all in {0x100 (WORD cell), 0x80 (BYTE cell)}; 7 pure-WORD [V (bytes)]
+- e9a8: 2 sites, ZERO writers, both readers; readers DO ride the block fold - 0x568038 chain WITH seeds (edi=[ebp-0xc] [V (bytes)]
+- path tokens: `scripts/m279_row_family_layout.py` `evidence/m279_row_family.txt`
 
 ## M281 (s224, PASS 7/7) - NO region id >=128 exists: the generator bands cap ids at 0x7f, so the 0x80 loops cover the whole id space; the "338" is the coarse-map CELL count, never an id bound
 Who reads region ids >=128 on 128x128 maps (pick (c))? NOBODY - the region generator FUN_0058d390
@@ -372,24 +371,14 @@ record+3 labels max 0x7f (planet.MP), 0x48 (planetx), 0x46 (saves); zero labels 
 shipped map/save. | V (shard body + disasm cache + file census) | scripts/m281_region_id_cap.py
 -> SUMMARY M281: 7/7 gates PASS (evidence/m281_region_id_cap.txt); s200 M250/M251 literature
 
-## M280 (s222, PASS 7/7) - the e9a8 readers ride the block fold; M279 G6's "(30,64,0)" was a mid-chain window artifact
-
-| fact | evidence | status |
-|---|---|---|
-| e9a8 read-only stands: exactly 2 sites (0x568038, 0x5a9fd5), both READS, zero writer stores image-wide | `scripts/m280_e9a8_fold.py` G1 | V (bytes) |
-| reader 0x568038 (FUN_0055f650, AI hub) full chain WITH seeds: [ebp-0xc] = OWNER byte (sole writer 0x55f71d, BYTE[52*edi+0x933286] = unit+14 owner, M278); mov edx,edi; shl edx,6; add edx,edi = 65*edi; lea ecx,[edi+edx*2] = 131*edi; shl 4 = 2096*edi; sub = 2095*edi; lea edx,[eax+ecx*2] = eax + 4190*edi; load [edx*2+0x94e9a8] -> byte index 8380*block + 2*region - THE WORD fold | G2 | V (bytes) |
-| reader 0x5a9fd5 (FUN_005a90a0) same: edi = [ebp+0xc] (arg), edx = region loop counter (mov edx,1 @0x5a9f85; inc @0x5a9fe6; back-edge @0x5a9fed); ecx = edx + 4190*edi; load -> 8380*block + 2*region | G3 | V (bytes) |
-| artifact proof: M279's window [0x56802b,0x568035) with FREE atoms gives edx=(30,64,0); substituting the excluded seed edx:=65*edi gives 4190*edi = SAME 8380 stride - the "different idiom" was the truncated-window form (computed, not asserted) | G4 | V (bytes) |
-| provenance: OWNER-keyed read (reader1 block index = acting unit's owner row; the M278 writers target the same owner blocks) | G5, G6 | V (bytes) |
-
-ANSWER (s221 G6 open lead): the e9a8 "(30,64,0) different index idiom" is RETRACTED.
-Both e9a8 readers evaluate to the per-block WORD fold 8380*block + 2*region; e9a8 stays
-a read-only WORD row of the M256 family (no writer anywhere). The G6 anomaly was the
-evaluator window opening at 0x56802B - INSIDE the chain, after mov edx,edi/shl 6/add edi
-had already folded edx = 65*[ebp-0xc]; a chain-eval window must include the fold seeds.
-Open lead successors: pick (c) who reads regions >=128 (loop bound 0x80 vs counts 338).
-
-Acceptance: `python3 scripts/m280_e9a8_fold.py` -> `SUMMARY M280: 7/7 gates PASS`; zero box time.
+## M280 - ROTATED VERBATIM to `docs/named-archive-b51-m278-m280-rows.md` (sha1 `d224b3fed322d130a7b0ab5e37d6b8186c76876a`, 1968 B): (s222, PASS 7/7) - the e9a8 readers ride the block fold; M279 G6's "(30,64,0)" was a mid-chain window artifact. One line per archived claim:
+- fact [status]
+- e9a8 read-only stands: exactly 2 sites (0x568038, 0x5a9fd5), both READS, zero writer stores image-wide [V (bytes)]
+- reader 0x568038 (FUN_0055f650, AI hub) full chain WITH seeds: [ebp-0xc] = OWNER byte (sole writer 0x55f71d, [V (bytes)]
+- reader 0x5a9fd5 (FUN_005a90a0) same: edi = [ebp+0xc] (arg), edx = region loop counter (mov edx,1 @0x5a9f85; inc [V (bytes)]
+- artifact proof: M279's window [0x56802b,0x568035) with FREE atoms gives edx=(30,64,0); substituting the excluded seed [V (bytes)]
+- provenance: OWNER-keyed read (reader1 block index = acting unit's owner row; the M278 writers target the same owner [V (bytes)]
+- path tokens: `scripts/m280_e9a8_fold.py`
 
 ## M276 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `b72068e81bd8f6e09f412de249da4e972306b8b0`, 2323 B): (s217, PASS 8/8) - the fold's coefficient IS the faction stride: row slot = 2·region + 8380·arg. One line per archived claim:
 - fact [status]
