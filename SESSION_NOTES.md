@@ -361,12 +361,13 @@ Older sessions: `docs/sessions/sessions-342-343.md` (8 sessions: Session 342-cha
 
 ## Session 348-B43 — B61: combat in the AI turn loop (B54 orders + B52 law, declared policy)
 
-- **MODE**: P20 READY; branch `milestone/b61` from origin/main ae2cfac; spine §B61 authored first. No box/proc/gdb.
-- **ACCEPT**: `python3 -u -m sim.aicombat` -> `PASS B61: 7/7 gates  digest 34556db9fe114c72` (`evidence/b61_aicombat.txt:58`); `python3 -u scripts/b61_mutate.py` -> `RUN PASS 13 mutants, NO-OP MU10` (`evidence/b61_mutate.txt:14`).
-- **MODEL** `sim/aicombat.py` + `sim/ai.py` `combat_hook(world, f, rnd, counts, events)` (None keeps B44/B45/B57 digests): declared policy — human slot 3 no orders; each armed owned unit targets the nearest enemy and issues `orders.OrderUnit.issue("move_to", dest=target)` (0x18) + `apply_round()`; arrival clears the byte and feeds `combat.resolve` over combatants from the save design table (design +0x24..+0x2a); morale 2, damage persists, winner `combat.promote`, loser removed; LCG rng.
-- **NUMBERS** (accept run): 50 turns 2150->2200; 256 attack orders, 115 combats (66 attacker / 49 defender wins), arrived 115 == fights 115; accounting 67+52-2-115==2 final units; per-turn table printed.
-- **GATES** G0 pins/design samples/B44 4c5edb1a92011258; G1 run+tables sums+human 0; G2 B52 law (A/D, promote cap 6, persist); G3 B54 movement (0x18, steps/MP, STEP_TABLE, replay, fight tile); G4 world invariants+accounting; G5 digest/anchor x2 cd3b1548e981b4c3; G6 rivals pinned (friendly 149, unarmed 45, silent 0, human 14/7, teleport 8).
-- **OBSERVED**: all save unit/base tiles (x+y)%2==0 (67/67, 18/18) -> same-parity filter never binds; factions stack at start.
-- **ROTATION**: NAMED 249,850 B (150 free) -> M304, M321, M306, M317, M295 VERBATIM to `docs/named-archive-b61-rows.md` (`scripts/b61_named_rotate.py --verify` PASS; saved 4381 B).
-- **UNMODELED**: attack-from-ring/stacking/base defense, artillery/retreat, modifier triggers, SE morale (fixed 2), design upgrades, live AI policy, PRNG distribution.
-- **NEXT**: P20 DONE; next lane fire picks the next READY slice on origin/main.
+- P20 READY; branch `milestone/b61` from origin/main; spine §B61 authored first. No box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.aicombat` -> `PASS B61: 7/7 gates  digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); `python3 -u scripts/b61_mutate.py` -> `RUN PASS 15 mutants, NO-OP MU10` (`evidence/b61_mutate.txt:16`).
+- **MODEL** `sim/aicombat.py` + `sim/ai.py` `combat_hook(world, f, rnd, counts, events)` (None keeps B44 digests): declared: human slot 3 no orders; each armed owned unit targets the nearest enemy, issues `OrderUnit.issue("move_to", dest=target)` (0x18) + `apply_round()`; arrival clears the byte and feeds `combat.resolve` from design +0x24..+0x2a; morale 2, damage persists, winner `combat.promote`, loser removed; LCG rng.
+- **NUMBERS** (accept): 50 turns 2150->2200; pinned 256 orders, 115 fights (66/49); accounting 67+52-2-115==2; probe caught.
+- **GATES** G0 pins/design/save path/B44 4c5edb1a92011258; G1 counts+tables+human 0; G2 law (A/D, indep maxHP, promote cap 6, persist); G3 move (0x18, steps/MP, STEP_TABLE, replay, tile); G4 invariants+accounting+dead probe; G5 digest x2 bbfea0776373c7b0; G6 rivals (friendly 149, unarmed 45, silent 0, human 14/14, teleport 8).
+- **OBSERVED**: all save tiles (x+y)%2==0 (67/67, 18/18) -> same-parity filter never binds.
+- **ROTATION**: NAMED 249,850 B (150 free) -> M304/M321/M306/M317/M295 VERBATIM to `docs/named-archive-b61-rows.md` (`b61_named_rotate.py --verify` PASS; `--restub` scratch token; saved 4335 B).
+- **REVIEW #457** 10 fixes: single-pass analyze (dead checks live + forged probe, MU14); literal pins 256/115/66/49/52/2 (MU15); indep maxHP; wrong_owner on fights; per-key pairing; save path pin; digest covers V+units; spine wording; M304 token ok, M295 scratch restored.
+- **UNMODELED**: attack-from-ring/stack/base, artillery/retreat, triggers, morale 2, upgrades, AI policy, LCG.
+- **NEXT**: P20 DONE; next lane fire picks the next READY slice.

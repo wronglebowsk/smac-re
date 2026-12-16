@@ -1,11 +1,11 @@
-## B61 (s348-b43, P20, 7/7, 13mut NO-OP MU10) — combat in the B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`, `sim/ai.py` combat_hook). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 34556db9fe114c72` (`evidence/b61_aicombat.txt:58`); 13/13 (`evidence/b61_mutate.txt:14`).
+## B61 (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 (`evidence/b61_mutate.txt:16`).
 | claim | ev | conf |
 |---|---|---|
-| G0 offsets 0x24-0x2a, alpha 21/10/7/4/13/3, ring8==STEP_TABLE[:8], save 2150/18/67/human 3, B44 4c5edb1a92011258 | `evidence/b61_aicombat.txt:6` | V MU2 |
-| G1-G4 256 orders, 115 fights (66/49), 0 inv, 67+52-2-115==2 | `evidence/b61_aicombat.txt:41`, `:50` | V MU4 MU7 MU8 MU9 |
-| G2-G3 A/D, maxHP clamp, promote cap 6, persist, 0x18 <=2 steps replay, arrived==fights | `evidence/b61_aicombat.txt:44`, `:47` | V MU5 MU6 MU11 MU12 |
-| G5-G6 digest x2 cd3b1548e981b4c3; rivals friendly 149, unarmed 45, silent 0, human 14/7, teleport 8 | `evidence/b61_aicombat.txt:53`, `:56` | V MU1 MU3 MU13 |
-| OPEN: ring/stack/base, artillery, triggers, morale 2, AI policy, LCG | `:57` | OPEN |
+| G0 offsets 0x24-0x2a, alpha 21/10/7/4/13/3, ring8==STEP_TABLE[:8], save m54b_clean 2150/18/67/human 3, B44 4c5edb1a92011258 | `evidence/b61_aicombat.txt:6` | V MU2 |
+| G1-G4 256 orders, 115 fights (66/49), 0 inv, 67+52-2-115==2, dead probe | `evidence/b61_aicombat.txt:41`, `:50` | V MU4 MU7 MU8 MU9 MU14 MU15 |
+| G2-G3 A/D, indep maxHP, promote cap 6, persist, 0x18 <=2 steps replay, arrived==fights | `evidence/b61_aicombat.txt:44`, `:47` | V MU5 MU6 MU11 MU12 |
+| G5-G6 digest x2 bbfea0776373c7b0; rivals friendly 149, unarmed 45, silent 0, human 14/14, teleport 8 | `evidence/b61_aicombat.txt:53`, `:56` | V MU1 MU3 MU13 |
+| OPEN: ring/stack/base, artillery, triggers, morale 2, AI, LCG | `:57` | OPEN |
 
 ## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
 | claim | evidence | conf |
@@ -781,7 +781,7 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - 0x4e3b50 = owner_of_tile_visible (tile7 < 1 -> -1; visibility = BYTE[0x985ae8] bit 0x80, else flagword bits 3+27 [V]
 - MEASURED `python3 scripts/m295_nogo_fit.py` -> evidence/m295_nogo_fit.txt:4-8: the full rule R4 rejects 0 in the GRADED [V]
 - callers 0x5597ea, 0x563963, 0x5643e9, 0x5647a1 (last three inside FUN_0055f650) - lead [lead]
-- path tokens: `evidence/m295_nogo_window.txt` `scripts/m295_nogo_window.py,` `evidence/m295_nogo_window.txt:45,:46` `evidence/m295_nogo_window.txt:19:45,:46:120:122` `evidence/m295_nogo_fit.txt`
+- path tokens: `evidence/m295_nogo_window.txt` `scripts/m295_nogo_window.py,` `evidence/m295_nogo_window.txt:45,:46` `evidence/m295_nogo_window.txt:19:45,:46:120:122` `evidence/m295_nogo_fit.txt` `scratch/m250_text.txt`
 
 ## M296 (s247, PASS 9/9, no box; Greptile r1: 4 P2s fixed - saved REPORT lines, S0 coverage pins, byte9 labels, softened tie-claim) - the value-vs-best ARGMAX leg FITTED; best_init law NAMED
 | 0x563836-0x56389f (FUN_0055f650) | best-init chain: `cmp esi,8 / mov [ebp-0x24],0x0 / jne 0x5638a2` zeroes best EVERY scan; override ONLY for case-8 + `cmp BYTE[unit+17],0x18` (move-to-base order, NAMED 0x4d3770; unit +20/+28 u16 = the target BASE tile, NAMED 0x4d6fb0) + wrapped-diff gate `call 0x46e540; call 0x46e5a0; cmp eax,2; jle 0x5638a2`; then `call 0x46e770 / dec eax / mov [ebp-0x24],eax` = **value(base tile)-1**: a move-to-base pod accepts candidates >= its base's value. Accept store `mov [ebp-0x24],esi` 0x563caa | `scripts/m296_init_window.py` -> `evidence/m296_init_window.txt:1` (11 pins) | V (bytes); 1 live sighting (u=45 best=5) w/ save-stale dest - value leg live-closer OPEN |

@@ -31,7 +31,7 @@ DESIGN_STRIDE = 52
 # alpha #CHASSIS index -> alpha #TRIAD domain (0 Land, 1 Sea, 2 Air); declared mapping
 CHASSIS_DOMAIN = {0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 2, 8: 2}
 SEED = 0x434F4D42
-ANCHOR = "cd3b1548e981b4c3"          # pinned on the first measured 50-turn run
+ANCHOR = "bbfea0776373c7b0"          # pinned on the hardened 50-turn run (review #457)
 HEAD = ["B61  combat in the AI turn loop - B54 attack orders (0x18 move_to) + B52 combat law",
         "     inside the B44 50-turn run; declared attack-policy fixture (m54b_clean.SAV, 2150)"]
 DECLARED = ("DECLARED UNMODELED: real attack-from-ring action/stacking legality/base defense, "
@@ -249,8 +249,13 @@ def run(rival=None, seed=SEED):
 def run_digest(res):
     base_dig, _blob = AI.run_digest(res)
     M = analyze(res)
+    w = res["world"]
+    units = [[u.get("cid"), u["owner"], u["x"], u["y"], u.get("dmg", 0),
+              u.get("morale", MORALE0)] for u in w.units]
     payload = {"base": base_dig, "per_turn": M["per_turn"],
-               "fac": {str(f): dict(sorted(M["fac"][f].items())) for f in range(8)}}
+               "fac": {str(f): dict(sorted(M["fac"][f].items())) for f in range(8)},
+               "V": dict(sorted(M["V"].items())), "n_orders": M["n_orders"],
+               "n_combats": M["n_combats"], "n_final": M["n_final"], "units": units}
     dig, blob = sha16(payload)
     return dig, payload, base_dig
 
@@ -298,32 +303,42 @@ def analyze(res):
         elif old != (own, typ):
             V["dup_cid"] += 1
 
-    for e in ao:
-        reg(e["unit"], e["owner"], e["type"])
-        reg(e["target"], e["target_owner"], e["target_type"])
-        if e["unit"] in dead:
-            V["dead_acts"] += 1
-        if e["target"] in dead:
-            V["dead_target"] += 1
-        if e["target"] == e["unit"]:
-            V["self"] += 1
-        if e["target_owner"] == e["owner"]:
-            V["friendly"] += 1
-        if e["owner"] == human:
-            V["human_actions"] += 1
-        if e["owner"] != e["faction"]:
-            V["wrong_owner"] += 1
-        if e["weapon"] >= len(C.alpha()["WEAPONS"]) or \
-                C.weapon_signed(C.UnitType(weapon=e["weapon"])) == 0:
-            V["unarmed"] += 1
-        if e["order"] != ORDER_ATTACK or \
-                e["byte_after"] != (0 if e["arrived"] else ORDER_ATTACK):
-            V["order_byte"] += 1
-        if e["arrived"]:
-            kk = (e["turn"], e["unit"], e["target"])
-            arrived[kk] += 1
-            ao_by_key[kk] = e
-    for e in cb:
+    def indep_maxhp(p):
+        """Independent 10*clamp(reactor,1,3) from the design params (plan 12 -> 1)."""
+        if p["plan"] == C.SPECIAL_PLAN:
+            return 1
+        r = p["reactor"]
+        return 10 * (1 if r < 1 else (3 if r > 3 else r))
+
+    for e in ev:
+        if e.get("kind") == "attack_order":
+            reg(e["unit"], e["owner"], e["type"])
+            reg(e["target"], e["target_owner"], e["target_type"])
+            if e["unit"] in dead:
+                V["dead_acts"] += 1
+            if e["target"] in dead:
+                V["dead_target"] += 1
+            if e["target"] == e["unit"]:
+                V["self"] += 1
+            if e["target_owner"] == e["owner"]:
+                V["friendly"] += 1
+            if e["owner"] == human:
+                V["human_actions"] += 1
+            if e["owner"] != e["faction"]:
+                V["wrong_owner"] += 1
+            if e["weapon"] >= len(C.alpha()["WEAPONS"]) or \
+                    C.weapon_signed(C.UnitType(weapon=e["weapon"])) == 0:
+                V["unarmed"] += 1
+            if e["order"] != ORDER_ATTACK or \
+                    e["byte_after"] != (0 if e["arrived"] else ORDER_ATTACK):
+                V["order_byte"] += 1
+            if e["arrived"]:
+                kk = (e["turn"], e["unit"], e["target"])
+                arrived[kk] += 1
+                ao_by_key[kk] = e
+            continue
+        if e.get("kind") != "combat":
+            continue
         pa, pd = e["att"], e["def"]
         reg(e["attacker"], e["att_fac"], e["att_type"])
         reg(e["defender"], e["def_fac"], e["def_type"])
@@ -333,6 +348,8 @@ def analyze(res):
             V["friendly"] += 1
         if e["att_fac"] == human:
             V["human_actions"] += 1
+        if e["att_fac"] != e["faction"]:
+            V["wrong_owner"] += 1
         if e["attacker"] in dead:
             V["dead_acts"] += 1
         if e["defender"] in dead:
@@ -351,6 +368,8 @@ def analyze(res):
         ud.damage = pd["damage_before"]
         A2, D2 = C.attack_strength(ua, ud), C.defense_strength(ud, ua)
         if (A2, D2) != (e["A"], e["D"]):
+            V["law"] += 1
+        if (indep_maxhp(pa), indep_maxhp(pd)) != (e["att_maxhp"], e["def_maxhp"]):
             V["law"] += 1
         if (ua.max_hp, ud.max_hp) != (e["att_maxhp"], e["def_maxhp"]):
             V["law"] += 1
@@ -403,9 +422,9 @@ def analyze(res):
         lastm[e["defender"]] = e["def_morale_after"]
         dead.add(e["defender"] if win == "attacker" else e["attacker"])
     for k, n in arrived.items():
-        if used[k] != n:
+        if used[k] < n:
             V["order_without_combat"] += n - used[k]
-        if used[k] > n:
+        elif used[k] > n:
             V["combat_without_order"] += used[k] - n
     for u in w.units:
         if "cid" in u:
@@ -454,24 +473,26 @@ def accept(out_path=EVID):
                and domain_of(s9["chassis"]) == 1)
     actors = sorted(set(w0.sv.base(i)["fac"] for i in range(w0.sv.n_bases))
                     - {w0.sv.own_player})
-    facts = (w0.sv.year == 2150 and w0.sv.n_bases == 18 and w0.sv.n_units == 67
+    save_name = os.path.basename(w0.sv.path)
+    facts = (save_name == "m54b_clean.SAV"
+             and w0.sv.year == 2150 and w0.sv.n_bases == 18 and w0.sv.n_units == 67
              and w0.sv.own_player == 3 and actors == [1, 2, 4, 5, 6, 7])
     say("")
     say("G0  pins: design +0x24 chassis +0x25 weapon +0x26 armor +0x27 reactor +0x2a plan "
         "(stride 52); ORDER_ATTACK=%#x == orders.ORDER_BYTE['move_to']; ring8 == "
         "STEP_TABLE[:8] even parity; alpha 21/10/7/4/13/3" % ORDER_ATTACK)
-    say("    save year=%d bases=%d units=%d human=%d actors=%s; samples: slot0 %r w%d s%d; "
-        "slot130 %r w%d a%d plan%d; slot8 %r w%d a%d; slot7 plan %d; slot9 chassis %d "
+    say("    save %s year=%d bases=%d units=%d human=%d actors=%s; samples: slot0 %r w%d "
+        "s%d; slot130 %r w%d a%d plan%d; slot8 %r w%d a%d; slot7 plan %d; slot9 chassis %d "
         "domain %d; unhooked B44 digest=%s pinned=%s"
-        % (w0.sv.year, w0.sv.n_bases, w0.sv.n_units, w0.sv.own_player, actors,
+        % (save_name, w0.sv.year, w0.sv.n_bases, w0.sv.n_units, w0.sv.own_player, actors,
            so["name"], so["weapon"], weapon_strength(so),
            s130["name"], s130["weapon"], s130["armor"], s130["plan"],
            s8["name"], s8["weapon"], s8["armor"], s7["plan"], s9["chassis"],
            domain_of(s9["chassis"]), base_dig, B44_DIGEST))
     gate("G0", pins and samples and facts and base_dig == B44_DIGEST,
          "design offsets/stride, alpha counts 21/10/7/4/13/3, order byte 0x18, ring8 == "
-         "STEP_TABLE[:8] even parity, save 2150/18/67/human 3/actors %s, 5 design decode "
-         "samples, unhooked B44 digest == %s" % (actors, B44_DIGEST))
+         "STEP_TABLE[:8] even parity, save %s 2150/18/67/human 3/actors %s, 5 design "
+         "decode samples, unhooked B44 digest == %s" % (save_name, actors, B44_DIGEST))
 
     cr, res = run()
     cr2, res2 = run()
@@ -500,13 +521,13 @@ def accept(out_path=EVID):
                and sum(c["kill"] for c in M["fac"].values()) == M["n_combats"])
     gate("G1", res["engine"].year == 2150 + TURNS == 2200
          and (res["engine"].cur, res["engine"].tf) == (M["human"], 0)
-         and M["n_combats"] > 0 and M["n_orders"] > 0 and sums_ok
+         and M["n_combats"] == 115 and M["n_orders"] == 256 and sums_ok
+         and sum(r[3] for r in pt) == 66 and sum(r[4] for r in pt) == 49
          and M["fac"][M["human"]]["order"] == 0 and M["fac"][M["human"]]["fight"] == 0
          and M["V"]["human_actions"] == 0,
-         "50-turn run 2150->2200: %d attack orders, %d combat events (> 0: %d attacker / "
-         "%d defender wins), per-turn and per-faction tables sum to the totals, human slot "
-         "%d issued 0" % (M["n_orders"], M["n_combats"], sum(r[3] for r in pt),
-                          sum(r[4] for r in pt), M["human"]))
+         "50-turn run 2150->2200: pinned 256 attack orders, 115 combat events (66 attacker / "
+         "49 defender wins), per-turn and per-faction tables sum to the totals, human slot "
+         "%d issued 0" % M["human"])
 
     lawv = {k: M["V"][k] for k in ("law", "hp", "rounds", "winner", "morale_loss",
                                    "promote", "persist")}
@@ -572,16 +593,36 @@ def accept(out_path=EVID):
     inv = {k: M["V"][k] for k in ("friendly", "self", "unarmed", "human_actions",
                                   "wrong_owner", "dup_cid", "dead_acts", "dead_target",
                                   "dead_present")}
+    cb0 = M["cb"][0]
+    loser = cb0["defender"] if cb0["winner"] == "attacker" else cb0["attacker"]
+    lo_own = cb0["def_fac"] if cb0["winner"] == "attacker" else cb0["att_fac"]
+    lo_typ = cb0["def_type"] if cb0["winner"] == "attacker" else cb0["att_type"]
+    tmpl = M["ao"][0]
+    forge_a = dict(tmpl, turn=TURNS - 1, unit=loser, owner=lo_own, type=lo_typ,
+                   arrived=False, moved=[], steps=0, spent=0, to=tmpl["from"],
+                   byte_after=ORDER_ATTACK)
+    forge_t = dict(forge_a, unit=tmpl["unit"], owner=tmpl["owner"], type=tmpl["type"],
+                   target=loser, target_owner=lo_own, target_type=lo_typ)
+    probe_a = analyze({"events": res["events"] + [forge_a], "world": res["world"]})
+    probe_t = analyze({"events": res["events"] + [forge_t], "world": res["world"]})
+    dead_probe = (probe_a["V"]["dead_acts"] >= 1 and probe_t["V"]["dead_target"] >= 1)
     say("")
     say("G4  world invariants: %s; accounting %d initial + %d complete - %d found - %d "
-        "combats == %d expected vs %d final units (acct_ok=%s)"
+        "combats == %d expected vs %d final units (acct_ok=%s, pins 67+52-2-115==2=%s); "
+        "dead-check probe dead_acts=%d dead_target=%d"
         % ({k: inv[k] for k in sorted(inv)}, M["n_initial"], M["n_complete"],
-           M["n_found"], M["n_combats"], M["exp_final"], M["n_final"], M["acct_ok"]))
-    gate("G4", all(v == 0 for v in inv.values()) and M["acct_ok"],
+           M["n_found"], M["n_combats"], M["exp_final"], M["n_final"], M["acct_ok"],
+           (M["n_initial"], M["n_complete"], M["n_found"], M["n_combats"],
+            M["n_final"]) == (67, 52, 2, 115, 2),
+           probe_a["V"]["dead_acts"], probe_t["V"]["dead_target"]))
+    gate("G4", all(v == 0 for v in inv.values()) and M["acct_ok"] and dead_probe
+         and (M["n_initial"], M["n_complete"], M["n_found"], M["n_combats"],
+              M["n_final"]) == (67, 52, 2, 115, 2),
          "no friendly fire, no self fight, no unarmed attacker, no action for a human-owned "
-         "unit, every order issued by a unit owned by the acting faction, cid identity "
-         "consistent, no dead unit acts or is targeted, no dead unit survives in the world; "
-         "final units == initial + complete - found - combats")
+         "unit, every order/fight by a unit owned by the acting faction, cid identity "
+         "consistent, no dead unit acts or is targeted (probe: a forged event naming a dead "
+         "unit is caught), no dead unit survives in the world; pinned accounting 67 + 52 "
+         "complete - 2 found - 115 combats == 2 final units")
 
     dig1, blob1, base1 = run_digest(res)
     dig2, blob2, base2 = run_digest(res2)
@@ -602,7 +643,7 @@ def accept(out_path=EVID):
     ok6 = (rf["V"]["friendly"] == 149 and rf["n_orders"] == 117 and rf["n_combats"] == 96
            and ru["V"]["unarmed"] == 45 and ru["n_orders"] == 274 and ru["n_combats"] == 113
            and rs["n_orders"] == 0 and rs["n_combats"] == 0
-           and rh["V"]["human_actions"] == 14 and rh["V"]["wrong_owner"] == 7
+           and rh["V"]["human_actions"] == 14 and rh["V"]["wrong_owner"] == 14
            and rt["V"]["combat_without_order"] == 8 and rt["n_orders"] == 0
            and rt["n_combats"] == 8)
     say("")

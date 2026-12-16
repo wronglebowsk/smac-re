@@ -27,7 +27,7 @@ ARCHIVE_REL = "docs/named-archive-b61-rows.md"
 TAGS = ["M304", "M321", "M306", "M317", "M295"]
 HEADER = ("# NAMED.md blocks M304, M321, M306, M317, M295 - ROTATED VERBATIM (byte-exact) by "
           "scripts/b61_named_rotate.py (s348 lane b43, B61 headroom rotation)\n\n")
-PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
+PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs|scratch)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
 
 def sha1(s):
@@ -77,8 +77,24 @@ def make_stub(tag, body, digest):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--restub", action="store_true")
     a = ap.parse_args(argv)
     named = open(NAMED, encoding="utf-8").read()
+
+    if a.restub:
+        arch = open(ARCHIVE, encoding="utf-8").read()
+        new_named = named
+        for tag in TAGS:
+            m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch, re.S)
+            body = m.group(1)
+            _s, stub = find_block(new_named, tag)
+            newstub = make_stub(tag, body, sha1(body))
+            new_named = new_named.replace(stub, newstub, 1)
+            print("restub %s: %d B -> %d B" % (tag, len(stub.encode()),
+                                               len(newstub.encode())))
+        open(NAMED, "w", encoding="utf-8").write(new_named)
+        print("NAMED.md %d B" % len(new_named.encode()))
+        return 0
 
     if a.verify:
         arch = open(ARCHIVE, encoding="utf-8").read()
