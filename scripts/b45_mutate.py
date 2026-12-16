@@ -42,11 +42,11 @@ MUTANTS = [
             ["G2", "G3"],
      "the --new path starts from the B41 POST image: the trace start state leaves the golden "
      "turn-0 state (23 != 18) and the pinned new score falls to 0"),
-    ("MU5", "SCORE_NEW = 3        # --new: B58",
-            "SCORE_NEW = 4        # --new: B58",
+    ("MU5", "SCORE_NEW = 17       # --new: B58 start + B65 recorded expansion",
+            "SCORE_NEW = 18       # --new: B58 start + B65 recorded expansion",
             ["G3"],
-     "the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens "
-     "(a one-turn regression fails)"),
+     "the pinned --new SLICE SCORE is 18 instead of the measured 17: the new-score gate "
+     "reddens (a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
             ["G3", "G4", "G5", "G7"],
      "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "

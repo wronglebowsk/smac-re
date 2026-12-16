@@ -1,3 +1,39 @@
+## B65 (s349-b44, P24, 7/7, 9mut NO-OP MU9) — `--new` n_bases timeline: B58 start + B59 recorded expansion (`sim/play.py`, `sim/newfound.py`). `python3 -u -m sim.newfound` -> **`PASS B65: 7/7 gates`** `digest 05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`), x2 (`evidence/b65_shell_twice.txt:1-2`); `scripts/b65_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU9` (`evidence/b65_mutate.txt:11`).
+| claim | ev | conf |
+|---|---|---|
+| G0 6 input shas; golden 30 rows 2150->2180 18->23; log 7 FOUND cnt [18..23] + 2 DESTROY cnt [21,24]; POST 23 | `evidence/b65_newfound.txt:5` | V MU1 |
+| G1 --new expansion wiring: start 2150/18/pl3/1/6, image 74d0f44ab9b9290b, POST 1be1d97caa11e29d, expansion True; 7 found == recorded at rounds [6,9,18,19,19,22,23] esi 0; 2 destroy cnt [21,24] sites (6,12,48),(6,1,43) rounds [19,29]; final 23, 5 survivors | `evidence/b65_newfound.txt:10` | V MU8 MU2 |
+| G2 trace_m289:2-31 n_bases == GOLDEN_NB30 == play.GOLDEN_NB 30/30; --new 30/30 (18 t1-6, t4 18, 23@30); rounds 30-49 23 | `evidence/b65_newfound.txt:14` | V MU3 MU2 |
+| G3 SLICE SCORE --new 17 == SCORE_NEW == lead; div turn 18 units_ours 6 vs 5; year/bo/nb 30/30 | `evidence/b65_newfound.txt:17` | V MU4 MU2 MU3 |
+| G4 rivals: pod-scan 3 div turn 4 nb 20/18 first found r3; idle 6; dropped 17/30/30; 4 distinct scores | `evidence/b65_newfound.txt:20` | V MU5 MU2 |
+| G5 determinism x2 digest 05d26b780c6ecb14 (trace 4549ce44f7dbe3a7); G6 --new == --sav 30-turn obs + streams + start bytes==seed | `evidence/b65_newfound.txt:23`, `:26` | V MU6 MU7 |
+| ACCEPT: play --new SLICE SCORE 17 == SCORE_NEW 3->17, n_bases 30/30, B45 9/9 4549ce44f7dbe3a7 | `evidence/b65_play.txt:43`, `:45` | V MU2 |
+| OPEN: units_ours t18 = P25/B66 (`evidence/b65_newfound.txt:17`); expansion law/destroy-last = B59 UNMODELED; board pins = P23/B64 | `evidence/b65_newfound.txt:17` | OPEN |
+
+## B67 (s349-b41, P26, 7/7, 11mut NO-OP MU8) — human order injection in sim.play: `--orders-file` plan via sim.orders. `python3 -u -m sim.orderplay` -> **`PASS B67: 7/7`** `digest ef48ba6df93b94a8` (`evidence/b67_orderplay.txt:25`); 11/11 (`evidence/b67_mutate.txt:11`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins; 6 Scouts cids [0,3,7,11,15,21] (28,42) tile 0x101003; ORDERS 9 move_to 0x18; plan f4253de71d44f5c8 | `evidence/b67_orderplay.txt:5` | V MU1 |
+| G1 no-orders byte-identical: c3d0bb8416f0f16f / 2d24f3c11964dcc9, 0 human events | `evidence/b67_orderplay.txt:8` | V MU2 |
+| G2 plan: 11 events (3 order+8 exec), ordinals [0,1,2] cids [0,3,7] bytes [0x18,4,0x18], CLI >0, 7 bad plans rejected | `evidence/b67_orderplay.txt:11` | V MU3 MU9 |
+| G3 move_to law <=2 steps 3MP parity; cid0->(36,42) t0-1, cid7->(22,42) t2-3; replay equal | `evidence/b67_orderplay.txt:14` | V MU4 MU10 |
+| G4 terraform byte 4 thr 8 accum 2/4/6 t3 mask 0x101003->0x109003, grid unchanged | `evidence/b67_orderplay.txt:17` | V MU5 |
+| G5 digest x2 795cce4643ae1a80; obs==no-plan; G6 rivals no-hook 0, issue-only 3/0, parity stuck | `evidence/b67_orderplay.txt:20`, `:23` | V MU3 MU6 MU7 MU11 |
+| OPEN: UI issuer, human combat/home, save grid not rewritten, terraform not yields, AI ignores human pos | `evidence/b67_orderplay.txt:24` | OPEN |
+
+## B64 (s349-p0, P23) — board health + live worklist: derived pins. `python3 -u -m sim.board` -> `PASS B64: 7/7 gates` `1069dfa3c5a25bd6` (`evidence/b64_board.txt:110`); 8/8 NO-OP MU9 (`evidence/b64_mutate.txt:10`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins+golden | `evidence/b64_board.txt:87` | V MU5 |
+| G1 new 3==pin==cmp, 34 mism, t4 nb 20/18 P24/B65 | `evidence/b64_board.txt:92` | V MU1 MU3 MU6 |
+| G2 sav 17==pin==cmp, 13 mism, t18 uo 6/5 P25/B66 | `evidence/b64_board.txt:97` | V MU2 MU3 MU6 |
+| G3 board==board_of; synthetic selftest; one-cell controls | `evidence/b64_board.txt:100` | V MU1 MU2 MU6 |
+| G4 wl==OWNER_SLICE P24/B65@4 new, P25/B66@18 both; cmp/cells | `evidence/b64_board.txt:103` | V MU1 MU2 MU7 |
+| G5 JSON round-trip, contents==board_of, digest def | `evidence/b64_board.txt:106` | V MU1 MU2 MU3 MU7 MU8 |
+| G6 determinism x2 1069dfa3c5a25bd6; 60 rows/2 MODE/2 wl | `evidence/b64_board.txt:109` | V MU4 MU8 |
+| OPEN: reporter; routing | `evidence/b64_board.txt:83` | OPEN |
+
+
 ## B68 (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B68: 7/7 gates`** `digest ddc72b9598435a01` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`).
 | claim | evidence | conf |
 |---|---|---|
@@ -17,27 +53,25 @@
 | G5-G6 digest x2 bbfea0776373c7b0; rivals friendly 149, unarmed 45, silent 0, human 14/14, teleport 8 | `evidence/b61_aicombat.txt:53`, `:56` | V MU1 MU3 MU13 |
 | OPEN: ring/stack/base, artillery, triggers, morale 2, AI, LCG | `:57` | OPEN |
 
-## B60 (s348-b42, P19, 7/7 8mut NO-OP MU8) — human-slot no-orders parity (`sim/humanparity.py`). `python3 -u -m sim.humanparity` -> **`PASS B60: 7/7 gates`** `digest 0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 (`evidence/b60_mutate.txt:9`).
-| claim | evidence | conf |
-|---|---|---|
-| G0-G1 pins golden/save/alpha/m56; start 2150/18/human 3 base pop 3 head 2 box 5 cc 0 c0 3 f0 3 d0 0; 6 units 5 homed (+0x2e) 1 unhomed; price 9; support rating 0 free 2 -> charge(5)=3==f0 | `evidence/b60_humanparity.txt:7`, `:10` | V MU1 MU2 |
-| G2 growth inert: B49 step box 5 cc 0 T 40 -> 0 grows, pop 3 | `evidence/b60_humanparity.txt:13` | V MU3 |
-| G3-G4 series == golden 6->3->5 field-for-field: losses r17-19 (unhomed first) -> 3 homed d0 2; builds r23,28 5 apart == ceil(9/2); 0 disband/found/grow | `evidence/b60_humanparity.txt:47`, `:50` | V MU4 MU5 |
-| G5 capture audit: mid-turn state_after turns [5,10,15,16,18,26,30]; rises 24,29 + drops 19,20 clean; turn-18 drop corroborated | `evidence/b60_humanparity.txt:53` | V MU6 |
-| G6 rivals (units/bases comparator) 23/21/28/27/19 all <30, five distinct scores; digest x2 | `evidence/b60_humanparity.txt:56` | V MU7 MU8 |
-| OPEN: combat target rule, produced-unit home +0x2e support-exempt (inferred), SE rating 0, no sim.ai/play wiring | `evidence/b60_humanparity.txt:57` | OPEN |
+## B60 - ROTATED VERBATIM to `docs/named-archive-s349-b68-rows.md` (sha1 `554c9a3c2ca0c3e75b7395828aadd21e5dd845a8`, 1344 B): (s348-b42, P19, 7/7 8mut NO-OP MU8) — human-slot no-orders parity (`sim/humanparity.py`). `python3 -u -m sim.humanparity` -> **`PASS B60: 7/. One line per archived claim:
+- G0-G1 pins golden/save/alpha/m56; start 2150/18/human 3 base pop 3 head 2 box 5 cc 0 c0 3 f0 3 d0 0; 6 units 5 homed (+0x2e) 1 unh [V MU1 MU2]
+- G2 growth inert: B49 step box 5 cc 0 T 40 -> 0 grows, pop 3 [V MU3]
+- G3-G4 series == golden 6->3->5 field-for-field: losses r17-19 (unhomed first) -> 3 homed d0 2; builds r23,28 5 apart == ceil(9/2); [V MU4 MU5]
+- G5 capture audit: mid-turn state_after turns [5,10,15,16,18,26,30]; rises 24,29 + drops 19,20 clean; turn-18 drop corroborated [V MU6]
+- G6 rivals (units/bases comparator) 23/21/28/27/19 all <30, five distinct scores; digest x2 [V MU7 MU8]
+- OPEN: combat target rule, produced-unit home +0x2e support-exempt (inferred), SE rating 0, no sim.ai/play wiring [OPEN]
+- path tokens: `evidence/b60_humanparity.txt:57` `evidence/b60_mutate.txt:9` `evidence/b60_humanparity.txt:7` `evidence/b60_humanparity.txt:13` `evidence/b60_humanparity.txt:47` `evidence/b60_humanparity.txt:53` `evidence/b60_humanparity.txt:56`
 
-## B63 (s348-p0, P22, Tier B 7/7, 9 mut NO-OP MU10) — campaign board `sim/board.py`: 30-turn x 4-field sim vs golden table BOTH modes via `sim.play.score` (no new scoring law), first divergence + slice, WORKLIST + `evidence/b63_board.json:1` (`smac-board/1`). `python3 -u -m sim.board` -> **`PASS B63: 7/7 gates`** `digest 0f45f952cd24ddef` (`evidence/b63_board.txt:111`), x2 (`evidence/b63_shell_twice.txt:1-2`); `scripts/b63_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b63_mutate.txt:11`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 B45 pins + golden 30 rows seed 137844099 | `evidence/b63_board.txt:88` | V MU9 |
-| G1 --new: 43 mismatched, score 0, div t1 n_bases 23/18 P17/B58; units_ours t18 6/5 P19/B60 | `evidence/b63_board.txt:93` | V MU1 MU2 |
-| G2 --sav: 34 mismatched, score 3, t1-3 ok, div t4 n_bases 20/18 P18/B59 | `evidence/b63_board.txt:98` | V MU1 |
-| G3 board == sim.play.score (2 modes + 8 fields) + perturbs t11/t6/t18 | `evidence/b63_board.txt:101` | V MU1 |
-| G4 worklist: n_bases P17/B58@1, n_bases P18/B59@4, units_ours P19/B60@18 | `evidence/b63_board.txt:104` | V MU2 MU3 MU4 MU7 |
-| G5 JSON smac-board/1 round-trip, digest=sha256(blob)[:16] | `evidence/b63_board.txt:107` | V MU4 MU5 MU6 |
-| G6 determinism x2, txt 60 rows / 2 MODE / 3 worklist | `evidence/b63_board.txt:110` | V MU4 MU5 MU8 |
-| OPEN: reporter only; slice map = declared table; NAMED M304+M306 rotated verbatim | `evidence/b63_mutate.txt:11` | OPEN |
+## B63 - ROTATED VERBATIM to `docs/named-archive-s349-b68-rows.md` (sha1 `0ff19ea443b57016acb037f3f8f226870cf64054`, 1466 B): (s348-p0, P22, Tier B 7/7, 9 mut NO-OP MU10) — campaign board `sim/board.py`: 30-turn x 4-field sim vs golden table BOTH modes via `sim.play. One line per archived claim:
+- G0 B45 pins + golden 30 rows seed 137844099 [V MU9]
+- G1 --new: 43 mismatched, score 0, div t1 n_bases 23/18 P17/B58; units_ours t18 6/5 P19/B60 [V MU1 MU2]
+- G2 --sav: 34 mismatched, score 3, t1-3 ok, div t4 n_bases 20/18 P18/B59 [V MU1]
+- G3 board == sim.play.score (2 modes + 8 fields) + perturbs t11/t6/t18 [V MU1]
+- G4 worklist: n_bases P17/B58@1, n_bases P18/B59@4, units_ours P19/B60@18 [V MU2 MU3 MU4 MU]
+- G5 JSON smac-board/1 round-trip, digest=sha256(blob)[:16] [V MU4 MU5 MU6]
+- G6 determinism x2, txt 60 rows / 2 MODE / 3 worklist [V MU4 MU5 MU8]
+- OPEN: reporter only; slice map = declared table; NAMED M304+M306 rotated verbatim [OPEN]
+- path tokens: `evidence/b63_board.json:1` `evidence/b63_board.txt:111` `evidence/b63_shell_twice.txt:1-2` `scripts/b63_mutate.py` `evidence/b63_mutate.txt:11` `evidence/b63_board.txt:88` `evidence/b63_board.txt:93` `evidence/b63_board.txt:98` `evidence/b63_board.txt:101` `evidence/b63_board.txt:104` `evidence/b63_board.txt:107` `evidence/b63_board.txt:110`
 
 ## B62 (s348-b46, P21, Tier B 7/7, 10 mutants NO-OP MU11) — UI full new-game walkthrough (`sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B62: 7/7 gates`** `digest a9f7770701159c28` (`evidence/b62_uiwalk.txt:15`); 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).
 | claim | evidence | conf |
@@ -638,19 +672,7 @@ change; grown image re-parses n_units 68, written_sha256 259bd5ab.  Command:
 - Acceptance: `python3 -m sim.selftest --b13 programs/saves/m54b_clean.SAV`
   -> PASS B13: 12/12 (`evidence/b13_hubfound.txt`).
 
-## M291 - the hub founding SCAN law (s238, 10/10, no box)
-FUN_0055f650 scan body 0x5638a9-0x563cb3: candidate ring = tables 0x67850c(dx)/
-0x678990(dy), 25 dwords (.rdata): idx0 own tile, 1-8 manhattan-2 diamond, 9-24
-manhattan-4, ascending. Eligibility: (byte0 top-3-bits < 3) == [ebp-0x58],
-rec byte3 == [ebp-0x34], rec+9 bit 0x20 clear (+ 0x4e3c00 no-go, 0x56391d-57
-sub-gates). Score FUN_0046e770 = rec byte2 high nibble (sar 4; 0 when rec+8 bit
-0x1000; lazy FUN_005aff90 when 0). Selection: STRICT max (cmp esi,eax, jle
-0x563cb3); ties keep the closer entry. DAT_008f0d34 = nearest-location distance
-(FUN_004e3620: 9999 sentinel, 152-B list stride, max(dx,dy)-((dx+dy)/2-min+1)/2
-map-wrapped); value >= 2*(8-that) bypasses gates 0x94e5a8/0x94eca8. The footing
-(dist*10000)/(value+1) REFUTED: no 0x2710 in the 54,483-B body. Fit: scripts/
-m291_pod_scan.py - 7/7 recorded sites self-argmax, no-owngate 6/7 (loses fac1
-(27,29)), B10 placeholder 0/7, null 0.307 (p 2.6e-4).
+## M291 - ROTATED VERBATIM to `docs/named-archive-s349-b68-rows.md` (sha1 `c167e5827d019cdc6ded5e115c87ea39b8ba44ef`, 975 B): - the hub founding SCAN law (s238, 10/10, no box). One line per archived claim:
 
 ## M292 (s239, 5/5, BOX) - the POD MOVEMENT law
 Hub vector FUN_0055f650 arg1 = UNIT INDEX (negative args normalize -u-1);

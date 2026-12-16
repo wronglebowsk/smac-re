@@ -40,7 +40,7 @@ MUTANTS = [
     ("MU6", '    obs_new = soplay.trace_obs(run30["snaps"])',
      '    obs_new = soplay.trace_obs(run30["snaps"][1:])',
      ["G5"], "the first snapshot is dropped: turn stamps misalign and the score falls to 0"),
-    ("MU7", "SCORE_NEW = soplay.SCORE_NEW        # the ratcheted pin (3)",
+    ("MU7", "SCORE_NEW = soplay.SCORE_NEW        # the ratcheted pin (17)",
      "SCORE_NEW = soplay.SCORE_NEW + 1    # mutant",
      ["G5"], "the score pin is one turn above the measured value: G5's pin gate reddens"),
     ("MU8", '    det = soplay.play("new", turns=TURNS, seed=soplay.SEED, golden=g)',

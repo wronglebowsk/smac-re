@@ -1,0 +1,25 @@
+B67  human order injection in sim.play - smac-order-plan/1 through sim.orders
+     plan fixture evidence/b67_plan.json; human slot = own_player 3; no-orders runs pinned to the shipped B45/B59 traces
+
+G0  pins bad: [] | human=3 units 6 cids [0, 3, 7, 11, 15, 21] at [(28, 42)] type [2] | tile(28,42) mask 0x101003 | alpha ORDERS rows 9 move_to=0x18 TERR_BASE=4 | plan sha f4253de71d44f5c8 orders 3
+ok   G0 4 inputs sha256[:16]-pinned; 6 human Scout Patrols (cids [0,3,7,11,15,21]) at (28,42), own_player 3; tile mask 0x101003; alpha #ORDERS 9 rows, move_to byte 0x18, terraform base 4; plan fixture sha f4253de71d44f5c8 in 3 orders
+
+G1  no-orders: --new digest c3d0bb8416f0f16f (pin c3d0bb8416f0f16f) human events 0; --sav digest 2d24f3c11964dcc9 (pin 2d24f3c11964dcc9) human events 0; unhooked simulate digest 4c5edb1a92011258 / 4c5edb1a92011258 (B44 pin 4c5edb1a92011258, equal True)
+ok   G1 the no-orders run is byte-identical to today's trace: --new c3d0bb8416f0f16f == pin c3d0bb8416f0f16f and --sav 2d24f3c11964dcc9 == pin 2d24f3c11964dcc9, 0 human events in both, and the unhooked 50-turn simulate digest is the pinned B44 digest 4c5edb1a92011258 both with the argument omitted and with human_hook=None
+
+G2  plan: human events 11 (3 orders + 8 execs), issued [(0, 'move_to'), (0, 'terraform'), (2, 'move_to')] cids [0, 3, 7] bytes ['0x18', '0x4', '0x18'], counts.order 3; CLI rc 0 'orders 3 human events 11'; invalid plans rejected ['schema', 'unit', 'parity', 'order', 'turn', 'mode', 'dup']
+ok   G2 the plan drives the human slot: 11 human events (3 human_order + 8 human_exec), issued events match the 3 plan entries (cids [0,3,7], bytes [0x18,4,0x18], turns [0,0,2]); counts[3].order=3; sim.play --sav --orders-file prints 'orders 3 human events >0'; all 7 invalid plans (schema, unit, parity, order, turn, mode, dup) rejected with PlanError
+
+G3  move_to execs 4 violations {} replay_ok=True; cid0 [(0, [28, 42], [32, 42], [[30, 42], [32, 42]]), (1, [32, 42], [36, 42], [[34, 42], [36, 42]])]; cid7 [(2, [28, 42], [24, 42], [[26, 42], [24, 42]]), (3, [24, 42], [22, 42], [[22, 42]])]
+ok   G3 every human move_to follows the B54/B25 law: <= 2 steps, spent == 3*steps <= 6, every delta in STEP_TABLE, bounds, parity preserved, end == dest iff arrived; cid 0 (28,42)->(32,42) t0 -> (36,42) t1 arrival (6 MP each) and cid 7 (28,42)->(24,42) t2 -> (22,42) t3 arrival (6 then 3 MP); fresh OrderUnit replay equals both
+
+G4  terraform cid3 mode 0 execs 4 completions 1: [(0, '0x4', '0x4', 0, 2, 8, '0x101003', '0x101003', False), (1, '0x4', '0x4', 2, 4, 8, '0x101003', '0x101003', False), (2, '0x4', '0x4', 4, 6, 8, '0x101003', '0x101003', False), (3, '0x4', '0x0', 6, 0, 8, '0x101003', '0x109003', True)]; terra cids [3]; save grid bytes unchanged True
+ok   G4 terraform follows the B47/B54 ladder: issued byte 4 (mode 0 + base 4), threshold 8 on tile mask 0x101003, +2 work/round accum 0->2->4->6 -> complete at turn 3 (mask 0x101003 -> 0x109003, byte 4 -> 0), exactly one completion, only cid 3 terraforms and the save grid bytes are unchanged (tile edits stay on the OrderUnit model, DECLARED UNMODELED)
+
+G5  digest 795cce4643ae1a80 / 795cce4643ae1a80 anchor 795cce4643ae1a80, raw blob sha 795cce4643ae1a80 / 795cce4643ae1a80 (blobs equal True); --new plan digest a312fadb499e0ba9 human events 11; observables equal no-plan True; final human positions [(0, (36, 42)), (3, (28, 42)), (7, (22, 42)), (11, (28, 42)), (15, (28, 42)), (21, (28, 42))] (baseline all (28,42) True); plan != baseline True
+ok   G5 two in-process plan runs give identical blob/digest 795cce4643ae1a80 == anchor; --new plan also drives the human slot (11 human events); all 4 observables x 50 turns equal the no-plan run (the plan only moves human units); final positions cid 0 (36,42), cid 7 (22,42), other 4 units (28,42) vs baseline all (28,42); digest differs from baseline
+
+G6  rivals: no-hook human events 0 pos-all-(28,42) True; issue-only orders 3 execs 0 positions unchanged True; odd-parity dest rejected True, raw hook arrived 0 pos [(0, 36, 42)] last byte 0x18; wrong-unit raw raised PlanError True; invalid plans rejected 7/7
+ok   G6 each rival's printed numbers fail the model: no-hook 0 human events and all units at (28,42); issue-only 3 orders / 0 execs / positions unchanged; odd-parity dest rejected by validation and a raw unvalidated hook never arrives (0 arrived, stuck at (36,42), byte still 0x18); wrong-unit raw hook raises PlanError
+DECLARED UNMODELED: human UI issuing the orders; human home/morale/combat; tile edits held on the OrderUnit model only (save grid bytes not rewritten); terraform not fed into yields/economy; road/tube_to/explore for the human; AI reacting to human positions; real-game placement of the human phase beyond the press-before-AI call site; seed/RNG header-only
+PASS B67: 7/7 gates  digest ef48ba6df93b94a8
