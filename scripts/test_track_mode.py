@@ -62,7 +62,7 @@ def main():
     rc, out = run([])
     lines = out.splitlines()
     ok = (rc == 0 and lines
-          and re.match(r"^MODE=BUILD analyse_since_build=\d+ last_build=B\d+ next_rung=B64 slice=P23 ", lines[0])
+          and re.match(r"^MODE=BUILD analyse_since_build=0 last_build=B59 next_rung=B64 slice=P23 ", lines[0])
           and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
           and out.count("MODE=") == 1
           and "attack-resolution law" not in out
