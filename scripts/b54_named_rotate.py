@@ -18,7 +18,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b54-b17-rows.md")
-TAGS = ["B17"]
+TAGS = ["B17", "M331", "M349", "M341", "M345"]
 HEADER = ("# NAMED.md blocks B17 - ROTATED VERBATIM (byte-exact) by scripts/b54_named_rotate.py\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?"
                      r"|(?<![/\w])[A-Za-z0-9][A-Za-z0-9_./-]*\.(?:txt|log|json|jsonl|gdb|png|csv)(?::[0-9,-]+)?")
@@ -50,11 +50,13 @@ def make_stub(tag, body, digest):
         l = ln.rstrip()
         if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
             cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0] if cells else ""
-            ev = cells[1] if len(cells) >= 3 else ""
-            conf = cells[-1] if len(cells) >= 3 else ""
+            claim = cells[0][:100] if cells else ""
+            if claim.count("`") % 2:
+                claim = claim[:claim.rfind("`")]
+            claim = re.sub(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]*$", "", claim).rstrip()
+            conf = cells[-1][:16] if len(cells) >= 3 else ""
             if claim:
-                out.append("- " + claim + ((" | " + ev) if ev else "") + ((" [" + conf + "]" if conf else "")))
+                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):
@@ -78,7 +80,7 @@ def main(argv):
         for tag in TAGS:
             m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch0, re.S)
             if not m:
-                print("FAIL: no archive body for %s" % tag); return 1
+                print("no archive body for %s (skip restub)" % tag); continue
             body = m.group(1)
             _s, stub = find_block(named, tag)
             if stub is None:
@@ -113,24 +115,28 @@ def main(argv):
             ok = ok and got == want and not lost and not invented
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
-    if not (os.path.exists(ARCHIVE) and "~~~%s" % TAGS[0] in open(ARCHIVE, encoding="utf-8").read()):
-        arch_parts, new_named = [HEADER], named
-        for tag in TAGS:
-            _s, blk = find_block(new_named, tag)
-            if blk is None:
-                print("skip %s (no block)" % tag); continue
-            if "ROTATED VERBATIM to `docs/named-archive-b54-b17-rows.md`" in blk.splitlines()[0]:
-                print("skip %s (already a stub)" % tag); continue
-            digest = sha1(blk)
-            stub = make_stub(tag, blk, digest)
-            arch_parts.append("~~~%s\n" % tag + blk + "~~~%s\n" % tag)
-            new_named = new_named.replace(blk, stub, 1)
-            print("rotated %s: %d B -> %d B stub, sha1 %s" % (tag, len(blk.encode()), len(stub.encode()), digest))
-        open(ARCHIVE, "w", encoding="utf-8").write("".join(arch_parts))
+    arch = open(ARCHIVE, encoding="utf-8").read() if os.path.exists(ARCHIVE) else HEADER
+    new_named, changed = named, False
+    for tag in TAGS:
+        if "~~~%s\n" % tag in arch:
+            continue
+        _s, blk = find_block(new_named, tag)
+        if blk is None:
+            print("skip %s (no block)" % tag); continue
+        if "ROTATED VERBATIM to `docs/named-archive-b54-b17-rows.md`" in blk.splitlines()[0]:
+            print("skip %s (already a stub)" % tag); continue
+        digest = sha1(blk)
+        stub = make_stub(tag, blk, digest)
+        arch = arch + "~~~%s\n" % tag + blk + "~~~%s\n" % tag
+        new_named = new_named.replace(blk, stub, 1)
+        changed = True
+        print("rotated %s: %d B -> %d B stub, sha1 %s" % (tag, len(blk.encode()), len(stub.encode()), digest))
+    if changed:
+        open(ARCHIVE, "w", encoding="utf-8").write(arch)
         open(NAMED, "w", encoding="utf-8").write(new_named)
         print("NAMED.md %d B (was %d B)" % (len(new_named.encode()), len(named.encode())))
     else:
-        print("archive exists; nothing to rotate (run --verify)")
+        print("archive covers all tags; nothing to rotate (run --verify)")
     return 0
 
 

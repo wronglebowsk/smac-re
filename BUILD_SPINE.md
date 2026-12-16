@@ -2142,6 +2142,130 @@ base, ring geometry) and which caller fires it; the policy ordering of multiple 
 (the model applies calls in the caller's order); save/UI integration and AI attitude use of B. No
 box, no /proc, no gdb.
 
+**B57 (s347, slice P16) — AI DIPLOMACY: the B51 pair state + B36-B40 laws wired into the AI turn
+loop** (`sim/aidiplo.py`; DECLARED AI action-policy fixture). B51 built one stateful `Diplomacy`
+pair model (A 0x94d448 / B 0x94d468 / cell 0x94d4c8) over the B36-B40 laws and left the caller policy
+UNMODELED. P16 wires that model into the B44 50-turn AI loop: `sim.ai.simulate` gains an optional
+`diplo_hook` called once per AI faction phase (default None — the B44/B45 runs and digests are
+unchanged). The hook is a DECLARED deterministic policy fixture: the six base-holding AI factions
+(save m54b_clean.SAV: [1,2,4,5,6,7]; human slot 3; faction 0 holds no base) are paired for a stable
+50-tick treaty lease (pairs (1,2),(4,5),(6,7), armed at turn 0 by `arm_lease(0x40)`) and otherwise
+act on a rotating partner from the other four factions on an 8-turn schedule: contact, truce,
+treaty, pact, vendetta, expel, contact (turns r%8 = 0..6), no action at 7 — the expel is the B40
+host over a declared EH fixture (guest unit on host land, guest base on the nearest path). After the
+faction phases one B37 `tick()` runs per turn over every ordered pair.
+
+*Accept (runnable).* `python3 -u -m sim.aidiplo` MUST print
+`PASS B57: <n>/<n> gates  digest <hex16>` and write `evidence/b57_aidiplo.txt`;
+`python3 -u scripts/b57_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`.
+Gates: **G0** pins (B51 offsets/masks/LEASE 0x32, schedule literal, save year 2150 / human 3 / 6
+base-holding actors, B44 base digest 4c5edb1a92011258); **G1** 50-turn run 2150->2200 with the
+per-faction diplo action count table (human zero, every actor issues contact/truce/treaty/pact/
+vendetta/expel/lease, exact schedule counts), the 350 hook calls in B3 successor order
+[4,5,6,7,0,1,2], and the 270-row trace equal to the schedule+partner formula; **G2** law
+consistency of the pair words at every snapshot AND on the final state (no A pair has PACT|AT_WAR
+together, AT_WAR carries 0x80000108, PACT carries 0x1|0x2, status bits symmetric) with pinned max
+pact 12 / war 24 pairs and final war 12 / pact 0; **G3** no self-pair writes (diagonal A/B/C zero
+at 320 snapshots = trace+ticks including pre-tick, no action targets self, no expel host==guest);
+**G4** lease tick holds (each armed cell 50 decrements by exactly 1 per tick, 0x40 present then
+cleared on the tick it reaches 0, 6 expiries at turn 49; 3200 pair checks = 50x64, no non-lease
+cell nonzero); **G5** B44 parity (the base loop with the hook has the same observable digest as
+without it, pinned 4c5edb1a92011258, AND the 50 per-turn snapshots are identical; the hook left
+the base world state unchanged on all 400 calls, world_mutations 0); **G6** determinism + anchor
+digest twice (e309f628c0c0e92a); **G7** rivals' exact numbers pinned and failing the invariants (a
+self-targeting policy diag 2148532504 / self_targets 300, a tick-skipping policy 0 ticks /
+0 expiries, a silent policy 0 actions); 12 mutants (MU1-MU12) + NO-OP MU10.
+
+*Parity oracle.* The B44 golden observable digest (`sim.ai.run_digest` on the m54b_clean.SAV run)
+read at run time plus the B51 recorded vectors cited in evidence; the save facts and schedule counts
+are computed from the run, never hardcoded except as pins.
+
+*DECLARED UNMODELED:* the live AI attitude / caller policy that picks a diplo action (B51 UNMODELED;
+the fixture is declared), the semantic noun of B bits, which live event fires an expel (B40
+UNMODELED), the B36 ladder body, and save/UI persistence of the A/B/cell words. No box, no /proc,
+no gdb.
+**B55 — UI pane-flow: headless event dispatch over Script.txt panes/geometry (slice P14, s347)**
+
+DEFINITION: `sim/uiflow.py` turns the shipped dialog corpus (`script_parsed.json`, 1,357 panes) into
+a headless event dispatcher. (a) GEOMETRY: each pane gets a rect on the 800x600 dialog screen from its
+`props` (`xs` width; x/y = -5 anchors center; explicit x/y used as-is for NEWBASE), widgets are stacked
+by the declared layout rule (caption header 30, itemlist rows 20 each, listbox rows 20 each, pane
+`button` bars 20 each, then the chrome OK/Cancel bars every dialog carries — `FUN_004b0a30` returns the
+dialog result `local_3994`: 0 OK, 1 cancel, -1 Escape — item menus TOPMENU/MAPMENU/SCENARIOMENU/MULTIMENU
+carry no OK/Cancel and dispatch on the item index directly). (b) EVENT DISPATCH: `UI.click(x, y)`
+hit-tests the current pane's widget rects top-down (buttons, listbox rows, itemlist rows, header) and
+returns a step (pane_before, widget, row, pane_after, outcome); `UI.key("Enter"|"Escape")` drives the
+chrome bars; a click in the header or outside all rects is a NO-OP (pane unchanged). (c) ROUTES: the
+new-game pane graph from the exe's screen funcs — `FUN_0057f740` (TOPMENU -> `FUN_0057e890` on START
+GAME/QUICK START; SCENARIO -> `SCENARIOMENU`), `FUN_0057e890` (MAPMENU; items 0/1 -> `FUN_0057e420`
+world-gen, items 2/3 -> map file load then `FUN_0057c550`, then `FUN_0057c550` for all), map selection
+= `FUN_0057e420`/`FUN_0057d850` (WORLDSIZE literal at `57e489`; the rest of the WORLDLAND..WORLDLIFE
+chain order is the Script.txt declaration order + B46's declared chain, NOT byte-derived), the setup
+chain = `FUN_0057c550` (DIFFICULTY -> USERULES -> [RULES on result>=2, cancel returns to USERULES] ->
+FACTION -> [CUSTOMNAMES/RELOADFAC loops] -> newgame `FUN_005b2970` at `0x57d2a5`), and the live landing
+sequence PLANETFALL -> NEWBASE -> in-game HUD (UI_MAP.md:236-239 Wine recording: QUICK START ->
+PLANETFALL intro -> base-name pane -> live HUD). WORLDSIZE items = alpha `#WORLDSIZE` rows 1..5
+(`Tiny/Small/Standard/Large/Huge planet`, fixed after the `5` count row); DIFFICULTY items = alpha
+`#DIFF` rows 0..5 (`Citizen..Transcend`, matches 57c550's 6-iteration loop); FACTION listbox rows =
+alpha `#FACTIONS` 7 rows; RULES items = the 18 Script itemlist rows.
+
+RUNNABLE ACCEPT: `python3 -u -m sim.uiflow` prints `PASS B55: <n>/<n> gates  digest <hex>`, writes
+`evidence/b55_uiflow.png` (1280x768 deterministic flow diagram + dispatched trace) and
+`evidence/b55_uiflow.txt` (gate PASS/FAIL lines, rows, digest). `python3 -u scripts/b55_mutate.py`
+reddens each discriminating gate with its named mutant + NO-OP control.
+
+PARITY ORACLE: `script_parsed.json` (the pane corpus and itemlist/button/listbox widgets);
+`data/alpha.json` `#WORLDSIZE`/`#DIFF`/`#FACTIONS` rows; `ghidra_out/shard_014.c` static literals and
+call order in FUN_0057f740 / FUN_0057e890 / FUN_0057e420 / FUN_0057c550 (line-number order inside each
+function); `UI_MAP.md` live recording lines 236-239.
+
+GATES (Tier B; discriminating negatives carry named mutants in `scripts/b55_mutate.py`):
+**G0** corpus + geometry: 1,357 panes; all 19 reachable panes and every route target exist in the
+corpus; every reachable pane has a positive rect inside 800x600 and every clickable widget rect lies
+inside its pane rect; **G1** hit-test geometry over ALL 19 reachable panes: every item row, listbox row
+and button center hits its own widget, the header/caption band and a point 1px outside the pane hit
+nothing, ROW_H==20/HDR==30/PAD==8 pinned, widget rects pairwise disjoint, TOPMENU's 7 row centers
+pinned; **G2** exe/alpha parity: in `ghidra_out/shard_014.c` FUN_0057c550 contains the literals
+DIFFICULTY, USERULES, RULES, FACTION, RELOADFAC, CUSTOMNAMES in strictly ascending line order and a
+real call statement `FUN_005b2970();` (non-comment) after FACTION; FUN_0057f740 contains
+TOPMENU+MULTIMENU+SCENARIOMENU; FUN_0057e890 contains MAPMENU; FUN_0057e420 contains WORLDSIZE; the
+model's route EDGES equal those facts (DIFFICULTY items->USERULES, USERULES item2->RULES, USERULES
+items 0/1->FACTION, RULES ok->FACTION, FACTION buttons Custom Name->CUSTOMNAMES / Load->RELOADFAC,
+independent of the literal list — no tautology); WORLDSIZE items == alpha 5 names, DIFFICULTY items ==
+alpha 6 names, FACTION rows == alpha 7 names; **G3** route coverage + coordinate dispatch sweep: every
+reachable pane has a route; every item/listbox/button/ok/cancel target is a reachable pane or terminal
+(or the `toggle`/`select` state tokens); listbox row routes are parsed AND used (`select`); the 19-pane
+reachable set equals the pinned set; every TOPMENU/MAPMENU item is routed; all 114 clickable widget
+rects across the 19 panes are dispatched by coordinates from that pane's rect and must land on the
+declared target; rivals FAIL: SCENARIO->MAPMENU, START GAME->direct in-game, MAPMENU THE MAP OF
+PLANET->WORLDSIZE; **G4** the
+main walk by coordinates only (every step must hit a widget; visited list pinned): TOPMENU START GAME ->
+MAPMENU MAKE RANDOM MAP -> WORLDSIZE -> WORLDLAND -> WORLDTIDES -> WORLDORBIT -> WORLDCLOUDS ->
+WORLDLIFE -> DIFFICULTY -> USERULES -> FACTION -> PLANETFALL -> NEWBASE -> in-game HUD (terminal);
+**G5** branches + negatives: USERULES Customize Rules -> RULES -> Standard Rules button -> USERULES,
+RULES item click toggles and stays, Escape from RULES -> USERULES, USERULES Current Rules -> FACTION,
+FACTION listbox pick + Custom Name -> CUSTOMNAMES -> Restore Defaults stays -> Escape -> FACTION, Help
+-> terminal HELP, Load -> RELOADFAC -> Escape -> FACTION; MAPMENU THE MAP OF PLANET -> DIFFICULTY (no
+worldgen), LOAD MAP FILE -> terminal; QUICK START -> PLANETFALL (bypass, live recording); SCENARIO ->
+SCENARIOMENU, MULTIPLAYER -> MULTIMENU, LOAD GAME -> LOADGAME -> Enter terminal / Escape TOPMENU,
+VIEW CREDITS / EXIT GAME terminals; caption-area click on WORLDSIZE is a NO-OP; **G6** render +
+determinism: `evidence/b55_uiflow.png` read from disk is 1280x768 RGB >= 64 distinct colors, its disk
+bytes are sha256-hashed and equal the pinned `PNG_SHA`, and the two fresh renders equal the on-disk
+bytes; txt rows recomputed twice give the same digest.
+
+DECLARED UNMODELED: widget coordinates inside a pane (Script.txt carries none — the stacking rule with
+ROW_H 20 from the recorded menu row spacing UI_MAP.md:264-269 and HDR 30 is the model); chrome
+OK/Cancel bars (dialog chrome, not in Script.txt widgets; result codes from FUN_004b0a30/`local_3994`);
+world-gen chain order after WORLDSIZE (Script.txt declaration order; only the WORLDSIZE literal is in
+FUN_0057e420, the customize dialogs 57d850 build their pane names dynamically); cancel targets from the
+decompile's exception-teardown flow (model: Escape from setup returns MAPMENU, from RULES/CUSTOMNAMES
+returns its parent, from TOPMENU exits); GENDER/NAME panes are NOT on this exe chain (no static
+reference; B46's chain placement is withdrawn as UI flow); HELP pane absent from script_parsed (route
+target is a terminal token); the LOADGAME confirm pane's file-dialog continuation (terminal);
+multiplayer/scenario sub-flows (terminal tokens); dynamic dialog text substitution ($NAME etc.), sounds
+(`#wave`), text rendering (PIL default font), procedural map/world generation, the in-game HUD chrome
+(CPane code, not a Script pane — terminal INGAME_HUD). No box, no /proc, no gdb, no game-binary load.
+
 **B54 (s347, slice P13) — UNIT ORDERS: the alpha `#ORDERS` set applied by the turn loop on top of B25 move + B43 order bytes** (`sim/orders.py`; s347 lane b42 authors this rung, as B14-B53 did). P13 puts the order layer between the player/AI keypress and the round walk: the alpha `#ORDERS` table (9 rows: No Orders, Sentry/Board Transport, Hold, Convoy, Move to, Move, Explore, Road to, Tube to) is the MENU display/hotkey table, not the unit-record enum (`ORDERS.md` §4) — every alpha row maps to its issuer law and order byte(s): rows 0-3 -> bytes 0/1/2/3; row 4 Move to ('G') -> 0x18 queued MOVE to own base (`FUN_004d6fb0`); row 5 Move ('>') -> 0x19 directional/waypoint; row 6 Explore ('/') -> byte 0 + flag `0x4000` (`FUN_004d9470`); row 7 Road to ('r') -> 0x1b road-to-base (`FUN_004d8920`, menu 'R'); row 8 Tube to ('t') -> 0x1c; plus the terraform family bytes `4..0x17 = #TERRAIN index + 4` (`FUN_004d44d0`; 'r' hotkey issues terraform Road mode 5 -> byte 9, remapped to Mag Tube mode 6 -> byte 0xa when a road exists). The turn loop applies each byte per round: hold/sentry/convoy stay put (hold 2 is the inert byte, `ORDERS.md` §10), Move/Explore walk with the B7/B25 MP economy (3 MP/step, 6 MP/round, parity-preserving table steps, x-wrap; order clears to 0 on arrival), terraform orders accumulate +2 work/round through the B47 ladder (`sim.terrain.step`), complete at the 2x-work threshold and clear the order. "sleep" is NOT an alpha row; the inert order is Hold (2).
 RUNNABLE ACCEPT: `python3 -u -m sim.orders` prints `PASS B54: <n>/<n> gates  digest <hex>` and writes `evidence/b54_orders.txt`; `python3 -u scripts/b54_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`, every gate reddened.
 PARITY ORACLE: alpha `#ORDERS` 9 rows vs the mapping; recorded verified live order transitions in `evidence/trace_*.jsonl` (sentry 'l' 0->1, hold 'h' 0->2, move-to-base 'g' 0->0x18); recorded terraform order bytes (`sim.terrain._recorded_order_bytes()`: m39a 0x9, m41a 0xa, m38a 0x14, m37b 0xe); the recorded m37-m41 ladder chains replayed through the order executor (raise m37c2/m38run2, road m39a, magtube m41a+m41b) with their recorded final tile states; order bytes read from the four tracked saves' unit records +17.
