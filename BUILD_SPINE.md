@@ -1549,3 +1549,42 @@ printed numbers (one-matrix, B-as-mirror, unconditional `0x1`, `0x94d468` as pad
 twice. DECLARED UNMODELED: the ladder body of `0x551a20` (B36 owns it — only its field home and
 stores are censused here); the noun of the `0x1` write on A; every noun on word B; B's readers. No
 box time, no /proc, no gdb.
+
+
+**B40 — THE EXPEL HOST `FUN_0053f9f0`: the last bare treaty writer sits behind an expelled-unit
+counter — only a NON-ZERO count grants `B[f][p] |= 0x2` and `A[f][p] |= 0x100000`**
+(`sim/expelhost.py`; s344 authors this rung, as B14-B39 did). B39 executed the first peace host's
+guard chain (`0x523f4c`); M368 left the second (`0x53fcb3`, mask `0x2`, no poster) open. The dump
+shows the site is a function TAIL: a sweep of the unit array (`0x933278`, stride `0x34`) that
+relocates every unit of faction `arg2` standing on `arg1`-owned land (`0x5ab240`+`0x5ab320` = the
+measured remove-from-map/set-position pair), counting each relocation, and - only when at least one
+relocation happened - calls `0x551d70(f=arg2, p=arg1, 0x2, mode=1)` and `0x551cf0(f=arg2, p=arg1,
+0x100000, mode=1)`. Both calls pass the argument names TRANSPOSED (f comes from `[ebp+0xc]`, p from
+`[ebp+0x8]`), and the second word write is the eviction grievance M375 named INF. This rung extracts
+the 242-instruction body, decodes the provenance of both calls' four pushes, censuses the counter's
+writers and the guard chain, and runs the host as a program on constructed worlds.
+
+`python3 -u -m sim.expelhost` must print `PASS B40: <n>/<n> gates` with: **G0** pins (dump rows, the
+body push-ebp..ret at 242 instructions, every anchor instruction address/mnemonic/operand); **G1**
+the relation-call census: exactly two calls into the family in the body (0x53fcb3 -> 0x551d70,
+0x53fcc4 -> 0x551cf0) and the decoded args from the push provenance (f=arg2, p=arg1, mask 0x2 /
+0x100000, mode 1); **G2** the counter gate: `[ebp-0x4]` initialised 0 at entry, exactly two `inc`
+sites, each preceded by the relocate's `call 0x5ab320`, and `test eax,eax` / `je` straight to the
+epilogue; **G3** the filter chain decoded from the bytes: the unit-record displacement census
+{0,2,4,0xa,0xe,0x11,0x27}, the type-row scale 52 from BOTH `lea` chains, type byte gate `0xb`,
+land test `(rec&0xe0) >= 0x60`, tile owner `+7` against arg1, the 8-entry ring tables/limit, the flag
+mask `0xfcffbdff` at two sites, base-row scale 304, the 144-byte domain table; **G4** the model
+EXECUTES the host on constructed worlds (expel by path A ring home, by path B base teleport, and the
+counter's multiplicity: one unit with two qualifying ring tiles counts 2); **G5** the writes preserve
+seeded bits (OR) and the lease cell stays 0; **G6** parity with M375's recorded line (the single
+0x100000 site 0053fcc4 and the stride site 0053fc90); **G7** six rivals FAIL on the printed numbers
+(unconditional tail, unswapped args, mask 0x1, mask 0x10000, distinct-unit counter, owner from byte
++2); **G8** the digests are pinned and reproduced on a second decode. Each gate has a named mutant in
+`scripts/b40_mutate.py`.
+DECLARED UNMODELED: the helper bodies (`0x5ac860`, `0x5ab130`, `0x5a5c00`, `0x5a6330`, `0x4738c0`,
+`0x473810`, `0x4e3700` = nearest-owned-base scan, modeled as a nearest-by-Manhattan oracle over the
+world's base list) - the model takes them as world oracles with the
+host's own use of their return values reproduced; the ring tables at `0x6784a0`/`0x6784c4` and the
+BSS flags at `0x92a394`/`0x92ae81` are zero at file time, so the ring geometry is a parameter; the
+noun of the cleared flag mask `0xfcffbdff` and of the unit's `+0x11`/`+0x27` fields; which of the 7
+direct callers fires in a live game. No box time, no /proc, no gdb.

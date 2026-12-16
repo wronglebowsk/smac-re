@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (B38 s342 `e0bb2deb53ecb96c`; M376 s339 `f22d2b46cc7e9507`. STATE: B1-B38 + M54A-M390; (ix) box-GATED; (x) OPEN-LEADS; #180 pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (B40 s344 `0e18b5762f3e6980`; M393 s343-c6 `72f86628daea0dd9`. STATE: B1-B40 + M54A-M393; (ix) box-GATED; (x) OPEN-LEADS; #180 pre-existing FAIL.)
 Overflow: `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill instrument-laws.md.
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
@@ -16,10 +16,9 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
 `python3 scripts/track_mode.py` prints `MODE=BUILD|ANALYSE` + `next_rung=B<n>`. BUILD ⇒ that rung
 from `BUILD_SPINE.md` in `sim/` (runnable acceptance, parity vs a recorded trace, no box/`/proc`/gdb;
-PR titled `B<n>`); ANALYSE ⇒ pick from this file. **B1-B38 MERGED** (cmds `NAMED` §CHAIN-BUILDS).
-**B39**: `track_mode.py` decides; author the rung in `BUILD_SPINE.md` BEFORE probing.
-**DOC CAP: NAMED 246,041/250,000 (3.9k free - ROTATE FIRST next fire; `b38_named_rotate.py` = pattern).**
-**DOC CAP: NAMED 244,408/250,000 (5.6k free; `b38_named_rotate.py` = rotate pattern).**
+PR titled `B<n>`); ANALYSE ⇒ pick from this file. **B1-B40 MERGED** (cmds `NAMED` §CHAIN-BUILDS).
+**B41**: `track_mode.py` decides; author the rung in `BUILD_SPINE.md` BEFORE probing.
+**DOC CAP: NAMED 248,618/250,000 (1.4k free - ROTATE FIRST next fire; `b40_named_rotate.py` = pattern).**
 
 ## THE LEDGER
 
@@ -42,9 +41,8 @@ Full list + reasons: `docs/pick-archive.md` §trim-s202; per-id semantics in `NA
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **THE PICK: pick from the OPEN shortlist below** (collision check FIRST per ISOLATION). track_mode is AUTHORITATIVE.
-  Next (ANALYSE, static, zero box): **(a) the LAST peace writer `0x53fcb3` - B39 executed `0x523f4c`; `0x53fcb3` is `push 1; push 2; call 0x551d70`, i.e. `551d70(a,b,0x2,mode=1)` = SET 0x2 on word B**.
-  ANSWERED: M227-M340,M344,M346 + B1-B39 (M241 FAIL 2/5 #180).
-  ANSWERED: M227-M348, M368-M389 + B1-B39 (M241 FAIL 2/5 #180); no static pick left below.
+  Next (ANALYSE, static, zero box): **(a) the masked-agenda reader set / slot-0 owner (M393's NEXT)**.
+  ANSWERED: M227-M393 + B1-B40 (M241 FAIL 2/5 #180); no static pick left below.
   CLOSED enumeration + pick rows + open-lead census VERBATIM at `docs/pick-archive.md`
   §trim-s270 / §trim-s313-chain1 region-A (sha1 `8332dd50ba16`, `scripts/m333_nextprompt_trim.py --verify`).
   **NO STATIC PICKS LEFT** except **(ix)** (box-GATED); else the OPEN-LEADS list, each with a
@@ -91,11 +89,12 @@ verified PASS. Region-B pointers: §trim-s313-chain1 (sha1 `6f2ddbe32478`); per-
 - M348 (s326) MERGED: slots 1/2 <- Script.txt `#PRODUCEXQ/G`; M346 `drainer` RETRACTED.
 - Retired result lines (B34-B38, M368-M376, VERBATIM + sha1 check): `docs/pick-archive.md` §trim-s343-chain4 (sha1 `dfe9d7b2173a`); per-id `NAMED ## <id>` governs.
 - M377 (s339-c3): 0x8000 rides the WAR stamp (0x8010@0x507d1a), 0x10000 the first-contact TRUCE (0x10004, rel&0x8==0); M375's 1-reader claim RETRACTED. 8/8 `c9e99e3b7e9f0a31`.
-- OPEN LEADS: who SETS 0x400 (M382); ds:0x985ba0's writer (M334); the two peace writers (pick above).
+- OPEN LEADS: who SETS 0x400 (M382); ds:0x985ba0's writer (M334); trickle host `0x53f9f0` body UNMODELED (B40 declared).
 - M379 (s340-c2): +0x594 = 2 AI readers; M376 8th write RETRACTED (7 bodies; 0x92a7fc = terminal). 31/31.
 - M381 (s341-c3): 0x2000 = PEACE; setter A 0x50393d (PACT third party + peace/commlink + strict might(ecx) > might(esi), peer's own scalar); setter B 0x506cf1 = not-at-war only; both rows. 9/9 `2fa1a4100ec6f4f6`, 20/20.
 - B38 (s342) MERGED: `#SOCIO` 4x4x11 grid in `sim/socio.py` - M376's two vectors reproduced field-for-field, settings -> 11 totals, signature 12 add/4 reject; `0x92babc` does NOT feed `0x94e48c`. 9/9 `e0bb2deb53ecb96c`, 12 mutants. NEXT: pick (a).
 - B39 (s343-c1) MERGED: `sim/relapi.py` - four relation APIs, TWO words (A `0x94d448` / B `0x94d468`, 8 dwords apart, same 2095 row scale); `0x551c40` writes B both ways, the peace block `0x523f3c/4c/58` = `551a20(0x50)`+`551a20(0x1)`+`551c40(0x2000)`, `0x2000000` skips only when A-row bit0 is set. 12/12 `1c0a06e178521ef3`, 12 mutants. NEXT: `0x53fcb3`.
+- B40 (s344) MERGED: `sim/expelhost.py` - the expel host FUN_0053f9f0: unit sweep (stride 0x34) relocates arg2 units off arg1 land (0x5ab240+0x5ab320), counts each relocation, and ONLY on count>0 calls `0x551d70(f=arg2,p=arg1,0x2,1)` + `0x551cf0(f=arg2,p=arg1,0x100000,1)`; the ring sweep never breaks and falls through to the base teleport (one unit counts 2). 9/9 `0e18b5762f3e6980`, 12 mutants (11 killers + NO-OP MU10; every gate G0-G8 reddened). NEXT: B41 per track_mode.
 
 - M387 (s342-c5): M380's last 2 = a verbatim pair-dword copy gated by arg7; arg7==0 writes UNWRITTEN (store unguarded), only msg 0x16 reaches it. 11/11 `c0e46fd18f2fc313`, 20/20.
 - M390 (s343-c3): 0x4dabb0 DEAD-INF under every PE32 dispatch form (non-rebasable PE, 0 stored VA); 0x551cf0 arg4 = SET/CLEAR (26 one / 6 zero / 4 reg of 36). 47/47 `bafd75107d142bc4`, 16/16 mutants.

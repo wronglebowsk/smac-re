@@ -1,0 +1,16 @@
+# NAMED.md `## B31` - ROTATED VERBATIM (byte-exact) by scripts/b40_named_rotate.py (s344, B40)
+
+~~~B31
+## B31 (s324 BUILD, zero box) — the game's own 10-boundary run is the COMPLETION ORACLE: 6 facility-bit gains / 2 losses, the rule "the queue head id is the bit that appeared" scores 0/6, and Korolev r0 replays to st 0 with NO stamp (`sim/facoracle.py`; spine §B31). ACCEPT `python3 -u -m sim.facoracle` -> **`PASS B31: 16/16 gates`**, rows `ce7688c0cb3b5f9d` oracle `7afda4dd49566fb4` score `9a4f2c466f3d18b7` img `fb0bc0caa186b766` (`evidence/b31_facoracle.txt:63`), 2 runs identical; harness `python3 -u scripts/b31_mutate.py` -> **`PASS HARNESS B31: 12/12`** digest `087e1d0228debbe9` (`evidence/b31_mutate.txt:14`). NAMED cap: B24 rotated VERBATIM to `docs/named-archive-b31-rows.md:5`, sha1 `6bb8d2c5c2114bbc6e333ff2665bda8c50cfa1d6`, `scripts/b31_named_rotate.py --verify` ok.
+
+| claim | evidence | conf |
+|---|---|---|
+| the oracle is the RECORDED run read from bytes: 10 before + 10 after samples, 407 base-records, every bitmap decoded from its own `+0x8c..+0x8f`; counts and digest pinned, deltas compared only with the ADJACENT sample (0 skipped) | `evidence/b31_facoracle.txt:4`, `evidence/b31_facoracle.txt:60` | V MU1/MU9 (G7 red) |
+| the recorded bitmaps are NOT monotonic — 6 gains, 2 losses at 6 changed samples; the decoded delta equals the RAW XOR popcount at every changed sample (independent paths), and every changed byte lies in `+0x8c..+0x8f` | `evidence/b31_facoracle.txt:15-16` | V MU7 (losses dropped) / MU11 (a gain dropped → G2 red) |
+| "the queue head id is the bit that appeared" FAILS: 0/6 matches, 5 heads unit-encoded (negative or >31), the one in-window head (Virgin Soil, 2) did not stamp | `evidence/b31_facoracle.txt:26` | V MU2 (head offset → G3 red) |
+| Korolev r0 IS the anchor (r==0, st 8, head 2, pending 1, price 9, add 1 pinned): spend `8+1-9=0` == the recorded after, head id 2 inside the facility window, and the recorded bitmap does NOT move — the stamp is NOT a function of the paid pop; the type gate is OPEN | `evidence/b31_facoracle.txt:34-36`, `evidence/b31_facoracle.txt:38` | V MU3/MU5/MU12 (price or stamp drift → G4a/G4e/G4f red) |
+| pop-first (reading the head AFTER the pop) stamps the NEXT item: on the declared 2-deep fixture it writes 6, the measured order writes 2 — M344's spend→stamp→pop order is load-bearing | `evidence/b31_facoracle.txt:40` | V MU6 (G4d/G6c red) |
+| the writer carries an ARBITRARY bitmap including a LOSS of 8 (the OR-only setter cannot express it): 2-byte diff, reload `[1,4]`, identity build byte-identical, the other 17 records untouched | `evidence/b31_facoracle.txt:46` | V MU8 (write shifted → G5 red) |
+| QUALIFIES `## B30`: B30's setter was ASSUMED; this run measures no positive completion case and one recorded NEGATIVE at a facility-range head, so "a paid queue item becomes a facility" is UNVERIFIED against the game's own run | `evidence/b31_facoracle.txt:35-36` | V MU5 |
+| CLOSED by `## M349` + `## B32`: the unit-id decode is head<0 = negated TYPE and a unit completion stamps its mapper bit (4/4); STILL OPEN: a FACILITY completion stamps nothing on this run (0/2) and which loss is a raze vs an identity change | `evidence/b32_unitoracle.txt:25` | V (B32 MU3) |
+~~~B31

@@ -1,0 +1,13 @@
+ok   MU1 reddens ['G0']   an anchor target mistyped: the ring-loop `jl` is pinned to 0x53fabb, which the bytes do not carry
+ok   MU2 reddens ['G1']   the cdecl order flipped: the decoded args become the destination registers, so the calls no longer read f=ARG2 p=ARG1
+ok   MU3 reddens ['G2']   the relocate call swapped for the notify call: the second `inc` has no 0x4738c0 within its window, so the counter gate reddens
+ok   MU4 reddens ['G3']   the shl multiplier off by one bit: the type scale decodes 26 and the base/domain scales 152/72
+ok   MU5 reddens ['G4']   the type gate immediate changed to 0xC: the 0xb type is no longer skipped and S5 relocates
+ok   MU6 reddens ['G4', 'G5']   an extra 0x40 bit in the A mask: the B37 lease cell gets armed, which both the execution and the lease gates refuse
+ok   MU7 reddens ['G6']   the address format shortened: the census no longer renders the 0053fcc4 M375's recorded line names
+ok   MU8 reddens ['G7']   the unconditional-tail rival defused: it no longer writes on the empty world, so the rival stops differing
+ok   MU9 reddens ['G4', 'G5', 'G7']   the model's B write takes the argument names at face value: the pair writes the transposed cell and the seeded/execution/rival numbers move
+ok   MU11 reddens ['G8']   the second decode truncated: the two decodes no longer agree, so the digest-reproducibility gate reddens
+ok   MU12 reddens ['G4', 'G7']   the ring loop breaks after its first relocation: S8's one-unit-two-homes count falls to 1 (G4) and the distinct-unit rival stops differing from it (G7)
+ok   MU10 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 12 mutants, NO-OP MU10

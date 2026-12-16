@@ -1,0 +1,46 @@
+B40  the expel host FUN_0053f9f0 - unit sweep tail, counter gate, two relation writes
+dump text.txt sha1 7d3294cdf10bc708
+exe  terran.exe sha1 a889fd11be2fc4cc421fd669dde3eeda93584f90
+body 053f9f0..053fcd3  242 insns
+
+G0  pins: 781429 dump rows (sha 7d3294cdf10bc708); body 242 insns push-ebp..ret; 33 anchors; mismatches []
+ok   G0 entry 0x53f9f0, extent 242, 33 anchors byte-for-byte (bad=0); dump sha 7d3294cdf10bc708, exe sha1 a889fd11be2f pinned
+
+G1  calls in the body: 13 (all direct=True); family calls [('0x53fcb3', '0x551d70'), ('0x53fcc4', '0x551cf0')]; four tight pushes=True
+    053fcb3 call 0x551d70  pushes [('IMM', 1), ('IMM', 2), ('ARG', 1), ('ARG', 2)] -> args [('ARG', 2), ('ARG', 1), ('IMM', 2), ('IMM', 1)]
+    053fcc4 call 0x551cf0  pushes [('IMM', 1), ('IMM', 1048576), ('ARG', 1), ('ARG', 2)] -> args [('ARG', 2), ('ARG', 1), ('IMM', 1048576), ('IMM', 1)]
+ok   G1 all 13 calls direct; the family {551a20,551c40,551cf0,551d70} is reached EXACTLY twice (0x53fcb3->551d70, 0x53fcc4->551cf0), each with 4 immediately-preceding pushes; decoded f=ARG2 p=ARG1, masks 0x2 / 0x100000, mode 1
+
+G2  count-cell stores: [('0x53fa01', 'mov'), ('0x53fbf2', 'mov'), ('0x53fc83', 'mov')]
+    inc sites ['0x53fbf1', '0x53fc82'] ; test/je 0x53fca2/0x53fca5 -> 0x53fccf
+    pairs (inc -> store, cell reload in window): [True, True] stores at ['0x53fbf2', '0x53fc83']
+ok   G2 count cell: init mov 0 @0x53fa01; the 3 stores are exactly {init}+{store after each `inc eax`} (['0x53fa01', '0x53fbf2', '0x53fc83']), each `mov eax,[cell]` within 4 insns and `call 0x5ab320` within 20 ([True, True]); `test eax,eax / je 0x53fccf` = epilogue [('pop', 'esi'), ('mov', 'esp,ebp'), ('pop', 'ebp'), ('ret', '')] (0 units `jle 0x53fccf` too)
+
+G3  unit displacements ['0x0', '0x2', '0x4', '0xa', '0xe', '0x11', '0x27']
+    scales: type [52, 52] (expect 52,52)  base 304 (304)  domain 144 (144)
+    flag mask sites 2 (['0xfcffbdff'])  stride sites ['0x53fc90']  ring [('mov', 'eax,DWORD PTR [edx+0x6784a0]'), ('mov', 'edi,DWORD PTR [edx+0x6784c4]'), ('add', 'edx,0x4'), ('cmp', 'edx,0x20')]
+ok   G3 filters: unit fields ['0x0', '0x2', '0x4', '0xa', '0xe', '0x11', '0x27'], owner +0xe vs arg2, type byte 0xb, land>=0x60, tile owner +7 vs arg1, ring 8x4 (0x6784a0/dy 0x6784c4, limit 0x20 = 8 entries), mask 0xfcffbdff x2, stride 0x34 @0x53fc90; both 52 chains seeded by `movsx eax,[esi+0xa]` (2nd closes into `[edx*4+0x98ada8]`), 304 chain feeds base x/y loads 0x95da10/12, 144 chain feeds `[ecx+0x92ae81]`, 0x4e3700 called @0x53fc13
+
+    S1 ring-home     count=1  unit=(11,10)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S2 base-direct   count=1  unit=(20,10)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S2b ring+base    count=2  unit=(20,10)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S3 not-a-land    count=0  unit=(10,10)  B[2][1]=0x0 A[2][1]=0x0 cell=0x0
+    S4 empty         count=0  unit=(-1,-1)  B[2][1]=0x0 A[2][1]=0x0 cell=0x0
+    S5 type-0xb      count=0  unit=(10,10)  B[2][1]=0x0 A[2][1]=0x0 cell=0x0
+    S6 veto-then-home count=1  unit=(11,11)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S7 water-relay   count=1  unit=(11,10)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S8 two-homes     count=2  unit=(11,11)  B[2][1]=0x2 A[2][1]=0x100000 cell=0x0
+    S9 seeded        count=1  unit=(20,10)  B[2][1]=0x42 A[2][1]=0x100010 cell=0x0
+    S10 owner-nibble count=0  unit=(10,10)  B[2][1]=0x0 A[2][1]=0x0 cell=0x0
+ok   G4 execution (path B's nearest-base 0x4e3700 is a DECLARED oracle: nearest by Manhattan, far base listed first still loses - S2 picks (20,10) over (40,10)): S1 ring-home count 1 -> B[2][1]=2 A[2][1]=0x100000; S2 base-teleport count 1; S2b ring+fallthrough count 2; S3/S4/S5/S10 count 0; S6 veto-then-home; S7 water-relay; S8 two homes -> count 2 from ONE unit; row=f arg2, col=p arg1 only
+ok   G5 S9 seeds 0x40/0x10 -> 0x42/0x100010 (OR, preserved); the 0x100000 mask carries no 0x40 so the B37 lease cell stays 0x0
+
+G6  M375 evidence: 0x100000 site 0053fcc4, stride site 0053fc90 ; mine: ['0053fcc4'], ['0053fc90']
+ok   G6 M375's recorded line names the same single 0x100000 site and the same stride site as the census above
+
+G7  rivals: uncond-tail on S4 B=0x2 (measured 0) | swapped S1 B[1][2]=0x2 (measured 0, B[2][1]=0x0) | mask1 B[2][1]=0x1 | mask10000 A[2][1]=0x10000 | distinct-count on S8=1 (measured 2) | owner-nibble on S10 B=0x2
+ok   G7 six rivals fail on the printed numbers: unconditional tail writes on S4; swapped args put 0x2 at B[1][2]; mask 0x1; mask 0x10000; distinct-unit counter 1 vs 2; owner-nibble anti-case writes where the model refuses
+
+digest 0e18b5762f3e6980 / 0e18b5762f3e6980
+ok   G8 two decodes of the dump agree (body digest 0e18b5762f3e6980)
+PASS B40: 9/9 gates  digest 0e18b5762f3e6980
