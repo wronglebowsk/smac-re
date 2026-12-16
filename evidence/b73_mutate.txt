@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G0']   the pinned save sha is off by one: only G0's pin check reddens
+ok   MU2 reddens ['G1']   the no-plan B66 trace pin is off by one: only G1's parity gate reddens
+ok   MU3 reddens ['G2', 'G3', 'G4']   the plan is dropped before the B44 loop: no human_order/exec events or trajectories (G2), HUD2 human_order 0 vs 3 (G3), and the save image loses the moved positions (G4)
+ok   MU4 reddens ['G3']   the HUD units_ours field is one too high: only G3's printed-vs-state gate reddens
+ok   MU5 reddens ['G4']   the save image drops every computed unit move (this run: the plan's two human moves): only G4's image gate reddens
+ok   MU6 reddens ['G5']   the state document carries a wall-clock nonce: only G5 determinism reddens
+ok   MU7 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 7 mutants, NO-OP MU7

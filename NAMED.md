@@ -1,3 +1,24 @@
+## B74 (s350-b46, P33, Tier B 6/6, 6 mutants NO-OP MU7) — UI click dispatch (`sim/uiinput.py` over B68 `sim.uiflow` models from `script_parsed.json`). `python3 -u -m sim.uiinput` -> **`PASS B74: 6/6 gates`** `digest c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6 mutants NO-OP MU7 (`evidence/b74_mutate.txt:8`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins 1357 panes, 20 screens, 115 regions, per-screen counts (TOPMENU 7, FACTION 12, INGAME_HUD 4), table sha 6095c89db236b367, rects inside pane + per-screen disjoint | `evidence/b74_uiinput.txt:7` | V MU1 MU3 MU5 |
+| G1 26/26 path clicks resolve to one region (plan_region 26/26), log match 26, action relation 26/26, ctl_match 26/26 == direct UI.click control, TOPMENU->FACTION->INGAME_HUD, final INGAME_HUD faction 2 UNIV toggle 3 turn 2 year 2102 | `evidence/b74_uiinput.txt:8` | V MU3 |
+| G2 26 region-name + 26 action-code pins (TOPMENU/item:0 START GAME; FACTION/listbox:2 UNIV; INGAME_HUD/button:TURN COMPLETE); 26-step dispatch transcript | `evidence/b74_uiinput.txt:9`, `evidence/b74_uiinput_path.txt:3` | V MU2 MU3 |
+| G3 off-pane rejected: outside screen/pane OFF_PANE, pane padding/adjacent-chip gap GAP, state+log unchanged, raw click NOOP | `evidence/b74_uiinput.txt:10` | V MU4 MU5 |
+| G4 115 region centres+inner corners resolve own region; step-8 lattice sweep over full 800x600 screen 0 overlaps; region areas <= pane area | `evidence/b74_uiinput.txt:11` | V MU5 |
+| G5 determinism content digest 45267ddb7c5eca09 x2; ACCEPT digest c3443ba32d057216 | `evidence/b74_uiinput.txt:12-13` | V MU6 |
+| OPEN UNMODELED: pure coordinate->region mapping; widget rows only; un-routed panes action NONE; off-pane no feedback; UI not wired into sim.play | `evidence/b74_uiinput.txt:7` | OPEN |
+
+## B73 (s350-b41, P32, 6/6) — `sim.playcli` play CLI: new game + plan via sim.orders -> B44 loop -> HUD text + B8 image. `python3 -u -m sim.playcli` -> **`PASS B73: 6/6 gates`** `digest 73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut.
+| claim | ev | conf |
+|---|---|---|
+| G0 pins, plan 515732d2f8a128cd, ORDERS 0x18/4 | `evidence/b73_playcli.txt:5` | V MU1 |
+| G1 no-plan trace_digest 953df090e2ab3b41 == play --new pin | `evidence/b73_playcli.txt:8` | V MU2 |
+| G2 plan 6t 3 order+8 exec cid0(34,42) cid7(22,42) terra 0x109003 | `evidence/b73_playcli.txt:11` | V MU3 |
+| G3 HUD 50t 2200 23/1 122/9 119 0; plan 2156 18/1 118/6 75 0 | `evidence/b73_playcli.txt:14` | V MU4 |
+| G4 image 242539 B 2156 cid0/7 moved, 3 diffs x2 | `evidence/b73_playcli.txt:17` | V MU5 |
+| G5 state digest d1381b300aba68a5 x2 == sha16 file | `evidence/b73_playcli.txt:20` | V MU6 |
+| OPEN: UI issuer; image pass-through grid/bases/block-A; HUD text; AI pos | `evidence/b73_playcli.txt:21` | OPEN |
 ## B71 (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11 mutants NO-OP MU12 (`evidence/b71_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
@@ -62,16 +83,16 @@
 | OPEN: caller modifiers (SE (SE+8)/16), all reactor 1, 7 blank-design + 1 retreat excluded | `evidence/b69_combatrecord.txt:18` | OPEN |
 
 
-## B68 (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B68: 7/7 gates`** `digest ddc72b9598435a01` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins 1357 panes; Icons.pcx 800x600 sha16 e1e7e213717bb350; fixtures 800x600 sha16 printed; 5 HUD panes Script.txt props/caption/text_lines; HUD_BUTTONS/RECTS/ROUTES agree; HUD_BAR (548,592); TC band (380,450) cy 416; 2101/11; plans 17+9=26 | `evidence/b68_uiwalk.txt:8` | V MU6 MU9 |
-| G1 26/26 coordinate hits, B62 15-screen path unchanged, HUD seq ->STATUSLABS->STATUSENERGY->STATUSCOMM->ENDYOURTURN->FINISHINGTURN->INGAME_HUD, faction 2 UNIV, toggle 3, turn 2 year 2102 | `evidence/b68_uiwalk.txt:9` | V MU5 MU9 MU11 |
-| G2 transcript 29 lines disk==mem sha pinned, replay 26/26; tampered step1 coord/target fail step1, HUD step18 fail step18 | `evidence/b68_uiwalk.txt:10` | V MU1 MU7 |
-| G3 21 fresh PNGs (14 1280x768 + 7 HUD 800x600) 21/21 unique combined sha; G5 INGAME_HUD sha + T1 rows + disk==render + icon sha + bar/top diff 1.000 + tc_cy 416 + fixtures bright bar/TC | `evidence/b68_uiwalk.txt:11,13` | V MU2 MU3 MU8 MU12 |
-| G4 controls trunc/rival/outside/HUD NOOP, TC band-offset y440 NOOP, ENERGY chip, FINISHINGTURN ok/cancel no-advance then ok advance | `evidence/b68_uiwalk.txt:12` | V MU4 MU12 |
-| G6 determinism content digest 70be6cfa5bb0caeb x2; ACCEPT digest ddc72b9598435a01 | `evidence/b68_uiwalk.txt:14-15` | V MU10 |
-| OPEN UNMODELED: HUD chrome rects declared (MENU/COMMLINK/HQ/status chips); Icons.pcx base only; PIL font; $subst raw; local turn counter not sim.play | `evidence/b68_uiwalk.txt:8` | OPEN |
+## B68 - ROTATED VERBATIM to `docs/named-archive-b73-b68-rows.md` (sha1 `d3a55335a7480ee1e765d0546c4734dd58895731`, 1783 B): (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over. One line per archived claim:
+- G0 pins 1357 panes; Icons.pcx 800x600 sha16 e1e7e213717bb350; fixtures 800x600 sha16 printed; 5 HUD panes Script.txt [V MU6 MU9]
+- G1 26/26 coordinate hits, B62 15-screen path unchanged, HUD seq [V MU5 MU9 MU]
+- G2 transcript 29 lines disk==mem sha pinned, replay 26/26; tampered step1 coord/target fail step1, HUD step18 fail [V MU1 MU7]
+- G3 21 fresh PNGs (14 1280x768 + 7 HUD 800x600) 21/21 unique combined sha; G5 INGAME_HUD sha + T1 rows + disk==render + [V MU2 MU3 MU]
+- G4 controls trunc/rival/outside/HUD NOOP, TC band-offset y440 NOOP, ENERGY chip, FINISHINGTURN ok/cancel no-advance [V MU4 MU12]
+- G6 determinism content digest 70be6cfa5bb0caeb x2; ACCEPT digest ddc72b9598435a01 [V MU10]
+- OPEN UNMODELED: HUD chrome rects declared (MENU/COMMLINK/HQ/status chips); Icons.pcx base only; PIL font; $subst raw; [OPEN]
+- path tokens: `sim/uiflow.py` `evidence/b68_uiwalk.txt:15` `evidence/b68_mutate.txt:14` `evidence/b68_uiwalk.txt:8` `evidence/b68_uiwalk.txt:9` `evidence/b68_uiwalk.txt:10` `evidence/b68_uiwalk.txt:11,13` `evidence/b68_uiwalk.txt:12` `evidence/b68_uiwalk.txt:14-15`
+
 ## B61 (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 (`evidence/b61_mutate.txt:16`).
 | claim | ev | conf |
 |---|---|---|
@@ -565,35 +586,11 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - METHOD LAW -> skill `references/instrument-laws.md`: EVALUATE a multiplier chain, never slice it [V (method)]
 - path tokens: `scripts/m276_fold_stride.py` `evidence/m276_fold.txt` `evidence/m273w3.gdblog` `scripts/m275_rowslot_defuse.py`
 
-## B8 (s220, PASS 10/10) - `sim/savewriter.py`: the save-WRITE leg - a .SAV recomposed from the state model
-- Identity round-trip: an unmutated `build_image(m54b_clean.SAV)` == the original 242,539 B
-  byte-for-byte; `scripts/decode_save.py --sections --anchors` prints the identical table for both.
-- MODELED bytes (composed from the model, never lifted): version word, n_units/n_bases,
-  year@84 (0x985B00), cur_player@800 (0x985DCC), turn_flags@60 bit 1 (0x985AE8; remaining bits
-  pass-through), own player@808 (DAT_0091b5b4), map dims @79,372, each unit record's x/y.
-  PASS-THROUGH (declared): block A/B, small table, 16,000 section, middles 3,584+26,624+4,096,
-  grid, coarse region map, tail incl. the trailer, un-modeled record bytes.
-- Mutation fit: 5 engine presses -> written year 2150->2155 re-parses; diff confined to modeled
-  spans (1 B); move x->x+2 lands exactly in record 0's x-bytes (222,783). Rivals fail the SAME
-  fit: the pure re-emitter (lift_all) passes identity but carries the OLD year; UNIT_LEN+4 fails
-  identity (242,807 B). Gate-shape lesson: cross-file map-dims equality is a false premise
-  (m54b_clean is a 64x64 save; planet.MP is 80x80) - the identity gate arbitrates dims.
-- Command: `python3 -m sim.selftest --b8 programs/saves/m54b_clean.SAV programs/maps/planet.MP
-  --turns 5` -> `PASS B8: 10/10 gates` (`evidence/b8_savewrite.txt`).
+## B8 - ROTATED VERBATIM to `docs/named-archive-b71-b8-b9-rows.md` (sha1 `0b161f54a0dd90bcb59916030fc3b16e01a4fc04`, 1377 B): (s220, PASS 10/10) - `sim/savewriter.py`: the save-WRITE leg - a .SAV recomposed from the state model. One line per archived claim:
+- path tokens: `scripts/decode_save.py` `evidence/b8_savewrite.txt`
 
-## B9 (s223, BUILD, golden-trace pairing - R3's first piece) 7/7
-- The golden trace evidence/trace_m54b40b_20261024_212833.jsonl is the ORIGINAL terran.exe on the SAME
-  save the sim loads (m54b_clean.SAV, 2150, our 3): 40 presses, one row per turn, state_before/after of
-  (year, cur_player, turn_flags, n_bases). sim/parity.py presses the B3 engine that many turns and pairs
-  every recorded snapshot as an ordered subsequence of the emission (m30 law: recorded rows may not be
-  skipped, model rows may be extra). 41/41 snapshots covered, 0 missing; before(0)==save start,
-  before(t)==after(t-1); year_before==2150+turn all 40.
-- RIVALS: swapped order and year_after=0 each miss the (2190,7,2) witness (recorded turn 39: year fired
-  while cur is still 7) - one snapshot pins both the walk order and the year edge.
-- FRONTIER: n_bases model const 18 vs recorded 18->26 (delta +8) - the sim has no AI base-founder; the
-  delta is the finding (census pick), not a gate input.
-- Command: `python3 -m sim.selftest --b9 programs/saves/m54b_clean.SAV` -> `PASS B9: 7/7 gates`
-  (`evidence/b9_golden_parity.txt`); `python3 -m sim.parity` CLI exit 0.
+## B9 - ROTATED VERBATIM to `docs/named-archive-b71-b8-b9-rows.md` (sha1 `e4bfe53906c307336e873c6c8171e5ee3ff3a1e6`, 1148 B): (s223, BUILD, golden-trace pairing - R3's first piece) 7/7. One line per archived claim:
+- path tokens: `evidence/trace_m54b40b_20261024_212833.jsonl` `sim/parity.py` `evidence/b9_golden_parity.txt`
 
 ## M282 - ROTATED VERBATIM to `docs/named-archive-b62-b57-rows.md` (sha1 `c366f6084af0be744bc8a716a2503afda4db6455`, 1599 B): (s225, 7/7 static) - AI bases are founded by the SAME function as the player's; FUN_004e47d0 is the only live base-array. One line per archived claim:
 - path tokens: `scripts/m282_base_founder.py` `evidence/m282_base_founder.txt`

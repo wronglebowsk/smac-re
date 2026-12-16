@@ -1,0 +1,29 @@
+# B74 click dispatch path transcript (26 steps, B68 plan)
+# columns: step pane coord region action target out | label
+step 01 pane=TOPMENU coord=400,240 region=TOPMENU/item:0 action=GOTO:MAPMENU target=MAPMENU out=goto ok=1 | START GAME
+step 02 pane=MAPMENU coord=400,260 region=MAPMENU/item:0 action=GOTO:WORLDSIZE target=WORLDSIZE out=goto ok=1 | MAKE RANDOM MAP
+step 03 pane=WORLDSIZE coord=400,285 region=WORLDSIZE/item:2 action=GOTO:WORLDLAND target=WORLDLAND out=goto ok=1 | Standard planet
+step 04 pane=WORLDLAND coord=400,265 region=WORLDLAND/item:0 action=GOTO:WORLDTIDES target=WORLDTIDES out=goto ok=1 | 30-50% of surface
+step 05 pane=WORLDTIDES coord=400,265 region=WORLDTIDES/item:0 action=GOTO:WORLDORBIT target=WORLDORBIT out=goto ok=1 | Strong (Rolling and flat terrain)
+step 06 pane=WORLDORBIT coord=400,265 region=WORLDORBIT/item:0 action=GOTO:WORLDCLOUDS target=WORLDCLOUDS out=goto ok=1 | 100 million miles (cool planet)
+step 07 pane=WORLDCLOUDS coord=400,265 region=WORLDCLOUDS/item:0 action=GOTO:WORLDLIFE target=WORLDLIFE out=goto ok=1 | Sparse (light rainfall)
+step 08 pane=WORLDLIFE coord=400,265 region=WORLDLIFE/item:0 action=GOTO:DIFFICULTY target=DIFFICULTY out=goto ok=1 | Rare
+step 09 pane=DIFFICULTY coord=400,325 region=DIFFICULTY/item:4 action=GOTO:USERULES target=USERULES out=goto ok=1 | Thinker
+step 10 pane=USERULES coord=400,315 region=USERULES/item:2 action=GOTO:RULES target=RULES out=goto ok=1 | Customize Rules
+step 11 pane=RULES coord=400,175 region=RULES/item:3 action=TOGGLE:3 target=RULES out=TOGGLE ok=1 | Mine, All Mine: Allow Economic Victory.
+step 12 pane=RULES coord=400,475 region=RULES/button:Standard Rules action=GOTO:USERULES target=USERULES out=goto ok=1 | Standard Rules
+step 13 pane=USERULES coord=400,335 region=USERULES/ok action=GOTO:FACTION target=FACTION out=goto ok=1 | OK
+step 14 pane=FACTION coord=400,245 region=FACTION/listbox:2 action=SELECT:2 target=FACTION out=SELECT ok=1 | UNIV
+step 15 pane=FACTION coord=400,405 region=FACTION/ok action=GOTO:PLANETFALL target=PLANETFALL out=goto ok=1 | OK
+step 16 pane=PLANETFALL coord=400,305 region=PLANETFALL/ok action=GOTO:NEWBASE target=NEWBASE out=goto ok=1 | OK
+step 17 pane=NEWBASE coord=170,88 region=NEWBASE/ok action=TERMINAL:INGAME_HUD target=INGAME_HUD out=terminal ok=1 | OK
+step 18 pane=INGAME_HUD coord=590,570 region=INGAME_HUD/button:LABS action=GOTO:STATUSLABS target=STATUSLABS out=goto ok=1 | LABS
+step 19 pane=STATUSLABS coord=522,324 region=STATUSLABS/cancel action=TERMINAL:INGAME_HUD target=INGAME_HUD out=terminal ok=1 | Cancel
+step 20 pane=INGAME_HUD coord=658,570 region=INGAME_HUD/button:ENERGY action=GOTO:STATUSENERGY target=STATUSENERGY out=goto ok=1 | ENERGY
+step 21 pane=STATUSENERGY coord=522,324 region=STATUSENERGY/cancel action=TERMINAL:INGAME_HUD target=INGAME_HUD out=terminal ok=1 | Cancel
+step 22 pane=INGAME_HUD coord=726,570 region=INGAME_HUD/button:COMM action=GOTO:STATUSCOMM target=STATUSCOMM out=goto ok=1 | COMM
+step 23 pane=STATUSCOMM coord=522,354 region=STATUSCOMM/cancel action=TERMINAL:INGAME_HUD target=INGAME_HUD out=terminal ok=1 | Cancel
+step 24 pane=INGAME_HUD coord=400,416 region=INGAME_HUD/button:TURN COMPLETE action=GOTO:ENDYOURTURN target=ENDYOURTURN out=goto ok=1 | TURN COMPLETE
+step 25 pane=ENDYOURTURN coord=328,299 region=ENDYOURTURN/ok action=GOTO:FINISHINGTURN target=FINISHINGTURN out=goto ok=1 | OK
+step 26 pane=FINISHINGTURN coord=328,299 region=FINISHINGTURN/ok action=TERMINAL:INGAME_HUD target=INGAME_HUD out=terminal ok=1 | OK
+final pane=INGAME_HUD faction=2 rules=[3] hud=(turn 2, year 2102) steps=26

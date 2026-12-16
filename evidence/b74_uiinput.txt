@@ -1,0 +1,13 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+g0 pins panes=1357 screens=20 counts={'TOPMENU': 7, 'MAPMENU': 5, 'WORLDSIZE': 8, 'WORLDLAND': 6, 'WORLDTIDES': 6, 'WORLDORBIT': 6, 'WORLDCLOUDS': 6, 'WORLDLIFE': 6, 'DIFFICULTY': 8, 'USERULES': 5, 'RULES': 21, 'FACTION': 12, 'PLANETFALL': 2, 'NEWBASE': 2, 'INGAME_HUD': 4, 'STATUSLABS': 2, 'STATUSENERGY': 2, 'STATUSCOMM': 3, 'ENDYOURTURN': 2, 'FINISHINGTURN': 2} expected={'TOPMENU': 7, 'MAPMENU': 5, 'WORLDSIZE': 8, 'WORLDLAND': 6, 'WORLDTIDES': 6, 'WORLDORBIT': 6, 'WORLDCLOUDS': 6, 'WORLDLIFE': 6, 'DIFFICULTY': 8, 'USERULES': 5, 'RULES': 21, 'FACTION': 12, 'PLANETFALL': 2, 'NEWBASE': 2, 'INGAME_HUD': 4, 'STATUSLABS': 2, 'STATUSENERGY': 2, 'STATUSCOMM': 3, 'ENDYOURTURN': 2, 'FINISHINGTURN': 2} counts_ok=True names=115 table_bad=0 disjoint_bad=0 table_sha=6095c89db236b367 pinned=6095c89db236b367 sha_ok=True names=26 actions=26 ok=True
+g1 dispatch steps=26 resolved=26/26 log_match=26 plan_region=26/26 action_rel=26/26 ctl_match=26/26 ==control_same=True order=True final=INGAME_HUD faction=2 name=UNIV rules=[3] hud={'turn': 2, 'year': 2102, 'energy': 11} ok=True
+g2 names=26 pinned=26 names_ok=True actions=26 pinned=26 act_ok=True topmenu=TOPMENU/item:0 faction=FACTION/listbox:2(UNIV) hud=INGAME_HUD/button:LABS label_ok=True ok=True
+g3 rejects=5 all_reject=True reasons=[('screen_left', 'REJECT', 'OFF_PANE'), ('screen_right', 'REJECT', 'OFF_PANE'), ('outside_pane', 'REJECT', 'OFF_PANE'), ('pane_pad_top', 'REJECT', 'GAP'), ('pane_pad_left', 'REJECT', 'GAP')] noop_raw=True unchanged_after_click=True hud_rejects=True hud_reasons=['OFF_PANE', 'OFF_PANE', 'GAP', 'GAP'] ok=True
+g4 regions_checked=115 centre_bad=0 sweep_overlap=0 cover_bad=0 window=0,0,800,600 step=8 ok=True
+g5 determinism digest1=45267ddb7c5eca09 digest2=45267ddb7c5eca09 x2=True steps_same=True state_same=True ok=True
+digest c3443ba32d057216

@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G0']   TOPMENU region-count pin 6 vs 7: G0 counts_ok fails
+ok   MU2 reddens ['G2']   pinned path region name TOPMENU/item:1: G2 names_ok fails
+ok   MU3 reddens ['G0', 'G1', 'G2']   button regions lose their route action (NONE): G0 table sha, G1 action relation, G2 action pins fail
+ok   MU4 reddens ['G3']   off-pane rejection reports GAP instead of OFF_PANE: G3 reason check fails
+ok   MU5 reddens ['G0', 'G3', 'G4']   region rects expanded 2 px: G0 disjoint/table sha, G3 adjacent-chip gap, G4 centre/sweep overlap fail
+ok   MU6 reddens ['G5']   second collect run appends jitter to the path transcript: G5 determinism fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 6 mutants, NO-OP MU7
