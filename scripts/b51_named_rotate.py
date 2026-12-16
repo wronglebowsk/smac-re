@@ -7,8 +7,8 @@ The three blocks (s219-s222 static PASS 7/7 row-family blocks) are settled, not 
 cited by NEXT_PROMPT/SLICE_QUEUE/BUILD_SPINE/skill/docs/OPERATING-MODEL.  Each block is moved
 BYTE-FOR-BYTE (including trailing blank lines) into docs/named-archive-b51-m278-m280-rows.md
 between ~~~<tag> sentinels; the sha1 is over exactly those bytes.  The stub keeps one line per
-archived claim (same claim/evidence/conf cells) plus every evidence/ + scripts/ + sim/ + docs/
-path token.
+archived claim (the claim plus its conf cell; the archived row keeps the evidence cell) plus
+every evidence/ + scripts/ + sim/ + docs/ path token.
 
     python3 scripts/b51_named_rotate.py            # rotate (idempotent)
     python3 scripts/b51_named_rotate.py --verify   # sha1 + bidirectional token coverage

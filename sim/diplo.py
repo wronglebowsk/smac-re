@@ -29,6 +29,7 @@ EVID = os.path.join(ROOT, "evidence")
 A_OFF, B_OFF, CELL_OFF = 0x94D448, 0x94D468, 0x94D4C8
 N = 8
 ACTIONS = dict(R.ACTIONS)
+LEASE_IMM = 0x32
 
 LINES = []
 FAIL = []
@@ -42,6 +43,11 @@ def gate(gid, cond, msg):
     if not ok:
         FAIL.append(gid)
     return ok
+
+
+def say(msg=""):
+    LINES.append(msg)
+    print(msg)
 
 
 def sha16(rows):
@@ -86,8 +92,8 @@ class Diplomacy(object):
         RA.api_551d70(self.B, f, p, mask, mode)
 
     def arm_lease(self, f, p, mask=0x40, mode=1):
-        """0x551cf0: ORs the mask into A[f][p]; a 0x40 mask arms cell[f][p] to 0x32."""
-        RA.api_551cf0(self.A, self.C, f, p, mask, mode)
+        """0x551cf0: ORs the mask into A[f][p]; a 0x40 mask arms cell[f][p] to LEASE_IMM."""
+        RA.api_551cf0(self.A, self.C, f, p, mask, mode, lease_imm=LEASE_IMM)
 
     def peace_host(self, f, p, arow=0x1):
         """0x523f23's guarded block: bit0 set + 0x2000000 set skips everything; a self-pair
@@ -143,6 +149,28 @@ def parse_b37():
             for m in rx.finditer(txt)]
 
 
+def parse_b39():
+    """The B39 recorded vectors read out of evidence/b39_relapi.txt (G4 line and G5c line)."""
+    t = open(os.path.join(EVID, "b39_relapi.txt")).read()
+    out = {}
+    m = re.search(r"551c40\(0x2000\) B\[0\]\[1\]=0x([0-9a-f]+) B\[1\]\[0\]=0x([0-9a-f]+)", t)
+    out["v1"] = (int(m.group(1), 16), int(m.group(2), 16)) if m else None
+    m = re.search(r"551c40\(0x2020\) on seeded 0x2050 -> B\[2\]\[3\]=0x([0-9a-f]+)", t)
+    out["v2"] = int(m.group(1), 16) if m else None
+    m = re.search(r"551cf0\(0x40\) A\[0\]\[1\]=0x([0-9a-f]+) cell=0x([0-9a-f]+)", t)
+    out["v3"] = (int(m.group(1), 16), int(m.group(2), 16)) if m else None
+    m = re.search(r"551d70 set-then-clear B\[4\]\[5\]=0x([0-9a-f]+)", t)
+    out["v4"] = int(m.group(1), 16) if m else None
+    m = re.search(r"pair B=0x([0-9a-f]+)/0x([0-9a-f]+) \| self-pair B=0x([0-9a-f]+)/0x([0-9a-f]+) "
+                  r"\| bit0 clear B=0x([0-9a-f]+)/0x([0-9a-f]+)", t)
+    out["host"] = tuple(int(m.group(k), 16) for k in range(1, 7)) if m else None
+    m = re.search(r"bit0\+0x2000000 -> (\w+)", t)
+    out["skip"] = m.group(1) if m else None
+    m = re.search(r"0x2000000 WITHOUT bit0 B=0x([0-9a-f]+)/0x([0-9a-f]+)", t)
+    out["h5"] = (int(m.group(1), 16), int(m.group(2), 16)) if m else None
+    return out
+
+
 def parse_b40():
     txt = open(os.path.join(EVID, "b40_expelhost.txt")).read()
     rx = re.compile(r"^\s+(S\d+\w*)\s+(\S+)\s+count=(\d+)\s+unit=\((-?\d+),(-?\d+)\)\s+"
@@ -179,10 +207,13 @@ def b36_replay():
     d = Diplomacy()
     rows = []
     for (i, a, b, name, pre, mask, post, ladder) in parse_b36():
+        before = d.A[a][b]
+        pre_sym = before == d.A[b][a]
         got = d.act(a, b, name)
         lad = R.NAMES.get(R.Relations.ladder(got), "-")
         rows.append((i, a, b, name, pre, mask, post, got, lad,
-                     d.A[a][b] == d.A[b][a], mask == ACTIONS[name]))
+                     d.A[a][b] == d.A[b][a], mask == ACTIONS[name],
+                     before == pre, pre_sym))
     return rows
 
 
@@ -274,7 +305,7 @@ def integrated():
     return out
 
 
-ANCHOR = "8d8761619a61bb05"
+ANCHOR = "a166da49b8da057e"
 
 
 def anchors():
@@ -287,11 +318,12 @@ def anchors():
 def accept():
     LINES[:] = []
     FAIL[:] = []
-    print("B51  diplomacy action layer - one stateful faction-pair model (A, B, lease)")
+    say("B51  diplomacy action layer - one stateful faction-pair model (A, B, lease)")
 
     # ---- G0 wiring pins + pair independence
     pins = (A_OFF == RA.WORD_A == 0x94D448 and B_OFF == RA.WORD_B == 0x94D468
             and CELL_OFF == RA.LEASE == 0x94D4C8 and B_OFF - A_OFF == 0x20
+            and LEASE_IMM == T.ARM_CELL_VALUE == 0x32
             and ACTIONS == {"contact": 0x8, "truce": 0x4, "treaty": 0x2, "pact": 0x1,
                             "vendetta": 0x10}
             and R.PEACE_CLEAR == 0xFFEE7FAF and R.WAR_CLEAR == 0xFAEEF378
@@ -304,10 +336,10 @@ def accept():
     indep = (d.A[1][2] == 0x43 and d.B[1][2] == 0x2 and d.C[1][2] == 0x32
              and d.A[1][3] == 0 and d.B[1][3] == 0 and d.C[1][3] == 0
              and d.A[3][1] == 0 and d.B[3][1] == 0 and d.C[3][1] == 0)
-    print("G0  A=0x%x B=0x%x (+0x%x) cell=0x%x actions=%s pair=(1,2) A=%#x B=%#x C=%#x"
-          % (A_OFF, B_OFF, B_OFF - A_OFF, CELL_OFF,
-             {k: hex(v) for k, v in sorted(ACTIONS.items())},
-             d.A[1][2], d.B[1][2], d.C[1][2]))
+    say("G0  A=0x%x B=0x%x (+0x%x) cell=0x%x actions=%s pair=(1,2) A=%#x B=%#x C=%#x"
+        % (A_OFF, B_OFF, B_OFF - A_OFF, CELL_OFF,
+           {k: hex(v) for k, v in sorted(ACTIONS.items())},
+           d.A[1][2], d.B[1][2], d.C[1][2]))
     gate("G0", pins and indep,
          "offsets A 0x94d448 / B 0x94d468 (+0x20) / cell 0x94d4c8 and every mask constant equal "
          "the decoded modules; a write on pair (1,2) leaves (1,3)/(3,1) untouched")
@@ -318,23 +350,19 @@ def accept():
     ok36 = 0
     for r in rows:
         good = (r[6] == r[7] == rec36[r[0]][6] and r[8] == rec36[r[0]][7]
-                and r[9] and r[10])
+                and r[9] and r[10] and r[11] and r[12])
         ok36 += good
-    print("G1  B36 transcript rows=%d matched=%d last=(%d,%d) %s 0x%x -> 0x%x ladder=%s"
-          % (len(rows), ok36, rows[-1][1], rows[-1][2], rows[-1][3], rows[-1][6],
-             rows[-1][7], rows[-1][8]))
-    gate("G1", len(rec36) == 16 and len(rows) == 16 and ok36 == 16,
-         "all 16 recorded B36 transcript events replayed through Diplomacy.act: post word, mask "
-         "and ladder equal the recorded line and A[a][b]==A[b][a] at every step")
+    order_ok = [r[0] for r in rows] == list(range(16))
+    say("G1  B36 transcript rows=%d matched=%d order=%s last=(%d,%d) %s pre 0x%x -> 0x%x "
+        "ladder=%s" % (len(rows), ok36, order_ok, rows[-1][1], rows[-1][2], rows[-1][3],
+                       rows[-1][4], rows[-1][7], rows[-1][8]))
+    gate("G1", len(rec36) == 16 and len(rows) == 16 and ok36 == 16 and order_ok,
+         "all 16 recorded B36 transcript events replayed in order through Diplomacy.act: the "
+         "pre-state equals the recorded pre, post word/mask/ladder equal the recorded line and "
+         "A[a][b]==A[b][a] at every step")
 
-    # ---- G2 B39 API family + peace-host vectors
-    ev39 = open(os.path.join(EVID, "b39_relapi.txt")).read()
-    marks39 = ("exec 551c40(0x2000) B[0][1]=0x2000 B[1][0]=0x2000" in ev39
-               and "551c40(0x2020) on seeded 0x2050 -> B[2][3]=0x2010" in ev39
-               and "551cf0(0x40) A[0][1]=0x40 cell=0x32" in ev39
-               and "551d70 set-then-clear B[4][5]=0x0" in ev39
-               and "pair B=0x2000/0x2000 | self-pair B=0x0/0x0 | bit0 clear B=0x2000/0x2000"
-               in ev39)
+    # ---- G2 B39 API family + peace-host vectors (values parsed from the recorded line)
+    p39 = parse_b39()
     x = Diplomacy()
     x.b_sym(0, 1, 0x2000)
     v1 = (x.B[0][1], x.B[1][0])
@@ -364,22 +392,26 @@ def accept():
     x = Diplomacy()
     r5 = x.peace_host(0, 1, 0x2000000)
     h5 = (x.B[0][1], x.B[1][0])
-    print("G2  551c40 0x2000 -> %s | seeded 0x2050+0x2020 -> %s | 551cf0 -> A=%#x cell=%#x "
-          "mirrorA=%#x B=%#x | 551d70 -> %s" % (v1, v2, v3[0], v3[1], v3[2], v3[3], v4))
-    print("    host pair B=%#x/%#x A=%#x/%#x | self %s | bit0-clear B=%#x/%#x | "
-          "skip(0x2000001) %s B=%#x | no-bit0 0x2000000 B=%#x"
-          % (h1[0], h1[1], h1[2], h1[3], h2, h3[0], h3[1], r4, h4[0], h5[0]))
-    g2 = (marks39 and v1 == (0x2000, 0x2000) and v2 == (0x2010, 0x2010)
-          and v3 == (0x40, 0x32, 0, 0) and v4 == (0, 0)
-          and r1 == "ok" and h1 == (0x2000, 0x2000, 0x3, 0x3)
-          and r2 == "ok" and h2 == (0, 0)
-          and r3 == "ok" and h3 == (0x2000, 0x2000)
-          and r4.startswith("skipped") and h4 == (0, 0)
-          and r5 == "ok" and h5 == (0x2000, 0x2000))
+    say("G2  recorded=%s" % (p39,))
+    say("G2  551c40 0x2000 -> %s | seeded 0x2050+0x2020 -> %s | 551cf0 -> A=%#x cell=%#x "
+        "mirrorA=%#x B=%#x | 551d70 -> %s" % (v1, v2, v3[0], v3[1], v3[2], v3[3], v4))
+    say("    host pair B=%#x/%#x A=%#x/%#x | self %s | bit0-clear B=%#x/%#x | "
+        "skip(0x2000001) %s B=%#x | no-bit0 0x2000000 B=%#x"
+        % (h1[0], h1[1], h1[2], h1[3], h2, h3[0], h3[1], r4, h4[0], h5[0]))
+    g2 = (p39["v1"] is not None and p39["v2"] is not None and p39["v3"] is not None
+          and p39["v4"] is not None and p39["host"] is not None and p39["h5"] is not None
+          and v1 == p39["v1"] and v2 == (p39["v2"], p39["v2"])
+          and v3 == (p39["v3"][0], p39["v3"][1], 0, 0) and v4 == (p39["v4"], p39["v4"])
+          and r1 == "ok" and h1[0:2] == p39["host"][0:2] and h1[2:4] == (0x3, 0x3)
+          and r2 == "ok" and h2 == p39["host"][2:4]
+          and r3 == "ok" and h3 == p39["host"][4:6]
+          and r4.startswith(p39["skip"] or "@") and h4 == (0, 0)
+          and r5 == "ok" and h5 == p39["h5"])
     gate("G2", g2,
-         "B39 vectors: 551c40 symmetric 0x2000; 0x2020 on seeded 0x2050 -> 0x2010 both ways; "
-         "551cf0(0x40) A=0x40 cell=0x32 one direction, no B; 551d70 set then mode-0 clear -> 0; "
-         "peace host pair/self/bit0-clear/skip/0x2000000-without-bit0 all equal the recorded table")
+         "B39 recorded vectors parsed at run time and matched: 551c40 symmetric 0x2000; 0x2020 "
+         "on seeded 0x2050 -> 0x2010 both ways; 551cf0(0x40) A=0x40 cell=0x32 one direction, no "
+         "B; 551d70 set then mode-0 clear -> 0; peace host pair/self/bit0-clear/skip/0x2000000-"
+         "without-bit0 equal the recorded table")
 
     # ---- G3 B37 lease lifecycle replay + recorded trace
     tr, expired = lease_trace()
@@ -389,9 +421,9 @@ def accept():
                if tr[t] == (t, ev, wd, cell))
     ev37 = open(os.path.join(EVID, "b37_treaty.txt")).read()
     marks37 = "a068538690fbe406" in ev37 and "expired the lease: [79]" in ev37
-    print("G3  integrated lease trace rows=%d recorded=%d matched=%d expiry=%s digest=%s "
-          "t29=%s t40=%s t79=%s"
-          % (len(tr), len(rec37), ok37, expired, td, tr[29][2:], tr[40][2:], tr[79][2:]))
+    say("G3  integrated lease trace rows=%d recorded=%d matched=%d expiry=%s digest=%s "
+        "t29=%s t40=%s t79=%s"
+        % (len(tr), len(rec37), ok37, expired, td, tr[29][2:], tr[40][2:], tr[79][2:]))
     gate("G3", len(rec37) == 6 and ok37 == 6 and expired == [79]
          and td == "a068538690fbe406" and marks37 and tr[40][3] == 39
          and not (tr[40][2] & T.SET_TREATY) and tr[29][3] == 21 and tr[30][3] == 49,
@@ -403,8 +435,8 @@ def accept():
     mine40 = expel_scenarios()
     ok40 = sum(1 for got, want in zip(mine40, rec40)
                if (got[0] == want[0] and got[1:] == want[1:]))
-    print("G4  B40 expel scenarios rows=%d recorded=%d matched=%d S1=%s S9=%s S10=%s"
-          % (len(mine40), len(rec40), ok40, mine40[0], mine40[9], mine40[10]))
+    say("G4  B40 expel scenarios rows=%d recorded=%d matched=%d S1=%s S9=%s S10=%s"
+        % (len(mine40), len(rec40), ok40, mine40[0], mine40[9], mine40[10]))
     gate("G4", len(rec40) == 11 and len(mine40) == 11 and ok40 == 11,
          "all 11 recorded B40 expel scenarios reproduce through Diplomacy.expel (counts, unit "
          "positions, B[2][1], A[2][1], cell[2][1]): S9 seeds 0x40/0x10 -> 0x42/0x100010, cell 0")
@@ -424,12 +456,12 @@ def accept():
         "untouched": (0, 0, 0, 0, 0, 0),
     }
     bad5 = [k for k in want if it.get(k) != want[k]]
-    print("G5  integrated: ladder 0x%x/0x%x/0x%x/0x%x armed %s t10 %s host %s"
-          % (it["contact"], it["truce"], it["treaty"], it["pact"], it["armed"], it["t10"],
-             it["host"]))
-    print("    expel=%s expired=%s pair23=%s->%s final12=%s untouched=%s bad=%s"
-          % (it["expel"], it["expired"], it["pair23_armed"], it["pair23_expired"],
-             it["final12"], it["untouched"], bad5))
+    say("G5  integrated: ladder 0x%x/0x%x/0x%x/0x%x armed %s t10 %s host %s"
+        % (it["contact"], it["truce"], it["treaty"], it["pact"], it["armed"], it["t10"],
+           it["host"]))
+    say("    expel=%s expired=%s pair23=%s->%s final12=%s untouched=%s bad=%s"
+        % (it["expel"], it["expired"], it["pair23_armed"], it["pair23_expired"],
+           it["final12"], it["untouched"], bad5))
     gate("G5", not bad5,
          "one stateful model: ladder 0x8->0xc->0xe->0xf, lease arm 50 + 10 ticks (cell 40), peace "
          "host clears 0x40 keeps cell+sets B 0x2000, expel ORs B 0x2002 / A 0x100000, 40 more "
@@ -439,16 +471,20 @@ def accept():
     a1 = anchors()
     a2 = anchors()
     da, db = sha16(a1), sha16(a2)
-    markers = (len(rec36) == 16 and len(rec37) == 6 and len(rec40) == 11 and marks39 and marks37
+    markers = (len(rec36) == 16 and len(rec37) == 6 and len(rec40) == 11
+               and all(p39[k] is not None for k in ("v1", "v2", "v3", "v4", "host", "h5"))
+               and marks37
                and "transcript: 16 events" in open(os.path.join(EVID, "b36_relations.txt")).read()
                and "S10 owner-nibble" in open(os.path.join(EVID, "b40_expelhost.txt")).read())
-    print("G6  anchors digest %s / %s pinned=%s markers=%s" % (da, db, ANCHOR, markers))
+    say("G6  anchors digest %s / %s pinned=%s markers=%s" % (da, db, ANCHOR, markers))
     gate("G6", da == db and da == ANCHOR and markers,
          "replay anchors digest %s reproduced on a second fresh replay (pinned %s) and every "
          "compared vector is present in its recorded evidence file" % (da, ANCHOR))
 
     dig = hashlib.sha256("\n".join(LINES).encode("utf-8")).hexdigest()[:16]
-    n_ok, n_all = len(LINES) - len(FAIL), len(LINES)
+    gate_lines = [l for l in LINES if l.startswith(("ok  ", "BAD "))]
+    n_all = len(gate_lines)
+    n_ok = sum(1 for l in gate_lines if l.startswith("ok  "))
     if FAIL:
         code = "FAIL B51: %d/%d gates  red=%s  digest %s" % (n_ok, n_all,
                                                              sorted(set(FAIL)), dig)

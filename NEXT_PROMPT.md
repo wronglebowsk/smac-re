@@ -128,4 +128,4 @@ B41 (s346, P1) result: `python3 -u -m sim.newgame` -> PASS B41: 10/10 gates dige
 - B50 (s346-b43): `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
 - B45 (s346-b45): `PASS B45: 9/9 gates  digest 00a3170639ff7812` (`evidence/b45_play.txt:44`); score 0/3; mutants 13/13 NO-OP MU11; P5 DONE.
-- B51 (P11): `PASS B51: 7/7` `4eadb209c4b5d27f` (`evidence/b51_diplo.txt:8`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.
+- B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.

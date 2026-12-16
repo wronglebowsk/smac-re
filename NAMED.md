@@ -1,15 +1,15 @@
-## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 4eadb209c4b5d27f` (`evidence/b51_diplo.txt:8`), x2; 12/12 (`evidence/b51_mutate.txt:13`).
+## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 offsets/mask pins + pair independence | `evidence/b51_diplo.txt:1` | V MU1 |
-| G1 B36 16-event transcript replay on A, symmetric | `evidence/b51_diplo.txt:2` | V MU2 MU3 |
-| G2 B39 API + peace-host vectors | `evidence/b51_diplo.txt:3` | V MU4 MU5 MU6 |
-| G3 B37 lease trace t29/30/40, expiry [79], digest a068538690fbe406 | `evidence/b51_diplo.txt:4` | V MU7 MU10 |
-| G4 B40 11 expel scenarios S1-S10 (S9 0x42/0x100010) | `evidence/b51_diplo.txt:5` | V MU8 MU9 |
-| G5 integrated ladder+lease+host+expel+expiry | `evidence/b51_diplo.txt:6` | V MU2 MU3 MU5 MU7 MU8 MU9 MU10 |
-| G6 anchors twice 8d8761619a61bb05 + recorded vectors | `evidence/b51_diplo.txt:7` | V MU11 |
-| OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:8` | OPEN |
-| ACCEPT digest 4eadb209c4b5d27f x2; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU12 |
+| G0 offsets/mask pins + pair independence | `evidence/b51_diplo.txt:3` | V MU1 |
+| G1 B36 16-event transcript replay on A, pre-state+order+symmetric | `evidence/b51_diplo.txt:5` | V MU2 MU3 |
+| G2 B39 API + peace-host vectors parsed from the recorded line | `evidence/b51_diplo.txt:9` | V MU4 MU5 MU6 |
+| G3 B37 lease trace t29/30/40, expiry [79], digest a068538690fbe406 | `evidence/b51_diplo.txt:11` | V MU7 MU10 |
+| G4 B40 11 expel scenarios S1-S10 (S9 0x42/0x100010) | `evidence/b51_diplo.txt:13` | V MU8 MU9 |
+| G5 integrated ladder+lease+host+expel+expiry | `evidence/b51_diplo.txt:16` | V MU2 MU3 MU5 MU7 MU8 MU9 MU10 |
+| G6 anchors twice a166da49b8da057e + recorded vectors | `evidence/b51_diplo.txt:18` | V MU11 |
+| OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:19` | OPEN |
+| ACCEPT digest 5ead80dcdc5f76f7; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU1-MU11 |
 
 ## B50 (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9b` (`evidence/b50_support.txt:10`), x2 identical (`:8-9`); 8/8 NO-OP MU8 (`evidence/b50_mutate.txt:9`).
 | claim | evidence | conf |

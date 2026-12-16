@@ -1,8 +1,19 @@
+B51  diplomacy action layer - one stateful faction-pair model (A, B, lease)
+G0  A=0x94d448 B=0x94d468 (+0x20) cell=0x94d4c8 actions={'contact': '0x8', 'pact': '0x1', 'treaty': '0x2', 'truce': '0x4', 'vendetta': '0x10'} pair=(1,2) A=0x43 B=0x2 C=0x32
 ok   G0 offsets A 0x94d448 / B 0x94d468 (+0x20) / cell 0x94d4c8 and every mask constant equal the decoded modules; a write on pair (1,2) leaves (1,3)/(3,1) untouched
-ok   G1 all 16 recorded B36 transcript events replayed through Diplomacy.act: post word, mask and ladder equal the recorded line and A[a][b]==A[b][a] at every step
-ok   G2 B39 vectors: 551c40 symmetric 0x2000; 0x2020 on seeded 0x2050 -> 0x2010 both ways; 551cf0(0x40) A=0x40 cell=0x32 one direction, no B; 551d70 set then mode-0 clear -> 0; peace host pair/self/bit0-clear/skip/0x2000000-without-bit0 all equal the recorded table
+G1  B36 transcript rows=16 matched=16 order=True last=(1,2) pact pre 0x8000010e -> 0x8000010f ladder=PACT
+ok   G1 all 16 recorded B36 transcript events replayed in order through Diplomacy.act: the pre-state equals the recorded pre, post word/mask/ladder equal the recorded line and A[a][b]==A[b][a] at every step
+G2  recorded={'v1': (8192, 8192), 'v2': 8208, 'v3': (64, 50), 'v4': 0, 'host': (8192, 8192, 0, 0, 8192, 8192), 'skip': 'skipped', 'h5': (8192, 8192)}
+G2  551c40 0x2000 -> (8192, 8192) | seeded 0x2050+0x2020 -> (8208, 8208) | 551cf0 -> A=0x40 cell=0x32 mirrorA=0x0 B=0x0 | 551d70 -> (0, 0)
+    host pair B=0x2000/0x2000 A=0x3/0x3 | self (0, 0) | bit0-clear B=0x2000/0x2000 | skip(0x2000001) skipped: A-row bit0 set and 0x2000000 set B=0x0 | no-bit0 0x2000000 B=0x2000
+ok   G2 B39 recorded vectors parsed at run time and matched: 551c40 symmetric 0x2000; 0x2020 on seeded 0x2050 -> 0x2010 both ways; 551cf0(0x40) A=0x40 cell=0x32 one direction, no B; 551d70 set then mode-0 clear -> 0; peace host pair/self/bit0-clear/skip/0x2000000-without-bit0 equal the recorded table
+G3  integrated lease trace rows=121 recorded=6 matched=6 expiry=[79] digest=a068538690fbe406 t29=(2147483976, 21) t40=(2147483914, 39) t79=(2147483914, 0)
 ok   G3 B37 recorded trace replayed through Diplomacy (arm t0, rearm t30, status t40): t29 cell 21, t30 49, t40 39 + 0x40 cleared, expiry [79], trace digest a068538690fbe406
+G4  B40 expel scenarios rows=11 recorded=11 matched=11 S1=('S1', 1, 11, 10, 2, 1048576, 0) S9=('S9', 1, 20, 10, 66, 1048592, 0) S10=('S10', 0, 10, 10, 0, 0, 0)
 ok   G4 all 11 recorded B40 expel scenarios reproduce through Diplomacy.expel (counts, unit positions, B[2][1], A[2][1], cell[2][1]): S9 seeds 0x40/0x10 -> 0x42/0x100010, cell 0
+G5  integrated: ladder 0x8/0xc/0xe/0xf armed (79, 15, 50) t10 (79, 40) host ('ok', 15, 15, 8192, 8192, 40)
+    expel=(1, 11, 10, 15, 1048591, 8192, 8194, 40, 0) expired=(15, 1048591, 8192, 8194, 0, 0) pair23=(64, 0, 50)->(0, 0, 0) final12=(15, 1048591, 8192, 8194, 0, 0) untouched=(0, 0, 0, 0, 0, 0) bad=[]
 ok   G5 one stateful model: ladder 0x8->0xc->0xe->0xf, lease arm 50 + 10 ticks (cell 40), peace host clears 0x40 keeps cell+sets B 0x2000, expel ORs B 0x2002 / A 0x100000, 40 more ticks expire cell, second pair lease expires to 0, pair (1,3) untouched
-ok   G6 replay anchors digest 8d8761619a61bb05 reproduced on a second fresh replay (pinned 8d8761619a61bb05) and every compared vector is present in its recorded evidence file
-PASS B51: 7/7 gates  digest 4eadb209c4b5d27f
+G6  anchors digest a166da49b8da057e / a166da49b8da057e pinned=a166da49b8da057e markers=True
+ok   G6 replay anchors digest a166da49b8da057e reproduced on a second fresh replay (pinned a166da49b8da057e) and every compared vector is present in its recorded evidence file
+PASS B51: 7/7 gates  digest 5ead80dcdc5f76f7
