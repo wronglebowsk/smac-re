@@ -39,7 +39,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   self-test if it branches.
 - **PARKED** (reopen only as a BLOCKED slice naming the need): bit archaeology M364-M393 family;
   netcode completion; UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
-- The old pick material (`docs/pick-archive.md`, NAMED §CHAIN-PICKS, OPEN-LEADS) is reference only.
+- Old pick material (`docs/pick-archive.md`) is reference only.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -48,8 +48,8 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
    `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE,
    harness uid 1000 — skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
-   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (the shared dump engine —
-   never hand-roll a cache parse or a PE offset map: skill `instrument-laws.md`).
+   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
+   skill `instrument-laws.md`).
 
 ## LIVE FACTS / KIT
 
@@ -131,3 +131,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B52 (P3): `python3 -u -m sim.combat` PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
 - B56 (P15): PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
 - B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
+- B63: `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10; wl P17@1 P18@4 P19@18.

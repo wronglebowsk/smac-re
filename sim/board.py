@@ -44,6 +44,18 @@ SLICE_TITLE = {
 }
 
 
+def cell_ok(a, b):
+    return a == b
+
+
+def slice_for(mode, field):
+    return OWNER_SLICE[mode][field]
+
+
+def order_key(e):
+    return (e["first_turn"], e["field"], e["slice"])
+
+
 def board_of(mode, sim_obs, gold_obs):
     """One mode's board: per-turn x field cells (ok = sim == golden), the B45 score and
     first divergence, and the per-field summary from score(..., fields=(f,))."""
@@ -53,7 +65,7 @@ def board_of(mode, sim_obs, gold_obs):
     for i in range(n):
         cells = {}
         for f in FIELDS:
-            ok = sim_obs[i][f] == gold_obs[i][f]
+            ok = cell_ok(sim_obs[i][f], gold_obs[i][f])
             if not ok:
                 mm += 1
             cells[f] = {"sim": sim_obs[i][f], "golden": gold_obs[i][f], "ok": ok}
@@ -63,7 +75,7 @@ def board_of(mode, sim_obs, gold_obs):
         c, d = sop.score(sim_obs, gold_obs, fields=(f,))
         fsum[f] = {"matches": c, "first_turn": d["turn"] if d else None,
                    "sim": d["sim"] if d else None, "golden": d["golden"] if d else None,
-                   "slice": OWNER_SLICE[mode][f], "owner": sop.OWNER.get(f, "?")}
+                   "slice": slice_for(mode, f), "owner": sop.OWNER.get(f, "?")}
     return {"mode": mode, "n_turns": len(turns), "cells": sum(len(t["cells"]) for t in turns),
             "turns": turns, "mismatched_cells": mm, "score": sc,
             "score_pin": PINS_SCORE[mode], "first_divergence": div,
@@ -85,7 +97,7 @@ def build_worklist(modes):
                                          "first_turn": fs["first_turn"], "by_mode": {}})
             e["by_mode"][m] = {"turn": fs["first_turn"], "sim": fs["sim"], "golden": fs["golden"]}
             e["first_turn"] = min(e["first_turn"], fs["first_turn"])
-    out = sorted(agg.values(), key=lambda e: (e["first_turn"], e["field"], e["slice"]))
+    out = sorted(agg.values(), key=order_key)
     for i, e in enumerate(out, 1):
         e["rank"] = i
     return out
