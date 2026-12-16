@@ -13,12 +13,15 @@ Zero box, zero /proc, zero gdb.
 import argparse
 import copy
 import os
+import shutil
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from sim import uiwalk as w  # noqa: E402
+from sim import hud as H  # noqa: E402
 
 EVID = os.path.join(ROOT, "evidence")
 P = w.u.load_panes()
@@ -31,21 +34,40 @@ BASE = {
     "TRANSCRIPT_SHA": w.TRANSCRIPT_SHA, "SCREENS_SHA": w.SCREENS_SHA,
     "HUD_SHA": w.HUD_SHA, "TOTAL_PLAN": copy.deepcopy(w.TOTAL_PLAN),
     "transcript_text": w.transcript_text, "render_screen": w.render_screen,
-    "collect": w.collect,
+    "collect": w.collect, "TRANSCRIPT_PATH": w.TRANSCRIPT_PATH,
+    "screen_path": w.screen_path, "hud_screen_path": H.hud_screen_path,
 }
 
 
 def reset():
     for k, v in BASE.items():
-        setattr(w, k, copy.deepcopy(v))
+        if k == "hud_screen_path":
+            H.hud_screen_path = v
+        else:
+            setattr(w, k, copy.deepcopy(v))
     w.u.HUD_BUTTON_RECTS.clear()
     w.u.HUD_BUTTON_RECTS.update(copy.deepcopy(RECTS_BASE))
 
 
 def gates():
+    """Run G0-G6 against artifacts regenerated from the (mutated) model in a
+    private temp dir — never against stale checked-in evidence."""
+    td = tempfile.mkdtemp(prefix="b68mut_")
+    w.TRANSCRIPT_PATH = os.path.join(td, "transcript.txt")
+    w.screen_path = (lambda pid: os.path.join(
+        td, "ng_%02d_%s.png" % (w.NG_SCREENS.index(pid), pid)))
+    H.hud_screen_path = (lambda key: os.path.join(td, "hud_%s.png" % key))
     c1 = w.collect(P, A)
     c2 = w.collect(P, A)
     ui, steps, tr, screens, huds = c1
+    with open(w.TRANSCRIPT_PATH, "w", encoding="utf-8") as f:
+        f.write(tr)
+    for pid in w.NG_SCREENS:
+        with open(w.screen_path(pid), "wb") as f:
+            f.write(screens[pid])
+    for k in w.HUD_KEYS:
+        with open(H.hud_screen_path(k), "wb") as f:
+            f.write(huds[k])
     g = {}
     g["G0"] = w.gate_g0(P, A, ui)[0]
     g["G1"] = w.gate_g1(ui, steps)[0]
@@ -54,6 +76,7 @@ def gates():
     g["G4"] = w.gate_g4(P, A)[0]
     g["G5"] = w.gate_g5(P, A, ui, steps, huds)[0]
     g["G6"] = w.gate_g6(c1, c2)[0]
+    shutil.rmtree(td, ignore_errors=True)
     return g
 
 
@@ -150,9 +173,9 @@ MUTANTS = [
     ("MU6", m6, ["G0"],
      "pinned pane corpus count 1356 vs Script.txt 1357: G0 pins fail"),
     ("MU7", m7, ["G2"],
-     "transcript writer changes its header after the file was written: G2 disk==mem fails"),
+     "transcript writer changes its header: regenerated transcript sha != pinned TRANSCRIPT_SHA (G2 fails)"),
     ("MU8", m8, ["G3"],
-     "RULES screen renders TOPMENU bytes instead of its own pane: G3 bad screens fails"),
+     "RULES screen renders TOPMENU bytes: regenerated combined PNG sha != pin (G3 fails)"),
     ("MU9", m9, ["G0", "G1", "G5"],
      "expected faction row pin 3 vs walked row 2 (UNIV): G0 alpha pin + G1 faction + G5 HUD state fail"),
     ("MU10", m10, ["G6"],
@@ -160,7 +183,7 @@ MUTANTS = [
     ("MU11", m11, ["G1"],
      "first HUD step (LABS) expects INGAME_HUD instead of STATUSLABS: G1 HUD sequence fails"),
     ("MU12", m12, ["G2", "G3", "G4", "G5"],
-     "TURN COMPLETE rect bottom stretched to 444: step-24 coord moves (G2/G3) + G4 band-offset hits + G5 tc_cy fails"),
+     "TURN COMPLETE rect stretched to 444: regenerated transcript/PNG sha pins fail (G2/G3), band-offset hits (G4), tc_cy 423 (G5)"),
     ("MU13", m13, [],
      "NO-OP: no defect applied, every gate must stay green"),
 ]

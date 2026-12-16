@@ -130,4 +130,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
-- B68 (P27): `python3 -u -m sim.uiwalk` PASS 7/7 `a61942cb37f90de4` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`); HUD step.
+- B68 (P27): `python3 -u -m sim.uiwalk` PASS 7/7 `ddc72b9598435a01` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`); HUD step.

@@ -65,6 +65,7 @@ TRUNCATED_FINAL = "NEWBASE"
 TRANSCRIPT_LINES_PIN = 29
 FIXTURES = {"live_hud.png": "1ececf76e7adf11e",
             "m37_recovered.png": "88fd56825652cd99"}
+ICONS_SHA16 = "e1e7e213717bb350"
 HUD_PANE_PINS = {
     "STATUSLABS": ({"xs": 500}, "Status Report: Laboratories", []),
     "STATUSENERGY": ({"xs": 500}, "Status Report: Energy Banks", []),
@@ -326,6 +327,8 @@ def collect(panes, alpha):
 def gate_g0(panes, alpha, ui):
     icons, isha = H.load_icons()
     iw, ih = icons.size
+    isha16 = isha[:16]
+    icon_sha_ok = (isha16 == ICONS_SHA16)
     fix = {}
     for name, sha16 in FIXTURES.items():
         path = os.path.join(EVID, "fixtures", name)
@@ -333,7 +336,8 @@ def gate_g0(panes, alpha, ui):
         from PIL import Image
         im = Image.open(path)
         im.load()
-        fix[name] = (im.size, hashlib.sha256(data).hexdigest()[:16] == sha16)
+        gsha = hashlib.sha256(data).hexdigest()[:16]
+        fix[name] = (im.size, gsha, gsha == sha16)
     hud_ok = True
     for pid, (props, cap, tls) in HUD_PANE_PINS.items():
         p = ui.byid.get(pid)
@@ -353,16 +357,29 @@ def gate_g0(panes, alpha, ui):
               and u.HUD_TC_BAND[0] <= u.HUD_TC_Y <= u.HUD_TC_BAND[1]
               and (u.HUD_W, u.HUD_H) == (800, 600)
               and u.HUD_YEAR == 2101 and u.HUD_ENERGY == 11)
+    hm = ui.hud_model
+    hud_defs = (list(u.HUD_BUTTONS) == ["LABS", "ENERGY", "COMM",
+                                        "TURN COMPLETE"]
+                and set(u.HUD_ROUTES) == set(u.HUD_BUTTONS)
+                and set(u.HUD_BUTTONS) <= set(u.HUD_BUTTON_RECTS)
+                and all(u.HUD_ROUTES[b] in ui.byid for b in u.HUD_BUTTONS)
+                and hm["buttons"] == u.HUD_BUTTONS
+                and list(hm["btn_r"]) == [u.HUD_BUTTON_RECTS[b]
+                                          for b in u.HUD_BUTTONS]
+                and len(hm["rects"]) == len(u.HUD_BUTTONS)
+                and [r[1] for r in hm["rects"]] == u.HUD_BUTTONS)
     plan_ok = (len(NG_SCREENS) == 14 and len(HUD_KEYS) == 7
                and len(PLAN) == STEPS_PIN and len(H.HUD_PLAN) == HUD_STEPS_PIN
                and len(TOTAL_PLAN) == TOTAL_STEPS_PIN)
     ok = (len(panes) == PANES_PIN and (iw, ih) == (800, 600)
-          and len(isha) == 64 and all(v[0] == (800, 600) and v[1]
-                                      for v in fix.values())
-          and hud_ok and fname_ok and geo_ok and plan_ok)
-    rows = ["g0 pins panes=%d icons=%s fixtures=%s hud_panes=%s faction=%s "
-            "geo=%s plans=(%d,%d,%d) ok=%s"
-            % (len(panes), icons.size, fix, hud_ok, fname_ok, geo_ok,
+          and icon_sha_ok and all(v[0] == (800, 600) and v[2]
+                                  for v in fix.values())
+          and hud_ok and fname_ok and geo_ok and hud_defs and plan_ok)
+    rows = ["g0 pins panes=%d icons=%s sha16=%s pinned=%s sha_ok=%s "
+            "fixtures=%s hud_panes=%s faction=%s geo=%s hud_defs=%s "
+            "plans=(%d,%d,%d) ok=%s"
+            % (len(panes), icons.size, isha16, ICONS_SHA16, icon_sha_ok,
+               fix, hud_ok, fname_ok, geo_ok, hud_defs,
                len(PLAN), len(H.HUD_PLAN), len(TOTAL_PLAN), ok)]
     return ok, rows
 
@@ -530,8 +547,10 @@ def gate_g5(panes, alpha, ui, steps, huds):
     t2 = H.hud_state_lines(alpha, ui, "INGAME_HUD_T2")
     state_ok = (lines == exp1 and t2[0] == "HUD TURN 2 YEAR 2102 ENERGY 11"
                 and ui.faction == FACTION_PIN)
-    base, _b = H.load_icons()
+    base, isha = H.load_icons()
+    icon_sha_ok = (isha[:16] == ICONS_SHA16)
     ren = Image.open(_io.BytesIO(huds["INGAME_HUD"])).convert("RGB")
+    base_ok = (disk == huds["INGAME_HUD"])
     bp, rp = base.load(), ren.load()
 
     def frac(y0, y1):
@@ -590,15 +609,17 @@ def gate_g5(panes, alpha, ui, steps, huds):
         fix_stats.append((name, bf, tf, good))
     t2_sha = hashlib.sha256(huds["INGAME_HUD_T2"]).hexdigest()
     ok = (sha == HUD_SHA and im.size == (800, 600) and cols >= 24
-          and state_ok and bar_diff > 0.5 and top_diff > 0.5 and geo_ok
+          and state_ok and icon_sha_ok and base_ok
+          and bar_diff > 0.5 and top_diff > 0.5 and geo_ok
           and not pane_bad and len(set(pane_sha)) == len(pane_sha)
           and t2_sha != sha and fix_ok)
-    rows = ["g5 hud sha=%s pinned=%s sha_ok=%s size=%s colors=%d state=%r "
-            "state_ok=%s diff=(bar %.3f, top %.3f) tc_cy=%d geo_ok=%s "
+    rows = ["g5 hud sha=%s pinned=%s sha_ok=%s size=%s colors=%d state(T1)=%r "
+            "state_ok=%s icon_sha_ok=%s disk==render=%s "
+            "diff=(bar %.3f, top %.3f) tc_cy=%d geo_ok=%s "
             "panes_bad=%r t2_distinct=%s fixtures=%s ok=%s"
             % (sha, HUD_SHA, sha == HUD_SHA, im.size, cols, lines, state_ok,
-               bar_diff, top_diff, cy, geo_ok, pane_bad, t2_sha != sha,
-               fix_stats, ok)]
+               icon_sha_ok, base_ok, bar_diff, top_diff, cy, geo_ok,
+               pane_bad, t2_sha != sha, fix_stats, ok)]
     return ok, rows
 
 

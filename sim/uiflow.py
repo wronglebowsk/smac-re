@@ -99,9 +99,6 @@ HUD_PANE_ROUTES = {
     "ENDYOURTURN": {"ok": "FINISHINGTURN", "cancel": "INGAME_HUD"},
     "FINISHINGTURN": {"ok": "INGAME_HUD", "cancel": "INGAME_HUD"},
 }
-ROUTES = dict(ROUTES)
-ROUTES.update(HUD_PANE_ROUTES)
-ROUTES["INGAME_HUD"] = {"buttons": dict(HUD_ROUTES)}
 
 # Discriminating rivals that MUST NOT be the route (G3)
 RIVALS = [("TOPMENU", "SCENARIO", "MAPMENU"),
@@ -289,7 +286,12 @@ class UI:
     def __init__(self, panes, alpha, routes=None):
         self.byid = {p["id"]: p for p in panes}
         self.alpha = alpha
-        self.routes = ROUTES if routes is None else routes
+        if routes is None:
+            self.routes = dict(ROUTES)
+            self.routes.update(HUD_PANE_ROUTES)
+            self.routes["INGAME_HUD"] = {"buttons": dict(HUD_ROUTES)}
+        else:
+            self.routes = routes
         self.models = {pid: build_model(pid, self.byid[pid], alpha)
                        for pid in self.byid}
         self.cur = "TOPMENU"
