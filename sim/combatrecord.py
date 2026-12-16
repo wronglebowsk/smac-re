@@ -25,8 +25,23 @@ SHARD = os.path.join(ROOT, "ghidra_out", "shard_012.c")
 CHASSIS_DOMAIN = {0: 0, 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2, 7: 2, 8: 2}
 UNIT_STRIDE = 52
 HP_PER_REACTOR = 10
-PINS = dict(fights=55, rounds=689, odds_only=264, designs=18, valid=47, psi_fights=25,
-            exact_a=8, exact_d=17)
+PINS = dict(fights=55, rounds=689, ties=2, odds_only=264, designs=18, named_designs=15,
+            plan0c=1, valid=47, psi_fights=25, psi_hits=173, startnz=18, exact_a=8, exact_d=17,
+            raw_sha16="0d837676bce64596")
+RAW_HEADER = [
+    "B69 combat record - live fight capture (original terran.exe under Wine, gdb 17.1 -batch attach)",
+    "provenance: save m54b_clean.SAV (year 2150, 18 bases, 67 units, human slot 3); driver "
+    "scripts/smac_play.py --turns 22 --no-orders --no-verify --tag b69r2 "
+    "(evidence/trace_b69r2_*.jsonl is the run trace); game launched by scripts/m54a_load.py --relaunch",
+    "probe: break *0x502cd0 (FUN_00502cd0 entry, args at [esp+4..]); break *0x504f6e (round compare "
+    "cmp edi,edx; jle -> defender hits)",
+    "columns: rA/rD = rand()%A and rand()%D of the round; A/D = strengths in the function's locals "
+    "[ebp-0xc]/[ebp-0x20]; attoff/defoff = unit index*52; dmg_att/dmg_def = damage bytes 0x933288+off "
+    "BEFORE the round's hit; at/dt = unit type index (0x933282+off); am/dm = morale byte (0x93329c+off)",
+    "unit record 0x933278 stride 52: type +0xa, owner +0xe, damage +0x10, morale +0x24; design row "
+    "0x98ad88 stride 52: chassis +0x24, weapon +0x25, armor +0x26, reactor +0x27, plan +0x2a "
+    "(dumped at save load)",
+]
 HEAD = ["B69  combat record - B52 attack-resolution law validated against a live recorded fight",
         "     (evidence/b69_gdbraw.txt: gdb on FUN_00502cd0 @0x502cd0 / round compare 0x504f6e,",
         "      terran.exe Wine m54b_clean.SAV, 22 turns, 55 fights / 689 rounds)"]
@@ -139,7 +154,9 @@ class ExactRng:
         self.i = 0
 
     def randrange(self, n):
-        v = self.seq[self.i % len(self.seq)]
+        if self.i >= len(self.seq):
+            raise ValueError("ExactRng exhausted: resolve consumed more rolls than recorded")
+        v = self.seq[self.i]
         self.i += 1
         return v
 
@@ -160,31 +177,40 @@ def gate_g0():
     }
     alpha = (len(C.alpha()["WEAPONS"]), len(C.alpha()["DEFENSES"]),
              len(C.alpha()["MORALE"]))
+    with open(RAW, "rb") as fh:
+        raw_bytes = fh.read()
+    raw_sha16 = hashlib.sha256(raw_bytes).hexdigest()[:16]
+    head5 = raw_bytes.decode("utf-8").splitlines()[:len(RAW_HEADER)]
     pins_ok = (len(real) == PINS["fights"] and rounds == PINS["rounds"]
                and len(odds) == PINS["odds_only"] and len(designs) == PINS["designs"]
                and all(f["args"].get("a6") == 1 for f in real)
                and all(f["args"].get("a6") == 0 for f in odds)
                and all(r["attoff"] % UNIT_STRIDE == 0 and r["defoff"] % UNIT_STRIDE == 0
                        for f in real for r in f["rounds"]))
-    ok = pins_ok and all(anchors.values()) and alpha == (21, 10, 7)
+    prov_ok = raw_sha16 == PINS["raw_sha16"] and head5 == RAW_HEADER
+    ok = pins_ok and prov_ok and all(anchors.values()) and alpha == (21, 10, 7)
     rows = ["    record: fights=%d rounds=%d odds_only=%d designs=%d; flow pins: attoff/defoff "
-            "stride %d, a6 1/0 = %s" % (len(real), rounds, len(odds), len(designs), UNIT_STRIDE,
-                                        pins_ok),
+            "stride %d, a6 1/0 = %s; capture sha16 %s header pinned = %s" %
+            (len(real), rounds, len(odds), len(designs), UNIT_STRIDE, pins_ok, raw_sha16,
+             prov_ok),
             "    shard anchors: %s; alpha #WEAPONS/#DEFENSES/#MORALE = %s" % (anchors, alpha),
             _line(ok, "G0", "pins: capture shape 55 fights/689 rounds/264 odds-only/18 design rows, "
-                  "a6 flag, unit stride 52; FUN_00502cd0 anchors (rA/rD % uVar9, tie->defender, "
-                  "both damage stores); alpha tables 21/10/7")]
+                  "a6 flag, unit stride 52, sha16 pin + provenance header (m54b_clean.SAV, 18 "
+                  "bases/67 units, tag b69r2, field-offset tables); FUN_00502cd0 anchors (rA/rD "
+                  "% uVar9, tie->defender, both damage stores); alpha tables 21/10/7")]
     return ok, rows
 
 
 def gate_g1():
     _, fights = parse()
     real = [f for f in fights if f["rounds"]]
-    n_rounds = n_bad = 0
+    n_rounds = n_bad = ties = 0
     for f in real:
         rs = f["rounds"]
         for i, r in enumerate(rs):
             n_rounds += 1
+            if r["rA"] == r["rD"]:
+                ties += 1
             if not (0 <= r["rA"] < max(r["A"], 1)) or (r["A"] <= 1 and r["rA"] != 0):
                 n_bad += 1
             if not (0 <= r["rD"] < max(r["D"], 1)) or (r["D"] <= 1 and r["rD"] != 0):
@@ -197,11 +223,13 @@ def gate_g1():
                     good = nxt["dmg_att"] == r["dmg_att"] + 1 and nxt["dmg_def"] == r["dmg_def"]
                 if not good:
                     n_bad += 1
-    ok = n_bad == 0 and n_rounds == PINS["rounds"]
-    rows = ["    hit rule: %d rounds across %d fights, %d violations (rA in [0,A), rD in [0,D), "
-            "rA>A -> dmg_def+1 else dmg_att+1 between consecutive rows)" % (n_rounds, len(real), n_bad),
-            _line(ok, "G1", "hit rule: rA=rand()%A, rD=rand()%D, attacker hits iff rA>rD (else "
-                  "defender), the struck side's damage byte +1, 689/689 rounds")]
+    ok = n_bad == 0 and n_rounds == PINS["rounds"] and ties == PINS["ties"] and ties > 0
+    rows = ["    hit rule: %d rounds across %d fights, %d violations, %d ties (rA==rD -> defender); "
+            "(rA in [0,A), rD in [0,D), rA>rD -> dmg_def+1 else dmg_att+1 between consecutive rows)"
+            % (n_rounds, len(real), n_bad, ties),
+            _line(ok, "G1", "hit rule: rA=rand()%%A, rD=rand()%%D, attacker hits iff rA>rD (else "
+                  "defender; %d live tie rounds both struck the attacker), struck byte +1, 689/689 "
+                  "rounds" % ties)]
     return ok, rows
 
 
@@ -210,6 +238,17 @@ def gate_g2():
     valid, _, _ = split_fights(designs, fights)
     psi = psi_hits = startnz = 0
     bad = []
+    hp_checked = plan0c = 0
+    for t, d in sorted(designs.items()):
+        if not d["name"]:
+            continue
+        u = unit_of(designs, t, 0)
+        want = local_max_hp(designs, t)
+        if C.max_hp(u.utype) != want or want <= 0:
+            bad.append("maxhp")
+        hp_checked += 1
+        if d["plan"] == 0x0c:
+            plan0c += 1
     for f, att, dfn in valid:
         rs = f["rounds"]
         r0 = rs[0]
@@ -217,10 +256,6 @@ def gate_g2():
             startnz += 1
         is_psi = C.is_psi(att.utype, dfn.utype)
         psi += 1 if is_psi else 0
-        for u, t in ((att, r0["at"]), (dfn, r0["dt"])):
-            want = local_max_hp(designs, t)
-            if C.max_hp(u.utype) != want or want <= 0:
-                bad.append("maxhp")
         for i, r in enumerate(rs):
             att_hits = r["rA"] > r["rD"]
             inc = C.hit_damage(att, dfn, att_hits)
@@ -239,14 +274,16 @@ def gate_g2():
             loser_dmg, loser_hp, win_dmg, win_hp = out["att_damage"], ma, out["def_damage"], md
         if out["winner"] == "none" or loser_dmg != loser_hp or win_dmg >= win_hp:
             bad.append("death")
-    ok = not bad and len(valid) == PINS["valid"] and psi == PINS["psi_fights"] \
-        and psi_hits > 0 and startnz > 0
+    ok = (not bad and len(valid) == PINS["valid"] and psi == PINS["psi_fights"]
+          and psi_hits == PINS["psi_hits"] and startnz == PINS["startnz"]
+          and hp_checked == PINS["named_designs"] and plan0c == PINS["plan0c"])
     rows = ["    damage law: valid fights=%d psi fights=%d psi hits=%d start-damage!=0 fights=%d "
-            "bad=%s" % (len(valid), psi, psi_hits, startnz, sorted(set(bad)) or "[]"),
+            "designs_hp=%d plan0c=%d bad=%s" % (len(valid), psi, psi_hits, startnz, hp_checked,
+                                                plan0c, sorted(set(bad)) or "[]"),
             _line(ok, "G2", "damage/HP: per-hit damage == combat.hit_damage (%d psi fights, %d psi "
-                  "hits), maxHP == 10*clamp(reactor,1,3) (%d valid), loser dies at damage == maxHP, "
-                  "winner damage persists (start damage != 0 in %d fights)" % (psi, psi_hits,
-                                                                             len(valid), startnz))]
+                  "hits), maxHP == 10*clamp(reactor,1,3) (all %d named designs, plan 0x0c -> 1 for "
+                  "%d), loser dies at damage == maxHP, winner damage persists (start damage != 0 in "
+                  "%d fights)" % (psi, psi_hits, hp_checked, plan0c, startnz))]
     return ok, rows
 
 
@@ -262,7 +299,19 @@ def gate_g3():
             seq.extend([r["rA"], r["rD"]])
         want = decode(att, dfn, f)
         att.damage, dfn.damage = r0["dmg_att"], r0["dmg_def"]
-        got = C.resolve(att, dfn, ExactRng(seq))
+        rng = ExactRng(seq)
+        want_used = len(rs) * ((1 if C.attack_strength(att, dfn) > 1 else 0)
+                               + (1 if C.defense_strength(dfn, att) > 1 else 0))
+        try:
+            got = C.resolve(att, dfn, rng)
+        except ValueError:
+            bad += 1
+            n += 1
+            continue
+        if rng.i != want_used:
+            bad += 1
+            n += 1
+            continue
         n += 1
         if (got["winner"], got["rounds"], got["att_damage"], got["def_damage"]) != \
                 (want["winner"], want["rounds"], want["att_damage"], want["def_damage"]):

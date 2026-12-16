@@ -130,4 +130,4 @@ audit the NAMED registry by heading identity after the merge).
 - B64 (s349-p0, P23): `python3 -u -m sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 NO-OP MU9 (evidence/b64_mutate.txt:10); derived pins, wl P24/B65@4 new + P25/B66@18 both.
 - B65 P24: sim.newfound PASS 7/7 `05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`); 9mut MU9; --new nb 30/30, play SCORE 3->17 (`evidence/b65_play.txt:45`).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
-- B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `4ca3a1988b6ab624` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
+- B69 (P28): `python3 -u -m sim.combatrecord` PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).

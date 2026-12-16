@@ -32,15 +32,15 @@
 | G5 JSON round-trip, contents==board_of, digest def | `evidence/b64_board.txt:106` | V MU1 MU2 MU3 MU7 MU8 |
 | G6 determinism x2 1069dfa3c5a25bd6; 60 rows/2 MODE/2 wl | `evidence/b64_board.txt:109` | V MU4 MU8 |
 | OPEN: reporter; routing | `evidence/b64_board.txt:83` | OPEN |
-## B69 (s349-b43, P28, 5/5, 9mut NO-OP MU9) — combat law vs a recorded live fight (`sim/combatrecord.py`). `python3 -u -m sim.combatrecord` -> **`PASS B69: 5/5 gates`** `digest 4ca3a1988b6ab624` (`evidence/b69_combatrecord.txt:17`); 9/9 (`evidence/b69_mutate.txt:10`).
+## B69 (s349-b43, P28, 5/5, 9mut NO-OP MU9) — combat law vs a recorded live fight (`sim/combatrecord.py`). `python3 -u -m sim.combatrecord` -> **`PASS B69: 5/5 gates`** `digest 5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 (`evidence/b69_mutate.txt:10`); rotations `evidence/b69_named_rotate.txt:2`, `evidence/b69_named_rotate2.txt:2`.
 | claim | ev | conf |
 |---|---|---|
-| G0 capture 55 fights/689 rounds/264 odds-only/18 design rows, stride 52, FUN_00502cd0 anchors, alpha 21/10/7 | `evidence/b69_combatrecord.txt:6` | V MU1 MU2 |
-| G1 hit rule: rA>rD -> defender damaged else attacker, struck byte +1, ranges, 689/689 rounds | `evidence/b69_combatrecord.txt:8` | V MU3 |
-| G2 per-hit dmg == hit_damage (25 psi fights, 173 psi hits), maxHP == 10*clamp(reactor,1,3), death at maxHP, persists 18 | `evidence/b69_combatrecord.txt:10` | V MU4 MU5 |
-| G3 combat.resolve replays recorded designs/morale/rolls -> winner/rounds/damage 47/47 | `evidence/b69_combatrecord.txt:12` | V MU6 |
+| G0 capture 55/689/264/18 shape, stride 52, sha16 0d837676bce64596 + provenance header, FUN_00502cd0 anchors, alpha 21/10/7 | `evidence/b69_combatrecord.txt:6` | V MU1 MU2 |
+| G1 hit rule rA>rD -> defender damaged else attacker, struck byte +1, 2 live ties -> defender, 689/689 | `evidence/b69_combatrecord.txt:8` | V MU3 |
+| G2 per-hit dmg == hit_damage (25 psi fights, 173 hits), maxHP == 10*clamp(reactor,1,3) + plan 0x0c -> 1 (15 designs), death at maxHP, persists 18 | `evidence/b69_combatrecord.txt:10` | V MU4 MU5 |
+| G3 combat.resolve replays recorded designs/morale/rolls (exact roll consumption) -> winner/rounds/damage 47/47 | `evidence/b69_combatrecord.txt:12` | V MU6 |
 | G4 unmodified base visible live: A==attack_strength 8/47, D==defense_strength 17/47; rest caller modifiers | `evidence/b69_combatrecord.txt:14` | V MU7 MU8 |
-| OPEN: caller modifiers (SE (SE+8)/16 etc.), all reactor 1, 7 blank-design + 1 retreat excluded | `evidence/b69_combatrecord.txt:18` | OPEN |
+| OPEN: caller modifiers (SE (SE+8)/16), all reactor 1, 7 blank-design + 1 retreat excluded | `evidence/b69_combatrecord.txt:18` | OPEN |
 
 
 ## B68 (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over `sim/uiflow.py`). `python3 -u -m sim.uiwalk` -> **`PASS B68: 7/7 gates`** `digest ddc72b9598435a01` (`evidence/b68_uiwalk.txt:15`); 12/12 NO-OP MU13 (`evidence/b68_mutate.txt:14`).

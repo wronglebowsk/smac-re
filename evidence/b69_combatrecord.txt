@@ -1,18 +1,18 @@
 B69  combat record - B52 attack-resolution law validated against a live recorded fight
      (evidence/b69_gdbraw.txt: gdb on FUN_00502cd0 @0x502cd0 / round compare 0x504f6e,
       terran.exe Wine m54b_clean.SAV, 22 turns, 55 fights / 689 rounds)
-    record: fights=55 rounds=689 odds_only=264 designs=18; flow pins: attoff/defoff stride 52, a6 1/0 = True
+    record: fights=55 rounds=689 odds_only=264 designs=18; flow pins: attoff/defoff stride 52, a6 1/0 = True; capture sha16 0d837676bce64596 header pinned = True
     shard anchors: {'fn 0x502cd0 size 18238': True, 'rA % uVar9': True, 'rD % uVar9': True, 'tie -> defender': True, 'att-hit store': True, 'def-hit store': True}; alpha #WEAPONS/#DEFENSES/#MORALE = (21, 10, 7)
-ok   G0 pins: capture shape 55 fights/689 rounds/264 odds-only/18 design rows, a6 flag, unit stride 52; FUN_00502cd0 anchors (rA/rD % uVar9, tie->defender, both damage stores); alpha tables 21/10/7
-    hit rule: 689 rounds across 55 fights, 0 violations (rA in [0,A), rD in [0,D), rA>A -> dmg_def+1 else dmg_att+1 between consecutive rows)
-ok   G1 hit rule: rA=rand()%A, rD=rand()%D, attacker hits iff rA>rD (else defender), the struck side's damage byte +1, 689/689 rounds
-    damage law: valid fights=47 psi fights=25 psi hits=173 start-damage!=0 fights=18 bad=[]
-ok   G2 damage/HP: per-hit damage == combat.hit_damage (25 psi fights, 173 psi hits), maxHP == 10*clamp(reactor,1,3) (47 valid), loser dies at damage == maxHP, winner damage persists (start damage != 0 in 18 fights)
+ok   G0 pins: capture shape 55 fights/689 rounds/264 odds-only/18 design rows, a6 flag, unit stride 52, sha16 pin + provenance header (m54b_clean.SAV, 18 bases/67 units, tag b69r2, field-offset tables); FUN_00502cd0 anchors (rA/rD % uVar9, tie->defender, both damage stores); alpha tables 21/10/7
+    hit rule: 689 rounds across 55 fights, 0 violations, 2 ties (rA==rD -> defender); (rA in [0,A), rD in [0,D), rA>rD -> dmg_def+1 else dmg_att+1 between consecutive rows)
+ok   G1 hit rule: rA=rand()%A, rD=rand()%D, attacker hits iff rA>rD (else defender; 2 live tie rounds both struck the attacker), struck byte +1, 689/689 rounds
+    damage law: valid fights=47 psi fights=25 psi hits=173 start-damage!=0 fights=18 designs_hp=15 plan0c=1 bad=[]
+ok   G2 damage/HP: per-hit damage == combat.hit_damage (25 psi fights, 173 psi hits), maxHP == 10*clamp(reactor,1,3) (all 15 named designs, plan 0x0c -> 1 for 1), loser dies at damage == maxHP, winner damage persists (start damage != 0 in 18 fights)
     replay: combat.resolve(att, defn, ExactRng(recorded rA/rD pairs)) vs the recorded outcome over 47 valid fights, 0 mismatches
 ok   G3 reproduction: sim.combat.resolve replays every valid fight to the recorded winner/rounds/damage from the recorded designs, morale bytes and rolls (47/47)
     strength seeds: recorded A == combat.attack_strength in 8/47 fights, recorded D == combat.defense_strength in 17/47; other fights carry caller modifiers (SE/rule rows)
 ok   G4 strength: the unmodified base law is visible unchanged in live data (A exact in 8 fights, D exact in 17 fights); every recorded A/D > 0
-DIGEST 4ca3a1988b6ab624
-PREVIOUS DIGEST 4ca3a1988b6ab624
-PASS B69: 5/5 gates  digest 4ca3a1988b6ab624
+DIGEST 5867277359c94474
+PREVIOUS DIGEST 5867277359c94474
+PASS B69: 5/5 gates  digest 5867277359c94474
 DECLARED UNMODELED: 7 fights whose unit design slot (65/324/325) was filled after the start-of-run design dump (excluded; 47 valid); 1 non-death ending (retreat / early exit) excluded; 264 odds-only calls (a6=0) carry no rounds; caller strength modifiers (SE scaling, base/terrain/ability rule triggers) are NOT explained by this record: only the unmodified base matches in 8 (A) / 17 (D) fights; all valid fights have reactor 1 so psi hit damage == 1 == normal; PRNG distribution/seed (the recorded rolls are the rng fixture); multi-defender stack loop, promotion, messages
