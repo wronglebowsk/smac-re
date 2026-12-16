@@ -1,0 +1,41 @@
+B57  AI diplomacy in the B44 turn loop: B51 pair model (A/B/cell) over B36-B40 laws
+     declared policy: 6 base-holding AI factions, stable 50-tick leases, 8-turn ladder,
+     B40 expel fixture, one B37 tick per turn; 50 turns headless (m54b_clean.SAV)
+POLICY DECLARED: actors = sorted base-holding non-human factions [1, 2, 4, 5, 6, 7] from save; human slot 3 excluded; schedule ['contact', 'truce', 'treaty', 'pact', 'vendetta', 'expel', 'contact', None]; live AI attitude/caller UNMODELED
+
+G0  pins: A=0x94d448 B=0x94d468 (+0x20) cell=0x94d4c8 lease=0x32 actions={'contact': '0x8', 'pact': '0x1', 'treaty': '0x2', 'truce': '0x4', 'vendetta': '0x10'}
+    save year=2150 human=3 actors=[1, 2, 4, 5, 6, 7] match=[(1, 2), (4, 5), (6, 7)]; B44 base digest no-hook=4c5edb1a92011258 pinned=4c5edb1a92011258
+ok   G0 B51 offsets/masks/lease literal and save facts (2150/human 3/6 base-holding AI actors) pinned; the unhooked B44 run digest equals the pin 4c5edb1a92011258
+
+PER-FACTION DIPLO ACTION COUNTS over 50 turns (human = slot 3, NO actions):
+  fac   contact    truce   treaty     pact vendetta    lease    expel   total
+    0         0        0        0        0        0        0        0       0
+    1        13        7        6        6        6        1        6      45
+    2        13        7        6        6        6        1        6      45
+    3         0        0        0        0        0        0        0       0
+    4        13        7        6        6        6        1        6      45
+    5        13        7        6        6        6        1        6      45
+    6        13        7        6        6        6        1        6      45
+    7        13        7        6        6        6        1        6      45
+    expected per actor: {'contact': 13, 'truce': 7, 'treaty': 6, 'pact': 6, 'vendetta': 6, 'expel': 6, 'lease': 1} (schedule arithmetic {'contact': 13, 'expel': 6, 'lease': 1, 'pact': 6, 'treaty': 6, 'truce': 7, 'vendetta': 6})
+    hook calls=350 order/turn=[4, 5, 6, 7, 0, 1, 2] expected=[(0, 4), (0, 5), (0, 6), (0, 7), (0, 0), (0, 1), (0, 2)]; trace rows=270 exact schedule+partner=True
+ok   G1 year 2150->2200, 6 AI actors issued 270 diplo actions (45 each: contact 13 truce 7 treaty 6 pact 6 vendetta 6 expel 6 lease 1), human 0, 50 ticks; hook fired 350 times in the B3 order [4, 5, 6, 7, 0, 1, 2] and every trace row matches the schedule+partner formula
+
+G2  snapshot law checks: violations=0 final_violations=0 max_pact_pairs=12 max_war_pairs=24 final_war=12 final_pact=0 final_nonzero_A=24
+ok   G2 after every action/tick and on the final state: no A pair holds PACT|AT_WAR together, every AT_WAR word carries 0x80000108, every PACT word carries 0x1|0x2, low status bits symmetric; pinned max pact 12 / war 24 pairs and final war 12
+
+G3  no self-pair: diagonals all zero=True max=0; action actor==target 0; expel host==guest 0 (policy self_targets=0, trace rows=270, diag snapshots=320 == trace+ticks 320)
+ok   G3 diagonal A/B/C stay 0 at every snapshot (320: after each of 270 trace actions/leases and each of 50 ticks, pre-tick included); 270 actions and 36 expels all target a distinct faction (self_targets 0)
+
+G4  lease tick: arms=6 expired=6 turns=[49] pairs=[(1, 2), (2, 1), (4, 5), (5, 4), (6, 7), (7, 6)] tick_ok=True final cells zero=True; pair checks=3200 (== 50*64) nonlease_max_cell=0; cell (1,2): t0=50 t1=49 t49=1 t50=0
+ok   G4 6 directed leases armed cell 50 at t0 decrement exactly 1 per tick over 50 ticks, 0x40 present until the tick cell reaches 0, 6 expiries at t49, every cell ends 0; each tick checked all 64 ordered pairs (3200 checks), no non-lease cell ever nonzero
+
+G5  B44 parity: no-hook digest=4c5edb1a92011258 hooked base digest=4c5edb1a92011258 observable blob equal=True snapshots equal=True (50) world_mutations=0 (pinned 4c5edb1a92011258)
+ok   G5 the 50-turn base observable log and every per-turn snapshot are byte-identical with and without the diplomacy hook, digest 4c5edb1a92011258; the hook left the base-loop world state unchanged on all 400 calls (world_mutations 0)
+
+G6  digest e309f628c0c0e92a / e309f628c0c0e92a  anchors e309f628c0c0e92a / e309f628c0c0e92a  pinned=e309f628c0c0e92a  (9550 B payload)
+ok   G6 two full runs and two fresh anchor replays give the identical digest e309f628c0c0e92a
+
+G7  rivals: self-target policy diag_max=2148532504 self_targets=300 (270 actions) pinned 2148532504/300; tick-skip policy ticks=0 expired=0 tick_log=0 pinned 0/0/0; silent policy actions=0 trace=0 pinned 0/0
+ok   G7 each rival's exact printed numbers are pinned and fail the model's invariants: self-pair diagonal 2148532504 / self_targets 300, tick-skip 0 ticks / 0 expiries, silent 0 actions
+PASS B57: 8/8 gates  digest 53c80686f54baf50
