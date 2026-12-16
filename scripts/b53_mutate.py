@@ -29,11 +29,15 @@ MUTANTS = [
     ("MU2", '"techs": sf["techs"], "tech": sf["tech"],',
             '"techs": sf["techs"],', ["G1"],
      "the per-turn tech observable dropped: G1's faction key shape reddens"),
-    ("MU3", "return [int(y[0]), int(y[1]), int(y[2])]",
-            "return [int(y[0]), int(y[1]), int(y[2]) + 1]", ["G2"],
+    ("MU3", '    y = ster.yields(t, special=0, extra=0, base=tuple(b.get("facilities", ())),\n'
+            '                    cap=True, mirrors=0, adv_eco=False)\n'
+            '    return [int(y[0]), int(y[1]), int(y[2])]\n\n\ndef init_bases',
+            '    y = ster.yields(t, special=0, extra=0, base=tuple(b.get("facilities", ())),\n'
+            '                    cap=True, mirrors=0, adv_eco=False)\n'
+            '    return [int(y[0]), int(y[1]), int(y[2]) + 1]\n\n\ndef init_bases', ["G2"],
      "terrain energy yield off by one: no base sits at the recycling-bonus (3,2,2) yields"),
-    ("MU4", '            if kind == "grow":', '            if kind == "never":', ["G3"],
-     "the growth branch never taken: zero grow events and pop never rises"),
+    ("MU4", '            if kind == "grow":', '            if kind == "never":', ["G3", "G5"],
+     "the growth branch never taken: zero grow events, pop never rises and the support-charge counts move"),
     ("MU5", 'e["tech_name"] = rows[ti]["name"] if 0 <= ti < len(rows) else None',
             'e["tech_name"] = "BOGUS"', ["G4"],
      "the discovered tech name no longer resolves from sim.research.load_rows()"),
@@ -47,6 +51,8 @@ MUTANTS = [
      "the second determinism build run one turn short: digests and blobs differ"),
     ("MU9", '"""sim.pipeline - rung B53', '"""sim.pipeline -  rung B53', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
+    ("MU10", "human=(f == human))", "human=False)", ["G3"],
+     "the human growth-factor leg disabled: human grow events record factor 9 not 10"),
 ]
 
 

@@ -2165,18 +2165,20 @@ pop/box/morale/yields, events) and the B45 SLICE SCORE comparator result.
 
 *Accept (runnable).* `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` prints
 `PASS B53: <n>/<n> gates  digest <hex16>` and writes `evidence/b53_pipeline.txt` with gates G0-G7:
-**G0** the recorded inputs pinned (B41 new-game digest/image sha, alpha sha, map/save pins), start
+**G0** the recorded inputs pinned (alpha sha, map sha, B41 new-game digest/image sha), start
 state year 2150 / 23 bases / 7 factions; **G1** 50 turns 2150 -> 2200, 50 per-turn snapshots with
 8 factions carrying energy/pop/techs/bases/units and per-base pop/box/morale/yields; **G2**
-terrain wiring: every base's gross/income/cc equals the sim.terrain yield triple of its tile,
-including at least one recycling-bonus base; **G3** growth events: >=1 `grow` event, faction pop
-equals the sum of its base pops every turn, pop total rises; **G4** research discoveries: >=1
-`discover` event, each tech_index names a live tech row, discover count equals techs added;
-**G5** support/morale: >=1 base pays a support charge, storage never negative, every base reports
-the Morale level 1 name `Green`; **G6** SLICE SCORE via `sim.play.score` against the m289 golden
-observables is >= the B45 `--new` baseline (0) and the comparator is demonstrated live; **G7**
-determinism: two in-process builds give identical trace digest and blob (plus two shell runs in
-`evidence/b53_shell_twice.txt`).
+terrain wiring: every base's gross/income/cc equals an independent `sim.terrain.yields`
+recomputation on its save tile, exactly 5 recycling-bonus bases (3,2,2) vs (2,1,1) with the same
+parameters and base=None; **G3** growth events: 86 events (human factor 10 on 2 events, AI 9,
+box_after == cc), pop accounting final-start 91 == grow delta 86 + 5 founds; **G4** research
+discoveries: exactly 6 `discover` events across 6 factions, each tech_index names a live tech
+row, discover count equals techs added; **G5** support/morale: 350 rows, 794 charged base-rounds,
+2,444 minerals charged, 61 actually debited from storage (floored at 0), every base reports the
+Morale level 1 name `Green`; **G6** SLICE SCORE via `sim.play.score` against the m289 golden
+observables is >= the B45 `--new` baseline (0) and the comparator is demonstrated live from the
+loaded golden row; **G7** determinism: two in-process builds give identical trace digest and blob
+(plus two shell runs in `evidence/b53_shell_twice.txt`).
 
 *Parity oracle.* The B45 `--new` trace (`sim.play --new --turns 50 --seed 137844099`,
 SLICE SCORE baseline 0) for the four golden observables (year, n_bases, bases_ours, units_ours),
@@ -2184,9 +2186,10 @@ plus the B44 action-accounting invariants (founds == bases delta, completes-foun
 delta, discovers == techs) and the B47/B49/B50 records for the re-used yield/growth/support
 laws (not re-derived here).
 
-*Mutants (gates).* `python3 -u scripts/b53_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>` —
-one named killer per gate in a copy of `sim/pipeline.py` plus the NO-OP control; every V row in
-`NAMED.md ## B53` names its MU.
+*Mutants (gates).* `python3 -u scripts/b53_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU9`
+(9 gate killers + NO-OP, every gate G0-G7 reddened: MU1 G0, MU2 G1, MU3 G2, MU4 G3+G5,
+MU5 G4, MU6 G5, MU7 G6, MU8 G7, MU10 G3) — one named killer per gate in a copy of
+`sim/pipeline.py` plus the NO-OP control; every V row in `NAMED.md ## B53` names its MU.
 
 *DECLARED UNMODELED:* worked-ring tile assignment (only the base tile's own yield triple is
 used; special resources = 0); terraforming state changes; base +0x3c/+0xcc recorded values are

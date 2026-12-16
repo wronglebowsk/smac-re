@@ -1,16 +1,16 @@
-## B53 (s347, P12, 8/8, 9 mutants: 8 killers + NO-OP MU9) — integrated turn pipeline (`sim/pipeline.py`): terrain yields + growth + support/morale + research + AI over the B41 new-game state. `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` -> **`PASS B53: 8/8 gates`** `digest 6b45159fc55b25b7` (`evidence/b53_pipeline.txt:77`), shell twice identical (`evidence/b53_shell_twice.txt:1-2`); harness 9/9 (`evidence/b53_mutate.txt:10`). B45 rotated verbatim (`scripts/b53_named_rotate.py` -> `docs/named-archive-b53-b45-rows.md`).
+## B53 (s347, P12, 8/8, 10 mutants: 9 killers + NO-OP MU9) — integrated turn pipeline (`sim/pipeline.py`): terrain yields + growth + support/morale + research + AI over the B41 new-game state. `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` -> **`PASS B53: 8/8 gates`** `digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`), shell twice identical (`evidence/b53_shell_twice.txt:1-2`); harness 10/10 (`evidence/b53_mutate.txt:11`). B45 rotated verbatim (`scripts/b53_named_rotate.py` -> `docs/named-archive-b53-b45-rows.md`).
 | claim | evidence | conf |
 |---|---|---|
-| G0 pins alpha `bac04f33eb692085`, B41 `77d48caeb9fe3213`/image `1be1d97caa11e29d`; start 2150/23 bases/67 units/human 3/7 factions | `evidence/b53_pipeline.txt:5` | V MU1 |
-| G1 50 turns 2150->2200; 8 factions x energy/pop/techs/bases/units; per-base pop/box/storage/morale/yields; base counts + pop sums exact | `evidence/b53_pipeline.txt:58` | V MU2 |
-| G2 terrain: all base yields/gross(+0xfc)/income(+0xd0)/cc == sim.terrain.yields on the save tile; 5 recycling bases (3,2,2) vs (2,1,1) without bitmap | `evidence/b53_pipeline.txt:61` | V MU3 |
-| G3 growth: 86 grow events, pop 49->140, box_after==cc, factor human 10/AI 9, faction pop == sum base pops every turn | `evidence/b53_pipeline.txt:64` | V MU4 |
-| G4 research: 6 discoveries over 6 factions, tech_index named from sim.research.load_rows(), per-faction discovers == final techs | `evidence/b53_pipeline.txt:67` | V MU5 |
-| G5 support/morale: 350 rows, 794 charged base-rounds, 2,444 minerals debited, storage >= 0, all bases Green(level 1) | `evidence/b53_pipeline.txt:70` | V MU6 |
-| G6 SLICE SCORE=0 >= B45 --new baseline 0; turn-1 golden-aligned rival lifts score to 1 | `evidence/b53_pipeline.txt:73` | V MU7 |
-| G7 determinism: digest 6b45159fc55b25b7 x2, trace blob 309,010 B identical, image sha x2 | `evidence/b53_pipeline.txt:76` | V MU8 |
+| G0 pins alpha `bac04f33eb692085`, map `24b1a6b018f0aadd`, B41 `77d48caeb9fe3213`/image `1be1d97caa11e29d`; start 2150/23 bases/67 units/human 3/7 factions | `evidence/b53_pipeline.txt:5` | V MU1 |
+| G1 50 turns 2150->2200; 8 factions x energy/pop/techs/bases/units; per-base pop/box/storage/morale/yields; faction pop == sum base pops (derived consistency) | `evidence/b53_pipeline.txt:58` | V MU2 |
+| G2 terrain: all base yields/gross(+0xfc)/income(+0xd0)/cc == independent sim.terrain.yields recomputation; exactly 5 recycling bases (3,2,2) vs (2,1,1) without bitmap | `evidence/b53_pipeline.txt:61` | V MU3 |
+| G3 growth: 86 events (2 human factor 10, AI 9), pop 49->140 == delta 86 + 5 founds, box_after==cc | `evidence/b53_pipeline.txt:64` | V MU4 MU10 |
+| G4 research: exactly 6 discoveries across 6 factions, tech_index named from sim.research.load_rows(), per-faction discovers == final techs | `evidence/b53_pipeline.txt:67` | V MU5 |
+| G5 support/morale: 350 rows, 794 charged base-rounds, 2,444 charged / 61 actually debited, storage >= 0, all bases Green(level 1) | `evidence/b53_pipeline.txt:70` | V MU6 |
+| G6 SLICE SCORE=0 >= B45 --new baseline 0; turn 1 set from loaded golden row (18,1,6) -> rival score 1 | `evidence/b53_pipeline.txt:73` | V MU7 |
+| G7 determinism: digest 21124a96c3e867ee x2, trace blob 349,774 B identical, image sha x2 | `evidence/b53_pipeline.txt:76` | V MU8 |
 | OPEN/UNMODELED: worked-ring assignment (base tile only), special resources 0, terraforming, unit home +0x2e (base-on-tile else first base), SE rating 0, base level 1, no RNG | `evidence/b53_pipeline.txt:77` | OPEN |
-| ACCEPT 8/8, harness 9/9 NO-OP MU9 | `evidence/b53_mutate.txt:10` | V MU1-MU8 |
+| ACCEPT 8/8, harness 10/10 NO-OP MU9 | `evidence/b53_mutate.txt:11` | V MU1 MU2 MU3 MU4 MU5 MU6 MU7 MU8 MU10 |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |

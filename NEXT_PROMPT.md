@@ -65,7 +65,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **B1-B50 MERGED (B45 this PR)**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
   head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
   `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 248,721/250,000 (1.3k free; B45 rotated by B53).**
+- **DOC CAP: NAMED 248,842/250,000 (1.2k free; B45 rotated by B53).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -126,4 +126,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13; P5 DONE.
 - B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.
-- B53 (s347, P12): `python3 -u -m sim.pipeline --new --turns 50 --seed 137844099` -> `PASS B53: 8/8 gates  digest 6b45159fc55b25b7` (`evidence/b53_pipeline.txt:77`), shell x2 (`evidence/b53_shell_twice.txt:1-2`); 9/9 NO-OP MU9 (`evidence/b53_mutate.txt:10`); SLICE SCORE 0 == B45 baseline; P12 DONE.
+- B53 (s347, P12): `PASS B53: 8/8 gates  digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`), shell x2 (`evidence/b53_shell_twice.txt:1-2`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); SLICE SCORE 0 == B45 baseline; P12 DONE.

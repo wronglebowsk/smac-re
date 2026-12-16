@@ -39,8 +39,12 @@ SCHEMA = "smac-pipeline/1"
 SEED = 137844099
 TURNS = 50
 PINS = {"rules": "bac04f33eb692085", "newgame_digest": "77d48caeb9fe3213",
-        "newgame_image": "1be1d97caa11e29d"}
+        "newgame_image": "1be1d97caa11e29d", "map": "24b1a6b018f0aadd"}
 BASELINE = soplay.SCORE_NEW             # B45 --new SLICE SCORE baseline (0)
+REC_BASES = 5                            # bases at the recycling-bonus yields (3,2,2), pinned
+DISC_COUNT, DISC_FACTIONS = 6, 6        # discoveries / factions discovering, pinned
+SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 794, 2444   # support gate readings, pinned
+SUP_DEBITED = 61                         # actual storage reduction (pinned run)
 SUPPORT_RATING = 0                       # recorded default (sim.support UNMODELED SE rating)
 BASE_LEVEL = 1                           # recorded HUD "Green" (sim.support DEFAULT_BASE_LEVEL)
 
@@ -77,7 +81,7 @@ def init_bases(w, state):
         box = 0
         if b.get("off", -1) >= 0:
             box = struct.unpack_from("<i", w.sv.data, b["off"] + 0x3C)[0]
-        state["bases"][b["i"]] = {"box": box}
+        state["bases"].setdefault(b["i"], {"box": box})
 
 
 def round_start(w, rnd, events, counts, state):
@@ -132,14 +136,22 @@ def round_end(w, rnd, events, counts, state):
             units_arg.append({"home": home})
         bases_arg = [{"i": b["i"], "pop": b["pop"]} for b in fb]
         up = ssup.round_upkeep(tables, SUPPORT_RATING, bases_arg, units_arg)
+        sup_deb = {}
         for b in fb:
             c = up["support_by_base"].get(b["i"], 0)
+            deb = 0
             if c > 0:
-                b["storage"] = max(0, b["storage"] - c)
+                before = b["storage"]
+                b["storage"] = max(0, before - c)
+                deb = before - b["storage"]
                 state["support_total"] += c
+                state["support_debited"] += deb
+            sup_deb[b["i"]] = deb
         events.append({"turn": rnd, "faction": f, "kind": "support",
                        "minerals": up["support_minerals"],
-                       "by_base": {str(k): v for k, v in sorted(up["support_by_base"].items())}})
+                       "debited": sum(sup_deb.values()),
+                       "by_base": {str(k): v for k, v in sorted(up["support_by_base"].items())},
+                       "debited_by_base": {str(k): v for k, v in sorted(sup_deb.items())}})
         for b in fb:
             m = ssup.morale_for(tables, SUPPORT_RATING, base_level=BASE_LEVEL)
             b["morale"] = m["name"]
@@ -158,13 +170,15 @@ def run_pipeline(turns=TURNS, seed=SEED, map_path=DEFAULT_MAP, rules_path=DEFAUL
     b41 = ng["digest"][:16]
     rows = sres.load_rows()[1]
     tables = ssup.tables(ssup.load_doc())
-    state = {"bases": {}, "round_bases": {}, "tables": tables, "support_total": 0}
+    state = {"bases": {}, "round_bases": {}, "tables": tables, "support_total": 0,
+             "support_debited": 0}
 
     def _rs(w, rnd, events, counts):
         if rnd == 0:
             state["start"] = {"year": w.sv.year, "n_bases": len(w.bases),
                               "n_units": len(w.units), "own_player": w.sv.own_player,
-                              "factions": sorted({b["owner"] for b in w.bases})}
+                              "factions": sorted({b["owner"] for b in w.bases}),
+                              "pop": sum(b["pop"] for b in w.bases)}
         round_start(w, rnd, events, counts, state)
 
     snaps = []
@@ -206,6 +220,7 @@ def run_pipeline(turns=TURNS, seed=SEED, map_path=DEFAULT_MAP, rules_path=DEFAUL
              "final": {"year": res["engine"].year, "bases": len(w.bases),
                        "units": len(w.units), "energy": list(w.energy),
                        "techs": list(w.techs), "support_total": state["support_total"],
+                       "support_debited": state["support_debited"],
                        "pop": {str(f): sum(b["pop"] for b in w.bases if b["owner"] == f)
                                for f in range(8)}}}
     blob = json.dumps(trace, sort_keys=True, separators=(",", ":"))
@@ -251,17 +266,19 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
 
     # ---------------- G0: pins + start state ----------------
     pins_ok = (sha16(DEFAULT_RULES) == PINS["rules"] and r["b41"] == PINS["newgame_digest"]
-               and r["img_sha"] == PINS["newgame_image"] and seed == SEED and turns == TURNS)
+               and r["img_sha"] == PINS["newgame_image"]
+               and sha16(DEFAULT_MAP) == PINS["map"] and seed == SEED and turns == TURNS)
     R.say("")
-    R.say("G0  pins rules=%s b41=%s image=%s seed=%d turns=%d | start year=%s bases=%s "
-          "units=%s human=%s factions=%s"
-          % (sha16(DEFAULT_RULES), r["b41"], r["img_sha"], seed, turns, st["year"],
-             st["n_bases"], st["n_units"], st["own_player"], st["factions"]))
+    R.say("G0  pins rules=%s map=%s b41=%s image=%s seed=%d turns=%d | start year=%s "
+          "bases=%s units=%s human=%s factions=%s"
+          % (sha16(DEFAULT_RULES), sha16(DEFAULT_MAP), r["b41"], r["img_sha"], seed, turns,
+             st["year"], st["n_bases"], st["n_units"], st["own_player"], st["factions"]))
     R.gate("G0 pins + start", pins_ok and st["year"] == 2150 and st["n_bases"] == 23
            and st["n_units"] == 67 and st["own_player"] == 3
            and st["factions"] == [1, 2, 3, 4, 5, 6, 7] and tr["schema"] == SCHEMA,
-           "alpha sha256[:16] %s; B41 digest %s and image sha %s pinned; 2150 / 23 bases / "
-           "67 units / human 3 / 7 factions" % (PINS["rules"], r["b41"], r["img_sha"]))
+           "alpha sha256[:16] %s and map sha256[:16] %s pinned; B41 digest %s and image "
+           "sha %s pinned; 2150 / 23 bases / 67 units / human 3 / 7 factions"
+           % (PINS["rules"], PINS["map"], r["b41"], r["img_sha"]))
 
     # ---------------- G1: 50-turn observable shape + table ----------------
     yrs_ok = (len(obs) == turns and [o["year"] for o in obs] ==
@@ -298,81 +315,104 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
                   ("grow", "discover", "found", "complete", "queue", "support")}))
     R.gate("G1 50-turn observable shape", yrs_ok and shape_ok and tr["final"]["year"] == 2200,
            "%d turns %d -> %d; 8 factions x (energy/pop/techs/bases/units) every turn; "
-           "per-base pop/box/storage/morale/yields present; base counts and pop sums exact"
+           "per-base pop/box/storage/morale/yields present; faction pop is the sum of its "
+           "base pops (derived observable consistency, not an engine field)"
            % (len(obs), st["year"], tr["final"]["year"]))
 
     # ---------------- G2: terrain wiring ----------------
+    def _expected(b):
+        """Independent recomputation of the base tile's yields from the save's grid cell
+        (does NOT call pipeline.yields_of, so a bug in that helper is caught here)."""
+        c = w.sv.tile(b["x"], b["y"])
+        t = ster.Tile(elev=c[0] >> 5, rain=(c[0] & 0x18) >> 3, class5=c[5] >> 6,
+                      mask=struct.unpack_from("<I", c, 8)[0] | 0x1,
+                      features=struct.unpack_from("<I", c, 12)[0], owner=b["owner"])
+        y = ster.yields(t, special=0, extra=0, base=tuple(b.get("facilities", ())),
+                        cap=True, mirrors=0, adv_eco=False)
+        return [int(y[0]), int(y[1]), int(y[2])]
+
     mism = [b["name"] for b in w.bases
-            if yields_of(w.sv, b) != b.get("yields") or b.get("gross") != b["yields"][2]
+            if _expected(b) != b.get("yields") or b.get("gross") != b["yields"][2]
             or b.get("d0") != b["yields"][1] or b.get("cc") != b["yields"][0]]
     rec_b = [b for b in w.bases if tuple(b.get("yields", ())) == (3, 2, 2)]
     rival_y = None
     if rec_b:
         t = tile_of(w.sv, rec_b[0]["x"], rec_b[0]["y"], rec_b[0]["owner"])
-        rival_y = tuple(ster.yields(t, base=None)[:3])
+        rival_y = tuple(ster.yields(t, special=0, extra=0, base=None, cap=True,
+                                    mirrors=0, adv_eco=False)[:3])
     R.say("")
     R.say("G2  terrain: %d bases, %d at the recycling-bonus yields (3,2,2), mismatches %s; "
           "same tile without the facility bitmap -> %s"
           % (len(w.bases), len(rec_b), mism, rival_y))
-    R.gate("G2 terrain yields wiring", not mism and len(rec_b) >= 1
+    R.gate("G2 terrain yields wiring", not mism and len(rec_b) == REC_BASES
            and rival_y == (2, 1, 1),
-           "every base's yields/gross(+0xfc)/income(+0xd0)/cc equal sim.terrain.yields of its "
-           "tile with the facility bitmap; the bitmap turns (2,1,1) into (3,2,2) on %d bases"
-           % len(rec_b))
+           "every base's yields/gross(+0xfc)/income(+0xd0)/cc equal an independent "
+           "sim.terrain.yields recomputation on its save tile; exactly %d recycling bases "
+           "(3,2,2) vs (2,1,1) with the same parameters and base=None" % REC_BASES)
 
     # ---------------- G3: growth events ----------------
     grow = [e for e in events if e["kind"] == "grow"]
+    founds = [e for e in events if e["kind"] == "found"]
+    losses = [e for e in events if e["kind"] in ("starve", "destroy")]
     grow_ok = all(e["pop_after"] == e["pop_before"] + 1 and e["box_after"] == e["cc"]
+                  and e["factor"] == (10 if e["faction"] == human else 9)
                   for e in grow)
-    pop0 = sum(o["factions"][str(f)]["pop"] for o in obs[:1] for f in range(8))
-    pop1 = sum(o["factions"][str(f)]["pop"] for o in obs[-1:] for f in range(8))
+    human_grow = sum(1 for e in grow if e["faction"] == human)
+    pop_delta = sum(e["pop_after"] - e["pop_before"] for e in grow)
+    pop_final = sum(tr["final"]["pop"].values())
+    pop_acct = pop_final - st["pop"] == pop_delta + len(founds) - len(losses)
     R.say("")
-    R.say("G3  growth: %d grow events, pop total %d -> %d, step law holds on all %s; "
-          "first: %s"
-          % (len(grow), pop0, pop1, grow_ok,
+    R.say("G3  growth: %d grow events (%d human, factor 10), pop total %d -> %d "
+          "(grow delta %d + %d founds), step law holds on all %s; first: %s"
+          % (len(grow), human_grow, st["pop"], pop_final, pop_delta, len(founds), grow_ok,
              {k: grow[0][k] for k in ("turn", "faction", "base", "pop_before",
                                       "pop_after", "factor", "cc")} if grow else None))
-    R.gate("G3 growth events", len(grow) >= 1 and grow_ok and pop1 > pop0
-           and all(o["factions"][str(f)]["pop"] ==
-                   sum(b["pop"] for b in o["bases"] if b["owner"] == f)
-                   for o in obs for f in range(8)),
-           "%d pop increments via sim.growth.step (factor human 10 / AI 9, box_after == cc); "
-           "pop total %d -> %d; faction pop == sum of base pops every turn"
-           % (len(grow), pop0, pop1))
+    R.gate("G3 growth events", len(grow) >= 1 and human_grow >= 1 and grow_ok
+           and pop_acct and not losses,
+           "%d pop increments via sim.growth.step (human factor 10 on %d events, AI factor 9; "
+           "box_after == cc); pop accounting final-start %d == grow delta %d + %d founds"
+           % (len(grow), human_grow, pop_final - st["pop"], pop_delta, len(founds)))
 
     # ---------------- G4: research discoveries ----------------
     disc = [e for e in events if e["kind"] == "discover"]
     name_ok = all(e.get("tech_valid") and 0 <= e["tech_index"] < len(rows)
                   and e["tech_name"] == rows[e["tech_index"]]["name"] for e in disc)
     disc_by_f = {f: sum(1 for e in disc if e["faction"] == f) for f in range(8)}
+    disc_facs = sum(1 for f in range(8) if disc_by_f[f] > 0)
     techs_ok = all(disc_by_f[f] == tr["final"]["techs"][f] for f in range(8))
     R.say("")
     R.say("G4  research: %d discoveries %s; per-faction %s == final techs %s; "
           "names valid %s"
           % (len(disc), [(e["faction"], e["turn"], e.get("tech_name")) for e in disc[:6]],
              disc_by_f, tr["final"]["techs"], name_ok))
-    R.gate("G4 research discoveries", len(disc) >= 1 and name_ok and techs_ok,
-           "%d discover events across %d factions, every tech_index named from "
+    R.gate("G4 research discoveries", len(disc) == DISC_COUNT and disc_facs == DISC_FACTIONS
+           and name_ok and techs_ok,
+           "exactly %d discover events across %d factions, every tech_index named from "
            "sim.research.load_rows() and equal to the techs advanced"
-           % (len(disc), sum(1 for f in range(8) if disc_by_f[f] > 0)))
+           % (DISC_COUNT, DISC_FACTIONS))
 
     # ---------------- G5: support/morale ----------------
     sup = [e for e in events if e["kind"] == "support"]
     sup_total = sum(e["minerals"] for e in sup)
-    sup_sum_ok = all(e["minerals"] == sum(e["by_base"].values()) for e in sup)
+    sup_debited = sum(e["debited"] for e in sup)
+    sup_sum_ok = all(e["minerals"] == sum(e["by_base"].values())
+                     and e["debited"] == sum(e["debited_by_base"].values())
+                     and e["debited"] <= e["minerals"] for e in sup)
     charged = sum(1 for e in sup for v in e["by_base"].values() if v > 0)
     stor_ok = all(b["storage"] >= 0 for o in obs for b in o["bases"])
     mor_ok = all(b["morale"] == "Green" and b["morale_level"] == 1
                  for o in obs for b in o["bases"])
     R.say("")
-    R.say("G5  support/morale: %d support rows, %d charged base-rounds, minerals debited %d, "
-          "storage >= 0 %s, morale all Green(level 1) %s"
-          % (len(sup), charged, sup_total, stor_ok, mor_ok))
-    R.gate("G5 support/morale", len(sup) >= 1 and sup_total > 0 and sup_sum_ok
-           and charged >= 1 and stor_ok and mor_ok,
-           "#SOCSUPPORT rating 0 charges beyond the free allowance: %d minerals debited over "
-           "%d charged base-rounds, base storage floored at 0, morale_for(level 1) == Green "
-           "everywhere" % (sup_total, charged))
+    R.say("G5  support/morale: %d support rows, %d charged base-rounds, minerals charged %d, "
+          "storage actually debited %d, storage >= 0 %s, morale all Green(level 1) %s"
+          % (len(sup), charged, sup_total, sup_debited, stor_ok, mor_ok))
+    R.gate("G5 support/morale", len(sup) == SUP_ROWS and charged == SUP_CHARGED
+           and sup_total == SUP_CHARGE and sup_debited == SUP_DEBITED
+           and sup_debited > 0 and sup_debited <= sup_total
+           and sup_sum_ok and stor_ok and mor_ok,
+           "#SOCSUPPORT rating 0: %d rows, %d charged base-rounds, %d minerals charged, "
+           "%d actually debited from storage (floor 0), morale_for(level 1) == Green everywhere"
+           % (len(sup), charged, sup_total, sup_debited))
 
     # ---------------- G6: SLICE SCORE vs B45 baseline ----------------
     golden = soplay.load_golden(GOLDEN)
@@ -380,14 +420,17 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     pobs = pipe_obs(obs, human)
     sc, div = soplay.score(pobs, gobs)
     rival = [dict(x) for x in pobs]
-    rival[0]["n_bases"], rival[0]["bases_ours"], rival[0]["units_ours"] = 18, 1, 6
+    for k in ("n_bases", "bases_ours", "units_ours"):
+        rival[0][k] = gobs[0][k]
     sc_r, _ = soplay.score(rival, gobs)
     R.say("")
     R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | turn-1 golden-aligned rival -> %d"
           % (sc, BASELINE, soplay.div_str(div), sc_r))
     R.gate("G6 SLICE SCORE >= B45 baseline", sc >= BASELINE and sc == 0 and sc_r > sc,
-           "score %d >= baseline %d (%s); the comparator is live: setting turn 1 to the golden "
-           "(18,1,6) lifts the score to %d" % (sc, BASELINE, soplay.div_str(div), sc_r))
+           "score %d >= baseline %d (%s); the comparator is live: turn 1 set from the loaded "
+           "golden row %s lifts the score to %d"
+           % (sc, BASELINE, soplay.div_str(div),
+              (gobs[0]["n_bases"], gobs[0]["bases_ours"], gobs[0]["units_ours"]), sc_r))
 
     # ---------------- G7: determinism ----------------
     r2 = run_pipeline(turns=turns, seed=seed, map_path=map_path,
