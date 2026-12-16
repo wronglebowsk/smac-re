@@ -1,0 +1,24 @@
+B52  combat resolution - attack-resolution law (docs/attack-resolution-law.md, P3-ANS)
+    alpha tables: {'WEAPONS': 21, 'DEFENSES': 10, 'MORALE': 7, 'REACTORS': 4, 'TRIAD': 3, 'PLANS': 13}; MORALE names True; TRIAD True; PLANS[12]=Artifact
+    anchors FUN_004fe720/4fe930/502cd0/4febe0/shard_015 shifts: {'atk': True, 'def': True, 'tie': True, 'psi8': True, 'mod+': True, 'mod-': True}
+ok   G0 alpha tables + binary anchors: WEAPONS 21 / DEFENSES 10 / MORALE 7 / REACTORS 4 / TRIAD 3 / PLANS 13; A/D formula anchors, tie rule, psi <<3, (100+rule) and (100-rule) modifier forms present in the Ghidra export
+    baseline W1/A1/m2: A=256 D=256 (display 100/100 hundredths); W4/A2/m3: A=1152 D=576 (450/225); m0: A=192 D=192
+    psi bases att land/sea/air=24/8/8, def=16/8/8; psi A(m2)=768 D(m2)=512; psi-armor domain is the defender's own (land def vs air att=512, air def vs land att=256)
+    special plan 0x0c -> D=1 maxHP=1 (True); reactor clamp raw 0..4 -> maxHP (10, 10, 20, 30, 30)
+ok   G1 strength law: A=32*W*(m+6), D=32*A*(m+6) (8.8 fixed; 256=1.00, 1152/576=4.50/2.25); psi ratios row 17..19 by triad (3:2,1:1,1:1)<<3; special plan 12 -> D=1 HP=1; maxHP=10*clamp(reactor,1,3)
+    RULES[21..41] values [25, 0, 0, 0, 25, 0, 25, 50, 25, 50, 25, 50, 50, 50, 100, 50, 50, 100, 100, 25, 10] (sum 810); psi rows 17..19 ((3, 2), (1, 1), (1, 1)); penalty rows [24, 28, 34, 36]
+    mod(256,row21=+25)=320; mod(256,row28 penalty 50)=128; mod(256,row41=+10)=281; 1001+25%=1251; order-sensitive 103 [(41),(21)]=141 vs [(21),(41)]=140
+ok   G2 combat RULES rows 21..41: 21 alpha values == expected list (sum 810), psi 3:2/1:1/1:1; modifier arithmetic ((100+rule)*x)//100 and ((100-rule)*x)//100 sequential/truncating
+    binary rA=rand()%A rD=rand()%D tie->defender: True
+    exact P(256,256)=32640/65536=0.498046875; P(384,256)=65408/98304=0.665364583; symmetry pairs=True; A<=1 -> (0, 256), D<=1 -> (255, 256)
+ok   G3 hit chance = P(rand()%A > rand()%D): exact discrete values P(256,256)=0.498046875, P(384,256)=0.665364583; symmetry/tie=1, edges, monotone
+    normal: attacker-always-hits ('attacker', 10, 10); ties defender-wins ('defender', 10); alternation ('attacker', 19, 10, 9)
+    psi: reactor-2 defender ('attacker', 10, 20) (maxHP 20); reactor-4 maxHP 30 dmg 32 -> rounds 8; special plan12 rounds 1 D=1
+ok   G4 HP/damage/death + fight loop: normal hit 1 HP (10 hits), psi hit = target reactor byte, maxHP=10*clamp(reactor,1,3), plan 12 HP 1, tie -> defender, winner damage persists, loser at 0 HP
+    FUN_00502cd0 no 0x93329c store (only 0x93329d): True; promotion anchors: {'plan/armor gate': True, 'morale <6 gates': True, 'chance >2': True, 'increment': True}
+    promote: eff<=2 automatic True; eff>2 roll0->True roll1->False; cap 6->True then False; eff6 blocks True; plan8/armor1->False armor2->True; resolve morale unchanged True
+ok   G5 morale: no direct loss in FUN_00502cd0; winner promotion FUN_005024a0 raw<6/effective<6/(plan<8 or armor>1), <=2 automatic else 50% rand&1==0, +1 cap 6
+DIGEST 2269ba678d88a622
+PREVIOUS DIGEST 2269ba678d88a622
+PASS B52: 6/6 gates  digest 2269ba678d88a622
+DECLARED UNMODELED: modifier trigger truth table (caller passes rows), multi-defender stack loop, retreat, artillery/bombard/airdrop, AI odds-only path, 0x92ae85 domain weapon x3/2 + 0x0b probe special, SE effective morale (caller), caller rescaled extra promotion gate, PRNG distribution/seed of _rand() (model assumes uniform rand()%n with an injected rng), COMBATWIN/LOSS/SURVIVE messages, no live recorded fight oracle

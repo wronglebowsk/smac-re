@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s347 round 2 (same 6 lanes/worktrees/cron jobs; each lane's kickoff file /home/paul/reverse/s346/lane-<lane>.md IS the current round)**: b43: answer P3's attack-resolution question first (P3 BLOCKED = MODE=ANALYSE fire: docs/attack-resolution-law.md, evidence/p3_attack_law.txt, NAMED ## P3-ANS, then P3 READY), next fire builds P3/B52; b41 P12/B53 pipeline, b42 P13/B54 orders, b46 P14/B55 UI flow, b44 P15/B56 SE settings, p0 P16/B57 AI diplomacy.
+- **s347 round 2 (same 6 lanes/worktrees/cron jobs; each lane's kickoff file /home/paul/reverse/s346/lane-<lane>.md IS the current round)**: b43: P3 DONE (B52); b41 P12/B53 pipeline, b42 P13/B54 orders, b46 P14/B55 UI flow, b44 P15/B56 SE settings, p0 P16/B57 AI diplomacy.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -130,3 +130,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B51: `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`).
 - B54 (P13): `python3 -u -m sim.orders` -> `PASS B54: 6/6 gates digest 275acfd0f4fd3856` (`evidence/b54_orders.txt:21`); 9/9 NO-OP MU8 (`evidence/b54_mutate.txt:10`); 331 transitions + m37-m41 ladders; P13 DONE.
 - P3-ANS: `PASS 6/6` `440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), 9 mutants NO-OP.
+- B52 (P3): `python3 -u -m sim.combat` -> `PASS B52: 6/6 gates digest 2269ba678d88a622` (`evidence/b52_combat.txt:23`); 13/13 NO-OP MU11 (`evidence/b52_mutate.txt:14`); P3 DONE.

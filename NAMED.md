@@ -1,3 +1,14 @@
+## B52 (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — combat resolution (`sim/combat.py`): attack-resolution law. `python3 -u -m sim.combat` -> **`PASS B52: 6/6 gates`** `digest 2269ba678d88a622` (`evidence/b52_combat.txt:23`), x2 (`:21-22`); 13/13 (`evidence/b52_mutate.txt:14`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 alpha tables 21/10/7/4/3/13 + function-scoped binary anchors | `evidence/b52_combat.txt:2-4` | V MU1 MU12 |
+| G1 A=32W(m+6) D=32A(m+6) 256/256, 1152/576; psi 3:2/1:1/1:1; plan 0x0c D=1 HP=1; maxHP 10*clamp(reactor,1,3) | `:5-8` | V MU2 MU7 MU9 MU13 |
+| G2 RULES 21..41 == alpha sum 810; mod ((100+rule)*x)//100, penalty (100-rule) | `:9-11` | V MU3 MU8 |
+| G3 hit P(rand()%A>rand()%D): P(256,256)=32640/65536, P(384,256)=65408/98304 | `:12-14` | V MU4 |
+| G4 normal 1 HP (10 hits), tie->defender, alternation 19 rounds, psi hit=reactor, plan12 1 round | `:15-17` | V MU5 MU9 |
+| G5 no 0x93329c store; promotion <6/plan<8 or armor>1, <=2 auto else 50%, +1 cap 6 | `:18-20` | V MU6 MU10 |
+| OPEN UNMODELED: modifier triggers, stacks, retreat, artillery/airdrop, AI odds, rescaled gate, no fight oracle | `:24` | OPEN |
+
 ## P3-ANS (s347) — `PASS P3-ANS: 6/6 gates` `digest 440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`); 9/9 mutants.
 | 0x4cffa0>0x502c40>0x502cd0; A=32W(m+6); D=32armor(m+6) | `evidence/p3_attack_law.txt:2-13` | V MU1 MU2 MU7 MU8 |
 | RULES 21..41->0x92a2f8..0x92a364 psi 3:2/1:1/1:1; rand%A vs rand%D hit rA>rD P=.498 | `:14-24` | V MU3 MU4 |
@@ -54,17 +65,16 @@
 | OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:19` | OPEN |
 | ACCEPT digest 5ead80dcdc5f76f7; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU1-MU11 |
 
-## B50 (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9b` (`evidence/b50_support.txt:10`), x2 identical (`:8-9`); 8/8 NO-OP MU8 (`evidence/b50_mutate.txt:9`).
-| claim | evidence | conf |
-|---|---|---|
-| #SOCSUPPORT 8 rows -4..3; #RULES row 10 only | `evidence/b50_support.txt:2` | V MU2 G1 |
-| #SOCMORALE 9 rows -4..4 mods; #MORALE 7 levels | `evidence/b50_support.txt:3` | V MU3 G2 |
-| #UNITS 14 rows id=index; q50=2 = Scout Patrol (measured :388/:312) | `evidence/b50_support.txt:4` | V MU4 G3 |
-| charge sweep, rating3 base-size, home split, morale | `evidence/b50_support.txt:5` | V MU5 MU3 G4 |
-| idle rounds: model charge 17 minerals, recorded energy flat 19 | `evidence/b50_support.txt:6` | V MU6 G5 |
-| m46e recorded energy 19,19; model 4 minerals/round (garrison=nmine ASSUMED) | `evidence/b50_support.txt:7` | V MU6 MU7 G6 |
-| sha pins + two-decode digest `2804e61b635aa40d` | `evidence/b50_support.txt:1` | V MU1 G0 |
-| OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED | `evidence/b50_support.txt:10` | OPEN |
+## B50 - ROTATED VERBATIM to `docs/named-archive-s347-p3-rows.md` (sha1 `132b5703c14daef434ff23badb4cd23df0302706`, 1168 B): (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9. One line per archived claim:
+- #SOCSUPPORT 8 rows -4..3; #RULES row 10 only [V MU2 G1]
+- #SOCMORALE 9 rows -4..4 mods; #MORALE 7 levels [V MU3 G2]
+- #UNITS 14 rows id=index; q50=2 = Scout Patrol (measured :388/:312) [V MU4 G3]
+- charge sweep, rating3 base-size, home split, morale [V MU5 MU3 G4]
+- idle rounds: model charge 17 minerals, recorded energy flat 19 [V MU6 G5]
+- m46e recorded energy 19,19; model 4 minerals/round (garrison=nmine ASSUMED) [V MU6 MU7 G6]
+- sha pins + two-decode digest `2804e61b635aa40d` [V MU1 G0]
+- OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED [OPEN]
+- path tokens: `evidence/b50_support.txt:10` `evidence/b50_mutate.txt:9` `evidence/b50_support.txt:2` `evidence/b50_support.txt:3` `evidence/b50_support.txt:4` `evidence/b50_support.txt:5` `evidence/b50_support.txt:6` `evidence/b50_support.txt:7` `evidence/b50_support.txt:1`
 
 ## B45 - ROTATED VERBATIM to `docs/named-archive-s347-rows.md` (sha1 `78571e12fe288bedd422bab1e9a7961d6a7606be`, 2030 B): (s346, slice P5, BUILD 9/9, 13 mutants: 12 killers + NO-OP MU11; every gate G0-G8 has a named killer, some shared) — `sim.play`: golden-trac. One line per archived claim:
 - G0 pins 6 inputs sha256[:16]; golden 30 rows seed 137844099 start 18 bases; m289 log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; census POST 23 [V MU1]
@@ -560,33 +570,8 @@ savewriter.append_units= grows the array: only prefix byte [68] + the record
 change; grown image re-parses n_units 68, written_sha256 259bd5ab.  Command:
 `python3 -m sim.selftest --b12 <sav> <trace>`.
 
-## M290 (s236, ANALYSE 9/9, MERGED #242) - the hub's founding DECISION: own-tile-gated dispatch, founder args = pod record coords
-
-- Dispatch (bytes; s240 CORRECTED per M293 - the claim "NONZERO -> msg
-  0x2408" is RETRACTED): hub 0x563d3c cmp [ebp-0x44],8 (settle case);
-  0x563d46 test esi,esi (esi = scan's ring entry). NONZERO -> 0x563d48 jne
-  0x563dfa: the DISTANT leg (esi>=9 walk order 0x62 at ring tile; 1-8 dec
-  + continue) - NO founder AND NO msg. Only esi==0 (own tile) falls
-  through to the SECOND gate [ebp-0xa4] (read 0x563d4e; set once at
-  0x55f6d6 = (ds:0x920434 != 0) AND (owner == ds:0x91b5b4); live solo
-  probe ds:0x920434=0 -> msg leg inert in solo): je 0x563d57 (flag==0) ->
-  0x563d82-86 call FUN_004cca50 (ret 0x4ccbe2 = census FOUND ret);
-  flag!=0 -> msg block 0x563d59-0x563d7d push 0x2408 + call FUN_00583fa0
-  ("Auto-sending BUILD BASE message", s 0x691368, pod unit) + jmp 0x56c925,
-  no founder. Own-tile gating + "NO channel from a scanned candidate tile
-  to the founder" STAND (scripts/m290_hub_decision.py:160 real CFG gate;
-  evidence/m290_hub_decision.txt:33).
-- Vector (bytes): FUN_004cca50 prologue 0x4cca57-0x4cca74 folds 52*u;
-  loads cl=[+14] owner, eax=s16[+10] y, edi=s16[+8] x; 0x4ccbda-dc push
-  y/x/owner -> 0x4ccbdd call FUN_004e47d0.  FOUNDER GUARD = capacity only
-  (DAT_00985af4 < 0x200).  => founding tile = pod tile; legality is the
-  hub's scan alone.
-- Fit (scripts/m290_hub_decision.py, evidence/m290_hub_decision.txt; s240
-  re-run PASS 9/9 with the corrected G4):
-  PASS M290: 9/9 - 7/7 sites land (cat 3-6, 44-B record view) + new;
-  ledger 18+7-2=23 peak 24 = jsonl curve; B10 first-unoccupied REFUTED
-  (ranks 542-1691/2146).  Trap: save 22-B column byte 0 is NOT the live
-  category; use record view rec=(W/2)*y+(x>>1)*44 at grid_off.
+## M290 - ROTATED VERBATIM to `docs/named-archive-s347-b52-rows.md` (sha1 `b6b1f45c906ba259e138aeea5a4e24f8660dac5f`, 1802 B): (s236, ANALYSE 9/9, MERGED #242) - the hub's founding DECISION: own-tile-gated dispatch, founder args = pod record coords. One line per archived claim:
+- path tokens: `scripts/m290_hub_decision.py:160` `evidence/m290_hub_decision.txt:33` `scripts/m290_hub_decision.py` `evidence/m290_hub_decision.txt`
 
 ## M289 (s235, LIVE 7/7, PASS 6/6, MERGED #241) - the recorded AI founds through the AI HUB: FUN_0055f650 -> FUN_004cca50 -> founder FUN_004e47d0; the 0x4408 action-dispatch leg and the 5a0aa0 faction-create chain complete ZERO foundings in the same window
 - One silent bp per vector at the call site UNIQUE to it: hotkey 0x4d1d9c
