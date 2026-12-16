@@ -2537,3 +2537,64 @@ of `sim/startparity.py` plus the NO-OP control; every V row in `NAMED.md ## B58`
 plays from; the in-run founder timing/placement replay is B59 (P18, another lane); the seed
 `137844099` stays header-only (no RNG modeled, B45); `--new` and `--sav` now start from the same
 18-base state, so their observables coincide while the recorded in-run foundings remain unfired.
+
+**B60 (s348-b42, slice P19) — HUMAN-SLOT NO-ORDERS PARITY: bases_ours (1) + units_ours (6->3->5) over the 30-turn m289 golden (`sim/humanparity.py`).**
+
+*Definition.* P19 models what the idle human slot (player 3, m54b_clean.SAV at 2150) does
+when it issues NO orders, and explains the only two golden observables it owns:
+`bases_ours` (1 every turn) and `units_ours` (golden 30-turn series `sim/play.py:64`,
+`evidence/trace_m289_20261110_071759.jsonl:2-31`). Start state read from the save:
+1 University Base (28,42) pop 3, facilities [1,8], head 2 (Scout Patrol), storage 0,
+growth box +0x3c = 5, cc +0xcc = 0, mineral income c0 +0xc0 = 3, upkeep f0 +0xf0 = 3,
+net d0 +0xd0 = 0; 6 Scout Patrols on the base tile, 5 with home +0x2e = 0 and 1 with
+home = -1 (unhomed, flag 0x04000000). The model runs 30 rounds with the human phase idle:
+  * **support** (reuses B50 `#SOCSUPPORT` rating 0: 2 free, 1 mineral/unit beyond): the
+    charge counts homed units from unit+0x2e (M318) -> f0 = max(0, homed-2); recorded f0 = 3
+    at 5 homed matches exactly;
+  * **net mineral income** d0 = c0 - f0 - e0 (M97 FUN_004e93f0; e0 = 0 in the save) -> 0 at start; storage += d0;
+  * **production** (reuses B11/B12): head 2 price 9 (recorded for University Base in
+    `evidence/trace_m56_build_20261026_182354.jsonl`), gate storage >= price, PAY, CREATE a
+    Scout Patrol; clamp `if storage > max(0,min(d0,10)): storage = clamp` (M48d/M52a);
+  * **support disband** (M48d): d0 < 0 would disband one unit/round (never fires here:
+    d0 >= 0 every round);
+  * **growth** (reuses B49): box 5, cc 0, factor 10 -> `sim.growth.step` never fires
+    (T = 40); pop stays 3;
+  * **no founding**: bases_ours stays 1 (idle human has no pod order and the golden records
+    no human base change).
+  The 6->3 drop at golden turns 18-20 is EXTERNAL attrition (recorded loss rounds 17-19
+  read from the golden delta; combat target selection is B61's frontier, not modeled):
+  DECLARED attribution: the unhomed scout dies first (round 17), then two homed units
+  (rounds 18,19) leaving 3 homed -> f0 1, d0 2. Built Scout Patrols are DECLARED
+  support-exempt in this window (home = -1), INFERRED from the golden 5-round completion
+  cadence (price 9 / net 2); the rival with produced units homed is measured and fails.
+
+*Accept (runnable).* `python3 -u -m sim.humanparity` prints `PASS B60: <n>/<n> gates
+digest <hex16>` and writes `evidence/b60_humanparity.txt`.
+*Accept gates.* G0 pinned inputs (golden/save/alpha/m56 sha256[:16]) + golden 30-row
+series + save start state; G1 support law vs recorded f0=3/c0=3/d0=0 + home field +0x2e;
+G2 growth inert (sim.growth.step from box 5, cc 0 -> 0 grow events, pop 3); G3 model
+series (units_ours, bases_ours) == golden field-for-field for 30 turns; G4 event
+decomposition (losses 17-19, builds 23 and 28, 0 disbands, 0 founds, 0 grows; d0 never
+< 0; cadence 5 == ceil(9/2)); G5 turn-stage capture audit: golden state_after rows whose
+capture is mid-transition (cur_player != 3 or turn_flags & 2) are listed; clean captures
+carry the full drop and both rises, and the mid-turn turn-18 drop is corroborated by the
+clean turns 19 and 20 counts (4 then 3); G6 rivals fail on the printed numbers (no-production, all-homed
+attrition, produced-homed, price-1, one-loss-short) + digest twice.
+
+*Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl` rows 2-31 (state_before/
+state_after/cur_player/turn_flags), `evidence/trace_m56_build_20261026_182354.jsonl`
+(University Base head-2 price 9 factor 9), `data/alpha.json` #SOCSUPPORT rating 0, and
+`programs/saves/m54b_clean.SAV` (pinned sha, same as B45/B44).
+
+*Mutants.* `python3 -u scripts/b60_mutate.py` -> `RUN PASS <n> mutants, NO-OP <id>`;
+each gate reddened by a named killer, declared gate sets.
+
+*DECLARED UNMODELED.* Combat/native-life target selection and the unit that dies in the
+3 external losses (attribution rule is an input); home field of created unit records
+(+0x2e) left support-exempt in this window (inferred, rival measured); per-faction SE
+support rating beyond the recorded default 0; facility mineral upkeep; production-factor
+era table (price 9 parsed from the recording, not recomputed); worked-ring mineral income
+(c0 read from the save); turn-stage capture semantics beyond the audit (state_after is
+taken as recorded); RNG/seed (header-only); wiring the human slot into `sim.ai`/`sim.play`
+(the B44/B45 digests stay byte-identical; P18/B59 owns the n_bases divergence that caps
+the `--sav` SLICE SCORE at 3). No box, /proc or gdb.
