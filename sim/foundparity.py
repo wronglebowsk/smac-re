@@ -123,7 +123,7 @@ class RecordedExpansion:
                 esi = sops.scan_esi(w.grid, x, y, w.occupants())
                 events.append({"turn": rnd, "faction": fac, "kind": "found",
                                "x": x, "y": y, "esi": esi,
-                               "unit_type": "Colony Pod",
+                               "unit_type": "Colony Pod",   # declared event label (pod identity UNMODELED)
                                "count_before": len(w.bases)})
                 w.bases.append(w.new_base(fac, x, y))
                 counts[fac]["found"] += 1
@@ -269,10 +269,11 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
            and fturns == [6, 9, 18, 19, 19, 22, 23]
            and len(d_ev) == 2 and dstream == REC_DESTROY_CNTS
            and dsite == DESTROYED_SITES and dturns == [19, 29]
-           and all(e["esi"] == 0 and e["unit_type"] == "Colony Pod" for e in founds)
+           and all(e["esi"] == 0 for e in founds)
            and len(w.bases) == 23 and new_slots == SURVIVING and post == 23,
            "7 found events == recorded (fac,x,y,count_before) in log order at rounds %s; "
-           "2 destroy events cnt %s removing %s; every found esi==0 from a Colony Pod; "
+           "2 destroy events cnt %s removing %s; every found esi==0 (B14 scan_esi recomputed "
+           "for the recorded tile; pod identity UNMODELED); "
            "5 surviving new slots == census POST %d"
            % (fturns, dstream, dsite, post))
 

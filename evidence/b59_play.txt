@@ -1,6 +1,6 @@
 B45  sim.play: golden-trace parity and the SLICE SCORE (smac-sim-state/2)
      golden = evidence/trace_m289_20261110_071759.jsonl (the original's recorded 30-turn run, seed 137844099);
-     --new = B41 composed new-game state + B44 AI loop; --sav = save + B44 AI loop
+     --new = B58 start image (m289 turn-0 state) + B44 AI loop; --sav = save + B59 recorded expansion (sim.foundparity) + B44 AI loop
 
 G0  pins bad: [] | golden rows 30 seed 137844099 load None turns 30 | start year 2150 nb 18 | gdb founds 7 cnt [18, 19, 20, 20, 21, 22, 23] destroys 2 | census POST 23
 ok   G0 pins + golden parse  6 inputs sha256[:16]-pinned; golden 30 rows, seed 137844099, years 2150->2180, start 18 bases; m289 log 7 FOUND cnt [18, 19, 20, 20, 21, 22, 23] + 2 DESTROY; census POST 23
@@ -40,6 +40,6 @@ G7  rivals: idle-only (sim.headless, no AI) score 6 (div 7); B44 pod-scan expans
 ok   G7 rivals fail  idle rival 6, B44 pod-scan rival 3, dropped-field rivals 17/30/30 (years-only inflated), AI loop 17 - rivals print different scores; seed 137844099 vs 137844100 leaves every observable identical and only moves the header
 
 digest c3d0bb8416f0f16f / c3d0bb8416f0f16f  (--new trace sha256[:16], two in-process builds; --sav 2d24f3c11964dcc9 / 2d24f3c11964dcc9; b41 image 74d0f44ab9b9290b / 74d0f44ab9b9290b)
-SLICE SCORE=3
+SLICE SCORE=3 (--new; the --sav score is G4's SLICE SCORE)
 ok   G8 determinism  two builds of both modes give identical traces and digests (--new c3d0bb8416f0f16f, --sav 2d24f3c11964dcc9) and identical start image sha 74d0f44ab9b9290b
 PASS B45: 9/9 gates  digest c3d0bb8416f0f16f

@@ -3,10 +3,10 @@
 One command plays N turns fully headless and writes the canonical state trace `smac-sim-state/2`;
 the comparator scores it field-by-field against the original's recorded run.
 
-  * `--new`  : start from the repo's new-game state - the B41 composition (sim.newgame: recorded
-               start inputs -> pod ledger -> savewriter image -> sim.save re-parse) - then play
-               `turns` rounds with the B44 AI loop, human slot idle;
-  * `--sav <file>` : same loop from a .SAV (default programs/saves/m54b_clean.SAV);
+  * `--new`  : start from B58's start image (the m289 turn-0 state: 18 bases, sim.newgame.start_image)
+               then play `turns` rounds with the B44 AI loop, human slot idle;
+  * `--sav <file>` : save (default programs/saves/m54b_clean.SAV) + the B59 recorded m289
+               expansion stream (sim.foundparity.recorded_expansion) + the B44 AI loop;
   * `--seed S` : the RUN seed recorded in the trace header (the recorded m289 run's seed is
                137844099); DECLARED: no modeled observable depends on it (no RNG is modeled).
 
@@ -224,7 +224,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("B45  sim.play: golden-trace parity and the SLICE SCORE (smac-sim-state/2)")
     R.say("     golden = evidence/%s (the original's recorded 30-turn run, seed 137844099);"
           % os.path.basename(GOLDEN))
-    R.say("     --new = B41 composed new-game state + B44 AI loop; --sav = save + B44 AI loop")
+    R.say("     --new = B58 start image (m289 turn-0 state) + B44 AI loop; --sav = save + "
+          "B59 recorded expansion (sim.foundparity) + B44 AI loop")
 
     # ---------------- G0: pins + golden parse ----------------
     paths = {"golden": GOLDEN, "log": GOLDEN_LOG, "census": CENSUS,
@@ -398,7 +399,7 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     founds_ok = True
     for e in ev:
         if e["kind"] == "found":
-            founds_ok = founds_ok and (e["unit_type"] == "Colony Pod" and e["esi"] == 0
+            founds_ok = founds_ok and (e["esi"] == 0
                                        and e["count_before"] == cnt)
             cnt += 1
         elif e["kind"] == "destroy":
@@ -487,7 +488,7 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
           "b41 image %s / %s)"
           % (new["digest"], new2["digest"], sav["digest"], sav2["digest"],
              new["trace"]["inputs"]["newgame_image_sha"], new2["trace"]["inputs"]["newgame_image_sha"]))
-    R.say("SLICE SCORE=%d" % sc_new)
+    R.say("SLICE SCORE=%d (--new; the --sav score is G4's SLICE SCORE)" % sc_new)
     R.gate("G8 determinism",
            new2["digest"] == new["digest"] and new2["blob"] == new["blob"]
            and sav2["digest"] == sav["digest"] and sav2["blob"] == sav["blob"]
