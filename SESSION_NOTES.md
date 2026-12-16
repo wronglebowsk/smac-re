@@ -733,6 +733,32 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   `$NAME` substitutions. No box/proc/gdb.
 - **NEXT**: P7/B47 terrain yields + terraforming.
 
+## Session 346-p0 — P0 DECISION: adopt-vs-build verdict = BUILD on sim
+
+- **spike** (`evidence/p0_adopt_vs_build.txt`): `apt-get install -y libsdl2-image-2.0-0 libglew2.2
+  libossp-uuid16 libyaml-cpp0.8` -> `ldd ... | grep -c "not found"` 4 (`evidence/p0_prescan_s345.txt:12`)
+  to 0 (`:67-77`, `:95-103`); prebuilt `GLSMAC v0.3-75cb87e` (`:142-144`) runs under
+  `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run` (`--help` `:103-140`), no fresh build needed.
+- **data load FAILS**: `--smacpath /home/paul/reverse/smac/programs --quickstart` ran 40 s (exit 124,
+  only accounts.yml, `:146-150`); Xvfb screenshot OCR "Unable to find SMAC installation. Enter SMAC
+  path:" (`:151-154`). Detection (`:166-170`) needs terranx.exe+fonts+wav and ResolveBuiltins needs
+  all 80 builtins; programs/ 56/80 (`:155-165`): no terranx.exe, 0 wav, no arialb/i/r.ttf, 11 SMAX pcx.
+- **scripts** (`:171-191`): 952 lines game+rules (`:177`); research 0 matches in scripts (`:178-179`)
+  and src/ (`:188-189`); no AI identifier (`:190-191`); no save module/.SAV (`:186`); combat
+  placeholder (`:183-184`); rules.gls.js 4-line stub, alpha.txt never read (`:180`).
+- **verdict**: `docs/ADOPT-VS-BUILD.md` -> BUILD on sim (data coupling blocks a solo game, 3/6
+  capabilities missing/placeholder); P0 DONE in SLICE_QUEUE.md. REVIEW #435 fixed: NAMED rows OPEN
+  (DECISION, no gate), cites split, src/ research+AI greps added, skill refs shipped.
+
+## Session 346-b43 — B43: BLOCKED on the attack-resolution law (order half proved)
+
+- **PICK**: lane B43, slice P3 (`SLICE_QUEUE.md` P3 READY on origin/main); rung B43 authored in `BUILD_SPINE.md` first. No box/proc/gdb.
+- **BLOCKED**: P3's accept needs recorded fight outcomes; none exists: G2 reads `scripts/smac_play.py` 3066 lines, 0 `attack` occurrences, 51 ORDER_*/FOUND_* string labels with no attack/combat/fight label; 0/392 `evidence/*.jsonl` carry a quoted hp/damage/morale/fight key; `docs/pick-archive.md:1288` "Generate a combat/tech/victory pick before taking one: no footing exists" (`evidence/b43_blocked.txt:12-13`). Needed: an attack order in `smac_play.py`, then preflight + `smac_play.py --turns 3 --orders-per-turn 1 --tag b43fight`.
+- **PROVED**: `python3 -u scripts/b43_probe.py` -> `PASS B43-PROBE: 3/3 gates  digest 38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`; digest over the rendered gate lines, artifacts read twice, identical). G0: 6 `evidence/trace_m102hit*` runs record key `l` -> order 0->1 `sentry`, `verified true` (units 2/6/10/13/5/18), matching `#ORDERS[1]` Sentry/Board Transport key L (`:3-9`). G1: alpha `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES `Combat ...` rows are exactly 21..41 (`:10-11`). `python3 -u scripts/b43_mutate.py` -> `RUN PASS 11 mutants, NO-OP MU4` (`evidence/b43_mutate.txt:12`), one killer per measured literal.
+- **UNMODELED**: attack resolution (hit chance/damage/morale loss); `0x4cffa0`/`0x4cdc70` target-dispatch reading is INFERRED (NAMED names), not gated.
+- **REVIEW #434**: 10 findings triaged — digest re-derived from rendered gate output, artifacts read twice; G2 now parses ORDER_* tables (AST) + regex fight keys; per-literal mutants MU5-MU11 added; shard_012 claim narrowed to name presence; `:16` is the PASS line (it contains the digest).
+- **NEXT**: P3 BLOCKED on the recorded question; next lane fire picks P10/B50.
+
 ## Session 346-b42 — B42: research slice (chooser eligibility, depth/rescale, ledger, M90 parity)
 
 - **MODE**: P2/B42 READY on origin/main; branch `milestone/b42`.
@@ -755,8 +781,8 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   0x98adee; the 89th engine slot 0x58 (alpha supplies 88 live rows, so it is out of the modeled
   candidate set); M90 Alloys prereq corroboration (+0=30/+4=7) does not match alpha Subat(11)/
   IndAuto(45) under alpha-1 — flagged OPEN, unused by gates.
-- **DOCS**: NAMED ## B42 at rest after B41/B46; NEXT_PROMPT appended one result line; SLICE_QUEUE P2
-  -> DONE; BUILD_SPINE B42 section (authored first) + slot-0x58 note. **REVIEW #436**: 6 findings
-  triaged and fixed in commit 2 (human leg refused + MU10, rescale floor shape + MU11, pick-round
-  message, empty-mask leaf law, ledger timing declared). **NEXT**: `track_mode.py` -> P9/B49 on the
-  next lane tick.
+- **DOCS**: NAMED ## B42 at rest after B41/B46/B43; NEXT_PROMPT appended one result line;
+  SLICE_QUEUE P2 -> DONE (P3 stays BLOCKED from origin); BUILD_SPINE B42 section (authored first) +
+  slot-0x58 note. **REVIEW #436**: 6 findings triaged and fixed in commit 2 (human leg refused +
+  MU10, rescale floor shape + MU11, pick-round message, empty-mask leaf law, ledger timing
+  declared). **NEXT**: `track_mode.py` -> P9/B49 on the next lane tick.

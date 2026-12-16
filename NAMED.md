@@ -1,3 +1,10 @@
+## P0 (s346, DECISION — not a rung, no mutants) — adopt-vs-build: BUILD on sim
+| claim | evidence | conf |
+|---|---|---|
+| glsmac prebuilt v0.3-75cb87e so version banner under LIBGL_ALWAYS_SOFTWARE=1 xvfb-run; 4 deps installed (ldd not-found 4 pre-scan -> 0 post) | `evidence/p0_prescan_s345.txt:12`, `evidence/p0_adopt_vs_build.txt:142-144`, `:95-103` | OPEN (log-read; DECISION, no gate/mutant) |
+| data load FAILS: prompt "Unable to find SMAC installation"; programs/ 56/80 builtins, 24 missing (no terranx.exe, 0 wav, SMAX pcx) | `:151-154` OCR, `:155-165` audit, `:166-170` detection source | OPEN (log-read; DECISION, no gate/mutant) |
+| scripts 952 lines: research 0 matches in default scripts and src/, no AI identifier, no save module/.SAV, combat TODO | `:171-186`, `:187-191` | OPEN (log-read; DECISION, no gate/mutant) |
+
 ## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
 | claim | evidence | conf |
 |---|---|---|
@@ -20,6 +27,14 @@
 | turn.flc 4,473 B 233x23 **20 frames** @128, sizes 1081+5x196+[132,120]+4x196+[120,132]+5x196+16 tile EOF; frame0 sha16 ddf0b9bc6b8b7dc1 (corrects skill 18x196 arithmetic) | `evidence/b46_ui.txt:23`, `evidence/b46_ui.txt:24` | B G4 |
 | Ni.cvr v10.1 scene ACNISL.MAX 5/5 objs 12 frames pile01 22,550 voxels 149 colors | `evidence/b46_ui.txt:25` | B G5 |
 | routes SCENARIO/LOADGAME/MULTIMENU/WORLDSIZE exist; SCENARIO->MAPMENU rival fails (MU1) | `evidence/b46_ui.txt:26`, `evidence/b46_ui.txt:30` | B G6 |
+
+## B43 (s346-b43, BLOCKED — no fight oracle) — probe only, NOT the P3 accept: `PASS B43-PROBE: 3/3 gates` `38b534c38cbadbc0` (`evidence/b43_blocked.txt:16`), 11/11 mutants (`evidence/b43_mutate.txt:12`).
+| claim | evidence | conf |
+|---|---|---|
+| 6 live traces: key `l` order 0->1 `sentry` verified (units 2/6/10/13/5/18); `#ORDERS[1]` Sentry/Board Transport key L | `evidence/b43_blocked.txt:3-9` | V MU1 MU5 G0 |
+| alpha: `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES combat rows 21 == indices 21..41 | `evidence/b43_blocked.txt:10-11` | V MU5 MU2 MU6 MU7 MU8 G1 |
+| no fight oracle: `smac_play.py` 0 `attack` + no ORDER_* attack label, 0/392 jsonl fight keys, pick-archive:1288 quote, shard_012 names | `evidence/b43_blocked.txt:12-13` | V MU3 MU9 MU10 MU11 G2 |
+| OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED | `evidence/b43_blocked.txt:17` | OPEN |
 
 ## B42 (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table map, chooser eligibility FUN_005aa030, depth/rescale FUN_005a6d40, ledger, M90 completion->pick parity (`sim/research.py`). `python3 -u -m sim.research` -> **`PASS B42: 7/7`** `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); harness 11/11 NO-OP MU8 (`evidence/b42_mutate.txt:12`).
 | claim | evidence | conf |
