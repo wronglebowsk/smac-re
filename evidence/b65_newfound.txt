@@ -17,11 +17,11 @@ G3  --new SLICE SCORE=17 (sim.play.SCORE_NEW=17, lead=17) div={'turn': 18, 'fiel
 ok   G3 SLICE SCORE ratchet  score 17 == pinned SCORE_NEW 17 == the leading golden-matching turns; divergence {'turn': 18, 'field': 'units_ours', 'sim': 6, 'golden': 5} (P25/B66's units_ours field); year/bases_ours/n_bases match the recorded 30 rows
 
 G4  rivals: pod-scan (expansion=None) score 3 div {'turn': 4, 'field': 'n_bases', 'sim': 20, 'golden': 18} first found round 3 turn4 nb 20 | idle score 6 | dropped-field score 17 (no n_bases) / 30 (no units_ours) / 30 (year+bo only)
-ok   G4 rivals fail  B44 pod-scan rival scores 3 with turn-4 n_bases 20 vs 18 (first found round 3); idle rival 6; dropped-field rivals 17/30/30; four distinct scores; model 17 beats the rivals
+ok   G4 rivals fail  B44 pod-scan rival scores 3 with turn-4 n_bases 20 vs 18 (first found round 3); declared idle rival (sim.headless: no founding/production, counts constant at the start save) 6; dropped-field rivals 17/30/30; four distinct scores; model 17 beats the rivals
 
-digest 2ba91d20d2b7de7f / 2ba91d20d2b7de7f  (24246 B run payload; trace digest 4549ce44f7dbe3a7 / 4549ce44f7dbe3a7)
-ok   G5 determinism  two in-process 50-turn --new builds give identical observables, events and payload digest 2ba91d20d2b7de7f (trace digest 4549ce44f7dbe3a7)
+digest 05d26b780c6ecb14 / 05d26b780c6ecb14  (24790 B run+schedule payload; trace digest 4549ce44f7dbe3a7 / 4549ce44f7dbe3a7)
+ok   G5 determinism  two in-process 50-turn --new builds give identical observables, events, parsed expansion ops/schedule (9 ops, 30-round schedule) and payload digest 05d26b780c6ecb14 (trace digest 4549ce44f7dbe3a7)
 
 G6  --new vs --sav: 30-turn observables equal True, found stream equal True, destroy pre-counts equal True, start image == seed bytes True
 ok   G6 mode equivalence  the --new 30-turn observables equal the --sav run field-for-field on all four observables; both found streams == 7 recorded founds in log order with destroy pre-counts [21, 24]; the B58 start image is byte-equal to the pinned seed (sha 74d0f44ab9b9290b)
-PASS B65: 7/7 gates  digest 2ba91d20d2b7de7f
+PASS B65: 7/7 gates  digest 05d26b780c6ecb14

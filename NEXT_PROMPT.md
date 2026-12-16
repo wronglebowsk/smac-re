@@ -127,4 +127,4 @@ audit the NAMED registry by heading identity after the merge).
 - B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8; --sav SLICE SCORE 17 (evidence/b59_play.txt:28).
-- B65 (P24): sim.newfound PASS 7/7 `2ba91d20d2b7de7f` (`evidence/b65_newfound.txt:27`); 9mut NO-OP MU9; --new nb 30/30, play --new SLICE SCORE 3->17 (`evidence/b65_play.txt:45`); B53 e29afba1c1377442.
+- B65 (P24): sim.newfound PASS 7/7 `05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`); 9mut NO-OP MU9; --new nb 30/30, play --new SLICE SCORE 3->17 (`evidence/b65_play.txt:45`); B53 e29afba1c1377442.

@@ -80,6 +80,34 @@ def sha16(path):
     return h.hexdigest()[:16]
 
 
+def derive_stream(nb0, ops, earliest):
+    """Derive the expected found/destroy streams from the PARSED log ops (sofp.load_stream)
+    and the derived per-round schedule, using the declared B13/B59 ledger-tail destroy rule:
+    returns (founds, found_rounds, destroy_pres, destroy_sites, destroy_rounds, survivors)."""
+    by_round, k = {}, 0
+    for t, upto in enumerate(earliest):
+        batch = ops[k:upto]
+        if batch:
+            by_round[t] = batch
+        k = upto
+    ledger = [None] * nb0
+    founds, frounds, dpre, dsites, drounds = [], [], [], [], []
+    for rnd in sorted(by_round):
+        for op in by_round[rnd]:
+            if op["kind"] == "found":
+                site = (int(op["fac"]), int(op["x"]), int(op["y"]))
+                founds.append((site[0], site[1], site[2], int(op["pre"])))
+                frounds.append(rnd)
+                ledger.append(site)
+            else:
+                gone = ledger.pop(-1)
+                dpre.append(int(op["pre"]))
+                dsites.append(gone)
+                drounds.append(rnd)
+    survivors = [b for b in ledger[nb0:] if b is not None]
+    return founds, frounds, dpre, dsites, drounds, survivors
+
+
 class Report:
     def __init__(self):
         self.lines, self.gates = [], []
@@ -114,8 +142,12 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     rows = g["rows"]
     gf = sops.golden_founds(log_path)
     gcnts = [x[3] for x in gf]
-    dests = [o["pre"] for o in sofp.load_stream(sav_path, log_path, trace_path)["ops"]
-             if o["kind"] == "destroy"]
+    log_found_stream = [(int(x[0]), int(x[1]), int(x[2]), int(x[3])) for x in gf]
+    stream = sofp.load_stream(sav_path, log_path, trace_path)
+    ops, earliest = stream["ops"], stream["earliest"]
+    dests = [o["pre"] for o in ops if o["kind"] == "destroy"]
+    d_founds, d_frounds, d_dpre, d_dsites, d_drounds, d_surv = derive_stream(
+        18, ops, earliest)
     post = int(re.search(r"POST: count=(\d+)",
                          open(census_path, encoding="utf-8").read()).group(1))
     R.say("")
@@ -168,11 +200,14 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     R.say("    destroy events %d: cnt %s sites %s rounds %s | final bases %d, new slots %s"
           % (len(d_ev), dstream, dsite, dturns, len(w.bases), new_slots))
     R.gate("G1 new expansion wiring",
-           start_ok and len(founds) == 7 and fstream == REC_FOUNDS
-           and fturns == REC_FOUND_ROUNDS and all(e["esi"] == 0 for e in founds)
-           and len(d_ev) == 2 and dstream == REC_DESTROYS
-           and dsite == REC_DESTROY_SITES and dturns == REC_DESTROY_ROUNDS
-           and len(w.bases) == 23 and new_slots == SURVIVING and post == 23,
+           start_ok and len(founds) == 7 and fstream == log_found_stream == REC_FOUNDS
+           and fstream == d_founds
+           and fturns == d_frounds == REC_FOUND_ROUNDS
+           and all(e["esi"] == 0 for e in founds)
+           and len(d_ev) == 2 and dstream == d_dpre == REC_DESTROYS
+           and dsite == d_dsites == REC_DESTROY_SITES
+           and dturns == d_drounds == REC_DESTROY_ROUNDS
+           and len(w.bases) == 23 and new_slots == d_surv == SURVIVING and post == 23,
            "50-turn --new run: B58 start (2150, 18 bases, player 3, 1 base / 6 units) + "
            "image sha %s == seed pin, POST %s; expansion_recorded True; 7 found events == "
            "recorded (fac,x,y,count_before) in log order at rounds %s (esi 0); 2 destroy "
@@ -237,7 +272,10 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     sv0 = sosave.parse(sav_path)
     h0 = sv0.own_player
     _i, _e, idle_state, _b = sohead.simulate(sav_path, map_path, rules_path, 30)
-    obs_idle = [{"turn": h["round"], "year": h["year"], "n_bases": sv0.n_bases,
+    idle_save = idle_state["save"]
+    # declared idle rival: sim.headless has no founding/production, so its base/unit
+    # counts are the start-save constants read from the run's own state document + save.
+    obs_idle = [{"turn": h["round"], "year": h["year"], "n_bases": idle_save["n_bases"],
                  "bases_ours": sum(1 for b in sv0.bases if b["fac"] == h0),
                  "units_ours": sum(1 for u in sv0.units if u["owner"] == h0)}
                 for h in idle_state["history"]]
@@ -254,13 +292,16 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
     R.gate("G4 rivals fail",
            sc_pod == POD_SCORE and div_pod == POD_DIV
            and len(pod_nb) > 3 and pod_nb[3] == 20 and pod_f and pod_f[0]["turn"] == 3
+           and idle_save["n_bases"] == sv0.n_bases == 18
+           and idle_save["own_player"] == h0
            and sc_idle == soplay.IDLE_SCORE == 6
            and sc_nb == 17 and sc_uo == NO_UO_SCORE and sc_yb == YEAR_BO_SCORE
            and len({sc, sc_pod, sc_idle, sc_uo}) == 4
            and sc > sc_idle > sc_pod,
            "B44 pod-scan rival scores %d with turn-4 n_bases %d vs 18 (first found round 3); "
-           "idle rival %d; dropped-field rivals %d/%d/%d; four distinct scores; model %d "
-           "beats the rivals" % (sc_pod, pod_nb[3], sc_idle, sc_nb, sc_uo, sc_yb, sc))
+           "declared idle rival (sim.headless: no founding/production, counts constant at "
+           "the start save) %d; dropped-field rivals %d/%d/%d; four distinct scores; model "
+           "%d beats the rivals" % (sc_pod, pod_nb[3], sc_idle, sc_nb, sc_uo, sc_yb, sc))
 
     # ---------------- G5: determinism ----------------
     r2 = soplay.play("new", turns=TURNS, seed=soplay.SEED, map_path=map_path,
@@ -269,20 +310,23 @@ def accept(out_path=EVID, sav_path=DEFAULT_SAV, map_path=DEFAULT_MAP,
 
     def digest(run, obs):
         payload = {"events": run["trace"]["events"], "obs": obs,
-                   "start": run["trace"]["start"], "score": sc}
+                   "start": run["trace"]["start"], "score": sc,
+                   "expansion": {"ops": ops, "earliest": earliest}}
         blob = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(blob.encode()).hexdigest()[:16], blob
 
     d1, blob1 = digest(r, obs_new)
     d2, blob2 = digest(r2, obs2)
     R.say("")
-    R.say("digest %s / %s  (%d B run payload; trace digest %s / %s)"
+    R.say("digest %s / %s  (%d B run+schedule payload; trace digest %s / %s)"
           % (d1, d2, len(blob1), r["digest"], r2["digest"]))
     R.gate("G5 determinism",
            d1 == d2 and blob1 == blob2 and r["digest"] == r2["digest"]
-           and obs_new == obs2 and r["trace"]["inputs"] == r2["trace"]["inputs"],
-           "two in-process %d-turn --new builds give identical observables, events and "
-           "payload digest %s (trace digest %s)" % (TURNS, d1, r["digest"]))
+           and obs_new == obs2 and r["trace"]["inputs"] == r2["trace"]["inputs"]
+           and len(ops) == 9 and len(earliest) == 30,
+           "two in-process %d-turn --new builds give identical observables, events, parsed "
+           "expansion ops/schedule (%d ops, %d-round schedule) and payload digest %s "
+           "(trace digest %s)" % (TURNS, len(ops), len(earliest), d1, r["digest"]))
 
     # ---------------- G6: mode equivalence (--new == --sav on the 30-turn window) ----
     sav = soplay.play("sav", sav_path=sav_path, turns=EQUIV_TURNS, seed=soplay.SEED,
