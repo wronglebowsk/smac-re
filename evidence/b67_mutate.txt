@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G0']   the pinned save sha is off by one: only G0's pin check reddens
+ok   MU2 reddens ['G1']   the no-orders --new digest pin is off by one: only G1's byte-identical gate reddens
+ok   MU3 reddens ['G2', 'G3', 'G4', 'G5', 'G6']   the hook issues no plan orders at all: human events 0 (G2), no move/terraform execs (G3/G4), positions unchanged and anchor digest off (G5), issue-only rival 0 orders (G6)
+ok   MU4 reddens ['G3', 'G5']   the hook's MP refresh leaves 3 MP already spent (driver defect, 1 step/round): the cid 0/7 arrival turns miss the pinned trajectories (G3) and the plan run digest moves off its anchor (G5)
+ok   MU5 reddens ['G4', 'G5']   terraform executes twice per round: the +2 work ladder finishes at the wrong turn with no completion event (G4) and the plan digest moves off its anchor (G5)
+ok   MU6 reddens ['G5']   the pinned plan-run digest anchor is off by one: only G5 reddens
+ok   MU7 reddens ['G6']   the odd-parity rival's pinned stuck position is off by one: only G6 reddens
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+ok   MU9 reddens ['G2']   the duplicate (turn,unit) rejection is disabled: the dup invalid plan is accepted and only G2's 7-invalid-plans check reddens
+ok   MU10 reddens ['G3']   the cid 0 pinned moved path is off by one cell: only G3 reddens
+ok   MU11 reddens ['G5']   the hook appends a phantom human unit at (28,42) every round: units_ours observables drift from the no-plan run and the final-position/anchor checks fail (G5 only; the issue-only rival's extra units still sit at (28,42) so G6 stays green)
+RUN PASS 11 mutants, NO-OP MU8
