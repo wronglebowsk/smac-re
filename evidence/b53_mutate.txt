@@ -1,0 +1,11 @@
+ok   MU1 reddens ['G0']   the alpha sha pin broken: G0 no longer matches the recorded rules digest
+ok   MU2 reddens ['G1']   the per-turn tech observable dropped: G1's faction key shape reddens
+ok   MU3 reddens ['G2']   terrain energy yield off by one: no base sits at the recycling-bonus (3,2,2) yields
+ok   MU4 reddens ['G3', 'G5']   the growth branch never taken: zero grow events, pop never rises and the support-charge counts move
+ok   MU5 reddens ['G4']   the discovered tech name no longer resolves from sim.research.load_rows()
+ok   MU6 reddens ['G5']   unit home assignment dropped: no garrison counts, support minerals debit 0
+ok   MU7 reddens ['G6']   the B45 --new baseline raised to 99: the pipeline's SLICE SCORE 0 fails the check
+ok   MU8 reddens ['G7']   the second determinism build run one turn short: digests and blobs differ
+ok   MU9 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+ok   MU10 reddens ['G3']   the human growth-factor leg disabled: human grow events record factor 9 not 10
+RUN PASS 10 mutants, NO-OP MU9

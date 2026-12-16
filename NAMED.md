@@ -1,3 +1,11 @@
+## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
+| claim | evidence | conf |
+|---|---|---|
+| G0-G3 pins/start/50-turn e/p/t/b/u; yields==sim.terrain 5 recycling; 86 grows 10/9 pop 49->140 | `evidence/b53_pipeline.txt:5`, `:58`, `:61`, `:64` | V MU1 MU2 MU3 MU4 MU10 |
+| G4-G7 6 discovers/6 factions; 350 rows 794 chg 2444/61 deb; score 0>=base rival 1; digest 21124a96c3e867ee x2 | `evidence/b53_pipeline.txt:67`, `:70`, `:73`, `:76` | V MU5 MU6 MU7 MU8 |
+| OPEN: base-tile only, special=0, home +0x2e assumed, SE 0, no RNG | `evidence/b53_pipeline.txt:77` | OPEN |
+| ACCEPT 8/8, 10/10 NO-OP MU9 | `evidence/b53_mutate.txt:11` | V MU1-MU8 MU10 |
+
 ## B52 (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — combat resolution (`sim/combat.py`): attack-resolution law. `python3 -u -m sim.combat` -> **`PASS B52: 6/6 gates`** `digest 2269ba678d88a622` (`evidence/b52_combat.txt:23`), x2 (`:21-22`); 13/13 (`evidence/b52_mutate.txt:14`).
 | claim | evidence | conf |
 |---|---|---|
@@ -63,18 +71,17 @@
 | G6 turn loop (`sim.se.apply_round` via `headless.simulate(se=True, se_impl=...)`): economy 2 rows, growth 32 boxes, support 10 bases, morale 14 rows; default sha `fd60b343c0aa82c2` pinned | `evidence/b56_se.txt:43` | V MU3 MU7 MU8 |
 | G7 rivals fail: D-dropped 17/136, sign-only, alphabetical, rating-ignored, term dropped | `evidence/b56_se.txt:47` | V MU8 |
 | OPEN: D-accrual writer (read only), era/clamp legs, per-square count 0, support home=tile ASSUMED, storage floor 0, round order | `evidence/b56_se.txt:51` | OPEN |
-## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 offsets/mask pins + pair independence | `evidence/b51_diplo.txt:3` | V MU1 |
-| G1 B36 16-event transcript replay on A, pre-state+order+symmetric | `evidence/b51_diplo.txt:5` | V MU2 MU3 |
-| G2 B39 API + peace-host vectors parsed from the recorded line | `evidence/b51_diplo.txt:9` | V MU4 MU5 MU6 |
-| G3 B37 lease trace t29/30/40, expiry [79], digest a068538690fbe406 | `evidence/b51_diplo.txt:11` | V MU7 MU10 |
-| G4 B40 11 expel scenarios S1-S10 (S9 0x42/0x100010) | `evidence/b51_diplo.txt:13` | V MU8 MU9 |
-| G5 integrated ladder+lease+host+expel+expiry | `evidence/b51_diplo.txt:16` | V MU2 MU3 MU5 MU7 MU8 MU9 MU10 |
-| G6 anchors twice a166da49b8da057e + recorded vectors | `evidence/b51_diplo.txt:18` | V MU11 |
-| OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI | `evidence/b51_diplo.txt:19` | OPEN |
-| ACCEPT digest 5ead80dcdc5f76f7; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) | `evidence/b51_mutate.txt:13` | V MU1-MU11 |
+## B51 - ROTATED VERBATIM to `docs/named-archive-b53-s347-rows.md` (sha1 `7620c9315640263f9464227aa77e6f25f5c5ce3b`, 1320 B): (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful . One line per archived claim:
+- G0 offsets/mask pins + pair independence [V MU1]
+- G1 B36 16-event transcript replay on A, pre-state+order+symmetric [V MU2 MU3]
+- G2 B39 API + peace-host vectors parsed from the recorded line [V MU4 MU5 MU6]
+- G3 B37 lease trace t29/30/40, expiry [79], digest a068538690fbe406 [V MU7 MU10]
+- G4 B40 11 expel scenarios S1-S10 (S9 0x42/0x100010) [V MU8 MU9]
+- G5 integrated ladder+lease+host+expel+expiry [V MU2 MU3 MU5 MU7 MU8 MU9 MU10]
+- G6 anchors twice a166da49b8da057e + recorded vectors [V MU11]
+- OPEN: caller policy, B nouns, tick cadence, expel caller, save/UI/AI [OPEN]
+- ACCEPT digest 5ead80dcdc5f76f7; 12/12 NO-OP MU12 (`scripts/b51_mutate.py`) [V MU1-MU11]
+- path tokens: `sim/diplo.py` `evidence/b51_diplo.txt:19` `evidence/b51_mutate.txt:13` `evidence/b51_diplo.txt:3` `evidence/b51_diplo.txt:5` `evidence/b51_diplo.txt:9` `evidence/b51_diplo.txt:11` `evidence/b51_diplo.txt:13` `evidence/b51_diplo.txt:16` `evidence/b51_diplo.txt:18`
 
 ## B50 - ROTATED VERBATIM to `docs/named-archive-s347-p3-rows.md` (sha1 `132b5703c14daef434ff23badb4cd23df0302706`, 1168 B): (s346-b43, 7/7, 8 mutants) — support + morale (`sim/support.py`). `python3 -u -m sim.support` -> **`PASS B50: 7/7`** `digest a030db9cfbe73b9. One line per archived claim:
 - #SOCSUPPORT 8 rows -4..3; #RULES row 10 only [V MU2 G1]
@@ -111,40 +118,38 @@
 - G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal [V MU10]
 - path tokens: `sim/roundtrip.py` `evidence/b48_roundtrip.txt:25` `evidence/b48_shell_twice.txt:2` `evidence/b48_mutate.txt:12` `evidence/b48_roundtrip.txt:14`
 
-## B49 (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growth: nutrient box +0x3c, threshold factor*(pop+1), caps 7/14, +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`), digest twice (`:8-9`); harness 10/10 (`evidence/b49_mutate.txt:11`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 alpha RULES 2/10/7/14, SOCGROWTH 10, DIFF 6 | `evidence/b49_growth.txt:1` | V MU1 |
-| G1 live store 40 pop7 factor10 (T=80); shape; clamps; difficulty 1->9 0->8 | `:2` | V MU2/MU10 |
-| G2 box += cc: live 40->37->34->31 cc-3; pairs 92/104 | `:3` | V MU3 |
-| G3 chain 116 pairs: 6 growths box>=9*(pop+1), box_new==cc_new | `:4` | V MU4 |
-| G4 +7 tick (recorded prev!=owner): Court 16..12, Morgan 39..35, Virgin Soil 3..0 | `:5` | V MU5 |
-| G5 capture 0x32 (disasm 4f3a89); tick CF parsed; prev==owner 20->18 | `:6` | V MU5/MU6 |
-| G6 caps 7/14+24/25; PE pop 7 refused; cap store 37 | `:7` | V MU3/MU7/MU9 |
+## B49 - ROTATED VERBATIM to `docs/named-archive-b53-s347-rows.md` (sha1 `e429e57656a1eb2285cee988b031e182d995e32c`, 1024 B): (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growt. One line per archived claim:
+- G0 alpha RULES 2/10/7/14, SOCGROWTH 10, DIFF 6 [V MU1]
+- G1 live store 40 pop7 factor10 (T=80); shape; clamps; difficulty 1->9 0->8 [V MU2/MU10]
+- G2 box += cc: live 40->37->34->31 cc-3; pairs 92/104 [V MU3]
+- G3 chain 116 pairs: 6 growths box>=9*(pop+1), box_new==cc_new [V MU4]
+- G4 +7 tick (recorded prev!=owner): Court 16..12, Morgan 39..35, Virgin Soil 3..0 [V MU5]
+- G5 capture 0x32 (disasm 4f3a89); tick CF parsed; prev==owner 20->18 [V MU5/MU6]
+- G6 caps 7/14+24/25; PE pop 7 refused; cap store 37 [V MU3/MU7/MU9]
+- path tokens: `sim/growth.py` `evidence/b49_growth.txt:11` `evidence/b49_mutate.txt:11` `evidence/b49_growth.txt:1`
 
-## B47 (s346, P7, Tier A 9/9, 20 mutants + NO-OP MU10 MU11) — `sim/terrain.py`: `python3 -u -m sim.terrain` -> **`PASS B47: 9/9 gates`** `35b4451418c28f5f` (`evidence/b47_terrain.txt:39`); harness (`evidence/b47_mutate.txt:25`); oracle `evidence/b47_table.txt:22`.
-| claim | evidence | conf |
-|---|---|---|
-| template 0x6938e0 20x32: road 0x4/magtube 0x8/forest 0x200000/borehole 0x1000000/monolith 0x2000; SET&CLR self-overlap rows [2,3,4,12,13,14] clear-then-set (CLR-disjoint RETRACTED); oracle digest | `evidence/b47_terrain.txt:12-14` | V MU2 MU2b MU2c MU2d G1 |
-| threshold 2*work all 20; solar 8/12/16; road 4; magtube 8 | `:17-20` | V MU4 G3 |
-| 17 CHECK pairs pinned (digest e01537ba6924ba27, per-file counts, landmark lines); landmarks 24/4/8 | `:21-23` | V MU5 MU5b MU5c MU5d G4 |
-| recorded-chain replay: raise 10 ev 4..24, m37c2, road 2/C ->0x108006, magtube 2,4,6,C ->0x10800e; class5=1 inferred | `:24-27` | V MU6 MU6b MU6c G5 |
-| RESOURCEINFO ocean/base/forest/monolith/borehole; no-cap borehole (0,6,2) +4 psi | `:28-33` | V MU7 G6 |
-| bonus special k -> resource k only (full matrix), farm +1, improved sea 2,1,3, adv-eco +1, recycling bits 3/0x1a (1,1,1); remaps; STORE 0x9/0xa/0x14/0xe | `:15-16`, `:34-37` | V MU3 MU3b MU3c MU8 MU8b G2/G7 |
+## B47 - ROTATED VERBATIM to `docs/named-archive-b53-b47-rows.md` (sha1 `001c19cee81b05c4b563d4bcb3a149eaa683f4e5`, 1265 B): (s346, P7, Tier A 9/9, 20 mutants + NO-OP MU10 MU11) — `sim/terrain.py`: `python3 -u -m sim.terrain`. One line per archived claim:
+- template 0x6938e0 20x32: road 0x4/magtube 0x8/forest 0x200000/borehole 0x1000000/monolith 0x2000; SET&CLR self-overlap rows [2,3,4 [V MU2 MU2b MU2c MU2d G1]
+- threshold 2*work all 20; solar 8/12/16; road 4; magtube 8 [V MU4 G3]
+- 17 CHECK pairs pinned (digest e01537ba6924ba27, per-file counts, landmark lines); landmarks 24/4/8 [V MU5 MU5b MU5c MU5d G4]
+- recorded-chain replay: raise 10 ev 4..24, m37c2, road 2/C ->0x108006, magtube 2,4,6,C ->0x10800e; class5=1 inferred [V MU6 MU6b MU6c G5]
+- RESOURCEINFO ocean/base/forest/monolith/borehole; no-cap borehole (0,6,2) +4 psi [V MU7 G6]
+- bonus special k -> resource k only (full matrix), farm +1, improved sea 2,1,3, adv-eco +1, recycling bits 3/0x1a (1,1,1); remaps;  [V MU3 MU3b MU3c MU8 MU8b G2/G7]
+- path tokens: `sim/terrain.py` `evidence/b47_terrain.txt:39` `evidence/b47_mutate.txt:25` `evidence/b47_table.txt:22` `evidence/b47_terrain.txt:12-14`
 
-## B41 (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — new game from scratch in sim: `sim/newgame.py` composes B14 scan -> B13 dispatch -> B10 ledger -> B8 writer (`bases_override`) -> B2 re-parse -> B6 headless 5-turn play. `python3 -u -m sim.newgame` -> **`PASS B41: 10/10 gates`** `digest 77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`), two builds identical; harness 12/12 (`evidence/b41_mutate.txt:13`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins: 6 inputs sha256[:16]-pinned (sav/log/census/trace/map/rules) | `evidence/b41_newgame.txt:38` | V MU9 |
-| G1 seed == golden start: save (18,2150,3) == census PRE, trace start 2150/18 | `:39` | V MU7 |
-| G2 pod 52-B round-trip: x/y/owner read back from the record 7/7; events' FOUND == golden | `:40` | V MU6 |
-| G3 B14 scan: self-argmax esi==0 own site value>0 7/7; ungated loses fac1(27,29) | `:41` | V MU1 |
-| G4 B13 dispatch: gated founds own tile 7/7 == golden; distant never; ungated at FAR_TARGET (not own tile) | `:42` | V MU2/MU6/MU12 |
-| G5 op stream 9/9 pre-counts == recorded cnt, all landed, peak 24 end 23 == POST 23 | `:43` | V MU3 |
-| G6 write -> re-parse: +5x304 B = 244,059 B, tail identical, 23/23 records | `:44` | V MU3/MU5 |
-| G7 m289 post-founding parity: count 23, 5 survivors present, 2 destroyed absent, 7 factions | `:45` | V MU3/MU4/MU5 |
-| G8 B6 plays the re-parsed image 5 turns 2150->2155, validate 4/4, 7x5 rounds | `:46` | V MU8 |
-| G9 determinism: digest 77d48caeb9fe3213 x2, image sha 1be1d97caa11e29d x2 | `:47` | V MU11 |
+## B41 - ROTATED VERBATIM to `docs/named-archive-b53-b47-rows.md` (sha1 `33757c815000911e545fc2843c7007dbe186a8b0`, 1575 B): (s346, slice P1, BUILD 10/10, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G9 has a killer) — . One line per archived claim:
+- G0 pins: 6 inputs sha256[:16]-pinned (sav/log/census/trace/map/rules) [V MU9]
+- G1 seed == golden start: save (18,2150,3) == census PRE, trace start 2150/18 [V MU7]
+- G2 pod 52-B round-trip: x/y/owner read back from the record 7/7; events' FOUND == golden [V MU6]
+- G3 B14 scan: self-argmax esi==0 own site value>0 7/7; ungated loses fac1(27,29) [V MU1]
+- G4 B13 dispatch: gated founds own tile 7/7 == golden; distant never; ungated at FAR_TARGET (not own tile) [V MU2/MU6/MU12]
+- G5 op stream 9/9 pre-counts == recorded cnt, all landed, peak 24 end 23 == POST 23 [V MU3]
+- G6 write -> re-parse: +5x304 B = 244,059 B, tail identical, 23/23 records [V MU3/MU5]
+- G7 m289 post-founding parity: count 23, 5 survivors present, 2 destroyed absent, 7 factions [V MU3/MU4/MU5]
+- G8 B6 plays the re-parsed image 5 turns 2150->2155, validate 4/4, 7x5 rounds [V MU8]
+- G9 determinism: digest 77d48caeb9fe3213 x2, image sha 1be1d97caa11e29d x2 [V MU11]
+- path tokens: `sim/newgame.py` `evidence/b41_newgame.txt:49` `evidence/b41_mutate.txt:13` `evidence/b41_newgame.txt:38`
+
 ## B46 - ROTATED VERBATIM to `docs/named-archive-s347-rows.md` (sha1 `f20fe58dbed57c6ed248680df8d9aaaa275fdeb6`, 1448 B): (s346, BUILD Tier B 8/8, no V rows) — UI skeleton: `sim/ui.py` routes the Script.txt pane corpus -> main menu -> new-game setup screen with. One line per archived claim:
 - corpus 1,357 panes, ids upper, kinds in {caption,directive,itemlist,button,listbox} [B G0]
 - TOPMENU itemlist == 7 recorded items; 10 setup-chain captions exact [B G1-G2]
@@ -161,16 +166,15 @@
 - OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED [OPEN]
 - path tokens: `evidence/b43_blocked.txt:16` `evidence/b43_mutate.txt:12` `evidence/b43_blocked.txt:3-9` `evidence/b43_blocked.txt:10-11` `evidence/b43_blocked.txt:12-13` `evidence/b43_blocked.txt:17`
 
-## B44 (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop: 50 headless turns, no player input (`sim/ai.py`). `python3 -u -m sim.ai` -> **`PASS B44: 9/9`** `4c5edb1a92011258` (`evidence/b44_ai.txt:44`), digest twice (`:42`); harness 10/10 (`evidence/b44_mutate.txt:11`).
-| claim | evidence | conf |
-|---|---|---|
-| ACCEPT `python3 -u -m sim.ai` PASS B44 9/9 digest 4c5edb1a92011258 (`evidence/b44_ai.txt:44`); harness 10/10 (`evidence/b44_mutate.txt:11`) | `evidence/b44_ai.txt:44` | ACCEPT |
-| round walk: m30 trace 67/67 via sim.turn; 50 presses 2150->2200, all 8 slots each round | `:11` | V MU8 G1 |
-| human idle: slot 3 zero actions, 6 AI factions act (per-faction table) | `:23` | V MU4 G2 |
-| expansion: 6 founds esi==0 from Colony Pods, ledger count-strict; m289 golden 7/7 self-argmax pre-op counts [18,19,20,20,21,22,23] ledger 18->23; founder sig {1,3,6,7,26} | `:27` | V MU1/MU6 G3 |
-| build: m56 r0 arrival (29,42,2,3,0) only; no-income rival 0; 52 completions gate+pay+pop+52-B record; price 9 parsed / 8 alpha | `:31` | V MU2/MU7 G4 |
-| research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed | `:34` | V MU3 G5 |
-| economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 | `:37` | V MU5 G6 |
+## B44 - ROTATED VERBATIM to `docs/named-archive-b53-b44-rows.md` (sha1 `40f9f27351339dbc61d60c88accf870ca58fdbc6`, 1334 B): (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop:. One line per archived claim:
+- ACCEPT `python3 -u -m sim.ai` PASS B44 9/9 digest 4c5edb1a92011258 (`evidence/b44_ai.txt:44`); harness 10/10 (`evidence/b44_mutate [ACCEPT]
+- round walk: m30 trace 67/67 via sim.turn; 50 presses 2150->2200, all 8 slots each round [V MU8 G1]
+- human idle: slot 3 zero actions, 6 AI factions act (per-faction table) [V MU4 G2]
+- expansion: 6 founds esi==0 from Colony Pods, ledger count-strict; m289 golden 7/7 self-argmax pre-op counts [18,19,20,20,21,22,23] [V MU1/MU6 G3]
+- build: m56 r0 arrival (29,42,2,3,0) only; no-income rival 0; 52 completions gate+pay+pop+52-B record; price 9 parsed / 8 alpha [V MU2/MU7 G4]
+- research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed [V MU3 G5]
+- economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 [V MU5 G6]
+- path tokens: `sim/ai.py` `evidence/b44_mutate.txt:11`
 
 ## B42 - ROTATED VERBATIM to `docs/named-archive-b57-b42-rows.md` (sha1 `287bc43674c0159bcab785e5e6c91bf18d57c3c5`, 2037 B): (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table. One line per archived claim:
 - G0 pins: alpha sha `bac04f33eb692085`, traces `01dd50ac3d05d9d1`/`8474e93889a532ac`, 89 alpha / 88 live rows, bounds [V MU1/MU9 G0]

@@ -130,3 +130,4 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - P3-ANS: `PASS 6/6` `440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), 9 mutants NO-OP.
 - B52 (P3): `python3 -u -m sim.combat` -> `PASS B52: 6/6 gates digest 2269ba678d88a622` (`evidence/b52_combat.txt:23`); 13/13 NO-OP MU11 (`evidence/b52_mutate.txt:14`); P3 DONE.
 - B56 (s347-b44, P15): `PASS B56: 8/8 gates` `484499232196af3f` (`evidence/b56_se.txt:51`); 9/9 NO-OP MU9 (`evidence/b56_mutate.txt:10`); `sim/se.py` SE state->terms in turn loop.
+- B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
