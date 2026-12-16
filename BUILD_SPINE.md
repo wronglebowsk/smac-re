@@ -2141,3 +2141,46 @@ modelled as one `tick()` = one pass); the expel host's helper oracles (B40: near
 base, ring geometry) and which caller fires it; the policy ordering of multiple actions in a turn
 (the model applies calls in the caller's order); save/UI integration and AI attitude use of B. No
 box, no /proc, no gdb.
+
+**B57 (s347, slice P16) — AI DIPLOMACY: the B51 pair state + B36-B40 laws wired into the AI turn
+loop** (`sim/aidiplo.py`; DECLARED AI action-policy fixture). B51 built one stateful `Diplomacy`
+pair model (A 0x94d448 / B 0x94d468 / cell 0x94d4c8) over the B36-B40 laws and left the caller policy
+UNMODELED. P16 wires that model into the B44 50-turn AI loop: `sim.ai.simulate` gains an optional
+`diplo_hook` called once per AI faction phase (default None — the B44/B45 runs and digests are
+unchanged). The hook is a DECLARED deterministic policy fixture: the six base-holding AI factions
+(save m54b_clean.SAV: [1,2,4,5,6,7]; human slot 3; faction 0 holds no base) are paired for a stable
+50-tick treaty lease (pairs (1,2),(4,5),(6,7), armed at turn 0 by `arm_lease(0x40)`) and otherwise
+act on a rotating partner from the other four factions on an 8-turn schedule: contact, truce,
+treaty, pact, vendetta, expel, contact (turns r%8 = 0..6), no action at 7 — the expel is the B40
+host over a declared EH fixture (guest unit on host land, guest base on the nearest path). After the
+faction phases one B37 `tick()` runs per turn over every ordered pair.
+
+*Accept (runnable).* `python3 -u -m sim.aidiplo` MUST print
+`PASS B57: <n>/<n> gates  digest <hex16>` and write `evidence/b57_aidiplo.txt`;
+`python3 -u scripts/b57_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`.
+Gates: **G0** pins (B51 offsets/masks/LEASE 0x32, schedule literal, save year 2150 / human 3 / 6
+base-holding actors, B44 base digest 4c5edb1a92011258); **G1** 50-turn run 2150->2200 with the
+per-faction diplo action count table (human zero, every actor issues contact/truce/treaty/pact/
+vendetta/expel/lease, exact schedule counts), the 350 hook calls in B3 successor order
+[4,5,6,7,0,1,2], and the 270-row trace equal to the schedule+partner formula; **G2** law
+consistency of the pair words at every snapshot AND on the final state (no A pair has PACT|AT_WAR
+together, AT_WAR carries 0x80000108, PACT carries 0x1|0x2, status bits symmetric) with pinned max
+pact 12 / war 24 pairs and final war 12 / pact 0; **G3** no self-pair writes (diagonal A/B/C zero
+at 320 snapshots = trace+ticks including pre-tick, no action targets self, no expel host==guest);
+**G4** lease tick holds (each armed cell 50 decrements by exactly 1 per tick, 0x40 present then
+cleared on the tick it reaches 0, 6 expiries at turn 49; 3200 pair checks = 50x64, no non-lease
+cell nonzero); **G5** B44 parity (the base loop with the hook has the same observable digest as
+without it, pinned 4c5edb1a92011258, AND the 50 per-turn snapshots are identical; the hook left
+the base world state unchanged on all 400 calls, world_mutations 0); **G6** determinism + anchor
+digest twice (e309f628c0c0e92a); **G7** rivals' exact numbers pinned and failing the invariants (a
+self-targeting policy diag 2148532504 / self_targets 300, a tick-skipping policy 0 ticks /
+0 expiries, a silent policy 0 actions); 12 mutants (MU1-MU12) + NO-OP MU10.
+
+*Parity oracle.* The B44 golden observable digest (`sim.ai.run_digest` on the m54b_clean.SAV run)
+read at run time plus the B51 recorded vectors cited in evidence; the save facts and schedule counts
+are computed from the run, never hardcoded except as pins.
+
+*DECLARED UNMODELED:* the live AI attitude / caller policy that picks a diplo action (B51 UNMODELED;
+the fixture is declared), the semantic noun of B bits, which live event fires an expel (B40
+UNMODELED), the B36 ladder body, and save/UI persistence of the A/B/cell words. No box, no /proc,
+no gdb.
