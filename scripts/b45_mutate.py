@@ -37,14 +37,16 @@ MUTANTS = [
     ("MU3", 'SCHEMA = "smac-sim-state/2"', 'SCHEMA = "smac-sim-state/1"',
             ["G2"],
      "the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens"),
-    ("MU4", '    if mode == "new":\n        ng = sonew.build(sonew.DEFAULTS)',
-            '    if False:\n        ng = sonew.build(sonew.DEFAULTS)',
+    ("MU4", "        start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)",
+            '        start_img = ng["img"]   # mutant: the B41 POST 23-base image',
             ["G2", "G3"],
-     "the B41 new-game path is skipped: --new plays the save instead, so the trace gate "
-     "(start nb 18 != census 23, no B41 digest) and the pinned new score (3, not 0) redden"),
-    ("MU5", "SCORE_NEW = 0 ", "SCORE_NEW = 3 ",
+     "the --new path starts from the B41 POST image: the trace start state leaves the golden "
+     "turn-0 state (23 != 18) and the pinned new score falls to 0"),
+    ("MU5", "SCORE_NEW = 3        # --new: B58",
+            "SCORE_NEW = 4        # --new: B58",
             ["G3"],
-     "the pinned --new SLICE SCORE is 3 instead of the measured 0: the new-score gate reddens"),
+     "the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens "
+     "(a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
             ["G3", "G4", "G5", "G7"],
      "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "

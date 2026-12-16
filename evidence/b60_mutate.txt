@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   the golden sha pin broken: G0 no longer matches the recorded trace
+ok   MU2 reddens ['G1']   the support policy read at rating 1 (3 free): charge(homed 5) no longer equals recorded f0 3
+ok   MU3 reddens ['G2']   growth fed cc=1 instead of the save's +0xcc=0: G2 sees growth it should not
+ok   MU4 reddens ['G3', 'G4', 'G6']   the recorded attrition attributed to homed units only: d0=3 ramps builds early, series diverges
+ok   MU5 reddens ['G3', 'G4', 'G6']   produced Scout Patrols support-charged: built units slow the cadence, series diverges
+ok   MU6 reddens ['G5']   turn_flags bit 2 masked before the capture audit: the mid-transition turn set is wrong
+ok   MU7 reddens ['G6']   the second determinism build runs one turn short: digests differ
+ok   MU8 NO-OP   NO-OP: a docstring space changes nothing, so every gate stays green
+RUN PASS 8 mutants, NO-OP MU8

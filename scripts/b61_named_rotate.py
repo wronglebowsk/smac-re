@@ -3,7 +3,7 @@
 B61 (s348 lane b43) registry headroom (NAMED 249,850/250,000 = 150 B free, under the 3 KB
 rule after the s348 round-3 prep merges).
 
-Blocks: M304, M321, M306, M317, M295 (settled STATIC analysis blocks; none is a stub, none is
+Blocks: M321, M317, M295 (settled STATIC analysis blocks; none is a stub, none is
 in the footing-cited set B39/B34/B35/M327/M310/M368/M354, and each was measured: archived
 bytes vs stub bytes saved 1058 + 923 + 786 + 591 + 1023 = 4381 B).  Each block is moved
 BYTE-FOR-BYTE (including its trailing blank lines) into docs/named-archive-b61-rows.md
@@ -24,8 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b61-rows.md")
 ARCHIVE_REL = "docs/named-archive-b61-rows.md"
-TAGS = ["M304", "M321", "M306", "M317", "M295"]
-HEADER = ("# NAMED.md blocks M304, M321, M306, M317, M295 - ROTATED VERBATIM (byte-exact) by "
+TAGS = ["M321", "M317", "M295"]
+HEADER = ("# NAMED.md blocks M321, M317, M295 - ROTATED VERBATIM (byte-exact) by "
           "scripts/b61_named_rotate.py (s348 lane b43, B61 headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs|scratch)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 

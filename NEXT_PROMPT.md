@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B57 `53c80686f54baf50`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B57 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B58 `c3d0bb8416f0f16f`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B58 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks. Analysis may use the box when the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s348 round 3 (same 6 lanes/worktrees/cron jobs; kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: score rises update pins only for golden-confirmed turns.
+- **s348 round 3**: score campaign (--new 0 / --sav 3): ONLY P17/B58 (b41: golden start-state parity, --new) and P18/B59 (b44: AI founding parity, --sav > 6) move the score; b42 P19/B60 human-slot no-orders parity, b43 P20/B61 combat in the AI loop, b46 P21/B62 UI new-game walkthrough, p0 P22/B63 `sim.board` campaign board. Ratchet: a score rise updates the pins you moved (sim/play.py, sim/pipeline.py) only for golden-confirmed turns. NAMED headroom ~2.8 KB: rotate a settled FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim (decided s346).
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -39,7 +39,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   self-test if it branches.
 - **PARKED** (reopen only as a BLOCKED slice naming the need): bit archaeology M364-M393 family;
   netcode completion; UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
-- The old pick material (`docs/pick-archive.md`, NAMED §CHAIN-PICKS, OPEN-LEADS) is reference only.
+- Old pick material (`docs/pick-archive.md`) is reference only.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -48,8 +48,8 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
    `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE,
    harness uid 1000 — skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
-   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (the shared dump engine —
-   never hand-roll a cache parse or a PE offset map: skill `instrument-laws.md`).
+   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
+   skill `instrument-laws.md`).
 
 ## LIVE FACTS / KIT
 
@@ -62,10 +62,6 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   `movesim` (B7, B25) / `headless` (B6: turn clock + idle energy; units never move, no AI) /
   `basefound`, `hubfound`, `podscan` (B10, B13, B14, B35) / `queue`, `production` (B11, B12) /
   **`play` (B45) = end-to-end entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
-- **B1-B50 MERGED (B45 this PR)**; `scripts/test_track_mode.py` pins the v2 verdict (7/7, incl. the shipped queue
-  head); baseline facts `scripts/opmodel_facts.py` -> `evidence/opmodel_s345.txt`; glsmac pre-scan
-  `scripts/p0_prescan.py` -> `evidence/p0_prescan_s345.txt`.
-- **DOC CAP: NAMED 250k; rotate first (`b61_named_rotate.py`).**
 - **ISOLATION (s254)**: if a fire is live (`ps`/`gh pr list`/`git status`), work only in your own
   `git worktree add ~/reverse/wt-s<N> -b milestone/<id> origin/main`; NEVER `git add -A`.
 - **Skill sync**: the live skill is `~/.hermes/skills/smac-cvr-format/`; tracked copy `skill/`; the gate
@@ -111,24 +107,27 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393 — all in
-`NAMED.md`; none on the slice path.
+Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M389-M393.
 
 - B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`evidence/b41_newgame.txt:49`); mutants 12/12 (`evidence/b41_mutate.txt:13`).
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
 - B57 (P16): `python3 -m sim.aidiplo` PASS 8/8 `53c80686f54baf50` (evidence/b57_aidiplo.txt:41); mutants 12/12 NO-OP MU10 (evidence/b57_mutate.txt:13).
-- B42 (s346-b42): `PASS B42: 7/7` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); mutants 11/11 (`evidence/b42_mutate.txt:12`).
-- B44: `python3 -u -m sim.ai` PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 50 turns 2150->2200; mutants 10/10 (evidence/b44_mutate.txt:11).
-- B48: `python3 -u -m sim.roundtrip` PASS 10/10 `71c8184032c26df1` (evidence/b48_roundtrip.txt:25); mutants 11/11 NO-OP MU11 (evidence/b48_mutate.txt:12).
-- B50: `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
-- B49: `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
-- B55: `python3 -m sim.uiflow` PASS 7/7 `9693c58b6cc92f6a` (evidence/b55_uiflow.txt:51); mutants 12/12 NO-OP MU13 (evidence/b55_mutate.txt:14).
-- B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13.
-- B51: `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`).
-- B54 (P13): `python3 -u -m sim.orders` PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8 (evidence/b54_mutate.txt:10); 331 transitions + m37-m41 ladders.
-- P3-ANS: `PASS 6/6` `440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), 9 mutants NO-OP.
-- B52 (P3): `python3 -u -m sim.combat` PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
-- B56 (P15): PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
-- B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
-- B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`); P20 DONE.
+- B42: PASS 7/7 `d53e4aa1f5cb07a0` (evidence/b42_research.txt:10); 11/11 (evidence/b42_mutate.txt:12).
+- B44: PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 50 turns 2150->2200; 10/10 (evidence/b44_mutate.txt:11).
+- B48: PASS 10/10 `71c8184032c26df1` (evidence/b48_roundtrip.txt:25); 11/11 NO-OP MU11 (evidence/b48_mutate.txt:12).
+- B50: PASS 7/7 `a030db9cfbe73b9b` (evidence/b50_support.txt:10); 8/8 (evidence/b50_mutate.txt:9).
+- B49: PASS 7/7 `edd7dba239cd5db7` (evidence/b49_growth.txt:11); 10/10 (evidence/b49_mutate.txt:11).
+- B55: PASS 7/7 `9693c58b6cc92f6a` (evidence/b55_uiflow.txt:51); 12/12 NO-OP MU13 (evidence/b55_mutate.txt:14).
+- B45: PASS 9/9 `c3d0bb8416f0f16f` (evidence/b45_play.txt:44); 13/13 (B58 start parity).
+- B51: PASS 7/7 `5ead80dcdc5f76f7` (evidence/b51_diplo.txt:19); 12/12 NO-OP MU12 (evidence/b51_mutate.txt:13).
+- B54: PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8 (evidence/b54_mutate.txt:10).
+- P3-ANS: PASS 6/6 `440291e9f8cff72e` (evidence/p3_attack_law.txt:36), 9 mutants NO-OP.
+- B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
+- B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
+- B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
+- B63: `python3 -u -m sim.board` PASS 7/7 `0f45f952cd24ddef` (evidence/b63_board.txt:111); 9/9 NO-OP MU10; wl P17@1 P18@4 P19@18.
+- B62 (P21): `python3 -u -m sim.uiwalk` PASS 7/7 `a9f7770701159c28` (`evidence/b62_uiwalk.txt:15`); 15 PNG screens + transcript; 10/10 NO-OP MU11 (`evidence/b62_mutate.txt:12`).
+- B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (evidence/b58_startparity.txt:26), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state, play SLICE SCORE --new 0->3 (50-turn, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.
+- B60 (P19): `python3 -u -m sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (`evidence/b60_humanparity.txt:57`); 8/8 NO-OP MU8 (`evidence/b60_mutate.txt:9`); human slot 6->3->5.
+- B61 (P20): `python3 -u -m sim.aicombat` PASS 7/7 `849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 NO-OP MU10 (`evidence/b61_mutate.txt:16`).

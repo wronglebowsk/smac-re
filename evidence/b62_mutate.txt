@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G2']   transcript line-count pin off by one: G2 line/format check fails
+ok   MU2 reddens ['G3']   combined per-screen sha pin mistyped: G3 combined_ok fails
+ok   MU3 reddens ['G5']   game-pane PNG sha pin mistyped: G5 sha_ok fails
+ok   MU4 reddens ['G4']   truncated walk expected final pane wrong: G4 truncated control fails
+ok   MU5 reddens ['G1']   NEWBASE OK step expects outcome goto instead of terminal: G1 walk step fails
+ok   MU6 reddens ['G0']   pinned pane corpus count 1356 vs Script.txt 1357: G0 pins fail
+ok   MU7 reddens ['G2']   transcript writer changes its header after the file was written: G2 disk==mem fails
+ok   MU8 reddens ['G3']   RULES screen renders TOPMENU bytes instead of its own pane: G3 bad screens fails
+ok   MU9 reddens ['G1', 'G5']   expected faction row pin 3 vs walked row 2 (UNIV): G1 faction + G5 HUD state fail
+ok   MU10 reddens ['G6']   second collect run appends jitter to the transcript: G6 determinism fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 10 mutants, NO-OP MU11

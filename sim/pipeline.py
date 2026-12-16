@@ -1,6 +1,8 @@
 """sim.pipeline - rung B53 (slice P12): the INTEGRATED TURN PIPELINE.
 
-Wires the s346 slices into one headless 50-turn run over the B41 new-game state:
+Wires the s346 slices into one headless 50-turn run over the B58 m289 turn-0 state (the
+m54b_clean seed composed through sim.newgame.start_image: 18 bases, 7 factions, year 2150;
+B41's 23-base POST image is the reconciled end-of-window state):
   * terrain  (sim.terrain.yields on the base tile of the save's 64x64 grid with the base-square
     bit set and the base facility bitmap) -> energy +0xfc gross, mineral +0xd0 income, nutrient cc;
   * growth   (sim.growth.step / growth_factor / threshold; human rate 10, AI rate 9, SE 0):
@@ -39,11 +41,11 @@ SCHEMA = "smac-pipeline/1"
 SEED = 137844099
 TURNS = 50
 PINS = {"rules": "bac04f33eb692085", "newgame_digest": "77d48caeb9fe3213",
-        "newgame_image": "1be1d97caa11e29d", "map": "24b1a6b018f0aadd"}
-BASELINE = soplay.SCORE_NEW             # B45 --new SLICE SCORE baseline (0)
+        "newgame_image": "74d0f44ab9b9290b", "map": "24b1a6b018f0aadd"}
+BASELINE = soplay.SCORE_NEW             # B45 --new SLICE SCORE baseline (B58: 3)
 REC_BASES = 5                            # bases at the recycling-bonus yields (3,2,2), pinned
 DISC_COUNT, DISC_FACTIONS = 6, 6        # discoveries / factions discovering, pinned
-SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 794, 2444   # support gate readings, pinned
+SUP_ROWS, SUP_CHARGED, SUP_CHARGE = 350, 794, 2446   # support gate readings, pinned
 SUP_DEBITED = 61                         # actual storage reduction (pinned run)
 SUPPORT_RATING = 0                       # recorded default (sim.support UNMODELED SE rating)
 BASE_LEVEL = 1                           # recorded HUD "Green" (sim.support DEFAULT_BASE_LEVEL)
@@ -166,7 +168,8 @@ def round_end(w, rnd, events, counts, state):
 
 def run_pipeline(turns=TURNS, seed=SEED, map_path=DEFAULT_MAP, rules_path=DEFAULT_RULES):
     ng = sonew.build(sonew.DEFAULTS)
-    img_sha = hashlib.sha256(ng["img"]).hexdigest()[:16]
+    img = sonew.start_image(sonew.DEFAULTS)    # B58: the m289 turn-0 state (18 bases)
+    img_sha = hashlib.sha256(img).hexdigest()[:16]
     b41 = ng["digest"][:16]
     rows = sres.load_rows()[1]
     tables = ssup.tables(ssup.load_doc())
@@ -185,7 +188,7 @@ def run_pipeline(turns=TURNS, seed=SEED, map_path=DEFAULT_MAP, rules_path=DEFAUL
     with tempfile.TemporaryDirectory(prefix="b53_") as tmpd:
         p = os.path.join(tmpd, "b53_newgame.SAV")
         with open(p, "wb") as fh:
-            fh.write(ng["img"])
+            fh.write(img)
         hooks = {"round_start": _rs,
                  "round_end": lambda w, r, e, c: round_end(w, r, e, c, state)}
         res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps, hooks=hooks)
@@ -273,11 +276,11 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
           "bases=%s units=%s human=%s factions=%s"
           % (sha16(DEFAULT_RULES), sha16(DEFAULT_MAP), r["b41"], r["img_sha"], seed, turns,
              st["year"], st["n_bases"], st["n_units"], st["own_player"], st["factions"]))
-    R.gate("G0 pins + start", pins_ok and st["year"] == 2150 and st["n_bases"] == 23
+    R.gate("G0 pins + start", pins_ok and st["year"] == 2150 and st["n_bases"] == 18
            and st["n_units"] == 67 and st["own_player"] == 3
            and st["factions"] == [1, 2, 3, 4, 5, 6, 7] and tr["schema"] == SCHEMA,
-           "alpha sha256[:16] %s and map sha256[:16] %s pinned; B41 digest %s and image "
-           "sha %s pinned; 2150 / 23 bases / 67 units / human 3 / 7 factions"
+           "alpha sha256[:16] %s and map sha256[:16] %s pinned; B41 digest %s and B58 start "
+           "image sha %s pinned; 2150 / 18 bases (m289 turn-0) / 67 units / human 3 / 7 factions"
            % (PINS["rules"], PINS["map"], r["b41"], r["img_sha"]))
 
     # ---------------- G1: 50-turn observable shape + table ----------------
@@ -420,17 +423,22 @@ def accept(out_path=OUT, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     pobs = pipe_obs(obs, human)
     sc, div = soplay.score(pobs, gobs)
     rival = [dict(x) for x in pobs]
-    for k in ("n_bases", "bases_ours", "units_ours"):
-        rival[0][k] = gobs[0][k]
+    ridx = sc                                    # first divergent turn (0-based) -> golden
+    if ridx < len(rival):
+        for k in ("n_bases", "bases_ours", "units_ours"):
+            rival[ridx][k] = gobs[ridx][k]
     sc_r, _ = soplay.score(rival, gobs)
     R.say("")
-    R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | turn-1 golden-aligned rival -> %d"
+    R.say("G6  SLICE SCORE=%d (B45 --new baseline %d)  %s  | first-divergent-turn golden-"
+          "aligned rival -> %d"
           % (sc, BASELINE, soplay.div_str(div), sc_r))
-    R.gate("G6 SLICE SCORE >= B45 baseline", sc >= BASELINE and sc == 0 and sc_r > sc,
-           "score %d >= baseline %d (%s); the comparator is live: turn 1 set from the loaded "
-           "golden row %s lifts the score to %d"
-           % (sc, BASELINE, soplay.div_str(div),
-              (gobs[0]["n_bases"], gobs[0]["bases_ours"], gobs[0]["units_ours"]), sc_r))
+    R.gate("G6 SLICE SCORE >= B45 baseline", sc == BASELINE and sc == 3
+           and div == {"turn": 4, "field": "n_bases", "sim": 20, "golden": 18}
+           and sc_r > sc,
+           "score %d == baseline %d (%s); the comparator is live: lifting turn %d to the "
+           "loaded golden row %s raises the score to %d (a one-turn regression still fails)"
+           % (sc, BASELINE, soplay.div_str(div), sc + 1,
+              (gobs[sc]["n_bases"], gobs[sc]["bases_ours"], gobs[sc]["units_ours"]), sc_r))
 
     # ---------------- G7: determinism ----------------
     r2 = run_pipeline(turns=turns, seed=seed, map_path=map_path,
