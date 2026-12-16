@@ -7,6 +7,27 @@
 working AI on modern hardware, full menus + game UI recreated (Paul's stated target), with every
 subsystem documented and every shipped asset/format decoded.
 
+## 0. OPERATING MODEL v2 (s345, 2026-12-16) — ACTIVE; canonical: `docs/OPERATING-MODEL.md`
+
+Eight weeks and 448 commits after this file was written: 393 analysis milestones + 40 build rungs;
+status board D1-D4, F1, F2, C1, C2, R1 done, **C4/C5/C6/U1/U2/R2 todo**; `sim/` executes a turn clock
+plus an idle energy ledger ("units never move: R1 has no AI"); `scripts/` holds 6.7x the lines of
+`sim/`. The verification discipline was right; the pick was not (the next open static lead, an
+unbounded depth-first queue). Operating model v2 changes four things:
+
+1. **Metric — SLICE SCORE**: `python3 -m sim.play --new|--sav --turns N` vs the original's golden
+   trace (per-turn observables), recorded by the Wine harness. Baseline s344: no `sim.play` yet.
+2. **Pick — `SLICE_QUEUE.md`** (single source, breadth-first slices P1..P6). BUILD is the default
+   every fire; `scripts/track_mode.py` prints BUILD for a READY head slice or ANALYSE for its named
+   `blocked_on` question. Analysis is demand-driven and must cite the slice it unblocks.
+3. **Proof tiering**: Tier A load-bearing laws keep gates+mutants+NO-OP+digests; Tier B scaffolding/
+   glue/UI gets a runnable accept with >=1 discriminating assertion; Tier C docs/tooling gate GREEN.
+4. **Adopt-vs-build decision P0** (`docs/ADOPT-VS-BUILD.md`): glsmac (C++/SDL2/OpenGL, UI+net)
+   vs sim (decoded laws + parity oracle) — one session, then the reimplementation track follows the verdict.
+
+The sections below (phases, spines, chapters) remain the knowledge map and exit gates G1-G4; the
+slice queue is how work is now chosen.
+
 **Written 2026-10-20 (session 9), after M8.** Durable project dir: `~/reverse/smac/`. Session
 history: `SESSION_NOTES.md`. Turn-cycle findings: `turn_stall.md`. Netcode: `dplay_solo.md`,
 `FINDINGS.md`. UI/assets: `UI_MAP.md`.

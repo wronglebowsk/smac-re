@@ -12,7 +12,22 @@ the remainder is written down before the session ends. Context is the scarce res
 
 ---
 
-## Status board
+## Slice board (operating model v2, s345) — **the pick is `SLICE_QUEUE.md`**
+
+| slice | rung | capability (raises the SLICE SCORE) | state |
+|---|---|---|---|
+| P0 | — | DECISION adopt-vs-build (glsmac vs sim) — `docs/ADOPT-VS-BUILD.md` | next session |
+| P1 | B41 | new game from scratch in sim (map+pods -> founder law, all 7 factions, state re-parsed) | READY |
+| P2 | B42 | research: tech choice -> discovery turn from `alpha.json` `#TECHNOLOGY` | READY |
+| P3 | B43 | unit orders + combat resolution on recorded fights | READY |
+| P4 | B44 | AI turn loop: expand/build/research, 50 turns headless | READY |
+| P5 | B45 | `sim.play` 50-turn golden-trace parity -> SLICE SCORE printed | READY |
+| P6 | B46 | UI skeleton: Script.txt panes + PCX/FLIC/CVR -> menu -> new game | READY |
+
+The knowledge chapters below (D/F/C/U/R) are the knowledge base; the lettered board is historical.
+Where the lettered board says "todo" (C4, C5, C6, U1, U2, R2), the slice board is the work plan.
+
+## Status board (historical, through M393 / B40)
 
 | id | milestone | state | proof |
 |---|---|---|---|

@@ -669,3 +669,27 @@ by the preceding `lea`; a displacement grep alone reports zero stores for `0x551
   (8/8 rows; `b40_named_rotate.py --verify` PASS); NAMED 248,618 B; live skill (newer superset) rsynced.
 - **UNMODELED**: helper bodies as world oracles; BSS ring tables/flags; noun of mask `0xfcffbdff` and
   `+0x11`/`+0x27`; live caller. **NEXT**: `track_mode.py` (B41) / masked-agenda reader set (M393).
+
+
+## Session 345 — OPERATING MODEL v2: the playable slice is the metric
+
+- **WHY**: s344 close (8 wks, 448 commits, 393 M + 40 B) showed the loop optimised per-claim
+  provability while `sim/` = turn clock + idle energy only (C4/C5/C6/U1/U2/R2 todo; scripts/ 147k
+  lines vs sim/ 21.7k). Pick was "next open static lead" (unbounded) and build re-enacted the last
+  analysis milestone. Diagnosis + rules: `docs/OPERATING-MODEL.md`.
+- **THE CHANGES**: (1) **metric = SLICE SCORE** (`python3 -m sim.play --new|--sav --turns N` vs the
+  original golden trace); (2) **pick = `SLICE_QUEUE.md`** — slices P1..P6 (new game in sim / research
+  / orders+combat / AI loop / `sim.play` parity / UI skeleton), breadth-first, BUILD is the default
+  every fire; `scripts/track_mode.py` rewritten to read the queue (READY -> BUILD next_rung=B<n>
+  slice=<id>; BLOCKED -> ANALYSE question="..."), pinned by `scripts/test_track_mode.py` 5/5;
+  (3) **proof tiering** A/B/C (docs/OPERATING-MODEL.md §3); (4) **P0 decision**:
+  `docs/ADOPT-VS-BUILD.md` (glsmac: 55k lines C++, 123 `.gls.js` game/UI scripts, prebuilt binary
+  fails here on libSDL2_image; spike = one session, verdict decides base). Parked: M364-M393
+  bit archaeology, netcode, UI polish.
+- **TOOLING**: `scripts/ai_review.py` now resolves the served model at run time ($AI_REVIEW_MODEL ->
+  endpoint /v1/models loaded -> constant; `--model` overrides) — the hardcoded alias 404'd on Strata
+  (resolved now: `qwen3.8-flash-next-abliterated-ud-iq3_xxs`); `docs/AI-REVIEW.md` updated.
+- **DOCS**: NEXT_PROMPT.md rewritten (9,146 B; operating-model section, trap pointers, closing order
+  incl. SLICE_QUEUE step); ROADMAP/MILESTONES/BUILD_SPINE carry the v2 header/board/rule; skill
+  synced live->repo (54,380 B).
+- **NEXT**: P0 adopt-vs-build spike (one session), then the queue head P1/B41 (new game in sim).

@@ -54,7 +54,9 @@ What the data says:
    `scripts/test_review_lint.py` (12/12, each check bites). Pre-law blocks
    (M317/M318) are NOT retroactively rewritten; the law binds from s291 milestones.
 2. **Semantic layer — `scripts/ai_review.py <pr>`** after submit. Raw API call to the primary local
-   endpoint (Strata, served alias `qwen3.8-flash-next-iq3_xxs`, thinking xhigh, 16384 output cap) —
+   endpoint (Strata, thinking xhigh, 16384 output cap; the model id is resolved at run time:
+   `$AI_REVIEW_MODEL` -> the endpoint's `loaded` model from `/v1/models` -> fallback constant, because
+   llama-swap swaps served ids and a hardcoded alias 404s; `--model` overrides) —
    fresh context, no session history. Endpoint resolves from `$STRATA_URL` or
    `providers.qwen125b.base_url` in `~/.hermes/config.yaml` (no endpoint committed — gate law).
    Posts findings as a PR comment, saves raw review under `evidence/ai_review/`. `--dry-run` prints
