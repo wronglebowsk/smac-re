@@ -36,10 +36,16 @@ ASSUMED = [
 ]
 
 
-def simulate(sav_path, map_path, rules_path, turns, energy0=None):
+def simulate(sav_path, map_path, rules_path, turns, energy0=None, se=None, se_impl=None):
     """`energy0` (rung B48): seed the model-side per-faction energy ledger from a
     continuation (the .SAV faction-energy field is not a pinned save field - B6 ASSUMED);
-    default None keeps the original all-zero start and the unchanged state document."""
+    default None keeps the original all-zero start and the unchanged state document.
+    `se` (rung B56): when set (True), apply each faction's stored SE state (save block A
+    choices + D -> the 11 `#SOCIO` totals) to every round through `sim.se`:
+    economy delta moves the round net, `sim.se.apply_round` runs the B49 growth step
+    (pop/box), the B50 support debit (base mineral storage) and the morale lookup, all
+    recorded in the round's `se` rows; default None leaves the document byte-identical.
+    `se_impl` lets a caller (the B56 mutation harness) inject the module under test."""
     sv = sosave.parse(sav_path)
     mp = somap.parse(map_path)
     rules = sorules.load(rules_path)
@@ -47,21 +53,75 @@ def simulate(sav_path, map_path, rules_path, turns, energy0=None):
     bases = sobase.from_save(sv)
     energy = {f: (0 if energy0 is None else int(energy0.get(f, 0)))
               for f in sorted({b["owner"] for b in bases})}
+    se_state = se_doc = None
+    boxes, units_by_fac, bmap = {}, {}, {b["i"]: b for b in bases}
+    if se:
+        import json as _json
+        import struct as _struct
+        from . import socio as sosocio
+        if se_impl is None:
+            from . import se as se_impl
+        se_doc = _json.load(open(rules_path, encoding="utf-8"))
+        se_state = se_impl.save_se_state(sosocio.Socio(), sv)
+        for b in bases:
+            ub = sv.base(b["i"])
+            b["x"], b["y"] = ub["x"], ub["y"]
+            boxes[b["i"]] = _struct.unpack_from("<i", sv.data, b["off"] + 0x3C)[0]
+            b["cc"] = _struct.unpack_from("<i", sv.data, b["off"] + 0xCC)[0]
+        for u in sv.units:
+            home = next((b["i"] for b in bases if b["owner"] == u["owner"]
+                         and (b["x"], b["y"]) == (u["x"], u["y"])), -1)
+            units_by_fac.setdefault(u["owner"], []).append({"home": home})
     eng = soturn.Engine(sv.year, human=sv.own_player)
     spent = {u["i"]: 0 for u in sv.units}
     history = []
     for r in range(turns):
         seq = eng.press()
         econ = []
+        se_rows = []
         for fac in sorted(energy):
             fr = soecon.faction_round(fac, bases, table)
             before = energy[fac]
-            energy[fac] = soecon.apply_round(before, fr["net"])
-            econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
-                         "net": fr["net"], "energy_before": before, "energy_after": energy[fac]})
+            if se_state is not None:
+                eff = se_state[fac]["effects"]
+                delta = se_impl.economy_term(se_doc, eff[se_impl.IDX["ECONOMY"]],
+                                             fr["n_bases"], n_hq=1, n_squares=0)["energy_delta"]
+                net = fr["net"] + delta
+                energy[fac] = soecon.apply_round(before, net)
+                mine = [b for b in bases if b["owner"] == fac]
+                grow, sup, mor = se_impl.apply_round(
+                    se_doc, eff, mine, units_by_fac.get(fac, []), boxes,
+                    human=(fac == sv.own_player))
+                applied = {}
+                for g in grow:
+                    b = bmap[g["base"]]
+                    b["pop"], boxes[g["base"]] = g["pop_after"], g["box_after"]
+                    ch = sup["per_base"].get(g["base"], 0)
+                    s0 = b["storage"]
+                    b["storage"] = max(0, s0 - ch)
+                    applied[g["base"]] = {"minerals_before": s0, "charge": ch,
+                                          "minerals_after": b["storage"]}
+                se_rows.append({
+                    "faction": fac, "effects": list(eff), "economy_energy": delta,
+                    "n_bases": fr["n_bases"], "growth": grow,
+                    "support": {"rating": sup["rating"],
+                                "per_base": {str(k): v for k, v in sup["per_base"].items()},
+                                "minerals": sup["minerals"], "applied": applied},
+                    "morale": mor["result"]})
+                econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
+                             "net": fr["net"], "se_energy": delta, "se_net": net,
+                             "energy_before": before, "energy_after": energy[fac]})
+            else:
+                energy[fac] = soecon.apply_round(before, fr["net"])
+                econ.append({"faction": fac, "gross": fr["gross"], "upkeep": fr["upkeep"],
+                             "net": fr["net"], "energy_before": before,
+                             "energy_after": energy[fac]})
         spent = {i: 0 for i in spent}                      # REFRESH (ASSUMED, see module doc)
-        history.append({"round": r, "engine_states": [list(s) for s in seq],
-                        "year": eng.year, "economy": econ})
+        row = {"round": r, "engine_states": [list(s) for s in seq],
+               "year": eng.year, "economy": econ}
+        if se_state is not None:
+            row["se"] = se_rows
+        history.append(row)
     state = {"schema": SCHEMA,
             "inputs": {"sav": os.path.basename(sav_path), "map": os.path.basename(map_path),
                        "rules": os.path.basename(rules_path)},
