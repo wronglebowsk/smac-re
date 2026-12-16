@@ -120,27 +120,30 @@ def m10():
 
 
 MUTANTS = [
-    ("MU1", m1, ["G1", "G2"],
-     "cell_ok forced True: every cell looks equal - G1/G2 cell consistency reddens (the per-field "
-     "summaries still come from sim.play.score, which is the point of G3)"),
+    ("MU1", m1, ["G1", "G2", "G5", "G6"],
+     "cell_ok forced True: every cell looks equal - G1/G2 cell consistency reddens and the blob "
+     "(ok flags + mismatch count) moves off DIGEST_PIN -> G5/G6"),
     ("MU2", m2, ["G1", "G4", "G5", "G6"],
      "--new n_bases slice mis-attributed to P18/B59: G1 per-field slice reddens and the worklist "
      "entries for new+sav collide into one (G4 length, G5 JSON worklist length, G6 txt line count)"),
-    ("MU3", m3, ["G4"],
-     "worklist sorted descending by first_turn: G4 rank/order checks redden"),
+    ("MU3", m3, ["G4", "G5", "G6"],
+     "worklist sorted descending by first_turn: G4 rank/order redden and the reordered worklist "
+     "moves the blob off DIGEST_PIN -> G5/G6"),
     ("MU4", m4, ["G4", "G5", "G6"],
      "matching fields (year, bases_ours) kept in the worklist as turn 30: G4 count, G5 worklist "
      "length and G6 worklist-line count redden"),
     ("MU5", m5, ["G5", "G6"],
      "digest mixed with id(board): G5 digest != sha256(blob)[:16] and G6 two builds disagree redden"),
-    ("MU6", m6, ["G5"],
-     "JSON schema smac-board/0: G5 schema literal reddens"),
-    ("MU7", m7, ["G4"],
-     "worklist by_mode sim/golden swapped: G4 by_mode dicts redden"),
+    ("MU6", m6, ["G5", "G6"],
+     "JSON schema smac-board/0: G5 schema literal reddens and the blob moves off DIGEST_PIN -> G6"),
+    ("MU7", m7, ["G4", "G5", "G6"],
+     "worklist by_mode sim/golden swapped: G4 by_mode dicts redden and the blob moves off "
+     "DIGEST_PIN -> G5/G6"),
     ("MU8", m8, ["G6"],
      "txt table drops the last two rows: G6 60-data-row count reddens"),
-    ("MU9", m9, ["G0"],
-     "sim.play.PINS['golden'] zeroed: G0 pins gate reddens"),
+    ("MU9", m9, ["G0", "G5", "G6"],
+     "sim.play.PINS['golden'] zeroed: G0 pins gate reddens and inputs.golden_sha16 moves the blob "
+     "off DIGEST_PIN -> G5/G6"),
     ("MU10", m10, [],
      "NO-OP: no defect applied, every gate must stay green"),
 ]

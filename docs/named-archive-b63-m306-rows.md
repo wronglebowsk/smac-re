@@ -1,4 +1,4 @@
-# NAMED.md `## M306` - ROTATED VERBATIM (byte-exact) by scripts/b63_named_rotate.py (s348 lane p0, B63 headroom rotation)
+# NAMED.md `## M306` - ROTATED VERBATIM (byte-exact) by scripts/b63_named_rotate2.py (s348 lane p0, B63 headroom rotation)
 
 ~~~M306
 ## M306 (s264, STATIC, zero box) - 0x4f35e0 = a real 2673-B function absorbed by tail-jump folding; the export's "hole" is an index.csv size/containment lie

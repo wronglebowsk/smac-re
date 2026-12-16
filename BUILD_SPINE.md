@@ -2417,11 +2417,16 @@ scores + 30-turn tables, worklist, digest = sha256(canonical blob)[:16], round-t
 printed txt table has 60 data rows, 2 MODE headers and 3 worklist lines.
 
 *Mutants (Tier B, every V row names its MU).* `python3 -u scripts/b63_mutate.py` -> `RUN PASS
-9 mutants, NO-OP MU10` (`evidence/b63_mutate.txt:11`): MU1 cell_ok forced True -> G1+G2; MU2 --new
-n_bases slice mis-attributed -> G1+G4+G5+G6 (worklist entries collide); MU3 worklist sorted
-descending -> G4; MU4 matching fields kept at turn 30 -> G4+G5+G6; MU5 digest mixed with id(board)
--> G5+G6; MU6 schema smac-board/0 -> G5; MU7 by_mode sim/golden swapped -> G4; MU8 txt drops last
-two rows -> G6; MU9 sim.play.PINS[golden] zeroed -> G0; MU10 NO-OP -> none.
+9 mutants, NO-OP MU10` (`evidence/b63_mutate.txt:11`): MU1 cell_ok forced True -> G1+G2+G5+G6; MU2
+--new n_bases slice mis-attributed -> G1+G4+G5+G6 (worklist entries collide); MU3 worklist sorted
+descending -> G4+G5+G6; MU4 matching fields kept at turn 30 -> G4+G5+G6; MU5 digest mixed with
+id(board) -> G5+G6; MU6 schema smac-board/0 -> G5+G6; MU7 by_mode sim/golden swapped -> G4+G5+G6;
+MU8 txt drops last two rows -> G6; MU9 sim.play.PINS[golden] zeroed -> G0+G5+G6; MU10 NO-OP -> none.
+Review #454 hardening: G0 prints observed+expected pins and checks the trace headers show the runs
+consumed map/rules/save + B41 digest 77d48caeb9fe3213; G3 pins the two literal divergence dicts; G4
+pins the literal owner/title strings (OWNER_TEXT == sim.play.OWNER); G5/G6 pin DIGEST_PIN
+`0f45f952cd24ddef` and G6 counts printed `*` cells per mode == mismatched_cells (43/34); each row's
+cell dict must be exactly FIELDS.
 
 *DECLARED UNMODELED:* the board is a reporter, not a scorer - it adds no observable, no model and no
 law; it reuses the 30 golden rows (the sim runs 30 turns, not 50 - the golden recording is 30) and

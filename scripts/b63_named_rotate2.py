@@ -9,8 +9,8 @@ trailing blank lines) into docs/named-archive-b63-m306-rows.md between ~~~M306 s
 sha1 is over exactly those bytes.  The stub keeps one line per archived claim (the claim plus
 its conf cell) plus every evidence/ + scripts/ + sim/ + docs/ path token.
 
-    python3 scripts/b63_named_rotate.py            # rotate (idempotent)
-    python3 scripts/b63_named_rotate.py --verify   # sha1 + bidirectional token coverage
+    python3 scripts/b63_named_rotate2.py            # rotate (idempotent)
+    python3 scripts/b63_named_rotate2.py --verify   # sha1 + bidirectional token coverage
 """
 import argparse
 import hashlib
@@ -23,7 +23,7 @@ NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b63-m306-rows.md")
 ARCHIVE_REL = "docs/named-archive-b63-m306-rows.md"
 TAGS = ["M306"]
-HEADER = ("# NAMED.md `## M306` - ROTATED VERBATIM (byte-exact) by scripts/b63_named_rotate.py "
+HEADER = ("# NAMED.md `## M306` - ROTATED VERBATIM (byte-exact) by scripts/b63_named_rotate2.py "
           "(s348 lane p0, B63 headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
