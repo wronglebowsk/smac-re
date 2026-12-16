@@ -1,4 +1,4 @@
-# NAMED.md block M304 - ROTATED VERBATIM (byte-exact) by scripts/b59_named_rotate.py (s348 lane b44, B59 headroom; block measured 2,140 B before rotation)
+# NAMED.md `## M304` - ROTATED VERBATIM (byte-exact) by scripts/b63_named_rotate.py (s348 lane p0, B63 headroom rotation)
 
 ~~~M304
 ## M304 (s260, STATIC, zero box) - the seven FUN_0055f650 predicate sites: case-ladder chooser, per-arm loops, 0x56c6de = the hub common exit

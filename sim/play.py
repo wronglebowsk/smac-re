@@ -63,7 +63,8 @@ GOLDEN_NB = [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20,
 GOLDEN_BO = [1] * 30
 GOLDEN_UO = [6] * 17 + [5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
 # the pinned scores (G3/G4/G7)
-SCORE_NEW = 0        # --new: B41 state 23 bases vs golden 18 at turn 1 (up-front founder ledger)
+SCORE_NEW = 3        # --new: B58 start = the m289 turn-0 state (18 bases); turns 1-3 match;
+                     # turn 4 nb 20 vs 18 (the B44 AI founds 2 bases at 0-based turn 3)
 SCORE_SAV = 17       # --sav m54b_clean: B59 recorded expansion -> n_bases matches the golden
                      # 30/30; turns 1-17 equal on all four fields; turn 18 units_ours 6 vs 5
 IDLE_SCORE = 6       # rival: sim.headless (no AI) matches 6 turns (nb diverges at turn 7)
@@ -141,12 +142,13 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     ng, snaps, b41, img_sha = None, [], None, None
     if mode == "new":
         ng = sonew.build(sonew.DEFAULTS)
-        img_sha = hashlib.sha256(ng["img"]).hexdigest()[:16]
+        start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)
+        img_sha = hashlib.sha256(start_img).hexdigest()[:16]
         b41 = ng["digest"][:16]
         with tempfile.TemporaryDirectory(prefix="b45_") as tmpd:
             p = os.path.join(tmpd, "b45_newgame.SAV")
             with open(p, "wb") as fh:
-                fh.write(ng["img"])
+                fh.write(start_img)
             res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps)
     else:
         from . import foundparity as sofp
@@ -162,7 +164,8 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
         "inputs": {"golden": os.path.basename(GOLDEN), "golden_seed": golden["seed"],
                    "save": os.path.basename(sav_path) if mode == "sav" else None,
                    "map": os.path.basename(map_path), "rules": os.path.basename(rules_path),
-                   "newgame_b41_digest": b41, "newgame_image_sha": img_sha},
+                   "newgame_b41_digest": b41, "newgame_image_sha": img_sha,
+                   "newgame_post_image_sha": (ng["img_sha"][:16] if ng else None)},
         "start": {"year": w.sv.year, "n_bases": w.sv.n_bases, "n_units": w.sv.n_units,
                   "own_player": human,
                   "factions": sorted({sobase.decode(w.sv.data, b["off"])["owner"]
@@ -198,10 +201,12 @@ class Report:
 
 
 OWNER = {
-    "n_bases": "base count - B59 recorded m289 expansion schedule (sim.foundparity)",
+    "n_bases": "base count - B44 expansion timing (policy fixture) / B59 founder stream "
+               "(B58 fixed the start state: 18 bases, not the B41 POST image)",
     "year": "year edge - B3 (sim.turn)",
     "bases_ours": "human base count - human phase idle (B44 zero player input)",
-    "units_ours": "human unit count - P19/B60 human-slot no-orders parity (human idle)",
+    "units_ours": "human unit count - P19/B60 human-slot no-orders parity (B44 production.visit"
+                  " / B12 while the human is idle)",
     "turn": "trace alignment - the snapshot's own turn stamp (sim.play indexing)",
 }
 
@@ -279,17 +284,24 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
           % facs_ok)
     R.gate("G2 new-game run + trace",
            tr["schema"] == "smac-sim-state/2" and len(sn) == turns and tr["start"]["year"] == 2150
-           and tr["start"]["n_bases"] == census_post
+           and tr["start"]["n_bases"] == g["start"]["n_bases"] == 18
+           and tr["start"]["own_player"] == g["start"]["player"] == 3
+           and tr["start"]["bases_by"]["3"] == g["start"]["bases_ours"] == 1
+           and tr["start"]["units_by"]["3"] == g["start"]["units_ours"] == 6
+           and tr["inputs"]["newgame_image_sha"] == PINS["sav"]
+           and tr["inputs"]["newgame_post_image_sha"] == "1be1d97caa11e29d"
            and len(tr["start"]["factions"]) == 7 and sn[0]["year"] == 2151
            and sn[-1]["year"] == 2200 and tr["final"]["year"] == 2200 and facs_ok
            and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"
            and tr["seed"] == seed and tr["inputs"]["golden_seed"] == g["seed"]
            and tr["inputs"]["golden_seed"] == 137844099,
-           "B41 image re-parsed (year 2150, nb %d == census POST); %d turns 2150->2200; "
-           "%s; human actions %d; B41 digest %s; trace header seed %d == requested and "
-           "golden seed %d recorded"
-           % (tr["start"]["n_bases"], turns, SCHEMA, human_ev,
-              tr["inputs"]["newgame_b41_digest"], tr["seed"], tr["inputs"]["golden_seed"]))
+           "B58 start image == the m289 turn-0 state (year 2150, nb 18 == golden start, "
+           "bases_ours 1, units_ours 6, player 3; writer identity sha %s) and B41 POST image "
+           "sha %s recorded; %d turns 2150->2200; %s; human actions %d; B41 POST digest %s; "
+           "trace header seed %d == requested and golden seed %d recorded"
+           % (tr["inputs"]["newgame_image_sha"], tr["inputs"]["newgame_post_image_sha"],
+              turns, SCHEMA, human_ev, tr["inputs"]["newgame_b41_digest"], tr["seed"],
+              tr["inputs"]["golden_seed"]))
 
     # ---------------- G3: --new SLICE SCORE (pinned) ----------------
     gobs = golden_obs(g)
@@ -297,14 +309,16 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     sc_new, div_new = score(obs_new, gobs)
     R.say("")
     R.say("G3  --new SLICE SCORE=%d  %s" % (sc_new, div_str(div_new)))
+    lead_new = all(obs_new[i][f] == gobs[i][f] for i in range(3) for f in FIELDS)
     R.gate("G3 new SLICE SCORE",
-           sc_new == SCORE_NEW and div_new is not None and div_new["turn"] == 1
-           and div_new["field"] == "n_bases" and div_new["sim"] == 23
-           and div_new["golden"] == 18 and obs_new[0]["year"] == gobs[0]["year"],
-           "score %d (pinned %d): turn 1 divergence %s while year %s == golden %s; "
-           "turn 1 is the start state (B41 applies the founder ledger up front)"
-           % (sc_new, SCORE_NEW, div_str(div_new), obs_new[0]["year"] if obs_new else "?",
-              gobs[0]["year"]))
+           sc_new == SCORE_NEW and div_new == {"turn": 4, "field": "n_bases",
+                                               "sim": 20, "golden": 18} and lead_new
+           and obs_new[0]["turn"] == gobs[0]["turn"]
+           and obs_new[0]["year"] == gobs[0]["year"],
+           "score %d (pinned %d): start state == golden turn-0, turns 1-3 equal on all four "
+           "fields (turn-1 row 18/1/6); first divergence %s (the B44 AI founds 2 bases at "
+           "0-based turn 3; the recording's first founding is after turn 6 - B59)"
+           % (sc_new, SCORE_NEW, div_str(div_new)))
 
     # ---------------- G4: --sav run and SLICE SCORE (pinned) ----------------
     sav = play("sav", sav_path=sav_path, turns=turns, seed=seed, map_path=map_path,
@@ -479,7 +493,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
            and sav2["digest"] == sav["digest"] and sav2["blob"] == sav["blob"]
            and new["trace"]["inputs"]["newgame_image_sha"] == new2["trace"]["inputs"]["newgame_image_sha"],
            "two builds of both modes give identical traces and digests (--new %s, --sav %s) and "
-           "identical B41 image sha" % (new["digest"], sav["digest"]))
+           "identical start image sha %s" % (new["digest"], sav["digest"],
+                                             new["trace"]["inputs"]["newgame_image_sha"]))
 
     n_ok = sum(1 for _n, ok in R.gates if ok)
     n_all = len(R.gates)

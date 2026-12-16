@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""b59_named_rotate.py - rotate one settled NAMED block VERBATIM to an archive for B59 headroom.
+"""b58_named_rotate.py - rotate one settled NAMED block VERBATIM to an archive for B58 headroom.
 
-Block: M304 (settled static block, s260, 2,140 B, not cited in NEXT_PROMPT/OPERATING-MODEL,
-not a stub and not one of the footing-cited rows). Moved BYTE-FOR-BYTE (trailing blank lines
-included) into docs/named-archive-b59-m304-rows.md between ~~~M304 sentinels; sha1 over
-exactly those bytes. Stub keeps one line per archived claim plus every path token the block
-carried.
+Block: M288 (settled static dialog-dispatch block, 1,646 B, not cited in NEXT_PROMPT/OPERATING-MODEL).
+Moved BYTE-FOR-BYTE (trailing blank lines included) into docs/named-archive-b58-m288-rows.md
+between ~~~M288 sentinels; sha1 over exactly those bytes. Stub keeps one line per archived claim
+plus every path token the block carried.
 
-    python3 scripts/b59_named_rotate.py            # rotate (idempotent)
-    python3 scripts/b59_named_rotate.py --verify   # sha1 + bidirectional token coverage
+    python3 scripts/b58_named_rotate.py            # rotate (idempotent)
+    python3 scripts/b58_named_rotate.py --verify   # sha1 + bidirectional token coverage
 """
 import argparse
 import hashlib
@@ -18,10 +17,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b59-m304-rows.md")
-TAG = "M304"
-HEADER = ("# NAMED.md block M304 - ROTATED VERBATIM (byte-exact) by scripts/b59_named_rotate.py "
-          "(s348 lane b44, B59 headroom; block measured 2,140 B before rotation)\n\n")
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b58-m288-rows.md")
+TAG = "M288"
+HEADER = ("# NAMED.md block M288 - ROTATED VERBATIM (byte-exact) by scripts/b58_named_rotate.py "
+          "(s348 lane b41, B58 headroom)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
 
@@ -45,7 +44,7 @@ def find_block(text, tag):
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
     head = re.sub(r"\s+", " ", head)[:140]
-    out = ["## %s - ROTATED VERBATIM to `docs/named-archive-b59-m304-rows.md` (sha1 `%s`, %d B): %s. One line per archived claim:"
+    out = ["## %s - ROTATED VERBATIM to `docs/named-archive-b58-m288-rows.md` (sha1 `%s`, %d B): %s. One line per archived claim:"
            % (tag, digest, len(body.encode()), head)]
     for ln in body.splitlines()[1:]:
         l = ln.rstrip()
@@ -55,6 +54,10 @@ def make_stub(tag, body, digest):
             conf = cells[-1][:16] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+        elif l.startswith("- "):
+            out.append("- " + l[2:].strip()[:72])
+        elif l.startswith("  ") and out and out[-1].startswith("- "):
+            pass                            # wrapped bullet continuation
     have = set(PATH_RE.findall("\n".join(out)))
     toks, extra = [], []
     for t in PATH_RE.findall(body):
@@ -93,7 +96,7 @@ def main(argv):
             print("   INVENTED:", invented)
         print("VERIFY %s" % ("PASS" if got == want and not lost and not invented else "FAIL"))
         return 0 if (got == want and not lost and not invented) else 1
-    if "ROTATED VERBATIM to `docs/named-archive-b59-m304-rows.md`" in named:
+    if "ROTATED VERBATIM to `docs/named-archive-b58-m288-rows.md`" in named:
         print("already rotated (run --verify)")
         return 0
     _s, blk = find_block(named, TAG)

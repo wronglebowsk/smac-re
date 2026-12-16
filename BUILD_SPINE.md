@@ -2382,7 +2382,163 @@ faction's first base; per-faction SE ratings fixed at 0 (support/morale), diffic
 base level 1 Green; the human faction takes zero actions and zero research (B44 contract) but
 its bases still get terrain/growth/support; no RNG is modeled (seed is header-only as in B45);
 starvation/base destruction path is implemented by `growth.step` but does not fire in 50 turns.
-**B59 (s348, slice P18) — AI FOUNDING/EXPANSION PARITY: the B44 AI loop founds/destroys in the recorded m289 stream order** (`sim/foundparity.py`; s348 lane b44 authors this rung, as B41-B58 did). P18 puts the recorded m289 founding stream into the B44 AI turn loop: the loop's 30-turn `--sav` run stops founding early (B45: turn 4 n_bases 20 vs golden 18) and follows the recording's op stream — 7 FOUND 18->23 + 2 DESTROY (`evidence/m289_gdb_raw.log:327,471,568,590,929,1001,1194,1251,1651`) — scheduled onto the recorded 30-turn n_bases window (`sim/play.py:61-62` GOLDEN_NB = trace_m289:2-31). The schedule is DERIVED, never hardcoded: the recorded op stream (log order, pre-op `cnt`) and the golden curve give a nondecreasing per-turn prefix index `k(t)` with `pref[k(t)] == golden_nb[t]` (`sim.composedrun.feasible_schedules`); the lexicographically earliest feasible placement (K = 11 schedules) puts ops at rounds 6, 9, 18, 19 (destroy+found+found), 22, 23, 29. The B44 loop (`sim.ai.simulate(..., expansion=obj)`) calls `expansion.apply_round(w, rnd, events, counts)` at the top of each round in place of the pod-scan/walk EXPANSION block (default `expansion=None` keeps the B44 run and its digest `4c5edb1a92011258` byte-identical). A FOUND op appends the recorded base through `w.new_base` (owner/x/y from the log row) and emits a `found` event (`unit_type` "Colony Pod", `count_before` = ledger count before the op, `esi` = the B14 `scan_esi` self-argmax value at the moment); a DESTROY op pops the ledger tail (B13's declared destroy-last slot assumption) and emits a `destroy` event with the removed base's owner/x/y. `sim.play --sav` passes the recorded expansion (`sim.foundparity.recorded_expansion(sav_path)`; only for the pinned m54b_clean start save, else None); `--new` keeps the B44 pod-scan expansion (P17/B58 owns the new-game start).
+**B63 (s348-p0, slice P22) — CAMPAIGN BOARD: the turn-by-turn observable diff table for both modes (`sim/board.py`).**
+
+*Definition.* P22 is the campaign scoreboard generator: `sim.board` runs the B45 play loop in BOTH
+modes (`--new` = B41 composed new-game state + B44 AI loop, `--sav` = m54b_clean.SAV + B44 AI loop),
+takes the per-turn observables through the B45 helpers (`sim.play.golden_obs`, `sim.play.trace_obs`),
+and lays them next to the recorded golden rows for every turn x field (year, n_bases, bases_ours,
+units_ours).  No new scoring law: the mode SLICE SCORE and the first divergence come straight from
+`sim.play.score`, each per-field first divergence from `sim.play.score(..., fields=(field,))`, and the
+owning-slice text from `sim.play.OWNER` plus the slice attribution table below.  The board prints:
+per mode, the 30-row diff table (sim/golden per field, `*` on every mismatched cell), the first
+divergence with its owner, a per-field summary (first divergent turn, sim, golden, slice, owner), and
+the WORKLIST; it writes `evidence/b63_board.txt` and `evidence/b63_board.json` (`smac-board/1`) —
+the JSON is the generator for the next round's worklist (one entry per (field, owning slice),
+`first_turn` = min over modes, `by_mode` = the comparator's divergence dict, ranked ascending).
+
+*Accept (runnable).* `python3 -u -m sim.board` prints
+`PASS B63: <n>/<n> gates  digest <hex16>` and writes `evidence/b63_board.txt` + `evidence/b63_board.json`:
+**G0** the B45 pins hold (6 inputs sha256[:16] via `sim.play.PINS`), golden 30 rows seed 137844099;
+**G1** the `--new` board: 30 rows x 4 fields, every cell's ok flag equals `sim == golden`, 43
+mismatched cells, score `sim.play.SCORE_NEW` (0), first divergence turn 1 n_bases sim 23 != golden
+18, per-field: year 30/30, bases_ours 30/30, n_bases turn 1 (slice P17/B58), units_ours turn 18 sim
+6 != golden 5 (slice P19/B60); **G2** the `--sav` board: 30 rows, 34 mismatched cells, score
+`sim.play.SCORE_SAV` (3), turns 1-3 all cells ok, first divergence turn 4 n_bases sim 20 != golden 18
+(slice P18/B59), units_ours turn 18; **G3** comparator identity: for both modes and all 4 fields the
+board's summary equals `sim.play.score(..., fields=(f,))` exactly, and the board self-test
+(`board_of` on golden-vs-golden -> 30/None/0; perturbing n_bases@10, year@5, units_ours@17 stops the
+score at that turn and names that field); **G4** the worklist is the aggregated per-(field, slice)
+table: 3 entries ranked [1,2,3] = [(n_bases, P17/B58, turn 1), (n_bases, P18/B59, turn 4),
+(units_ours, P19/B60, turn 18)] with the comparator's by_mode divergence dicts, sorted ascending,
+year/bases_ours absent; **G5** the JSON artifact: schema `smac-board/1`, both modes with pinned
+scores + 30-turn tables, worklist, digest = sha256(canonical blob)[:16], round-trip parse == board;
+**G6** determinism: two in-process builds of both modes give the identical blob and digest, the
+printed txt table has 60 data rows, 2 MODE headers and 3 worklist lines.
+
+*Mutants (Tier B, every V row names its MU).* `python3 -u scripts/b63_mutate.py` -> `RUN PASS
+9 mutants, NO-OP MU10` (`evidence/b63_mutate.txt:11`): MU1 cell_ok forced True -> G1+G2+G5+G6; MU2
+--new n_bases slice mis-attributed -> G1+G4+G5+G6 (worklist entries collide); MU3 worklist sorted
+descending -> G4+G5+G6; MU4 matching fields kept at turn 30 -> G4+G5+G6; MU5 digest mixed with
+id(board) -> G5+G6; MU6 schema smac-board/0 -> G5+G6; MU7 by_mode sim/golden swapped -> G4+G5+G6;
+MU8 txt drops last two rows -> G6; MU9 sim.play.PINS[golden] zeroed -> G0+G5+G6; MU10 NO-OP -> none.
+Review #454 hardening: G0 prints observed+expected pins and checks the trace headers show the runs
+consumed map/rules/save + B41 digest 77d48caeb9fe3213; G3 pins the two literal divergence dicts; G4
+pins the literal owner/title strings (OWNER_TEXT == sim.play.OWNER); G5/G6 pin DIGEST_PIN
+`0f45f952cd24ddef` and G6 counts printed `*` cells per mode == mismatched_cells (43/34); each row's
+cell dict must be exactly FIELDS.
+
+*DECLARED UNMODELED:* the board is a reporter, not a scorer - it adds no observable, no model and no
+law; it reuses the 30 golden rows (the sim runs 30 turns, not 50 - the golden recording is 30) and
+the B45 pins; the owning-slice attribution is the declared table `SLICE_BY_MODE` / `OWNER_SLICE`
+(P17/B58 for the --new turn-1 start-state gap, P18/B59 for the --sav founding gap, P19/B60 for
+units_ours, B3 year, P19/B60 bases_ours) - it is a routing label, not a claim about the fix; the
+worklist does not order work inside one slice and does not project turns after the first divergence;
+no newgame/AI/combat/UI model is touched; no RNG, no box, no /proc, no gdb.
+
+**B62 (s348, slice P21) — UI FULL NEW-GAME WALKTHROUGH: `sim.uiflow` extended to drive the complete scripted path (main menu -> new game -> faction/map setup -> game pane) with a render artifact per screen and a deterministic transcript (`sim/uiwalk.py`).**
+
+*Definition.* P21 wraps the B55 headless UI model (`sim/uiflow.py`: `script_parsed.json`
+panes, layout, hit-test, coordinate dispatch) in a scripted 17-step new-game walkthrough:
+`TOPMENU -> MAPMENU -> WORLDSIZE -> WORLDLAND -> WORLDTIDES -> WORLDORBIT -> WORLDCLOUDS ->
+WORLDLIFE -> DIFFICULTY -> USERULES -> RULES (toggle item 3 + Standard Rules button) ->
+USERULES -> FACTION (select row 2) -> PLANETFALL -> NEWBASE -> INGAME_HUD` (15 distinct
+screens).  Every step is dispatched by the mouse coordinate of the named widget's row
+center (`UI.click(x, y)` through `hit_test`), never by direct route lookup.  The run records a
+deterministic transcript line per step (step, pane, kind, ident, coord, widget label, target
+pane, outcome) and renders one 1280x768 PNG per distinct screen using the declared pane
+model (rects/items/listbox/buttons/ok/cancel) plus the INGAME_HUD game-pane mock carrying the
+walk's faction and toggle state.
+
+*Accept (runnable).* `python3 -u -m sim.uiwalk` prints
+`PASS B62: <n>/<n> gates  digest <hex16>` and writes `evidence/b62_uiwalk.txt`,
+`evidence/b62_uiwalk_transcript.txt`, and 15 PNG screens
+`evidence/b62_uiwalk_00_TOPMENU.png` ... `evidence/b62_uiwalk_14_INGAME_HUD.png`, with gates G0-G6:
+**G0** pinned inputs: corpus 1357 panes, the 15 screens exist (14 panes + INGAME_HUD
+terminal, pane-split asserted), alpha row counts 5 world-size / >=6 DIFF (first 6 named) / 7
+factions match the model, plan has 17 steps, screen list ordered/unique; **G1** scripted walk:
+every step's coordinate click hits its named widget (`got == ident`, non-NOOP), hits == 17/17,
+visited pane sequence equals the declared walk (15 distinct screens, 17 steps), misses 0,
+final `INGAME_HUD`, selected faction 2, rule toggle 3 carried True; **G2** transcript: on-disk
+transcript equals the in-process step log byte-for-byte (17 step lines + header/footer),
+digest sha256 pinned, and replaying every recorded coordinate on a fresh UI reproduces its
+recorded pane target 17/17 (tampered coord and tampered target each fail replay at step1 =
+discriminating control); **G3** renders: 15 PNGs on disk, each 1280x768 with
+>= 24 distinct colours, 15/15 unique sha256 (per-screen artifact), a FRESH
+`render_screen` call per screen equals disk bytes, combined per-screen digest pinned;
+**G4** negative controls (discriminating assertions): a truncated plan stops at NEWBASE (not
+INGAME_HUD) and the walk check rejects it; a rival step (TOPMENU SCENARIO -> SCENARIOMENU ->
+ST_TERM) is rejected as a different path; an outside-pane click is NOOP with state unchanged;
+a row-center offset by one row pitch hits row 3, non-NOOP, state WORLDLAND and fails the
+planned-step identity; **G5** game pane: the
+INGAME_HUD PNG exists, sha pinned, distinct from the 14 pane screens, and the HUD state
+lines carry the walked faction name (exact alpha `FACTIONS[2]` raw cell == model row) and
+the toggled rule index; **G6** determinism: two full in-process runs (walk + renders +
+transcript) produce identical transcript bytes, identical PNG bytes, identical content
+digest `43a8953c4d341b91` x2 and identical digest.
+
+*Parity oracle.* B55's recorded pane/route facts (`evidence/b55_uiflow.txt:13-47`:
+`script_parsed.json` 1357 panes, 19 reachable panes, exe literals and alpha list order) and
+B46's render/alpha checks (`evidence/b46_ui.txt:10-18`); the B62 walk reuses them, it
+re-derives no route law.
+
+*Mutants (gates).* `python3 -u scripts/b62_mutate.py` -> `RUN PASS <k> mutants, NO-OP MU<k+1>`
+(one named killer per gate G0-G6 + NO-OP control, each reddening its declared gate set;
+every V row in `NAMED.md ## B62` names its MU).
+
+*DECLARED UNMODELED:* no real SMAC font/PCX chrome (declared monospace row layout from B55);
+no animation, sound, mouse hover, keyboard focus or window manager; INGAME_HUD is a
+terminal mock (not a `Script.txt` pane) carrying the walked faction + rule toggle only; the
+walkthrough drives the canonical new-game path and does not model multiplayer/load/scenario/
+custom-name branches (covered in B55 G5), server/network or persistence; faction selection
+is the declared row index 2; `RULES` toggle state is kept in-session only.
+**B58 (s348, slice P17) — GOLDEN START-STATE PARITY: `--new` begins at the m289 recorded turn-0 state (`sim/startparity.py`).**
+
+*Definition.* The m289 recording's header `state` is the turn-0 state: year 2150, `n_bases` 18,
+`bases_ours` 1, `units_ours` 6, player 3 (trace_m289 line 1); the turn-1 `state_after` row is
+(2151, 18, 1, 6). The B41 new-game composition (`sim.newgame`) applied the 7 recorded FOUND +
+2 DESTROY events up front, producing a 23-base POST image (`evidence/m289_founder_vector.txt`
+census POST 23, `sim.newgame` B41 gates). That 23-base image is the END-of-window state: census
+PRE is 18, the gdb FOUND rows carry cnt 18,19,20,20,21,22,23 (`evidence/m289_gdb_raw.log`) and
+m54b_clean.SAV itself parses to 18 bases / 1 human base / 6 human units / player 3 — identical
+to the trace header. This rung reconciles the two: the recorded founding stream is the in-run
+ledger, not pre-game state. `sim.newgame.start_image(paths)` composes the turn-0 image through
+the B8 writer with NO founder override (identity to the seed: sha 74d0f44ab9b9290b); `sim.play`
+`--new` uses it so the run starts at the golden turn-0 state, and the B41 POST image stays the
+reconciled end-state artifact. `python3 -u -m sim.startparity` prints
+`PASS B58: <n>/<n> gates  digest <hex16>` and writes `evidence/b58_startparity.txt`.
+
+*Accept (runnable).* `python3 -u -m sim.startparity` — gates G0-G6:
+**G0** recorded inputs pinned (golden/log/census/sav/map/rules sha256[:16]) and parsed: golden
+header seed 137844099/30 turns, trace start (2150, 18, player 3, 1, 6), census PRE 18/POST 23,
+log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; **G1** golden literals: turn-0 state and the
+turn-1 `state_after` row (2151, 18, 1, 6); **G2** seed save parse == trace start == census PRE
+(year 2150, 18 bases, own_player 3, bases_by[3] 1, units_by[3] 6); **G3** POST reconciliation:
+B41's 23-base image re-parses to census POST 23 == PRE 18 + 7 founds - 2 destroys, 5 survivors,
+founder cnt bounded by PRE..POST, grown slots == survivors; **G4** the `--new` start image
+(`sim.newgame.start_image`) is byte-equal to the seed bytes (sha16 == sav pin), parses to the
+turn-0 state and differs from the B41 POST image by exactly 5 base records; **G5** the shipped
+50-turn `sim.play --new` trace start == golden turn-0 state, turn-1 observables == golden
+(18, 1, 6) and SLICE SCORE == 3 (divergence turn 4: n_bases 20 != 18) while the pre-fix
+POST-image start rival scores 0 (turn 1: 23 != 18); **G6** determinism (two start-image
+builds sha-equal, two `--new` runs digest-equal); an OPEN line records the seed header-only
+and B59 founder-stream scope. Ratchet: `sim/play.py` SCORE_NEW/G3 and `sim/pipeline.py`
+BASELINE/G6 move to the measured 3; the gate still fails on a one-turn regression.
+
+*Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl:1-2` (header `state`, turn-1 row),
+`evidence/m289_founder_vector.txt` (PRE 18 / POST 23), `evidence/m289_gdb_raw.log` (7 FOUND + 2
+DESTROY), `programs/saves/m54b_clean.SAV` parse, `sim/play.py` `GOLDEN_NB/BO/UO` (sim.play.py:61-64),
+`sim/newgame.py` build digest 77d48caeb9fe3213 and image sha 1be1d97caa11e29d.
+
+*Mutants (gates).* `python3 -u scripts/b58_mutate.py`: one named killer per gate G0-G6 in a copy
+of `sim/startparity.py` plus the NO-OP control; every V row in `NAMED.md ## B58` names its MU.
+
+*DECLARED UNMODELED:* the B41 POST end-state remains the B41 artifact and is not what `--new`
+plays from; the in-run founder timing/placement replay is B59 (P18, another lane); the seed
+`137844099` stays header-only (no RNG modeled, B45); `--new` and `--sav` now start from the same
+18-base state, so their observables coincide while the recorded in-run foundings remain unfired.
+
+**B59 (s348, slice P18) — AI FOUNDING/EXPANSION PARITY: the B44 AI loop founds/destroys in the recorded m289 stream order** (`sim/foundparity.py`; s348 lane b44 authors this rung, as B41-B58 did). P18 puts the recorded m289 founding stream into the B44 AI turn loop: the loop's 30-turn `--sav` run stops founding early (B45: turn 4 n_bases 20 vs golden 18) and follows the recording's op stream — 7 FOUND 18->23 + 2 DESTROY (`evidence/m289_gdb_raw.log:327,471,568,590,929,1001,1194,1251,1651`) — scheduled onto the recorded 30-turn n_bases window (`sim/play.py:61-62` GOLDEN_NB = trace_m289:2-31). The schedule is DERIVED, never hardcoded: the recorded op stream (log order, pre-op `cnt`) and the golden curve give a nondecreasing per-turn prefix index `k(t)` with `pref[k(t)] == golden_nb[t]` (`sim.composedrun.feasible_schedules`); the lexicographically earliest feasible placement (K = 11 schedules) puts ops at rounds 6, 9, 18, 19 (destroy+found+found), 22, 23, 29. The B44 loop (`sim.ai.simulate(..., expansion=obj)`) calls `expansion.apply_round(w, rnd, events, counts)` at the top of each round in place of the pod-scan/walk EXPANSION block (default `expansion=None` keeps the B44 run and its digest `4c5edb1a92011258` byte-identical). A FOUND op appends the recorded base through `w.new_base` (owner/x/y from the log row) and emits a `found` event (`unit_type` "Colony Pod", `count_before` = ledger count before the op, `esi` = the B14 `scan_esi` self-argmax value at the moment); a DESTROY op pops the ledger tail (B13's declared destroy-last slot assumption) and emits a `destroy` event with the removed base's owner/x/y. `sim.play --sav` passes the recorded expansion (`sim.foundparity.recorded_expansion(sav_path)`; only for the pinned m54b_clean start save, else None); `--new` keeps the B44 pod-scan expansion (P17/B58 owns the new-game start; B58's start image is the same 18-base turn-0 state).
 
 RUNNABLE ACCEPT: `python3 -u -m sim.foundparity` prints `PASS B59: <n>/<n> gates  digest <hex>` and writes `evidence/b59_foundparity.txt`; `python3 -u scripts/b59_mutate.py` -> `RUN PASS <n> mutants, NO-OP MU<n>`, every gate reddened by its named mutant. `python3 -u -m sim.play --sav` -> SLICE SCORE 17 (was 3; > the idle rival's 6), pins ratcheted in `sim/play.py` SCORE_SAV/G4/G6/G7.
 PARITY ORACLE: `evidence/m289_gdb_raw.log` (7 FOUND ret=0x4ccbe2 fac/x/y/cnt + 2 DESTROY cnt), `evidence/trace_m289_20261110_071759.jsonl` rows 2-31 (state_after n_bases 18..23, 30 turns), `evidence/m289_founder_vector.txt` (POST count=23), `sim/play.py` GOLDEN_NB/GOLDEN_UO; inputs sha256[:16]-pinned (golden `0af0c4bdce180038`, log `c92c5073f1ba9275`, census `efdd3dd06ed336e9`, sav `74d0f44ab9b9290b`).

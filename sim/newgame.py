@@ -78,6 +78,16 @@ def trace_start(path):
     raise SystemExit("B41: trace carries no start row")
 
 
+def start_image(paths):
+    """The m289 turn-0 image (B58): the recorded start inputs composed through the B8 writer
+    with NO founder ledger applied.  B41's build() composes the POST 23-base end-of-window
+    image (the 7 FOUND + 2 DESTROY stream); the trace header state (2150, 18 bases, 1 ours,
+    6 units, player 3) is census PRE and the seed save's own parse, so the writer round-trips
+    it (identity, sha 74d0f44ab9b9290b)."""
+    sv = sosave.parse(paths["sav"])
+    return sow.build_image(sv)
+
+
 def surviving_and_destroyed(events):
     """Walk the recorded op stream with the LIFO compaction law: which
     foundings remain and which the destroys killed (derived, never hardcoded)."""
