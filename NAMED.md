@@ -35,6 +35,16 @@
 | alpha: `#ORDERS` 9, `#MORALE` 7, `#WEAPONS` 21, RULES combat rows 21 == indices 21..41 | `evidence/b43_blocked.txt:10-11` | V MU5 MU2 MU6 MU7 MU8 G1 |
 | no fight oracle: `smac_play.py` 0 `attack` + no ORDER_* attack label, 0/392 jsonl fight keys, pick-archive:1288 quote, shard_012 names | `evidence/b43_blocked.txt:12-13` | V MU3 MU9 MU10 MU11 G2 |
 | OPEN (P3 blocked_on): attack-resolution law — needs attack order + recorded fight; 0x4cffa0/0x4cdc70 target semantics INFERRED | `evidence/b43_blocked.txt:17` | OPEN |
+## B44 (s346, BUILD 9/9, 10 mutants: 9 killers + NO-OP MU10; every gate G0-G8 has a killer) — AI turn loop: 50 headless turns, no player input (`sim/ai.py`). `python3 -u -m sim.ai` -> **`PASS B44: 9/9`** `4c5edb1a92011258` (`evidence/b44_ai.txt:44`), digest twice (`:42`); harness 10/10 (`evidence/b44_mutate.txt:11`).
+| claim | evidence | conf |
+|---|---|---|
+| ACCEPT `python3 -u -m sim.ai` PASS B44 9/9 digest 4c5edb1a92011258 (`evidence/b44_ai.txt:44`); harness 10/10 (`evidence/b44_mutate.txt:11`) | `evidence/b44_ai.txt:44` | ACCEPT |
+| round walk: m30 trace 67/67 via sim.turn; 50 presses 2150->2200, all 8 slots each round | `:11` | V MU8 G1 |
+| human idle: slot 3 zero actions, 6 AI factions act (per-faction table) | `:23` | V MU4 G2 |
+| expansion: 6 founds esi==0 from Colony Pods, ledger count-strict; m289 golden 7/7 self-argmax pre-op counts [18,19,20,20,21,22,23] ledger 18->23; founder sig {1,3,6,7,26} | `:27` | V MU1/MU6 G3 |
+| build: m56 r0 arrival (29,42,2,3,0) only; no-income rival 0; 52 completions gate+pay+pop+52-B record; price 9 parsed / 8 alpha | `:31` | V MU2/MU7 G4 |
+| research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed | `:34` | V MU3 G5 |
+| economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 | `:37` | V MU5 G6 |
 
 ## B42 (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table map, chooser eligibility FUN_005aa030, depth/rescale FUN_005a6d40, ledger, M90 completion->pick parity (`sim/research.py`). `python3 -u -m sim.research` -> **`PASS B42: 7/7`** `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); harness 11/11 NO-OP MU8 (`evidence/b42_mutate.txt:12`).
 | claim | evidence | conf |
