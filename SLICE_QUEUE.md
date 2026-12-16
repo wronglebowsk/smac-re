@@ -22,12 +22,12 @@ inside a field):
 
 ## QUEUE
 
-P1 | B41 | READY | new game from scratch in sim: map + start pods -> founder law for all 7 factions -> state written and re-parsed, `sim.headless` plays it | accept: `python3 -u -m sim.newgame` prints PASS B41 and writes `evidence/b41_newgame.txt`; the state re-parses through `sim.savewriter` and matches the m289 golden record's post-founding observables | blocked_on: -
+P1 | B41 | DONE | new game from scratch in sim: map + start pods -> founder law for all 7 factions -> state written and re-parsed, `sim.headless` plays it | accept: `python3 -u -m sim.newgame` prints PASS B41 and writes `evidence/b41_newgame.txt`; the state re-parses through `sim.savewriter` and matches the m289 golden record's post-founding observables | blocked_on: -
 P2 | B42 | READY | research: tech choice -> discovery turn from `data/alpha.json` `#TECHNOLOGY` rates; research ledger per round | accept: `python3 -u -m sim.research` prints PASS B42 and writes `evidence/b42_research.txt`; discovery turn equals the recorded Wine trace named in the rung | blocked_on: -
-P3 | B43 | READY | unit orders + combat: order bytes (B25 move exists), attack resolution, damage/morale per alpha rules | accept: `python3 -u -m sim.combat` prints PASS B43 and writes `evidence/b43_combat.txt`; outcomes equal the recorded fights named in the rung | blocked_on: -
+P3 | B43 | BLOCKED | unit orders + combat: order bytes (B25 move exists), attack resolution, damage/morale per alpha rules | accept: `python3 -u -m sim.combat` prints PASS B43 and writes `evidence/b43_combat.txt`; outcomes equal the recorded fights named in the rung | blocked_on: What is terran.exe's attack-resolution law (hit chance, damage, morale loss per fight) — no fight outcome is recorded in evidence/ and scripts/smac_play.py has no attack-order support?
 P4 | B44 | DONE | AI turn loop: AI factions expand (hubfound/podscan), build (queue/completion B11-B13/B35), research; 50 turns headless with no player input | accept: `python3 -u -m sim.ai` prints PASS B44 and writes `evidence/b44_ai.txt`; 50-turn run with per-faction action counts printed | blocked_on: -
 P5 | B45 | READY | golden-trace parity: `python3 -m sim.play --new --turns 50 --seed S` vs the original's recorded run, SLICE SCORE printed | accept: `python3 -u -m sim.play --new --turns 50 --seed S` prints PASS B45 + `SLICE SCORE=<n>`, writes `evidence/b45_play.txt`; score pinned | blocked_on: -
-P6 | B46 | READY | UI skeleton: `Script.txt` panes + decoded PCX/FLIC/CVR -> main menu -> new game screen, headless-friendly render | accept: `python3 -u -m sim.ui --shot` prints PASS B46 and writes `evidence/b46_ui.png` | blocked_on: -
+P6 | B46 | DONE | UI skeleton: `Script.txt` panes + decoded PCX/FLIC/CVR -> main menu -> new game screen, headless-friendly render | accept: `python3 -u -m sim.ui --shot` prints PASS B46 and writes `evidence/b46_ui.png` | blocked_on: -
 P7 | B47 | READY | terrain yields + terraforming: per-tile nutrient/mineral/energy yields from `data/alpha.json` `#TERRAIN` and the terraforming ladder (M37-M41: 2 work/Former/turn, threshold 2x table, road/magtube mask swaps) | accept: `python3 -u -m sim.terrain` prints PASS B47 and writes `evidence/b47_terrain.txt`; yields match alpha.json and the M37/M41 recorded ladder | blocked_on: -
 P8 | B48 | READY | save/load round-trip in sim: `sim.headless` state written through `sim.savewriter`, reloaded through `sim.save`, run continues identically | accept: `python3 -u -m sim.roundtrip` prints PASS B48 and writes `evidence/b48_roundtrip.txt`; reload-continuation equals the direct run and the tail is byte-identical | blocked_on: -
 P9 | B49 | READY | population growth: the base record growth countdown (+7) + nutrient box and caps from `data/alpha.json` `#DIFF`/`#RULES` | accept: `python3 -u -m sim.growth` prints PASS B49 and writes `evidence/b49_growth.txt`; growth rounds equal the recorded save/alpha numbers | blocked_on: -
@@ -36,7 +36,7 @@ P11 | B51 | READY | diplomacy action layer: `sim.diplo` wires the decoded relati
 
 ## DECISION (head before any slice; not a rung — `docs/ADOPT-VS-BUILD.md`)
 
-P0 | DECISION | READY | adopt-vs-build: can glsmac build/run here, load SMAC data and start a local single-player game? -> picks glsmac (mechanics+UI) vs sim (laws+parity oracle) | accept: `docs/ADOPT-VS-BUILD.md` verdict filled with the commands + outputs that decided it, recorded in `evidence/p0_adopt_vs_build.txt` | blocked_on: -
+P0 | DECISION | DONE | adopt-vs-build: can glsmac build/run here, load SMAC data and start a local single-player game? -> picks glsmac (mechanics+UI) vs sim (laws+parity oracle) | accept: `docs/ADOPT-VS-BUILD.md` verdict filled with the commands + outputs that decided it, recorded in `evidence/p0_adopt_vs_build.txt` | blocked_on: -
 
 ## PARKED (reopen only as a BLOCKED slice naming the need)
 

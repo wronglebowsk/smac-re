@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G0']   the recorded transition target changed to 2: the six traces all measure order_after 1, so G0 reddens
+ok   MU5 reddens ['G0', 'G1']   the alpha #ORDERS[1] hotkey changed to S: row 1 carries L, so both gates that read EXPECT_ORDER1 (G0, G1) redden
+ok   MU2 reddens ['G1']   the #ORDERS row count changed to 8: alpha.json ships 9 rows, so G1 reddens
+ok   MU6 reddens ['G1']   the #MORALE row count changed to 6: alpha.json ships 7 rows, so G1 reddens
+ok   MU7 reddens ['G1']   the #WEAPONS row count changed to 20: alpha.json ships 21 rows, so G1 reddens
+ok   MU8 reddens ['G1']   the combat RULES index range shortened to 21..39: the 21 Combat rows run through 41, so G1 reddens
+ok   MU3 reddens ['G2']   the no-attack expectation flipped: smac_play.py has 0 attack occurrences, so G2 reddens
+ok   MU9 reddens ['G2']   the fight-key expectation flipped: no evidence jsonl carries an hp/damage/morale/fight key, so G2 reddens
+ok   MU10 reddens ['G2']   the pick-archive line moved to 1287: the no-footing quote is on 1288, so G2 reddens
+ok   MU11 reddens ['G2']   the shard_012 name spelling changed: the file carries FUN_004cffa0 @ 0x4cffa0, so G2 reddens
+ok   MU4 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 11 mutants, NO-OP MU4
