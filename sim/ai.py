@@ -221,7 +221,8 @@ def snapshot(w, eng, rnd, events):
 
 def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapshots=None,
              hooks=None, diplo_hook=None, diplo_end=None, combat_hook=None,
-             expansion=None, *, human_hook=None, slot_hook=None):
+             expansion=None, *, human_hook=None, slot_hook=None, resume=None,
+             on_round=None):
     """Play `turns` rounds with no player input. Returns a result dict.
     `snapshots` (rung B45): optional list; one `snapshot()` per round is appended to it.
     `hooks` (rung B53): optional dict with callables "round_start"(w, rnd, events, counts)
@@ -258,6 +259,15 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
     research_log = []
     eng = soturn.Engine(w.sv.year, human=w.sv.own_player)
     human = w.sv.own_player
+    # B75: optional resume state (sim/checkpoint.py): restores the live World state,
+    # counts, accumulated logs, engine (year, cur, tf) and hook state, then continues
+    # from `next_round`.  resume=None keeps every earlier digest byte-identical.
+    start_rnd = 0
+    if resume is not None:
+        from . import checkpoint as socp
+        socp.restore_run(resume, w, eng, counts, events, econ_log, research_log,
+                         expansion, slot_hook)
+        start_rnd = int(resume["next_round"])
     # the phases a round runs after the human press: successors of the human slot
     phase = []
     s = human
@@ -265,7 +275,7 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
         s = eng._successor(s)
         phase.append(s)
     phases_per_round = []
-    for rnd in range(turns):
+    for rnd in range(start_rnd, turns):
         if hooks and hooks.get("round_start"):
             hooks["round_start"](w, rnd, events, counts)
         if human_hook is not None:
@@ -418,6 +428,9 @@ def simulate(sav_path=None, map_path=None, rules_path=None, turns=TURNS, snapsho
         phases_per_round.append(sorted(set(s[0] for s in seq)))
         if snapshots is not None:
             snapshots.append(snapshot(w, eng, rnd, events))
+        if on_round is not None:
+            on_round(w, eng, rnd, counts, events, econ_log, research_log,
+                     expansion, slot_hook)
     res = {"world": w, "counts": counts, "events": events, "econ": econ_log,
            "research": research_log, "engine": eng, "price": price,
            "alpha_price0": p0, "turns": turns, "energy0": energy0,

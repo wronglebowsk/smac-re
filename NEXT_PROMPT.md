@@ -51,11 +51,11 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
 ## LIVE FACTS / KIT
 
-- **BOX**: UP per s344 — RE-CHECK `accept_ready.py` + `smac_preflight.py` before arming.
+- **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py` before arming.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
-  faction fields = `docs/field-atlas-faction.md` (§M297 first — the 0x94d104 phrasing is WRONG).
-- **What `sim/` runs today** (cmds in NAMED §CHAIN-BUILDS; `python3 -u -m sim.<mod>`): map/rules/save/
+  faction fields = `docs/field-atlas-faction.md`.
+- **What `sim/` runs today**: map/rules/save/
   turn (B3), economy+base (B4, B27-B30), savewriter (B8), units/movesim (B7, B25), headless (B6),
   basefound/hubfound/podscan (B10/B13/B14/B35), queue/production (B11/B12), **play (B45) = end-to-end
   entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
@@ -132,3 +132,4 @@ audit the NAMED registry by heading identity after the merge).
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
 - B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
 - B73: sim.playcli PASS 6/6 `73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
+- B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (evidence/b75_checkpoint.txt:22); 8mut NO-OP MU8 (evidence/b75_mutate.txt:10).

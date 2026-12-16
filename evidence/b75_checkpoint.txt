@@ -1,0 +1,22 @@
+B75  sim.checkpoint: mid-run checkpoint/resume determinism (sim.play --checkpoint/--resume)
+G0  pins bad: [] | schema smac-sim-checkpoint/1 | at N=20 alt [1, 45] modes ['new', 'sav'] seed 137844099 turns 50
+ok   G0 pins + schema/config  6 B45 inputs sha256[:16]-pinned; checkpoint schema smac-sim-checkpoint/1; N=20; modes new/sav; 50-turn target, seed 137844099
+
+G1  live state @N: new: at 20 year 2170 nb 22 uo 3 events 140 slot 3; sav: at 20 year 2170 nb 22 uo 3 events 140 slot 3
+ok   G1 live state at turn N  both modes: checkpoint at turn 20 has schema/at/next_round/mode/seed/turns/sav sha16, snaps length 20 matching the uninterrupted prefix rows, world factions/energy/queues == uninterrupted turn-20 observables, events == prefix, counts == event-kind tallies per faction, live literals nb 22 uo 3 events 140 slot 3, engine year 2150+20 cur 3 tf 0, slot ids == human units; new: at 20 year 2170 nb 22 uo 3 events 140 slot 3; sav: at 20 year 2170 nb 22 uo 3 events 140 slot 3
+
+G2  resumed digest == uninterrupted: new u 953df090e2ab3b41 r 953df090e2ab3b41/953df090e2ab3b41 turns 50; sav u cacf0e33cf43875d r cacf0e33cf43875d/cacf0e33cf43875d turns 50
+ok   G2 resume byte-identical  resumed 50-turn trace digest and blob equal the uninterrupted run for both modes, twice (new u 953df090e2ab3b41 r 953df090e2ab3b41/953df090e2ab3b41 turns 50; sav u cacf0e33cf43875d r cacf0e33cf43875d/cacf0e33cf43875d turns 50); 50 observables, events and final equal
+
+G3  TIER A on resumed trace: new score 30 div None nb/uo 30/30 comp [23, 28, 32, 37, 41, 46] loss [17, 18, 19]; sav score 30 div None nb/uo 30/30 comp [23, 28, 32, 37, 41, 46] loss [17, 18, 19]
+ok   G3 Tier A resumed trace  both modes: resumed trace schema smac-sim-state/2, SLICE SCORE 30 == sim.play pin, div None, all 30 recorded turns equal on 4 fields, n_bases GOLDEN_NB and units_ours GOLDEN_UO 30/30, years 2151..2180, final year 2200, event accounting exact, human completes [23,28,32,37,41,46] and losses [17,18,19], prefix events == checkpoint events
+
+G4  alt checkpoint N (sav): at 1 -> cacf0e33cf43875d (year 2151, snaps 1); at 45 -> cacf0e33cf43875d (year 2195, snaps 45)
+ok   G4 other N splice  checkpoint at N=1 and N=45 then resume to the same sav 50-turn digest cacf0e33cf43875d and blob; each checkpoint at/next_round/N snaps/year 2150+N; at 1 -> cacf0e33cf43875d (year 2151, snaps 1); at 45 -> cacf0e33cf43875d (year 2195, snaps 45)
+
+G5  negative controls: noop cacf0e33cf43875d == cacf0e33cf43875d | energy+1 2613708fe34e6e5d != cacf0e33cf43875d | snap+1 e24306a6dba838a4 != cacf0e33cf43875d | storage+100 be57cdd94256ceeb != cacf0e33cf43875d | schema rc 1 | mode rc 1 | savsha rc 1 | turns rc 1 | orders+ckpt rc 2
+ok   G5 tamper controls  re-serialized unchanged checkpoint NO-OP resumes to the uninterrupted digest cacf0e33cf43875d with identical blob; world energy[0]+1 resumes to 2613708fe34e6e5d != cacf0e33cf43875d; prefix snapshot energy+1 resumes to e24306a6dba838a4 != cacf0e33cf43875d; AI base storage+100 resumes to be57cdd94256ceeb != cacf0e33cf43875d; malformed schema rc 1, wrong mode rc 1, wrong sav sha16 rc 1, wrong turn target rc 1, orders+checkpoint rc 2 all rejected
+
+G6  determinism: checkpoint payload sha 9815f0206c5f0a52 == 9815f0206c5f0a52; second resume digest cacf0e33cf43875d == cacf0e33cf43875d; resume blobs new/sav x2 identical
+ok   G6 determinism  the checkpoint payload sha256[:16] is pinned to 9815f0206c5f0a52 and two independent writes give 9815f0206c5f0a52; second resume digest cacf0e33cf43875d == cacf0e33cf43875d and blob == uninterrupted; both modes' two resume blobs and digests identical
+PASS B75: 7/7 gates  digest 953df090e2ab3b41
