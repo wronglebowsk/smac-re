@@ -120,3 +120,5 @@ Recent merges: B38 `sim/socio.py` (SE matrix), B39 `sim/relapi.py` (relation API
 `sim/expelhost.py` (expel host: counter-gated 0x2/0x100000 tail) — all 9-12/12, mutants per gate;
 M389-M393 (diplomacy mask verbs, 0x4dabb0 dead, 0xfaeef378 masks, UNINIT leg, agenda pair-2) are in
 `NAMED.md`; none of them is on the slice path unless a slice goes BLOCKED on it.
+
+- **B42 (s346-b42, merged)**: research rung — `python3 -u -m sim.research` -> `PASS B42: 7/7 gates` `ddbdb20872c4a4c7` (`evidence/b42_research.txt:10`); live=alpha-1 map, chooser eligibility/depth/rescale/ledger, M90 trace parity; mutants 9/9 NO-OP MU8 (`evidence/b42_mutate.txt:10`).

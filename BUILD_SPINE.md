@@ -1601,3 +1601,42 @@ host's own use of their return values reproduced; the ring tables at `0x6784a0`/
 BSS flags at `0x92a394`/`0x92ae81` are zero at file time, so the ring geometry is a parameter; the
 noun of the cleared flag mask `0xfcffbdff` and of the unit's `+0x11`/`+0x27` fields; which of the 7
 direct callers fires in a live game. No box time, no /proc, no gdb.
+
+**B42 — research: tech table index map, chooser eligibility law, depth/rescale law, discovery-ledger
+and completion->pick-same-round parity** (s346 lane B42). `sim/research.py`.
+DEFINITION. The engine's live tech table is the 89 `TECHNOLOGY` rows of `data/alpha.json` with row 0
+(Biogenetics) dropped: live index = alpha index - 1 (proven by 10 recorded live names, Session 141,
+`docs/sessions/sessions-141-141.md`; re-verified here 6/6 + the prereq-name resolution census).
+Row record (stride 44 = 0xb dwords at `0x92fdd4`): four rate ints at rec-0x10..-0x4
+(`FUN_005a6d90` takes their max, `FUN_005aa260` returns the -0x4 one), prereq1 at +0, prereq2 at +4
+(`FUN_005a6cd0`, `ghidra_out/shard_015.c:20154`), 8-byte name at +16. The chooser `FUN_005aa030(fac)`
+(`shard_015.c:22025`) loops i<0x59 (`:22045`) and admits candidate i iff both prereqs are structurally
+valid (> -2; the prereq's own structure checked one level, range 0..0x57) and KNOWN to the faction -
+known(tech) = bit `fac&31` of the byte array `0x985c1c + tech` (`:20154-20171`); prereq -1 means
+always-known; faction must be > 0. Score = `FUN_005a90a0` (3980 B, UNMODELED); with debug bit
+`DAT_00985ac4&0x200` the score rescales `score = (score<<8) / max(depth(p1),depth(p2))` where depth is
+the prereq-tree recursion `FUN_005a6d40` (`:20174-20192`, bound 0x59, seed 1); non-human candidate
+rolls `_rand() % (score+1)` (0 when score<1), human `FUN_00625af1` (UNMODELED); strict-max wins, first
+index wins ties, no eligible candidate returns -1; with the 0x200 bit a human faction holding labs
+short-circuits to its current project `DAT_0098adee`. Ledger: a project accumulates per-round lab
+income and completes when cumulative >= its rate (`FUN_005aaa20` consumes the index at `0x5aaac1`);
+completion fires the chooser in the SAME round and the returned index lands in the faction slot
+(`0x94d7fc + fac*stride`-domain, addresses per trace).
+RUNNABLE ACCEPT: `python3 -u -m sim.research` prints
+`PASS B42: 7/7 gates  digest <hex>` and writes `evidence/b42_research.txt`.
+PARITY ORACLE: the recorded Wine traces `evidence/m90tech1.gdblog` + `evidence/m90tech2.gdblog`
+(M90, Session 141) - recorded (round, faction, chosen index) pairs r74 fac4->22 fac5->22; r77
+fac5->36 fac7->32; r79 fac2->32 fac6->13; completions CONS(fac4,k5,r74), CONS(fac7,k48,r77),
+CONS(fac2,k36,r79), CONS(fac6,k32,r79); the sim must reproduce (a) the 7-way index agreement
+TECH/CHR/ST/RB per pick, (b) completion->pick same-round for all 4 pairs, (c) no pick on
+CTRL-only rounds (r75, r76, r78), (d) the recorded picks eligible under the law given the
+recorded known-facts, and (e) cross-recording slot-address stability for fac5 (0x957ba8).
+DECLARED UNMODELED: `FUN_005a90a0` scoring (which candidate wins among several eligible is
+score-weighted random - the sim consumes the recorded index as an observation); the human leg
+`FUN_00625af1`; which of the four rate ints is the RDT cost (field identity by offset is proven,
+semantic name is not); `bVar14` (shard_009.c:9359); the `0x200`-bit continuation datum
+`DAT_0098adee`; the 12 alpha rows whose prereq fields read `Disable` (User-tech slots); the M90
+corroboration "+0=30 (Solids)/+4=7 (Chaos)" for live Alloys, which does NOT match the alpha
+Subat(11)/IndAuto(45) prereqs under the live=alpha-1 map - flagged OPEN, not used by any gate.
+The engine chooser loop tests slot 0x58 (i<0x59) but alpha.json supplies 88 live rows after the
+row-0 drop; slot 0x58 is outside the modeled candidate set (elig false) - UNMODELED.

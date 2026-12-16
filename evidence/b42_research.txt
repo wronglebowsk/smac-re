@@ -1,0 +1,10 @@
+ok   G0 89 alpha rows / 88 live (alpha-1); sha alpha bac04f33eb692085 traces 01dd50ac3d05d9d1/8474e93889a532ac; two decodes digest a67c6fef2a95e19a
+ok   G1 6/6 live names = alpha-1 (10 Alloys..45 IndAuto); 12 Disable rows; live 10 Alloys p=(Subat 11, IndAuto 45)
+ok   G2 6 recorded picks eligible under recorded known-facts; p1/p2 bit-drop, fac0 and out-of-range red; 6 leaves always-known
+ok   G3 depth leaf=2 AGrav d=14 rescale(255,14)=4662; controlled table unscaled->0 rescaled->1
+ok   G4 ties keep first index 0; fac 0 -> -1; 0x200 human+labs short-circuit 1
+ok   G5 360 (rate,income,cum0) combos formula==round-ledger oracle; 6@2->12 5@2->12 need0->10 income0->None
+ok   G6 6x7-way idx/fac/round agreement == recorded picks; 4 completion->pick same-round pairs; picks on [74, 77, 79] only; fac5 slot 0x957ba8; names ['AGrav', 'DigSent', 'Integ', 'Surface']
+DIGEST ddbdb20872c4a4c7
+PREVIOUS DIGEST ddbdb20872c4a4c7
+PASS B42: 7/7 gates  digest ddbdb20872c4a4c7
