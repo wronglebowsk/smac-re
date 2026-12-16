@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B57 `53c80686f54baf50`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B57 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; last build B58 `9520e72351a92fa1`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B58 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -118,16 +118,17 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B46: `python3 -m sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (evidence/b46_ui.txt:32; b46_ui.png).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants NO-OP MU10/11 (evidence/b47_mutate.txt:25).
 - B57 (P16): `python3 -m sim.aidiplo` PASS 8/8 `53c80686f54baf50` (evidence/b57_aidiplo.txt:41); mutants 12/12 NO-OP MU10 (evidence/b57_mutate.txt:13).
-- B42 (s346-b42): `PASS B42: 7/7` `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`); mutants 11/11 (`evidence/b42_mutate.txt:12`).
-- B44: `python3 -u -m sim.ai` PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 50 turns 2150->2200; mutants 10/10 (evidence/b44_mutate.txt:11).
-- B48: `python3 -u -m sim.roundtrip` PASS 10/10 `71c8184032c26df1` (evidence/b48_roundtrip.txt:25); mutants 11/11 NO-OP MU11 (evidence/b48_mutate.txt:12).
-- B50: `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
-- B49: `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
-- B55: `python3 -m sim.uiflow` PASS 7/7 `9693c58b6cc92f6a` (evidence/b55_uiflow.txt:51); mutants 12/12 NO-OP MU13 (evidence/b55_mutate.txt:14).
-- B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13.
-- B51: `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`).
-- B54 (P13): `python3 -u -m sim.orders` PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8 (evidence/b54_mutate.txt:10); 331 transitions + m37-m41 ladders.
-- P3-ANS: `PASS 6/6` `440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`), 9 mutants NO-OP.
-- B52 (P3): `python3 -u -m sim.combat` PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
-- B56 (P15): PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
-- B53: `PASS B53: 8/8 gates digest 21124a96c3e867ee` (`evidence/b53_pipeline.txt:77`); 10/10 NO-OP MU9 (`evidence/b53_mutate.txt:11`); P12.
+- B42: PASS 7/7 `d53e4aa1f5cb07a0` (evidence/b42_research.txt:10); 11/11 (evidence/b42_mutate.txt:12).
+- B44: PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 50 turns 2150->2200; 10/10 (evidence/b44_mutate.txt:11).
+- B48: PASS 10/10 `71c8184032c26df1` (evidence/b48_roundtrip.txt:25); 11/11 NO-OP MU11 (evidence/b48_mutate.txt:12).
+- B50: PASS 7/7 `a030db9cfbe73b9b` (evidence/b50_support.txt:10); 8/8 (evidence/b50_mutate.txt:9).
+- B49: PASS 7/7 `edd7dba239cd5db7` (evidence/b49_growth.txt:11); 10/10 (evidence/b49_mutate.txt:11).
+- B55: PASS 7/7 `9693c58b6cc92f6a` (evidence/b55_uiflow.txt:51); 12/12 NO-OP MU13 (evidence/b55_mutate.txt:14).
+- B45: PASS 9/9 `c3d0bb8416f0f16f` (evidence/b45_play.txt:44); 13/13 (B58 start parity).
+- B51: PASS 7/7 `5ead80dcdc5f76f7` (evidence/b51_diplo.txt:19); 12/12 NO-OP MU12 (evidence/b51_mutate.txt:13).
+- B54: PASS 6/6 `275acfd0f4fd3856` (evidence/b54_orders.txt:21); 9/9 NO-OP MU8 (evidence/b54_mutate.txt:10).
+- P3-ANS: PASS 6/6 `440291e9f8cff72e` (evidence/p3_attack_law.txt:36), 9 mutants NO-OP.
+- B52: PASS 6/6 `2269ba678d88a622` (evidence/b52_combat.txt:23); 13/13 NO-OP MU11 (evidence/b52_mutate.txt:14).
+- B56: PASS 8/8 `484499232196af3f` (evidence/b56_se.txt:51); 9/9 NO-OP MU9.
+- B53 (re-measured B58): PASS 8/8 `1bc8ac41eb2bdf7c` (evidence/b53_pipeline.txt:77); 10/10 NO-OP MU9 (evidence/b53_mutate.txt:11).
+- B58 (s348-b41, P17): `python3 -u -m sim.startparity` PASS 7/7 `9520e72351a92fa1` (evidence/b58_startparity.txt:24), 9/9 NO-OP MU9 (evidence/b58_mutate.txt:11); --new starts at the m289 turn-0 state (18 bases/1/6/player 3), play SLICE SCORE --new 0->3 (`c3d0bb8416f0f16f`, evidence/b45_play.txt:44); pipeline PASS 8/8 `1bc8ac41eb2bdf7c`.

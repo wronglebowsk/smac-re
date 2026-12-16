@@ -1,8 +1,17 @@
-## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`).
+## B58 (s348-b41, P17, 7/7, 9mut NO-OP MU9) — start parity: `--new` at m289 turn-0 (`sim/startparity.py`). ACCEPT `sim.startparity` -> **`PASS B58: 7/7 gates`** `digest 9520e72351a92fa1` (`evidence/b58_startparity.txt:24`), 9/9 (`evidence/b58_mutate.txt:11`); play 3 (`evidence/b45_play.txt:44`), pipe (`evidence/b53_pipeline.txt:77`).
 | claim | evidence | conf |
 |---|---|---|
-| G0-G3 pins/start/50-turn e/p/t/b/u; yields==sim.terrain 5 recycling; 86 grows 10/9 pop 49->140 | `evidence/b53_pipeline.txt:5`, `:58`, `:61`, `:64` | V MU1 MU2 MU3 MU4 MU10 |
-| G4-G7 6 discovers/6 factions; 350 rows 794 chg 2444/61 deb; score 0>=base rival 1; digest 21124a96c3e867ee x2 | `evidence/b53_pipeline.txt:67`, `:70`, `:73`, `:76` | V MU5 MU6 MU7 MU8 |
+| G0-G2 pins; hdr 2150/18/3/1/6, t1 2151/18/1/6 == seed/PRE 18 | `evidence/b58_startparity.txt:5`, `:8`, `:11` | V MU1 MU2 MU3 |
+| G3 POST 23 == PRE 18 + 7F - 2D, 5 surv, 77d48caeb9fe3213; G4 start 74d0f44ab9b9290b, +5x304B | `evidence/b58_startparity.txt:14`, `:17` | V MU4 MU5 |
+| G5 t1 18/1/6, score 3 (t4 nb 20!=18), POST rival 0; G6 digest x2 | `evidence/b58_startparity.txt:20`, `:23` | V MU6 MU7 MU8 |
+| RATCHET SCORE_NEW 0->3, BASELINE 0->3; shift reddens | `evidence/b45_play.txt:17`, `evidence/b53_pipeline.txt:73` | V MU7 |
+| OPEN: POST end-state; founder replay B59; seed header-only | `evidence/b58_startparity.txt:24` | OPEN |
+
+## B53 (s347, P12, 8/8 10mut NO-OP MU9) — pipeline terrain+growth+support/research+AI (`sim/pipeline.py`); re-measured at B58 over the 18-base turn-0 state (`PASS B53: 8/8` `digest 1bc8ac41eb2bdf7c`, `evidence/b53_pipeline.txt:77`).
+| claim | evidence | conf |
+|---|---|---|
+| G0-G3 pins/start/50-turn e/p/t/b/u; start 18 bases; yields==sim.terrain 5 recycling; 66 grows 10/9 pop 49->120 | `evidence/b53_pipeline.txt:5`, `:58`, `:61`, `:64` | V MU1 MU2 MU3 MU4 MU10 |
+| G4-G7 6 discovers/6 factions; 350 rows 794 chg 2446/61 deb; score 3==base rival 4; digest 1bc8ac41eb2bdf7c x2 | `evidence/b53_pipeline.txt:67`, `:70`, `:73`, `:76` | V MU5 MU6 MU7 MU8 |
 | OPEN: base-tile only, special=0, home +0x2e assumed, SE 0, no RNG | `evidence/b53_pipeline.txt:77` | OPEN |
 | ACCEPT 8/8, 10/10 NO-OP MU9 | `evidence/b53_mutate.txt:11` | V MU1-MU8 MU10 |
 
@@ -552,25 +561,8 @@ chooser/menu path (untestable in this save: empty queue opens no chooser).
 
 ## M287 — VERBATIM at `docs/named-archive-m376-rows2.md` (sha1 `723e6eebf7c77ff80793a5cb69a29e7bfa2014e0`, 1853 B); this stub governs: the in-game MENU pane is NOT the dialog family (four click paths, zero +0x4c dispatch, static 5/5); the LIVE half is INSTRUMENT-INVALID per M293
 
-## M288 (s233, static 5/5, merged PR pending submit) - +0x4c CLOSED (s240: stands on STATIC evidence alone - the four live click-path legs M284-M287 are instrument-invalid); neither dialog CREATE-time nor the Return-key path dispatches the family +0x4c slot; FUN_005f6aa3 is reachable only through a live family +0x4c dispatch, and NO reachable path takes it
-- FUN_005f6aa3 (the family +0x4c slot target = dialog row-click dispatcher:
-  FUN_005e7917 row finder + [ecx+0xa8] row-cb): ZERO direct callers image-
-  wide; its only 5 data refs are the 5 family vtables' +0x4c entries
-  (FAMILY[i]+0x4c = 0x671698/0x671818/0x67290c/0x675d10/0x677714).
-- CREATE-time: 466 family-vptr install sites in 72 owner functions; install-
-  owner set INTERSECT site-owner set EMPTY.  The 0x67164c installer
-  FUN_00405ef0 and its callees FUN_005ee350/FUN_005f6b8c contain no +0x4c
-  call and no 0x5f6aa3 ref.  A vptr install never dispatches the slot.
-- Return-key: WM_KEYDOWN(0x100) -> FUN_005d1576 -> vtable +0x12c (all 5
-  family vtables = 0x5d629d hotkey dispatcher) -> FUN_005cf43a -> vtable
-  +0x60; WM_CHAR -> FUN_005d15d5; WM_SYSKEYDOWN -> FUN_005d1601; pump
-  FUN_005f1394 (INLINE row cb, M286).  NONE of the six contains a +0x4c CALL
-  dispatch (M284 forms; the one data load 0x5d632d `mov eax,[edx+0x4c]`
-  feeds FUN_00631070(hotkey-table+0x4c) - a hotkey binding read, not a
-  dispatch).  Family +0x12c==0x5d629d all 5.
-- Key-chain slots dispatch +0x12c/+0x60; the row callback lives INLINE in the
-  pump (M286).  Closing the M284-M287 series: +0x4c never dispatches on any
-  click, key or create path.  Acceptance: STATIC PASS 5/5 (one invocation).
+## M288 - ROTATED VERBATIM to `docs/named-archive-b58-m288-rows.md` (sha1 `b76bc2a6d56a6a0f27b2f32c2b477292a8220152`, 1646 B): (s233, static 5/5, merged PR pending submit) - +0x4c CLOSED (s240: stands on STATIC evidence alone - the four live click-path legs M284-M287. One line per archived claim:
+
 ## B12
 COMPLETION CREATE LEG (s234, BUILD, 12/12, MERGED #240): `sim/production.py` - the
 M56/M59/M61 completion law executable: GATE storage+income >= price (income add

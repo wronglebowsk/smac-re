@@ -2382,3 +2382,48 @@ faction's first base; per-faction SE ratings fixed at 0 (support/morale), diffic
 base level 1 Green; the human faction takes zero actions and zero research (B44 contract) but
 its bases still get terrain/growth/support; no RNG is modeled (seed is header-only as in B45);
 starvation/base destruction path is implemented by `growth.step` but does not fire in 50 turns.
+
+**B58 (s348, slice P17) — GOLDEN START-STATE PARITY: `--new` begins at the m289 recorded turn-0 state (`sim/startparity.py`).**
+
+*Definition.* The m289 recording's header `state` is the turn-0 state: year 2150, `n_bases` 18,
+`bases_ours` 1, `units_ours` 6, player 3 (trace_m289 line 1); the turn-1 `state_after` row is
+(2151, 18, 1, 6). The B41 new-game composition (`sim.newgame`) applied the 7 recorded FOUND +
+2 DESTROY events up front, producing a 23-base POST image (`evidence/m289_founder_vector.txt`
+census POST 23, `sim.newgame` B41 gates). That 23-base image is the END-of-window state: census
+PRE is 18, the gdb FOUND rows carry cnt 18,19,20,20,21,22,23 (`evidence/m289_gdb_raw.log`) and
+m54b_clean.SAV itself parses to 18 bases / 1 human base / 6 human units / player 3 — identical
+to the trace header. This rung reconciles the two: the recorded founding stream is the in-run
+ledger, not pre-game state. `sim.newgame.start_image(paths)` composes the turn-0 image through
+the B8 writer with NO founder override (identity to the seed: sha 74d0f44ab9b9290b); `sim.play`
+`--new` uses it so the run starts at the golden turn-0 state, and the B41 POST image stays the
+reconciled end-state artifact. `python3 -u -m sim.startparity` prints
+`PASS B58: <n>/<n> gates  digest <hex16>` and writes `evidence/b58_startparity.txt`.
+
+*Accept (runnable).* `python3 -u -m sim.startparity` — gates G0-G6:
+**G0** recorded inputs pinned (golden/log/census/sav/map/rules sha256[:16]) and parsed: golden
+header seed 137844099/30 turns, trace start (2150, 18, player 3, 1, 6), census PRE 18/POST 23,
+log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; **G1** golden literals: turn-0 state and the
+turn-1 `state_after` row (2151, 18, 1, 6); **G2** seed save parse == trace start == census PRE
+(year 2150, 18 bases, own_player 3, bases_by[3] 1, units_by[3] 6); **G3** POST reconciliation:
+B41's 23-base image re-parses to census POST 23 == PRE 18 + 7 founds - 2 destroys, 5 survivors,
+founder cnt bounded by PRE..POST, grown slots == survivors; **G4** the `--new` start image
+(`sim.newgame.start_image`) is the writer identity to the seed (sha16 == sav pin), parses to the
+turn-0 state and differs from the B41 POST image by exactly 5 base records; **G5** `sim.play
+--new` trace start == golden turn-0 state, turn-1 observables == golden (18, 1, 6) and SLICE
+SCORE == 3 (divergence turn 4: n_bases 20 != 18) while the pre-fix POST-image start rival
+scores 0 (turn 1: 23 != 18); **G6** determinism (two start-image builds sha-equal, two
+`--new` runs digest-equal). Ratchet: `sim/play.py` SCORE_NEW/G3 and `sim/pipeline.py`
+BASELINE/G6 move to the measured 3; the gate still fails on a one-turn regression.
+
+*Parity oracle.* `evidence/trace_m289_20261110_071759.jsonl:1-2` (header `state`, turn-1 row),
+`evidence/m289_founder_vector.txt` (PRE 18 / POST 23), `evidence/m289_gdb_raw.log` (7 FOUND + 2
+DESTROY), `programs/saves/m54b_clean.SAV` parse, `sim/play.py` `GOLDEN_NB/BO/UO` (sim.play.py:61-64),
+`sim/newgame.py` build digest 77d48caeb9fe3213 and image sha 1be1d97caa11e29d.
+
+*Mutants (gates).* `python3 -u scripts/b58_mutate.py`: one named killer per gate G0-G6 in a copy
+of `sim/startparity.py` plus the NO-OP control; every V row in `NAMED.md ## B58` names its MU.
+
+*DECLARED UNMODELED:* the B41 POST end-state remains the B41 artifact and is not what `--new`
+plays from; the in-run founder timing/placement replay is B59 (P18, another lane); the seed
+`137844099` stays header-only (no RNG modeled, B45); `--new` and `--sav` now start from the same
+18-base state, so their observables coincide while the recorded in-run foundings remain unfired.

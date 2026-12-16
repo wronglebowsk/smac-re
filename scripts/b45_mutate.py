@@ -39,12 +39,14 @@ MUTANTS = [
      "the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens"),
     ("MU4", '    if mode == "new":\n        ng = sonew.build(sonew.DEFAULTS)',
             '    if False:\n        ng = sonew.build(sonew.DEFAULTS)',
-            ["G2", "G3"],
-     "the B41 new-game path is skipped: --new plays the save instead, so the trace gate "
-     "(start nb 18 != census 23, no B41 digest) and the pinned new score (3, not 0) redden"),
-    ("MU5", "SCORE_NEW = 0 ", "SCORE_NEW = 3 ",
+            ["G2"],
+     "the B58 new-game path is skipped: --new plays the save (no B41 digest / start image "
+     "recorded), so the trace gate reddens while the observables coincide"),
+    ("MU5", "SCORE_NEW = 3        # --new: B58",
+            "SCORE_NEW = 4        # --new: B58",
             ["G3"],
-     "the pinned --new SLICE SCORE is 3 instead of the measured 0: the new-score gate reddens"),
+     "the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens "
+     "(a one-turn regression fails)"),
     ("MU6", "            if s[f] != g[f]:", "            if False:",
             ["G3", "G4", "G5", "G7"],
      "the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and "

@@ -1,8 +1,8 @@
 ok   MU1 reddens ['G0']   the golden-trace pin is broken: sha16(GOLDEN) != PINS[golden], so the pins gate reddens
 ok   MU2 reddens ['G1']   the Pinned units_ours series is shifted by one turn: the golden-structure gate reddens
 ok   MU3 reddens ['G2']   the trace schema is the old smac-sim-state/1: the trace gate's schema literal reddens
-ok   MU4 reddens ['G2', 'G3']   the B41 new-game path is skipped: --new plays the save instead, so the trace gate (start nb 18 != census 23, no B41 digest) and the pinned new score (3, not 0) redden
-ok   MU5 reddens ['G3']   the pinned --new SLICE SCORE is 3 instead of the measured 0: the new-score gate reddens
+ok   MU4 reddens ['G2']   the B58 new-game path is skipped: --new plays the save (no B41 digest / start image recorded), so the trace gate reddens while the observables coincide
+ok   MU5 reddens ['G3']   the pinned --new SLICE SCORE is 4 instead of the measured 3: the new-score gate reddens (a one-turn regression fails)
 ok   MU6 reddens ['G3', 'G4', 'G5', 'G7']   the comparator never detects a divergent field: every score becomes 30, so G3/G4/G5 and the rivals gate redden (the idle rival no longer differs either)
 ok   MU7 reddens ['G6']   the trace's event log is dropped: the event-log gate's per-turn consistency and accounting checks redden
 ok   MU8 reddens ['G7']   the idle-rival score pin is moved to 5: the rivals gate reddens
