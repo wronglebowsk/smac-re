@@ -1,0 +1,25 @@
+B48 roundtrip  sav=m54b_clean.SAV map=planet.MP rules=alpha.json
+seed: year 2150 n_bases 18 n_units 67 own 3 64x64 242539 B sha 74d0f44ab9b9290b
+plan: total 8 turns, split at 3, second edge at 5
+
+== direct run vs round-tripped run ==
+direct 8 turns: year 2150 -> 2158, validate [True, True, True, True], 7 factions
+leg1 3 turns: year 2153, cur 3, tf 0, energy {1: 6, 2: 15, 3: 3, 4: 27, 5: 12, 6: 9, 7: 0}
+image1 242539 B sha 16bf60882f62970c | diff offsets [84] | modeled-only True | tail identical True
+reloaded: year 2153 cur 3 tfbit 0 n_bases 18 n_units 67 64x64 tail_len 10800 records_equal True
+continuation 5 turns: year 2153 -> 2158, final == direct: True, validate [True, True, True, True]
+tail history canonical sha 2875e15651d0ada3 == direct 2875e15651d0ada3 (byte-identical True)
+rival no-energy-carry: differing economy rows 30 | rival no-reload: final year 2155 (direct 2158)
+edge2 at round 5: image2 == build_image from original True; reloaded year 2155 == 2155 (True); continuation[t4] == direct[5:] True
+  ok   G0 pins: all 3 recorded inputs sha256[:16]-pinned (mismatches [])
+  ok   G1 direct run: 8 turns year 2150 -> 2158, B6 validate [True, True, True, True], 7 factions x 8 rounds, history 8
+  ok   G2 split prefix 3 turns == direct history[0:3] byte-identical (True), ends year 2153, energy ledger == direct round 2
+  ok   G3 written image: 242539 B == seed size, diff offsets [84] == the changed bytes of the year word (expected [84], nonempty True), all inside modeled spans True, tail after bases identical True, sha 16bf60882f62970c != seed
+  ok   G4 reload through sim.save.parse: year 2153 == 2153, cur 3, tf bit 0, bases 18, units 67, 64x64, tail_len 10800, base+unit records equal True
+  ok   G5 continuation 5 turns from the reloaded image: history == direct[3:] byte-identical (2875e15651d0ada3 == 2875e15651d0ada3), final == direct True, year 2158 == direct 2158, validate [True, True, True, True]
+  ok   G6 discriminating: continuation WITHOUT the carried ledger differs from the direct tail on 30 (round,faction) economy rows (> 0)
+  ok   G7 discriminating: no-reload rival from the original save ends year 2155 != direct 2158 (the reloaded image's year 2153 drives the 5-turn continuation)
+  ok   G8 second edge at round 5: image2 == build_image from the original True, reloaded year 2155 == 2155, continuation == direct[5:] True
+  ok   G9 determinism: two builds, digest 71c8184032c26df1 == 71c8184032c26df1, written-image sha 16bf60882f62970c == 16bf60882f62970c
+digest 71c8184032c26df1 / 71c8184032c26df1 (two in-process builds; image sha 16bf60882f62970c / 16bf60882f62970c)
+PASS B48: 10/10 gates  digest 71c8184032c26df1
