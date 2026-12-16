@@ -6,7 +6,7 @@
 | G3 Tier A resumed SCORE 30 div None nb/uo 30/30 comp [23,28,32,37,41,46] loss [17,18,19] | `evidence/b75_checkpoint.txt:12` | V MU4 |
 | G4 alt N=1/45 same sav digest; G5 noop==digest, tampers differ, bad schema/mode/sha rejected | `evidence/b75_checkpoint.txt:15`, `:18` | V MU5 MU6 |
 | G6 cp sha 51df62d24fc029a7 x2; resume x2 identical | `evidence/b75_checkpoint.txt:21` | V MU7 |
-| OPEN: sim JSON only; no .SAV/orders/combat/diplo/UI; no expansion state | `evidence/b75_checkpoint.txt:1` | OPEN |
+| OPEN: sim JSON only; no .SAV/orders/combat/diplo/UI state | `evidence/b75_checkpoint.txt:1` | OPEN |
 
 ## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
 | claim | evidence | conf |
