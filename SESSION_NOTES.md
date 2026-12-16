@@ -422,3 +422,16 @@ Older sessions: `docs/sessions/sessions-342-343.md` (8 sessions: Session 342-cha
 - **UNMODELED**: pod/walk/scan policy behind FOUND (units delta==completes), destroy identity (ledger tail), 11-schedule choice, expansion past round 29.
 - **NEXT**: P18 DONE; next tick picks next READY slice per SLICE_QUEUE on origin/main.
 
+
+
+## Session 349 — round 4 prep: the board goes live (queue P23-P28)
+
+- s348 outcome: 7 merged PRs. SLICE SCORE now --new 3 (turns 1-3; div turn 4 n_bases 20 vs 18) and
+  --sav 17 (turns 1-17; div turn 18 units_ours 6 vs 5; n_bases 30/30). B58 start-parity, B59 founding
+  stream, B60 human-slot, B61 AI combat, B62 UI walkthrough, B63 board.
+- Board drift found at s349 prep: `sim.board` is BAD on G1-G3 because its gates keep frozen 0/3-era
+  literals (PINS_DIV, DIGEST_PIN, wl_want, selftest score==17) after B58/B59 raised the scores -> P23/B64.
+- s349 prep queue: P23/B64 board re-pin (p0), P24/B65 --new n_bases timeline parity (b44), P25/B66
+  units_ours parity both modes (b42), P26/B67 human order injection --orders-file (b41), P27/B68 UI HUD
+  step (b46), P28/B69 combat law vs recorded fight (b43). NEXT_PROMPT bullet replaced; track_mode test
+  pins the P23 BUILD head.
