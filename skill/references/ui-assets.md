@@ -30,7 +30,9 @@ the hot core in SKILL.md keeps the summary and the pointer.
 - **FLIC format cracked** (not standard Autodesk): 128-B header u16
   words: w2=0xAF12, W=u16@+8, H=u16@+10 (monument.flc 1024×768 ✓),
   w6=8; frame chain @128 = `u32 LE size` + u16 0xF1FA + u16 subchunk
-  count, sizes tile to EOF (turn.flc 1081+18×196+16=4473 ✓). Exe:
+  count, sizes tile to EOF (turn.flc: 20 frames @128, sizes 1081 + 5×196 +
+  2×132+2×120 interleaved + 4×196 + 2×120/132 + 5×196 + 16 = 4345 bytes,
+  128+4345=4473 ✓; the earlier "1081+18×196+16" figure was wrong). Exe:
   loader FUN_0062ad73, dispatch FUN_0062bdeb (chunk=u32 size+u16 type;
   F1FA=container recurse; types 4/0xb/0xc/0x12 no-op stubs incl. the
   772-B color table; 7=16-bit small-brun FUN_0062b68e; 0xf=8-bit brun

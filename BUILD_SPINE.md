@@ -1601,3 +1601,56 @@ host's own use of their return values reproduced; the ring tables at `0x6784a0`/
 BSS flags at `0x92a394`/`0x92ae81` are zero at file time, so the ring geometry is a parameter; the
 noun of the cleared flag mask `0xfcffbdff` and of the unit's `+0x11`/`+0x27` fields; which of the 7
 direct callers fires in a live game. No box time, no /proc, no gdb.
+
+**B41 (s346, slice P1) — NEW GAME FROM SCRATCH: map + start pods → the founder law for the whole
+game → state WRITTEN, RE-PARSED, and PLAYED (`sim/newgame.py`).**
+
+*Definition.* The rung assembles a new-game state container from recorded inputs only — the m289
+golden's own start state (`programs/saves/m54b_clean.SAV`: 64×64 embedded grid, 18 seed bases over
+the 7 factions in play, human 3) plus `data/alpha.json` — synthesizes ONE 52-B start pod per
+recorded founder event (`evidence/m289_gdb_raw.log`: 7 `FOUND ret=0x4ccbe2` + 2 `DESTROY` rows in
+log order), and runs every pod through the executable law chain **B14 scan → B13 dispatch → B10
+founder ledger** (`sim.podscan.scan_esi`, `sim.podscan.dispatch_leg` + `sim.hubfound.dispatch`,
+`sim.basefound.Ledger.found/destroy`). The ledger then goes through **B8 `sim.savewriter.build_image`
+(bases_override)** and is re-parsed by **B2 `sim.save.parse`**; **B6 `sim.headless.simulate`** plays
+the re-parsed image 5 turns. *Scenario inputs vs laws:* the pod tiles are scenario inputs — the
+golden's recorded founding positions — because the repo carries NO recorded brand-new-game trace;
+what the rung MEASURES is the law chain and the composition: the scan argmax on real grid bytes
+(own-tile site value > 0 for all 7), the dispatch legality both ways (own-tile founds, a distant
+target never founds), the strict per-op accounting (every op's pre-count equals the recorded cnt,
+9/9 rows, peak 24, end 23), which bases the LIFO compaction kills, the writer/re-parse identity, and
+the golden parity below. A brand-new procedural planet (setup `FUN_0059ce10`) is DECLARED UNMODELED.
+
+*Accept (runnable).* `python3 -u -m sim.newgame` prints
+`PASS B41: <n>/<n> gates  digest <hex16>` (digest from TWO identical in-process builds; the module
+is also run twice from the shell and both digests are recorded) and writes `evidence/b41_newgame.txt`
+with the gates G0–G9: pins; seed-vs-trace-start; pod-record round-trip (B13: owner/x/y are read
+back from the POD record bytes; `cnt` is the log's pre-count, checked in G5) and the events' FOUND
+rows == the golden tuples; scan law 7/7 esi==0 with own site value > 0; dispatch law (gated
+founds == the golden tuple; the distant rival never founds); strict accounting + peak/end; write →
+re-parse identity (23 records, multiset equality); **the m289 post-founding parity**: re-parsed
+`n_bases` equals the golden census `POST: count=23` parsed from `evidence/m289_founder_vector.txt`,
+the 5 surviving and 2 destroyed founding tiles (derived from the recorded op stream, never
+hardcoded) are present/absent in the re-parsed array exactly as recorded, and all 7 factions in
+play own ≥ 1 base after founding; and headless play of the re-parsed image (B6 validate green,
+7 factions × 5 rounds of economy, year +5).
+
+*Parity oracle.* The m289 golden record, read AT RUN TIME: `evidence/m289_founder_vector.txt`
+(`POST: count=23`), `evidence/m289_gdb_raw.log` (7 FOUND (fac,x,y,cnt) rows + 2 DESTROY counts, via
+the B13/B14 parsers), `evidence/trace_m289_20261110_071759.jsonl` (start row year/n_bases). Rival
+writers/legs that FAIL the same fit: the ungated dispatcher (founds at the TARGET tile), the FIFO
+destroy (kills the seed base instead of the last-founded), the B10 first-unoccupied placeholder
+tile, a truncated `bases_override`.
+
+*Mutants (Tier-A gates).* `python3 -u scripts/b41_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU10` —
+one named killer per load-bearing gate (MU1 own-tile scan gate dropped, MU2 gated distant leg,
+MU3 destroy skipped, MU4 FIFO destroy, MU5 truncated written array, MU6 pod fields transposed,
+MU7 start-row seed break, MU8 turns, MU9 pin break, MU11 second-build digest differs, MU12
+ungated rival founds at its own tile) + NO-OP control; every V row in `NAMED.md ## B41` names its MU.
+
+*DECLARED UNMODELED:* procedural planet generation and pod placement (new-game setup `FUN_0059ce10`
+is not a decoded law — the scenario seeds the recorded start state instead); pods are scenario
+markers, NOT appended to the written image's unit array; the 30-turn clock to the golden POST year
+2180 belongs to B21 (composedrun), not this rung; unit/queue interiors of the founded bases
+(facilities, production) inherit the save's pass-through spans unchanged. No box time, no /proc,
+no gdb.
