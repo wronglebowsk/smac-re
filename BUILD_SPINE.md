@@ -2180,17 +2180,23 @@ function); `UI_MAP.md` live recording lines 236-239.
 GATES (Tier B; discriminating negatives carry named mutants in `scripts/b55_mutate.py`):
 **G0** corpus + geometry: 1,357 panes; all 19 reachable panes and every route target exist in the
 corpus; every reachable pane has a positive rect inside 800x600 and every clickable widget rect lies
-inside its pane rect; **G1** hit-test geometry: TOPMENU's 7 item centers each hit their own itemlist row
-(and only that row), the header/caption band hits nothing, a point 1px outside the pane hits nothing,
-ROW_H==20/HDR==30 pinned, widget rects pairwise disjoint; **G2** exe/alpha parity: in
-`ghidra_out/shard_014.c` FUN_0057c550 contains the literals DIFFICULTY, USERULES, RULES, FACTION,
-CUSTOMNAMES, RELOADFAC in ascending line order and calls FUN_005b2970 after FACTION; FUN_0057f740
-contains TOPMENU+MULTIMENU+SCENARIOMENU; FUN_0057e890 contains MAPMENU; FUN_0057e420 contains
-WORLDSIZE; model chain tail order equals that literal order; WORLDSIZE items == alpha 5 names,
-DIFFICULTY items == alpha 6 names, FACTION rows == alpha 7 names; **G3** route coverage: every
-reachable pane has a route, every clickable widget/row on it maps to a target (pane or terminal), the
-19-pane reachable set equals the pinned set, every TOPMENU/MAPMENU item is routed, and rivals FAIL:
-SCENARIO->MAPMENU, START GAME->direct in-game, MAPMENU THE MAP OF PLANET->WORLDSIZE; **G4** the
+inside its pane rect; **G1** hit-test geometry over ALL 19 reachable panes: every item row, listbox row
+and button center hits its own widget, the header/caption band and a point 1px outside the pane hit
+nothing, ROW_H==20/HDR==30/PAD==8 pinned, widget rects pairwise disjoint, TOPMENU's 7 row centers
+pinned; **G2** exe/alpha parity: in `ghidra_out/shard_014.c` FUN_0057c550 contains the literals
+DIFFICULTY, USERULES, RULES, FACTION, RELOADFAC, CUSTOMNAMES in strictly ascending line order and a
+real call statement `FUN_005b2970();` (non-comment) after FACTION; FUN_0057f740 contains
+TOPMENU+MULTIMENU+SCENARIOMENU; FUN_0057e890 contains MAPMENU; FUN_0057e420 contains WORLDSIZE; the
+model's route EDGES equal those facts (DIFFICULTY items->USERULES, USERULES item2->RULES, USERULES
+items 0/1->FACTION, RULES ok->FACTION, FACTION buttons Custom Name->CUSTOMNAMES / Load->RELOADFAC,
+independent of the literal list — no tautology); WORLDSIZE items == alpha 5 names, DIFFICULTY items ==
+alpha 6 names, FACTION rows == alpha 7 names; **G3** route coverage + coordinate dispatch sweep: every
+reachable pane has a route; every item/listbox/button/ok/cancel target is a reachable pane or terminal
+(or the `toggle`/`select` state tokens); listbox row routes are parsed AND used (`select`); the 19-pane
+reachable set equals the pinned set; every TOPMENU/MAPMENU item is routed; all 114 clickable widget
+rects across the 19 panes are dispatched by coordinates from that pane's rect and must land on the
+declared target; rivals FAIL: SCENARIO->MAPMENU, START GAME->direct in-game, MAPMENU THE MAP OF
+PLANET->WORLDSIZE; **G4** the
 main walk by coordinates only (every step must hit a widget; visited list pinned): TOPMENU START GAME ->
 MAPMENU MAKE RANDOM MAP -> WORLDSIZE -> WORLDLAND -> WORLDTIDES -> WORLDORBIT -> WORLDCLOUDS ->
 WORLDLIFE -> DIFFICULTY -> USERULES -> FACTION -> PLANETFALL -> NEWBASE -> in-game HUD (terminal);
@@ -2201,8 +2207,9 @@ FACTION listbox pick + Custom Name -> CUSTOMNAMES -> Restore Defaults stays -> E
 worldgen), LOAD MAP FILE -> terminal; QUICK START -> PLANETFALL (bypass, live recording); SCENARIO ->
 SCENARIOMENU, MULTIPLAYER -> MULTIMENU, LOAD GAME -> LOADGAME -> Enter terminal / Escape TOPMENU,
 VIEW CREDITS / EXIT GAME terminals; caption-area click on WORLDSIZE is a NO-OP; **G6** render +
-determinism: `evidence/b55_uiflow.png` 1280x768 RGB >= 64 distinct colors, two renders byte-identical,
-sha256 pinned; txt rows recomputed twice give the same digest.
+determinism: `evidence/b55_uiflow.png` read from disk is 1280x768 RGB >= 64 distinct colors, its disk
+bytes are sha256-hashed and equal the pinned `PNG_SHA`, and the two fresh renders equal the on-disk
+bytes; txt rows recomputed twice give the same digest.
 
 DECLARED UNMODELED: widget coordinates inside a pane (Script.txt carries none — the stacking rule with
 ROW_H 20 from the recorded menu row spacing UI_MAP.md:264-269 and HDR 30 is the model); chrome

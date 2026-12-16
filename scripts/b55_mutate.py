@@ -122,8 +122,8 @@ def m13():
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0"],
-     "CUSTOMNAMES ok route names a pane absent from corpus and terminals: G0 bad_targets"),
+    ("MU1", m1, ["G0", "G3"],
+     "CUSTOMNAMES ok route names a pane absent from corpus and terminals: G0 bad_targets + G3 target validation"),
     ("MU2", m2, ["G1"],
      "row pitch 18 (console-bar spacing) instead of the recorded 20: G1 layout pin fails"),
     ("MU3", m3, ["G1", "G5"],
@@ -136,8 +136,8 @@ MUTANTS = [
      "TOPMENU SCENARIO routed to rival MAPMENU (B46's false edge): G3 rival + S4 scenario fail"),
     ("MU7", m7, ["G3", "G5"],
      "MAPMENU drops the 5th item route (LOAD MAP FILE): G3 items_len + S4 loadmap fail"),
-    ("MU8", m8, ["G4", "G5", "G6"],
-     "DIFFICULTY items routed back to MAPMENU: the coordinate walk (G4), setup branches (G5) and trace render (G6) fail"),
+    ("MU8", m8, ["G2", "G4", "G5", "G6"],
+     "DIFFICULTY items routed back to MAPMENU: G2 edge, coordinate walk (G4), setup branches (G5) and trace render (G6) fail"),
     ("MU9", m9, ["G5"],
      "Escape from RULES goes to TOPMENU instead of USERULES: G5 S1 escape check fails"),
     ("MU10", m10, ["G5"],

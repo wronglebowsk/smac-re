@@ -1,14 +1,14 @@
-## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 5b91160cb632d9d9` (`evidence/b55_uiflow.txt:50`), writes the PNG (1280x768, sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531`, `evidence/b55_uiflow.txt:48`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
+## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`), on-disk PNG 1280x768 sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531` (`evidence/b55_uiflow.txt:49`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 | claim | evidence | conf |
 |---|---|---|
 | G0 corpus 1,357 panes; 19 reachable routed; every target exists | `evidence/b55_uiflow.txt:8` | V MU1 |
-| G1 hit-test geometry: TOPMENU row centers, header/outside NO-OP, ROW_H=20 HDR=30 | `evidence/b55_uiflow.txt:9` | V MU2 MU3 |
-| G2 exe/alpha parity: FUN_0057c550 literals asc + FUN_005b2970 call; alpha WORLDSIZE/DIFF/FACTIONS | `evidence/b55_uiflow.txt:13` | V MU4 MU5 |
-| G3 route coverage + rivals refused (SCENARIO->SCENARIOMENU, START->MAPMENU, PLANET->DIFFICULTY) | `evidence/b55_uiflow.txt:36` | V MU6 MU7 |
-| G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD | `evidence/b55_uiflow.txt:40` | V MU5 MU8 |
-| G5 branches/cancels/QUICK START bypass(NO-OP caption click) | `evidence/b55_uiflow.txt:42` | V MU3 MU5 MU6 MU7 MU8 MU9 MU10 |
-| G6 render 1280x768 5609 colors deterministic, sha256 pinned | `evidence/b55_uiflow.txt:48` | V MU11 MU12 |
-| OPEN: widget coords, chrome OK/Cancel, worldgen chain order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain | `evidence/b55_uiflow.txt:50` | OPEN |
+| G1 hit-test on all 19 panes: row/lb/button centers, header/outside NO-OP, ROW_H=20, disjoint | `evidence/b55_uiflow.txt:10`, `:11-12` | V MU2 MU3 |
+| G2 exe/alpha parity: 6 literals ascending + `FUN_005b2970();` call; model edges; alpha WORLDSIZE/DIFF/FACTIONS | `evidence/b55_uiflow.txt:13-16` | V MU4 MU5 MU8 |
+| G3 coverage + rivals refused + 114-widget coord sweep lands declared targets; listbox select used | `evidence/b55_uiflow.txt:36`, `:39` | V MU1 MU6 MU7 |
+| G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD | `evidence/b55_uiflow.txt:41-42` | V MU5 MU8 |
+| G5 branches/cancels/QUICK START bypass/NO-OP | `evidence/b55_uiflow.txt:43-48` | V MU3 MU5 MU6 MU7 MU8 MU9 MU10 |
+| G6 on-disk PNG bytes hashed == pinned sha256, deterministic vs 2 renders | `evidence/b55_uiflow.txt:49` | V MU11 MU12 |
+| OPEN: widget coords, chrome OK/Cancel, worldgen order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain | `evidence/b55_uiflow.txt:51` | OPEN |
 
 ## B51 (s346-b44, P11, 7/7, 12 mutants NO-OP MU12) — diplomacy action layer (`sim/diplo.py`): one stateful pair A 0x94d448 / B 0x94d468 / cell 0x94d4c8 wiring B36-B40. `python3 -u -m sim.diplo` -> **`PASS B51: 7/7 gates`** `digest 5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); 12/12 (`evidence/b51_mutate.txt:13`).
 | claim | evidence | conf |

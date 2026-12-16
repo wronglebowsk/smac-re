@@ -124,6 +124,6 @@ Recent merges: B38-B40 (`sim/socio.py`, `sim/relapi.py`, `sim/expelhost.py`), M3
 - B48 (s346, P8): `python3 -u -m sim.roundtrip` -> `PASS B48: 10/10 gates  digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`); mutants 11/11 NO-OP MU11 (`evidence/b48_mutate.txt:12`); queue P8 DONE.
 - B50 (s346-b43): `PASS B50: 7/7 gates` `a030db9cfbe73b9b` (`evidence/b50_support.txt:10`); mutants 8/8 (`evidence/b50_mutate.txt:9`).
 - B49 (s346-b42): `PASS B49: 7/7` `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`); mutants 10/10 (`evidence/b49_mutate.txt:11`).
-- B55 (s347-b46, P14): `python3 -u -m sim.uiflow` -> `PASS B55: 7/7 gates  digest 5b91160cb632d9d9` (`evidence/b55_uiflow.txt:50`); mutants 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
+- B55 (s347-b46, P14): `python3 -u -m sim.uiflow` -> `PASS B55: 7/7 gates  digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`); mutants 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 - B45: PASS 9/9 `00a3170639ff7812` (`evidence/b45_play.txt:44`); mutants 13/13; P5 DONE.
 - B51 (P11): `PASS B51: 7/7` `5ead80dcdc5f76f7` (`evidence/b51_diplo.txt:19`); mutants 12/12 NO-OP MU12 (`evidence/b51_mutate.txt:13`); P11 DONE.

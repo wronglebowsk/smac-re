@@ -7,6 +7,7 @@ Accept: python3 -u -m sim.uiflow -> PASS B55: <n>/<n> gates  digest <hex>
 import hashlib
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,7 +58,7 @@ ROUTES = {
                  "cancel": "MAPMENU"},
     "RULES": {"items": ["toggle"] * 18, "buttons": {"Standard Rules": "USERULES"},
               "ok": "FACTION", "cancel": "USERULES"},
-    "FACTION": {"listbox": ["set"] * 7,
+    "FACTION": {"listbox": ["select"] * 7,
                 "buttons": {"Custom Name": "CUSTOMNAMES", "Help": "HELP",
                             "Load": "RELOADFAC"},
                 "ok": "PLANETFALL", "cancel": "MAPMENU"},
@@ -72,7 +73,6 @@ ROUTES = {
 RIVALS = [("TOPMENU", "SCENARIO", "MAPMENU"),
           ("TOPMENU", "START GAME", "INGAME_HUD"),
           ("MAPMENU", "THE MAP OF PLANET", "WORLDSIZE")]
-SETUP_TAIL = ["DIFFICULTY", "USERULES", "RULES", "FACTION"]
 
 
 def load_panes():
@@ -223,12 +223,20 @@ class UI:
                                  target, "TOGGLE"))
                 return ("TOGGLE", self.cur, ident)
         elif kind == "listbox":
-            if self.cur == "FACTION":
-                self.faction = ident
-            target = self.cur
-            self.log.append((len(self.log) + 1, self.cur, "listbox", ident,
-                             target, "SELECT"))
-            return ("SELECT", self.cur, ident)
+            lb_routes = r.get("listbox") or []
+            if ident >= len(lb_routes):
+                self.log.append((len(self.log) + 1, self.cur, "listbox", ident,
+                                 self.cur, "NOOP"))
+                return ("NOOP", self.cur, None)
+            act_lb = lb_routes[ident]
+            if act_lb == "select":
+                if self.cur == "FACTION":
+                    self.faction = ident
+                target = self.cur
+                self.log.append((len(self.log) + 1, self.cur, "listbox", ident,
+                                 target, "SELECT"))
+                return ("SELECT", self.cur, ident)
+            target = act_lb
         elif kind == "button":
             target = r["buttons"][ident]
         elif kind == "ok":
@@ -327,6 +335,7 @@ def gate_g0(panes, ui):
     targets = set()
     for r in ui.routes.values():
         targets |= set(t for t in r.get("items", []) if t != "toggle")
+        targets |= set(t for t in (r.get("listbox") or []) if t != "select")
         targets |= set((r.get("buttons") or {}).values())
         for k in ("ok", "cancel"):
             if r.get(k):
@@ -352,38 +361,46 @@ def gate_g0(panes, ui):
 
 
 def gate_g1(ui):
-    m = ui.model("TOPMENU")
     ok = ROW_H == 20 and HDR == 30 and PAD == 8
     rows = ["g1 layout ROW_H=%d HDR=%d PAD=%d screen=%dx%d"
             % (ROW_H, HDR, PAD, SCREEN_W, SCREEN_H)]
-    x0, y0, x1, y1 = m["rect"]
-    hits = []
-    for i in range(len(m["items"])):
-        cx, cy = center(m["item_r"][i])
-        h = hit_test(m, cx, cy)
-        hits.append((i, cx, cy, h))
-        ok = ok and h == ("item", i)
+    bad, ov = [], []
+    nrects = 0
+    for pid in PANE_ORDER:
+        m = ui.model(pid)
+        x0, y0, x1, y1 = m["rect"]
+        for i, r in enumerate(m["item_r"]):
+            cx, cy = center(r)
+            if hit_test(m, cx, cy) != ("item", i):
+                bad.append("%s:item%d" % (pid, i))
+        for i, r in enumerate(m["lb_r"]):
+            cx, cy = center(r)
+            if hit_test(m, cx, cy) != ("listbox", i):
+                bad.append("%s:lb%d" % (pid, i))
+        for i, r in enumerate(m["btn_r"]):
+            if hit_test(m, *center(r)) != ("button", m["buttons"][i]):
+                bad.append("%s:btn%s" % (pid, m["buttons"][i]))
+        hy = y0 + PAD + HDR // 2 if m["caption"] else y0 + 2
+        if hit_test(m, (x0 + x1) // 2, hy) is not None:
+            bad.append("%s:header" % pid)
+        if m["item_r"] and hit_test(m, x1 + 1, center(m["item_r"][0])[1]) \
+                is not None:
+            bad.append("%s:outside" % pid)
+        rs = m["rects"]
+        nrects += len(rs)
+        for a in range(len(rs)):
+            for b in range(a + 1, len(rs)):
+                A, B = rs[a], rs[b]
+                if A[2] < B[4] and B[2] < A[4] and A[3] < B[5] and B[3] < A[5]:
+                    ov.append((pid, A[0], A[1], B[0], B[1]))
+    m = ui.model("TOPMENU")
     rows.append("g1 topmenu_rows=%d all_centers_hit_own_row=%s rows=%r"
-                % (len(hits), all(h == ("item", i) for i, x, y, h in hits),
-                   [(x, y) for i, x, y, h in hits]))
-    # header band (no caption on TOPMENU -> top PAD strip) and outside point
-    hx, hy = (x0 + x1) // 2, y0 + 4
-    hn = hit_test(m, hx, hy)
-    ox, oy = x1 + 1, center(m["item_r"][0])[1]
-    on = hit_test(m, ox, oy)
-    ok = ok and hn is None and on is None
-    rows.append("g1 header_click=(%d,%d) hit=%r outside_click=(%d,%d) hit=%r"
-                % (hx, hy, hn, ox, oy, on))
-    # pairwise disjoint rects
-    rs = m["rects"]
-    ov = []
-    for a in range(len(rs)):
-        for b in range(a + 1, len(rs)):
-            A, B = rs[a], rs[b]
-            if A[2] < B[4] and B[2] < A[4] and A[3] < B[5] and B[3] < A[5]:
-                ov.append((A[0], A[1], B[0], B[1]))
-    ok = ok and not ov
-    rows.append("g1 rects=%d overlaps=%r" % (len(rs), ov))
+                % (len(m["item_r"]), not bad,
+                   [center(r) for r in m["item_r"]]))
+    rows.append("g1 header_outside_over=%d panes bad=%r" % (len(PANE_ORDER),
+                                                            bad[:6]))
+    rows.append("g1 rects=%d overlaps=%r" % (nrects, ov))
+    ok = ok and not bad and not ov
     return ok, rows
 
 
@@ -391,22 +408,21 @@ def gate_g2(ui, alpha):
     rows = []
     lines = _lines(os.path.join(ROOT, "ghidra_out", "shard_014.c"))
     sp = _fn_span(lines, "FUN_0057c550")
-    lits = ["s_DIFFICULTY_", "s_USERULES_", "s_RULES_", "s_FACTION_",
-            "s_RELOADFAC_", "s_CUSTOMNAMES_"]
-    f = _lit_lines(lines, sp, lits)
-    core = ["s_DIFFICULTY_", "s_USERULES_", "s_RULES_", "s_FACTION_"]
-    have = all(l in f for l in lits)
-    asc = have and f[core[0]] < f[core[1]] < f[core[2]] < f[core[3]]
-    after = have and f["s_RELOADFAC_"] > f["s_FACTION_"] \
-        and f["s_CUSTOMNAMES_"] > f["s_FACTION_"]
+    order6 = ["s_DIFFICULTY_", "s_USERULES_", "s_RULES_", "s_FACTION_",
+              "s_RELOADFAC_", "s_CUSTOMNAMES_"]
+    f = _lit_lines(lines, sp, order6)
+    have = all(l in f for l in order6)
+    asc = have and all(f[order6[i]] < f[order6[i + 1]] for i in range(5))
     ngl = {}
+    call_re = re.compile(r"FUN_005b2970\s*\(\s*\)\s*;")
     for i in range(sp[0], sp[1]):
-        if "FUN_005b2970" in lines[i] and "newgame" not in ngl:
+        s = lines[i].strip()
+        if call_re.search(s) and not s.startswith("//") and "newgame" not in ngl:
             ngl["newgame"] = i + 1
     ng = ngl.get("newgame") and have and ngl["newgame"] > f["s_FACTION_"]
-    ok = have and asc and after and bool(ng)
-    rows.append("g2 c550 lit_lines=%r core_asc=%s after_faction=%s newgame_call=%r"
-                % (f, asc, after, ngl.get("newgame")))
+    ok = have and asc and bool(ng)
+    rows.append("g2 c550 lit_lines=%r asc6=%s newgame_call=%r"
+                % (f, asc, ngl.get("newgame")))
     sp2 = _fn_span(lines, "FUN_0057f740")
     f2 = _lit_lines(lines, sp2, ["s_TOPMENU_", "s_MULTIMENU_", "s_SCENARIOMENU_"])
     sp3 = _fn_span(lines, "FUN_0057e890")
@@ -416,16 +432,20 @@ def gate_g2(ui, alpha):
     ok = ok and len(f2) == 3 and f2["s_TOPMENU_"] < f2["s_SCENARIOMENU_"] \
         and len(f3) == 1 and len(f4) == 1
     rows.append("g2 f740=%r e890=%r e420=%r" % (f2, f3, f4))
-    # model chain tail order + item-2 Customize Rules
-    ok = ok and SETUP_TAIL == [core[0][2:-1], core[1][2:-1], core[2][2:-1],
-                               core[3][2:-1]]
+    # model chain EDGES must equal the exe literal order facts (non-tautological)
+    r = ui.routes
+    edges = {
+        "DIFF_USER": all(t == "USERULES" for t in r["DIFFICULTY"]["items"]),
+        "USER_RULES": r["USERULES"]["items"][2] == "RULES",
+        "USER_FACTION": r["USERULES"]["items"][:2] == ["FACTION", "FACTION"],
+        "RULES_FACTION": r["RULES"]["ok"] == "FACTION",
+        "FACTION_CN": r["FACTION"]["buttons"]["Custom Name"] == "CUSTOMNAMES",
+        "FACTION_RF": r["FACTION"]["buttons"]["Load"] == "RELOADFAC",
+    }
+    ok = ok and all(edges.values())
     ur = ui.model("USERULES")
-    urr = ui.routes["USERULES"]["items"]
-    uok = (len(ur["items"]) == 3 and ur["items"][2] == "Customize Rules"
-           and urr[2] == "RULES" and urr[0] == "FACTION" and urr[1] == "FACTION")
-    ok = ok and uok
-    rows.append("g2 setup_tail=%r userules_items=%r routes=%r"
-                % (SETUP_TAIL, ur["items"], urr))
+    rows.append("g2 model_edges=%r userules_items=%r"
+                % (edges, ur["items"]))
     # alpha parity (independent parse)
     ws_exp = [r["fields"][0].split("|")[0].strip()
               for r in alpha["WORLDSIZE"][1:6]]
@@ -439,6 +459,62 @@ def gate_g2(ui, alpha):
     rows.append("g2 alpha WORLDSIZE=%r DIFFICULTY=%r FACTIONS=%r match=%s"
                 % (wm, dm, fm, aok))
     return ok, rows
+
+
+def _sweep_widgets(ui):
+    """Coordinate-dispatch every item/listbox row/button/ok/cancel on every
+    reachable pane and compare the resulting state with the declared route."""
+    bad, n = [], 0
+    for pid in PANE_ORDER:
+        m = ui.model(pid)
+        r = ui.routes[pid]
+        for i in range(len(m["item_r"])):
+            items_r = r.get("items") or []
+            if i >= len(items_r):
+                bad.append("%s:item%d" % (pid, i))
+                n += 1
+                continue
+            ui.cur = pid
+            out, target, hit = act(ui, "item", i)
+            exp = items_r[i]
+            if exp == "toggle":
+                want = ("TOGGLE", pid)
+            else:
+                want = ("goto" if exp in ui.byid else "terminal", exp)
+            if not hit or (out, ui.cur) != want:
+                bad.append("%s:item%d" % (pid, i))
+            n += 1
+        for i in range(len(m["lb_r"])):
+            ui.cur = pid
+            out, target, hit = act(ui, "listbox", i)
+            exp = (r.get("listbox") or [None] * len(m["lb_r"]))[i]
+            if exp == "select":
+                okrow = (hit and out == "SELECT" and ui.cur == pid
+                         and (pid != "FACTION" or ui.faction == i))
+            else:
+                okrow = hit and ui.cur == exp
+            if not okrow:
+                bad.append("%s:lb%d" % (pid, i))
+            n += 1
+        for b in m["buttons"]:
+            ui.cur = pid
+            out, target, hit = act(ui, "button", b)
+            exp = r["buttons"][b]
+            if not hit or ui.cur != exp:
+                bad.append("%s:btn%s" % (pid, b))
+            n += 1
+        for kind in ("ok", "cancel"):
+            exp = r.get(kind)
+            rect = m["ok_r"] if kind == "ok" else m["cancel_r"]
+            if exp is None or rect is None:
+                continue
+            ui.cur = pid
+            out, target, hit = act(ui, kind, None)
+            if not hit or ui.cur != exp:
+                bad.append("%s:%s" % (pid, kind))
+            n += 1
+        ui.cur = "TOPMENU"
+    return n, bad
 
 
 def gate_g3(ui):
@@ -460,13 +536,26 @@ def gate_g3(ui):
         if set(m["buttons"]) != set((r.get("buttons") or {}).keys()):
             bad.append("buttons %r vs %r" % (sorted(m["buttons"]),
                                              sorted((r.get("buttons") or {}))))
-        if m["listbox"] and len(r.get("listbox") or []) != len(m["listbox"]):
-            bad.append("listbox_len")
-        if m["dialog"]:
-            if not r.get("ok") or not r.get("cancel"):
-                bad.append("missing_ok_cancel")
-        elif not r.get("cancel"):
-            bad.append("missing_cancel")
+        if m["listbox"]:
+            lv = r.get("listbox") or []
+            if len(lv) != len(m["listbox"]):
+                bad.append("listbox_len")
+            for t in lv:
+                if t != "select" and t not in PANE_ORDER and t not in TERMINALS:
+                    bad.append("bad_listbox_target %r" % t)
+        for k in ("ok", "cancel"):
+            v = r.get(k)
+            if m["dialog"]:
+                if not v:
+                    bad.append("missing_%s" % k)
+                elif v not in PANE_ORDER and v not in TERMINALS:
+                    bad.append("bad_%s_target %r" % (k, v))
+            else:
+                if k == "cancel" and not v:
+                    bad.append("missing_cancel")
+                elif v is not None and v not in PANE_ORDER \
+                        and v not in TERMINALS:
+                    bad.append("bad_%s_target %r" % (k, v))
         for t in (r.get("buttons") or {}).values():
             if t not in PANE_ORDER and t not in TERMINALS:
                 bad.append("bad_button_target %r" % t)
@@ -481,6 +570,9 @@ def gate_g3(ui):
         ok = ok and ref
         rows.append("g3 rival %s/%s -> %s rival=%s refused=%s"
                     % (pid, label, got, rival, ref))
+    ns, bads = _sweep_widgets(ui)
+    ok = ok and not bads
+    rows.append("g3 dispatch_sweep widgets=%d bad=%r" % (ns, bads[:6]))
     ok = ok and len(PANE_ORDER) == 19
     rows.append("g3 reachable_panes=%d set=%s" % (len(PANE_ORDER),
                                                   ",".join(PANE_ORDER)))
@@ -763,17 +855,19 @@ def gate_g6(panes, alpha):
     ui2 = fresh(panes, alpha)
     _walk_main(ui2)
     b2 = render_shot(panes, alpha, ui2)
-    sha = hashlib.sha256(b1).hexdigest()
+    path = os.path.join(EVID, "b55_uiflow.png")
+    disk = open(path, "rb").read()
+    sha = hashlib.sha256(disk).hexdigest()
     from PIL import Image
-    im = Image.open(os.path.join(EVID, "b55_uiflow.png"))
+    im = Image.open(path)
     im.load()
     cols = len(im.convert("RGB").getcolors(maxcolors=1 << 24) or [])
-    det = b1 == b2
-    ok = (im.size == (1280, 768) and cols >= 64 and det and len(b1) > 10000
+    det = b1 == b2 == disk
+    ok = (im.size == (1280, 768) and cols >= 64 and det and len(disk) > 10000
           and sha == PNG_SHA)
-    rows = ["g6 png size=%s distinct_colors=%d deterministic=%s bytes=%d "
+    rows = ["g6 png_on_disk size=%s distinct_colors=%d deterministic=%s bytes=%d "
             "sha256=%s pinned=%s sha_ok=%s"
-            % (im.size, cols, det, len(b1), sha, PNG_SHA, sha == PNG_SHA)]
+            % (im.size, cols, det, len(disk), sha, PNG_SHA, sha == PNG_SHA)]
     return ok, rows, b1
 
 
