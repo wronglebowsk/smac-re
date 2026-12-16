@@ -9,4 +9,6 @@ ok   MU8 reddens ['G7']   the idle-rival score pin is moved to 5: the rivals gat
 ok   MU9 reddens ['G8']   the canonical trace carries the run's object id: two builds no longer agree, so the determinism gate reddens
 ok   MU10 reddens ['G2']   the B41 new-game digest pin is broken: the --new trace gate's B41-composition check reddens
 ok   MU11 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 11 mutants, NO-OP MU11
+ok   MU12 reddens ['G2', 'G7']   the trace header seed is a constant 0 instead of the requested run seed: the trace gate's header-seed check and the rivals gate's seed-invariance check (header seed == seed+1) redden
+ok   MU13 reddens ['G5']   the comparator's turn-alignment check is dropped: a dropped first snapshot re-aligns instead of reporting field turn, so the comparator gate reddens
+RUN PASS 13 mutants, NO-OP MU11

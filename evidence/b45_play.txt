@@ -9,9 +9,9 @@ G1  nb_after [18, 18, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 20, 20
     units_ours [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5]
 ok   G1 golden structure  year_before 2150..2179 / year_after 2151..2180; nb_after == Pinned 30-turn series (18->23); bases_ours all 1; units_ours 6->3->5; per-turn continuity
 
-G2  --new trace: schema smac-sim-state/2, 50 turns, year 2150 -> 2200, start nb 23 (7 factions), human events 0, digest 00a3170639ff7812
+G2  --new trace: schema smac-sim-state/2, 50 turns, year 2150 -> 2200, start nb 23 (7 factions), seed 137844099 (requested 137844099, golden 137844099), human events 0, digest 00a3170639ff7812
     per-turn observables present (8 factions x energy/bases/units/techs/queues): True
-ok   G2 new-game run + trace  B41 image re-parsed (year 2150, nb 23 == census POST); 50 turns 2150->2200; smac-sim-state/2; human actions 0; B41 digest 77d48caeb9fe3213
+ok   G2 new-game run + trace  B41 image re-parsed (year 2150, nb 23 == census POST); 50 turns 2150->2200; smac-sim-state/2; human actions 0; B41 digest 77d48caeb9fe3213; trace header seed 137844099 == requested and golden seed 137844099 recorded
 
 G3  --new SLICE SCORE=0  turn 1: n_bases sim 23 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)]
 ok   G3 new SLICE SCORE  score 0 (pinned 0): turn 1 divergence turn 1: n_bases sim 23 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)] while year 2151 == golden 2151; turn 1 is the start state (B41 applies the founder ledger up front)
@@ -26,17 +26,17 @@ G4  --sav SLICE SCORE=3  turn 4: n_bases sim 20 != golden 18  [owner: base count
        6  2156  23 / 18      1 / 1       6 / 6       {'complete': 3, 'found': 2, 'queue': 6}
 ok   G4 sav SLICE SCORE  score 3 (pinned 3): turns 1-3 equal on all four fields; first divergence turn 4: n_bases sim 20 != golden 18  [owner: base count - B41 founder ledger (applies the recorded foundings up front) / B44 expansion timing (policy fixture)] (the B44 loop founds 2 bases at 0-based turn 3; the recording's first founding is after turn 6)
 
-G5  comparator: golden-vs-golden 30/None | nb@10->10 n_bases | year@5->5 year | bo@20->20 bases_ours | uo@17->17 units_ours | nb@10 ignoring n_bases->30
-ok   G5 comparator discriminating  golden self 30; each single-turn perturbation stops the score at that turn and names its field; dropping the perturbed field hides it (30)
+G5  comparator: golden-vs-golden 30/None | nb@10->10 n_bases | year@5->5 year | bo@20->20 bases_ours | uo@17->17 units_ours | nb@10 ignoring n_bases->30 | uo@17 ignoring units_ours->30 | dropped turn 1 -> 0 turn sim 1 golden 0
+ok   G5 comparator discriminating  golden self 30; each single-turn perturbation stops the score at that turn and names its field; dropping the perturbed field hides it (30/30); a dropped first snapshot is a turn-alignment divergence (turn 1, field turn), never a silent re-alignment
 
 G6  event log: kinds {'complete': 52, 'discover': 6, 'found': 6, 'queue': 75, 'walk': 10}, per-turn lists consistent True, accounting True (founds==bases delta, completes-founds==units delta, discovers==techs)
-    recorded founding stream [(6, 20, 48, 18), (6, 63, 51, 19), (6, 12, 48, 20), (5, 27, 19, 20), (7, 23, 33, 21), (1, 27, 29, 22), (6, 1, 43, 23)]
-    sim --sav founding stream [(6, 24, 56, 18), (6, 23, 55, 19), (6, 12, 48, 20), (6, 26, 52, 21), (6, 25, 53, 22), (6, 20, 48, 23)]
-    recorded stream matched prefix 0 (6 sim founds)
-ok   G6 event log + recorded founding stream  events well formed (5 kinds, 149 events), accounting exact; recorded m289 stream matched prefix 0/7: first recorded (6,20,48,18) vs sim (6,24,56,18) - event log diverges (AI choice policy, B44 DECLARED UNMODELED)
+    recorded founding stream (faction,x,y,count_before) [(6, 20, 48, 18), (6, 63, 51, 19), (6, 12, 48, 20), (5, 27, 19, 20), (7, 23, 33, 21), (1, 27, 29, 22), (6, 1, 43, 23)]
+    sim --sav founding stream (faction,x,y,count_before) [(6, 24, 56, 18), (6, 23, 55, 19), (6, 12, 48, 20), (6, 26, 52, 21), (6, 25, 53, 22), (6, 20, 48, 23)]
+    recorded stream matched prefix 0 of 7 recorded ops (6 sim founds)
+ok   G6 event log + recorded founding stream  events well formed (5 kinds, 149 events), accounting exact; recorded m289 founding stream matched prefix 0 of 7 recorded ops: first recorded (fac,x,y,cnt) (6,20,48,18) vs sim (6,24,56,18) - event log diverges (AI choice policy, B44 DECLARED UNMODELED)
 
-G7  rivals: idle-only (sim.headless, no AI) score 6 (div 7); --sav without n_bases score 17 (div units_ours); --sav year+bases_ours only score 30
-ok   G7 rivals fail  idle rival 6, field-dropping rivals 17 / 30, AI loop 3 - every rival prints a different score (full field set is load-bearing)
+G7  rivals: idle-only (sim.headless, no AI) score 6 (div 7); --sav without n_bases score 17 (div units_ours); --sav year+bases_ours only score 30 (non-discriminating - inflated); seed 137844099 vs 137844100: observables identical True, header seed 137844100, digest differs True
+ok   G7 rivals fail  idle rival 6, field-dropping rivals 17 / 30 (the last inflated, not discriminating), AI loop 3 - rivals print different scores; seed 137844099 vs 137844100 leaves every observable identical and only moves the header
 
 digest 00a3170639ff7812 / 00a3170639ff7812  (--new trace sha256[:16], two in-process builds; --sav 0fafcb17653c1013 / 0fafcb17653c1013; b41 image 1be1d97caa11e29d / 1be1d97caa11e29d)
 SLICE SCORE=0

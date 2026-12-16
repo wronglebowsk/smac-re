@@ -116,10 +116,14 @@ def trace_obs(snaps):
 
 def score(sim_obs, gold_obs, fields=FIELDS):
     """SLICE SCORE: count of leading turns (1-based T = count) whose `fields` all equal the
-    golden.  Returns (score, divergence) - divergence None if all min(n) turns matched."""
+    golden.  The lists are aligned by their own `turn` stamp FIRST (a dropped/extra/offset
+    snapshot is a divergence, never a silent re-alignment).  Returns (score, divergence) -
+    divergence None if all min(n) turns matched."""
     n = min(len(sim_obs), len(gold_obs))
     for i in range(n):
         s, g = sim_obs[i], gold_obs[i]
+        if s["turn"] != g["turn"]:
+            return i, {"turn": i + 1, "field": "turn", "sim": s["turn"], "golden": g["turn"]}
         for f in fields:
             if s[f] != g[f]:
                 return i, {"turn": i + 1, "field": f, "sim": s[f], "golden": g[f]}
@@ -193,6 +197,7 @@ OWNER = {
     "year": "year edge - B3 (sim.turn)",
     "bases_ours": "human base count - human phase idle (B44 zero player input)",
     "units_ours": "human unit count - B44 production.visit / B12 (combat B43 is BLOCKED)",
+    "turn": "trace alignment - the snapshot's own turn stamp (sim.play indexing)",
 }
 
 
@@ -261,9 +266,10 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     human_ev = sum(1 for e in tr["events"] if e["faction"] == tr["start"]["own_player"])
     R.say("")
     R.say("G2  --new trace: schema %s, %d turns, year %d -> %d, start nb %d (%d factions), "
-          "human events %d, digest %s"
+          "seed %d (requested %d, golden %d), human events %d, digest %s"
           % (tr["schema"], len(sn), tr["start"]["year"], tr["final"]["year"],
-             tr["start"]["n_bases"], len(tr["start"]["factions"]), human_ev, new["digest"]))
+             tr["start"]["n_bases"], len(tr["start"]["factions"]), tr["seed"], seed,
+             tr["inputs"]["golden_seed"], human_ev, new["digest"]))
     R.say("    per-turn observables present (8 factions x energy/bases/units/techs/queues): %s"
           % facs_ok)
     R.gate("G2 new-game run + trace",
@@ -271,11 +277,14 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
            and tr["start"]["n_bases"] == census_post
            and len(tr["start"]["factions"]) == 7 and sn[0]["year"] == 2151
            and sn[-1]["year"] == 2200 and tr["final"]["year"] == 2200 and facs_ok
-           and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213",
+           and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"
+           and tr["seed"] == seed and tr["inputs"]["golden_seed"] == g["seed"]
+           and tr["inputs"]["golden_seed"] == 137844099,
            "B41 image re-parsed (year 2150, nb %d == census POST); %d turns 2150->2200; "
-           "%s; human actions %d; B41 digest %s"
+           "%s; human actions %d; B41 digest %s; trace header seed %d == requested and "
+           "golden seed %d recorded"
            % (tr["start"]["n_bases"], turns, SCHEMA, human_ev,
-              tr["inputs"]["newgame_b41_digest"]))
+              tr["inputs"]["newgame_b41_digest"], tr["seed"], tr["inputs"]["golden_seed"]))
 
     # ---------------- G3: --new SLICE SCORE (pinned) ----------------
     gobs = golden_obs(g)
@@ -328,18 +337,25 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     c4, d4 = score(perturb(17, "units_ours", -1), gobs)
     c5, _d5 = score(perturb(10, "n_bases", 1), gobs,
                     fields=("year", "bases_ours", "units_ours"))
+    c6, _d6 = score(perturb(17, "units_ours", -1), gobs,
+                    fields=("year", "n_bases", "bases_ours"))
+    c7, d7 = score(gobs[1:], gobs)      # a dropped first snapshot must NOT re-align
     R.say("")
     R.say("G5  comparator: golden-vs-golden %d/%s | nb@10->%d %s | year@5->%d %s | bo@20->%d %s | "
-          "uo@17->%d %s | nb@10 ignoring n_bases->%d"
+          "uo@17->%d %s | nb@10 ignoring n_bases->%d | uo@17 ignoring units_ours->%d | "
+          "dropped turn 1 -> %d %s sim %s golden %s"
           % (c0, d0, c1, d1 and d1["field"], c2, d2 and d2["field"], c3,
-             d3 and d3["field"], c4, d4 and d4["field"], c5))
+             d3 and d3["field"], c4, d4 and d4["field"], c5, c6, c7,
+             d7 and d7["field"], d7 and d7["sim"], d7 and d7["golden"]))
     R.gate("G5 comparator discriminating",
            c0 == 30 and d0 is None and c1 == 10 and d1 == {"turn": 11, "field": "n_bases",
                                                            "sim": 21, "golden": 20}
            and c2 == 5 and d2["field"] == "year" and c3 == 20 and d3["field"] == "bases_ours"
-           and c4 == 17 and d4["field"] == "units_ours" and c5 == 30,
+           and c4 == 17 and d4["field"] == "units_ours" and c5 == 30 and c6 == 30
+           and c7 == 0 and d7 == {"turn": 1, "field": "turn", "sim": 1, "golden": 0},
            "golden self 30; each single-turn perturbation stops the score at that turn and names "
-           "its field; dropping the perturbed field hides it (30)")
+           "its field; dropping the perturbed field hides it (30/30); a dropped first snapshot is "
+           "a turn-alignment divergence (turn 1, field turn), never a silent re-alignment")
 
     # ---------------- G6: event log consistency + recorded founding stream ----------------
     ev = sav["trace"]["events"]
@@ -364,8 +380,8 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     sim_stream = [(e["faction"], e["x"], e["y"], e["count_before"])
                   for e in ev if e["kind"] == "found"]
     matched = 0
-    for a, b in zip(rec_stream, sim_stream):
-        if a == b:
+    for i in range(max(len(rec_stream), len(sim_stream))):
+        if i < len(rec_stream) and i < len(sim_stream) and rec_stream[i] == sim_stream[i]:
             matched += 1
         else:
             break
@@ -373,17 +389,19 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     R.say("G6  event log: kinds %s, per-turn lists consistent %s, accounting %s "
           "(founds==bases delta, completes-founds==units delta, discovers==techs)"
           % (dict(sorted(kinds.items())), per_turn_ok, acct))
-    R.say("    recorded founding stream %s" % rec_stream)
-    R.say("    sim --sav founding stream %s" % sim_stream)
-    R.say("    recorded stream matched prefix %d (%d sim founds)" % (matched, len(sim_stream)))
+    R.say("    recorded founding stream (faction,x,y,count_before) %s" % rec_stream)
+    R.say("    sim --sav founding stream (faction,x,y,count_before) %s" % sim_stream)
+    R.say("    recorded stream matched prefix %d of %d recorded ops (%d sim founds)"
+          % (matched, len(rec_stream), len(sim_stream)))
     R.gate("G6 event log + recorded founding stream",
            set(kinds) <= known and per_turn_ok and acct and founds_ok and comps_ok
-           and matched == 0 and rec_stream[0] == (6, 20, 48, 18)
-           and sim_stream[0] == (6, 24, 56, 18) and len(comp_f) > 0,
-           "events well formed (%d kinds, %d events), accounting exact; recorded m289 stream "
-           "matched prefix %d/7: first recorded (6,20,48,18) vs sim (6,24,56,18) - event log "
-           "diverges (AI choice policy, B44 DECLARED UNMODELED)"
-           % (len(kinds), len(ev), matched))
+           and matched == 0 and len(rec_stream) == 7 and rec_stream[0] == (6, 20, 48, 18)
+           and sim_stream[0] == (6, 24, 56, 18) and len(sim_stream) == 6 and len(comp_f) > 0,
+           "events well formed (%d kinds, %d events), accounting exact; recorded m289 founding "
+           "stream matched prefix %d of %d recorded ops: first recorded (fac,x,y,cnt) "
+           "(6,20,48,18) vs sim (6,24,56,18) - event log diverges (AI choice policy, B44 "
+           "DECLARED UNMODELED)"
+           % (len(kinds), len(ev), matched, len(rec_stream)))
 
     # ---------------- G7: rivals fail on the printed numbers ----------------
     sv0 = sosave.parse(sav_path)
@@ -396,17 +414,24 @@ def accept(out_path=EVID, turns=TURNS, seed=SEED, sav_path=DEFAULT_SAV,
     sc_idle, div_idle = score(obs_idle, gobs)
     sc_nb, div_nb = score(obs_sav, gobs, fields=("year", "bases_ours", "units_ours"))
     sc_yb, _div_yb = score(obs_sav, gobs, fields=("year", "bases_ours"))
+    alt = play("sav", sav_path=sav_path, turns=turns, seed=seed + 1, map_path=map_path,
+               rules_path=rules_path, golden=g)
+    seed_ok = (trace_obs(alt["snaps"]) == obs_sav and alt["trace"]["seed"] == seed + 1
+               and alt["digest"] != sav["digest"])
     R.say("")
     R.say("G7  rivals: idle-only (sim.headless, no AI) score %d (div %s); --sav without n_bases "
-          "score %d (div %s); --sav year+bases_ours only score %d"
+          "score %d (div %s); --sav year+bases_ours only score %d (non-discriminating - inflated); "
+          "seed %d vs %d: observables identical %s, header seed %d, digest differs %s"
           % (sc_idle, div_idle and div_idle["turn"], sc_nb,
-             div_nb and div_nb["field"], sc_yb))
+             div_nb and div_nb["field"], sc_yb, seed, seed + 1,
+             trace_obs(alt["snaps"]) == obs_sav, alt["trace"]["seed"],
+             alt["digest"] != sav["digest"]))
     R.gate("G7 rivals fail",
            sc_idle == IDLE_SCORE and sc_nb == NO_NB_SCORE and sc_yb == YEAR_BO_SCORE
-           and len({sc_sav, sc_idle, sc_nb, sc_yb}) == 4,
-           "idle rival %d, field-dropping rivals %d / %d, AI loop %d - every rival prints a "
-           "different score (full field set is load-bearing)"
-           % (sc_idle, sc_nb, sc_yb, sc_sav))
+           and len({sc_sav, sc_idle, sc_nb, sc_yb}) == 4 and seed_ok,
+           "idle rival %d, field-dropping rivals %d / %d (the last inflated, not discriminating), "
+           "AI loop %d - rivals print different scores; seed %d vs %d leaves every observable "
+           "identical and only moves the header" % (sc_idle, sc_nb, sc_yb, sc_sav, seed, seed + 1))
 
     # ---------------- G8: determinism ----------------
     new2 = play("new", turns=turns, seed=seed, map_path=map_path, rules_path=rules_path, golden=g)

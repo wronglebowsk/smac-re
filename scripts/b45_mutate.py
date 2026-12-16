@@ -61,12 +61,21 @@ MUTANTS = [
             ["G8"],
      "the canonical trace carries the run's object id: two builds no longer agree, so the "
      "determinism gate reddens"),
-    ("MU10", 'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213",',
-             'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "0000000000000000",',
+    ("MU10", 'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "77d48caeb9fe3213"',
+             'and human_ev == 0 and tr["inputs"]["newgame_b41_digest"] == "0000000000000000"',
              ["G2"],
      "the B41 new-game digest pin is broken: the --new trace gate's B41-composition check reddens"),
     ("MU11", '"""sim.play - rung B45', '"""sim.play - rung B45 ',
      [], "NO-OP: a docstring space changes nothing, so every gate must stay green"),
+    ("MU12", '"schema": SCHEMA, "mode": mode, "seed": seed, "turns": turns,',
+             '"schema": SCHEMA, "mode": mode, "seed": 0, "turns": turns,',
+             ["G2", "G7"],
+     "the trace header seed is a constant 0 instead of the requested run seed: the trace gate's "
+     "header-seed check and the rivals gate's seed-invariance check (header seed == seed+1) redden"),
+    ("MU13", '        if s["turn"] != g["turn"]:', '        if False:',
+             ["G5"],
+     "the comparator's turn-alignment check is dropped: a dropped first snapshot re-aligns "
+     "instead of reporting field turn, so the comparator gate reddens"),
 ]
 
 

@@ -2,9 +2,11 @@
 """b45_named_rotate2.py - move NAMED.md's settled `## M373` block VERBATIM into
 `docs/named-archive-b45-m373-rows.md` and leave a one-line-per-claim stub in NAMED.
 
-The s346 round left NAMED.md at 249,072 B (headroom 928 B < 3 KB); M373 (the pending-vendetta consumer, s338-chain1 STATIC 19/19, zero box, no footing
-citation) is settled and gives the merge with B50 the headroom back under the 250,000 B cap.  The rotated text is byte-for-byte what NAMED carried; the stub keeps one
-line per claim plus every evidence/scripts/sim path token the block carried.
+After the merge with B50 (and the M354 rotation of b45_named_rotate.py) NAMED.md was
+250,579 B (> the 250,000 B cap); M373 (the pending-vendetta consumer, s338-chain1 STATIC
+19/19, zero box, no footing citation) is settled and gives the headroom back (249,799 B).
+The rotated text is byte-for-byte what NAMED carried; the stub keeps one line per claim
+plus every evidence/scripts/sim path token the block carried.
 
     python3 scripts/b45_named_rotate2.py            # rotate (idempotent)
     python3 scripts/b45_named_rotate2.py --verify   # sha1 byte-exactness + claim tokens
@@ -89,7 +91,7 @@ def main(argv):
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
-    if os.path.exists(ARCHIVE) and "ROTATED VERBATIM to `docs/named-archive-b45-m354-rows.md`" in named:
+    if os.path.exists(ARCHIVE) and "ROTATED VERBATIM to `docs/named-archive-b45-m373-rows.md`" in named:
         print("already rotated; nothing to do (run --verify)")
         return 0
     body = block(named).rstrip("\n") + "\n"
