@@ -60,8 +60,11 @@ def main():
     # cleanly and name the head slice, the question and the rung derived from merged history
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines and lines[0].startswith("MODE=ANALYSE ") and "slice=P3" in lines[0]
-          and 'question="' in lines[0] and "next_rung=B52" in lines[0]
+    ok = (rc == 0 and lines and lines[0].startswith("MODE=ANALYSE ")
+          and "slice=P3 " in lines[0] and "next_rung=B52 " in lines[0]
+          and 'question="What is terran.exe' in lines[0]
+          and "attack-resolution law" in lines[0]
+          and "MODE=BUILD" not in out
           and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
           and "next_rung=B?" not in out)
     print("%s real-queue -> %s" % ("ok  " if ok else "BAD ", lines[0][:110] if lines else "<no output>"))
