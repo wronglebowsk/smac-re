@@ -1,0 +1,15 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+g0 pins panes=1357 screens=15 unique=True steps=17 seq_ok=True hud_terminal=True alpha_match=True
+g1 walk steps=17 hits=17/17 visited=15=True final=INGAME_HUD faction=2 rules_toggled=[3] ok=True
+g2 transcript lines=20 parsed=17 disk==mem=True sha=093f04c8d1917524af34c07df5881e107ab5795dd9db17d3b98949c1e61de1ed pinned=093f04c8d1917524af34c07df5881e107ab5795dd9db17d3b98949c1e61de1ed sha_ok=True replay=17/17 tamper_caught=True first_fail=None
+g3 screens=15 unique=15 bad=[] combined=a69fa55b6455690c83c4f2abd43034d65f3f99414710cfdd510ce0352600f07b pinned=a69fa55b6455690c83c4f2abd43034d65f3f99414710cfdd510ce0352600f07b combined_ok=True
+g4 controls truncated_stops=NEWBASE rejected=True | rival_final=ST_TERM path_rejected=True | outside_noop=True | offset_got=3 detected=True ok=True
+g5 hud sha=dfbe671632dba0ebdacc66335e2861f0a918d4c53ea6c4a46010e862f97d9c0a pinned=dfbe671632dba0ebdacc66335e2861f0a918d4c53ea6c4a46010e862f97d9c0a sha_ok=True size=(1280, 768) colors=1805 distinct=True state=['FACTION 2 UNIV', 'RULES TOGGLED 1 [3]', 'SCREEN INGAME_HUD NEW GAME READY'] state_ok=True
+g6 determinism transcript_same=True png_same=True walk_same=True state_same=True ok=True
+digest c4d482c296b93240
