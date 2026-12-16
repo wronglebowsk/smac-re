@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-s347-rows.md")
-TAGS = ["B46"]
+TAGS = ["B46", "B45", "B48"]
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_/-]+(?:\.[A-Za-z0-9_/-]+)*(?::[0-9,-]+)?")
 
 

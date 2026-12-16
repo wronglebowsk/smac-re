@@ -1,3 +1,16 @@
+## B57 (s347-p0, P16, 8/8, 12 mutants NO-OP MU10) — AI diplomacy in the B44 50-turn loop: B51 pair model A/B/cell over B36-B40 laws (`sim/aidiplo.py`, `sim/ai.py` diplo_hook/diplo_end), declared policy fixture (6 base-holding AI factions, stable 50-tick leases (1,2),(4,5),(6,7), 8-turn ladder, B40 expel fixture, one B37 tick/turn). `python3 -u -m sim.aidiplo` -> **`PASS B57: 8/8 gates`** `digest 53c80686f54baf50` (`evidence/b57_aidiplo.txt:41`); 12/12 (`evidence/b57_mutate.txt:13`).
+| claim | evidence | conf |
+|---|---|---|
+| G0 pins A/B/cell/lease/actions/schedule + save 2150/human 3/actors [1,2,4,5,6,7] + unhooked B44 digest 4c5edb1a92011258 | `evidence/b57_aidiplo.txt:8` | V MU1 |
+| G1 50-turn run 2150->2200, 270 diplo actions (45/actor), human 0, 50 ticks; hook fired 350 times in B3 order [4,5,6,7,0,1,2]; trace == schedule+partner formula | `evidence/b57_aidiplo.txt:22` | V MU2 MU3 MU5 MU6 MU11 MU12 |
+| G2 every-snapshot + final law checks 0 violations; pinned max pact 12 / war 24 pairs, final war 12 / pact 0 | `evidence/b57_aidiplo.txt:25` | V MU2 MU3 MU7 MU11 |
+| G3 no self-pair writes: diagonals A/B/C 0 at 320 snapshots (trace+ticks), self_targets 0, 36 expels distinct | `evidence/b57_aidiplo.txt:28` | V MU2 |
+| G4 B37 lease tick: 6 arms cell 50 -> 0 over 50 ticks, 0x40 held then cleared, 6 expiries t49; 3200 pair checks (50x64), nonlease max 0 | `evidence/b57_aidiplo.txt:31` | V MU4 MU5 |
+| G5 B44 parity: observable blob + 50 snapshots identical with/without hook (4c5edb1a92011258), world_mutations 0 on 400 calls | `evidence/b57_aidiplo.txt:34` | V MU1 |
+| G6 determinism + anchors twice, digest e309f628c0c0e92a | `evidence/b57_aidiplo.txt:37` | V MU2-MU8 MU11 MU12 |
+| G7 rivals pinned exact: self-target diag 2148532504 / self_targets 300, tick-skip 0 ticks/expiries, silent 0 actions | `evidence/b57_aidiplo.txt:40` | V MU3 MU6 MU7 MU9 |
+| POLICY DECLARED actors [1,2,4,5,6,7] from save, human 3 excluded, schedule literal; live AI attitude/caller UNMODELED | `evidence/b57_aidiplo.txt:4` | OPEN |
+| ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) | `evidence/b57_mutate.txt:13` | V MU1-MU12 |
 ## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`), on-disk PNG 1280x768 sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531` (`evidence/b55_uiflow.txt:49`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
 | claim | evidence | conf |
 |---|---|---|
@@ -35,33 +48,29 @@
 | sha pins + two-decode digest `2804e61b635aa40d` | `evidence/b50_support.txt:1` | V MU1 G0 |
 | OPEN: disband, SE rating, promotions, defense, ledger; mineral charge model-only, home=nmine ASSUMED | `evidence/b50_support.txt:10` | OPEN |
 
-## B45 (s346, slice P5, BUILD 9/9, 13 mutants: 12 killers + NO-OP MU11; every gate G0-G8 has a named killer, some shared) — `sim.play`: golden-trace parity + SLICE SCORE (`smac-sim-state/2`); golden = m289 recording (30 turns, seed 137844099, 2150->2180). `python3 -u -m sim.play --new --turns 50 --seed 137844099` -> **`PASS B45: 9/9 gates`** `digest 00a3170639ff7812` (`evidence/b45_play.txt:44`), twice (`:41`); harness 13/13 (`evidence/b45_mutate.txt:14`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins 6 inputs sha256[:16]; golden 30 rows seed 137844099 start 18 bases; m289 log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; census POST 23 | `evidence/b45_play.txt:6` | V MU1 |
-| G1 golden series: nb_after 18->23, bases_ours all 1, units_ours 6->3->5, continuity | `:10` | V MU2 |
-| G2 --new = B41 image (year 2150, nb 23, 7 factions) + B44 loop 50 turns 2150->2200, human 0 actions, B41 digest 77d48caeb9fe3213, header seed == requested == golden | `:14` | V MU3/MU4/MU10/MU12 |
-| G3 --new SLICE SCORE=0: turn 1 n_bases 23 vs golden 18 (B41 ledger up front) | `:17` | V MU4/MU5/MU6 |
-| G4 --sav SLICE SCORE=3: turns 1-3 equal all 4 fields; turn 4 n_bases 20 vs 18 (B44 founds turn 3) | `:27` | V MU6 |
-| G5 comparator: golden self 30; nb@10->10, year@5->5, bo@20->20, uo@17->17; dropped field -> 30; dropped turn 1 -> field turn | `:30` | V MU6/MU13 |
-| G6 event log well formed + accounting exact; recorded stream matched prefix 0 of 7 ops ((6,20,48,18) vs sim (6,24,56,18)) | `:36` | V MU7 |
-| G7 rivals idle 6 / no-nb 17 / yr+bo 30 (inflated) vs loop 3; seed+1 obs identical, header only; G8 digest 00a3170639ff7812 x2 | `:39`, `:43` | V MU6/MU8/MU9/MU12 |
+## B45 - ROTATED VERBATIM to `docs/named-archive-s347-rows.md` (sha1 `78571e12fe288bedd422bab1e9a7961d6a7606be`, 2030 B): (s346, slice P5, BUILD 9/9, 13 mutants: 12 killers + NO-OP MU11; every gate G0-G8 has a named killer, some shared) — `sim.play`: golden-trac. One line per archived claim:
+- G0 pins 6 inputs sha256[:16]; golden 30 rows seed 137844099 start 18 bases; m289 log 7 FOUND cnt [18,19,20,20,21,22,23] + 2 DESTROY; census POST 23 [V MU1]
+- G1 golden series: nb_after 18->23, bases_ours all 1, units_ours 6->3->5, continuity [V MU2]
+- G2 --new = B41 image (year 2150, nb 23, 7 factions) + B44 loop 50 turns 2150->2200, human 0 actions, B41 digest 77d48caeb9fe3213, header seed == requested == golden [V MU3/MU4/MU10/MU12]
+- G3 --new SLICE SCORE=0: turn 1 n_bases 23 vs golden 18 (B41 ledger up front) [V MU4/MU5/MU6]
+- G4 --sav SLICE SCORE=3: turns 1-3 equal all 4 fields; turn 4 n_bases 20 vs 18 (B44 founds turn 3) [V MU6]
+- G5 comparator: golden self 30; nb@10->10, year@5->5, bo@20->20, uo@17->17; dropped field -> 30; dropped turn 1 -> field turn [V MU6/MU13]
+- G6 event log well formed + accounting exact; recorded stream matched prefix 0 of 7 ops ((6,20,48,18) vs sim (6,24,56,18)) [V MU7]
+- G7 rivals idle 6 / no-nb 17 / yr+bo 30 (inflated) vs loop 3; seed+1 obs identical, header only; G8 digest 00a3170639ff7812 x2 [V MU6/MU8/MU9/MU12]
+- path tokens: `evidence/b45_play.txt:44` `evidence/b45_mutate.txt:14` `evidence/b45_play.txt:6`
 
-ROTATED: M373 sha1 `834ab179e0272a9c0623e0017d3ed94398f7d935` -> `docs/named-archive-b45-m373-rows.md` (`b45_named_rotate2.py`), M376 sha1 `f71dc6a4edc760dc956f886bbd3152e32ade6b23`, M285 sha1 `139a3e4207847bd2c458b9b6fea05cf7c137402f` (`b45_named_rotate3/4.py --verify` PASS); M354 is archived on main by B49 (`docs/named-archive-b49-m354-rows.md`).
-
-## B48 (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a named killer, some shared) — save/load round-trip: `sim/roundtrip.py` runs 8-turn `sim.headless` direct, then 3 turns -> `savewriter.build_image(year/cur/tf)` -> `sim.save.parse` -> 5 turns with carried energy == direct tail. `python3 -u -m sim.roundtrip` -> **`PASS B48: 10/10 gates`** `digest 71c8184032c26df1` (`evidence/b48_roundtrip.txt:25`), two builds identical; second shell run `evidence/b48_shell_twice.txt:2`; harness 11/11 (`evidence/b48_mutate.txt:12`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins: 3 inputs sha256[:16]-pinned | `evidence/b48_roundtrip.txt:14` | V MU1 |
-| G1 direct 8 turns 2150->2158, B6 validate 4/4 by NAME, 7 factions x 8 rounds | `:15` | V MU3 |
-| G2 split 3 turns == direct history[0:3]; ends 2153, energy == direct r2 | `:16` | V MU4 |
-| G3 image 242,539 B, diff [84] literal (0x66->0x69 at +84, +85=0x08), modeled spans, tail identical | `:17` | V MU2/MU4 |
-| G4 reload via sim.save: year 2153 cur 3 tfbit 0 (literals), 18 bases/67 units, full record bytes equal | `:18` | V MU2/MU4/MU9 |
-| G5 continuation history == direct[3:] byte-identical (sha 2875e15651d0ada3), final == direct, 4/4 by name | `:19` | V MU2/MU3/MU4/MU5 |
-| G6 discriminating: no energy carry differs on 30 economy rows, energy fields ONLY | `:20` | V MU2/MU3/MU4/MU6 |
-| G7 discriminating: no-reload 5 turns ends 2155 != 2158 | `:21` | V MU2/MU4/MU7/MU9 |
-| G8 second edge r5: image2 == build from original, continuation == direct[5:] | `:22` | V MU4/MU8 |
-| G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal | `:23` | V MU10 |
+## B48 - ROTATED VERBATIM to `docs/named-archive-s347-rows.md` (sha1 `815227da416807d5214322e321634c83b5d0dfd9`, 1688 B): (s346, slice P8, BUILD 10/10, 11 mutants: 10 killers + NO-OP MU11; every gate G0-G9 has a named killer, some shared) — save/load round-trip. One line per archived claim:
+- G0 pins: 3 inputs sha256[:16]-pinned [V MU1]
+- G1 direct 8 turns 2150->2158, B6 validate 4/4 by NAME, 7 factions x 8 rounds [V MU3]
+- G2 split 3 turns == direct history[0:3]; ends 2153, energy == direct r2 [V MU4]
+- G3 image 242,539 B, diff [84] literal (0x66->0x69 at +84, +85=0x08), modeled spans, tail identical [V MU2/MU4]
+- G4 reload via sim.save: year 2153 cur 3 tfbit 0 (literals), 18 bases/67 units, full record bytes equal [V MU2/MU4/MU9]
+- G5 continuation history == direct[3:] byte-identical (sha 2875e15651d0ada3), final == direct, 4/4 by name [V MU2/MU3/MU4/MU5]
+- G6 discriminating: no energy carry differs on 30 economy rows, energy fields ONLY [V MU2/MU3/MU4/MU6]
+- G7 discriminating: no-reload 5 turns ends 2155 != 2158 [V MU2/MU4/MU7/MU9]
+- G8 second edge r5: image2 == build from original, continuation == direct[5:] [V MU4/MU8]
+- G9 determinism: digest x2, image sha x2 AND image bytes, canonical continuation state equal [V MU10]
+- path tokens: `sim/roundtrip.py` `evidence/b48_roundtrip.txt:25` `evidence/b48_shell_twice.txt:2` `evidence/b48_mutate.txt:12` `evidence/b48_roundtrip.txt:14`
 
 ## B49 (s346-b42, BUILD 7/7, 10 mutants: 9 killers + NO-OP MU8, every gate G0-G6 killed) — population growth: nutrient box +0x3c, threshold factor*(pop+1), caps 7/14, +7 countdown (`sim/growth.py`). `python3 -u -m sim.growth` -> **`PASS B49: 7/7`** `edd7dba239cd5db7` (`evidence/b49_growth.txt:11`), digest twice (`:8-9`); harness 10/10 (`evidence/b49_mutate.txt:11`).
 | claim | evidence | conf |
@@ -124,17 +133,16 @@ ROTATED: M373 sha1 `834ab179e0272a9c0623e0017d3ed94398f7d935` -> `docs/named-arc
 | research: M99 accrual into +0x3c8 vs +0x3d0; 6 discoveries iff thr>=0 and acc>=thr, acc zeroed | `:34` | V MU3 G5 |
 | economy: energy_next = max(0, before+gross-upkeep) on 400 rows; energy0 from block A +0x220 | `:37` | V MU5 G6 |
 
-## B42 (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table map, chooser eligibility FUN_005aa030, depth/rescale FUN_005a6d40, ledger, M90 completion->pick parity (`sim/research.py`). `python3 -u -m sim.research` -> **`PASS B42: 7/7`** `d53e4aa1f5cb07a0` (`evidence/b42_research.txt:10`), x2 identical (`:8-9`); harness 11/11 NO-OP MU8 (`evidence/b42_mutate.txt:12`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins: alpha sha `bac04f33eb692085`, traces `01dd50ac3d05d9d1`/`8474e93889a532ac`, 89 alpha / 88 live rows, bounds 0x59/0x58, two decodes agree | `evidence/b42_research.txt:1` | V MU1/MU9 G0 |
-| G1 live index = alpha-1 (6/6 names 10 Alloys..45 IndAuto), 12 Disable rows, Alloys p=(Subat 11, IndAuto 45) | `:2` | V MU2 G1 |
-| G2 6 recorded picks eligible under recorded known-facts; p1/p2 bit-drop, fac0, slot 0x58 and out-of-range red; empty-mask eligibles == [0..5] (the 6 leaves) | `:3` | V MU3 G2 |
-| G3 depth leaf=2, AGrav d=14; rescale(255,14)=4662 and floor shape (255,2)=32640 (255,1)=65280 (7,3)=597; mini depths 2/1; unscaled->0 rescaled->1 | `:4` | V MU4/MU11 G3 |
-| G4 strict-max ties keep first index 0; fac 0 -> -1; 0x200 human+labs continuation -> 1; human faction refused without callback (UNMODELED FUN_00625af1) | `:5` | V MU5/MU10 G4 |
-| G5 360 (rate,income,cum0) combos formula==round-ledger oracle; 6@2->12, 5@2->12, need0->10, income0->None | `:6` | V MU6 G5 |
-| G6 6 picks 7-way idx/fac/round agreement == recorded PICKS; 4 CONS->pick same-round pairs; pick rounds {74,77,79}, ENT rounds same, CTRL-only 75/76/78; fac5 slot 0x957ba8; names AGrav/DigSent/Integ/Surface; digest twice | `:7`, `:8-9` | V MU7 G6 |
-| UNMODELED: FUN_005a90a0 scoring (recorded index consumed as observation), human FUN_00625af1 (refused), which rate int is RDT cost, bVar14, 0x200 datum 0x98adee, 12 Disable rows, engine slot 0x58 (alpha supplies 88 live rows), ledger check timing vs income, M90 Alloys prereq mismatch (OPEN) | BUILD_SPINE B42 | OPEN |
+## B42 - ROTATED VERBATIM to `docs/named-archive-b57-b42-rows.md` (sha1 `287bc43674c0159bcab785e5e6c91bf18d57c3c5`, 2037 B): (s346-b42, BUILD 7/7, 11 mutants: 10 killers + NO-OP MU8; every gate G0-G6 has a killer) — research: live=alpha-1 table. One line per archived claim:
+- G0 pins: alpha sha `bac04f33eb692085`, traces `01dd50ac3d05d9d1`/`8474e93889a532ac`, 89 alpha / 88 live rows, bounds [V MU1/MU9 G0]
+- G1 live index = alpha-1 (6/6 names 10 Alloys..45 IndAuto), 12 Disable rows, Alloys p=(Subat 11, IndAuto 45) [V MU2 G1]
+- G2 6 recorded picks eligible under recorded known-facts; p1/p2 bit-drop, fac0, slot 0x58 and out-of-range red; [V MU3 G2]
+- G3 depth leaf=2, AGrav d=14; rescale(255,14)=4662 and floor shape (255,2)=32640 (255,1)=65280 (7,3)=597; mini depths [V MU4/MU11 G]
+- G4 strict-max ties keep first index 0; fac 0 -> -1; 0x200 human+labs continuation -> 1; human faction refused without [V MU5/MU10 G]
+- G5 360 (rate,income,cum0) combos formula==round-ledger oracle; 6@2->12, 5@2->12, need0->10, income0->None [V MU6 G5]
+- G6 6 picks 7-way idx/fac/round agreement == recorded PICKS; 4 CONS->pick same-round pairs; pick rounds {74,77,79}, ENT [V MU7 G6]
+- UNMODELED: FUN_005a90a0 scoring (recorded index consumed as observation), human FUN_00625af1 (refused), which rate int [OPEN]
+- path tokens: `sim/research.py` `evidence/b42_research.txt:10` `evidence/b42_mutate.txt:12` `evidence/b42_research.txt:1`
 
 ## B40 (s344, BUILD 9/9, 12 mutants: 11 killers + NO-OP MU10; every gate G0-G8 has a killer) — expel host FUN_0053f9f0: `B[f][p] |= 0x2` and `A[f][p] |= 0x100000` (f=arg2, p=arg1) fire ONLY when the unit sweep relocated >=1 unit (`sim/expelhost.py`). `python3 -u -m sim.expelhost` -> **`PASS B40: 9/9`** `0e18b5762f3e6980` (`evidence/b40_expelhost.txt:46`), x2 identical; harness 12/12 (`evidence/b40_mutate.txt:13`). B31 -> `docs/named-archive-b40-b31-rows.md` sha1 `332942a7ea33acb393051761b97d742bc2849eee` (8/8 rows verified).
 | claim | evidence | conf |
