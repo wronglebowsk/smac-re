@@ -315,3 +315,15 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
 - **NUMBERS**: no-plan CLI 50t trace_digest 953df090e2ab3b41 == `sim.play --new` == B66 pin (`evidence/b73_playcli.txt:8`), state digest b7f2232f4c8f02f4 x2; plan fixture `evidence/b73_plan.json` (sha 515732d2f8a128cd, 3 orders) 6t: 3 human_order (cids [0,3,7], bytes [0x18,4,0x18]) + 8 human_exec, cid0 -> (34,42) t1, cid7 -> (22,42) t2, cid3 terraform complete t3 0x101003->0x109003, state digest d1381b300aba68a5 x2; HUD 50t: year 2200 bases 23/1 units 122/9 energy 119 techs 0; plan 6t: 2156, 18/1, 118/6, 75, 0; save image 242,539 B sha 20a00dcdb1f8359b x2, 3 diff bytes in modeled spans; invalid plans (parity, unit, mode) rejected PlanError (`:11`).
 - **UNMODELED**: UI issuer; human home/morale/combat; save image passes through grid/bases/grown-lost units/block-A energy (only header + moved human x/y modeled); HUD text not rendered panes; AI ignores human positions; seed header-only.
 - **NEXT**: P32 DONE; next READY slice on origin/main.
+
+## Session 350-b42 — B72: orders batch 2 (construction/founding/crawler on map+base records)
+
+- **ACCEPT**: `python3 -u -m sim.orders2` -> `PASS B72: 6/6 gates  digest e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); `python3 -u scripts/b72_mutate.py` -> `RUN PASS 15 mutants, NO-OP MU15` (`evidence/b72_mutate.txt:16`).
+- **CONSTRUCTION (G1/G2)**: alpha `#TERRAIN` 20 rows -> byte mode+4, B47 ladder +2/round, thr 2*work_units, SET/CLR, elev +/-1; 20-row effect table pinned (`:13`, digest b360b3fa608de168) + 9 tile thresholds. Cost `(|elev-3|+2)^2` = 9/16/25 (m35v2 9; m38a 16, debit 40->31/31->15); only modes 16/17 pay, non-pay 0/2/3/4/5/6/9 debit 0 (`:19`); tech gates (m40a/m42n TECHFAIL); remaps 0xa/5/0xe + 2 no-remap negatives; class gate NEEDTERRAFORMERS.
+- **FOUNDING (G3)**: Colony Pod (alpha row 1 plan 8 class 8) at (29,42): 304-B base record x29 y42 own4=fac=3 head 1d002a000303 -> 18->19, bases_ours 1->2, pod consumed 6->5, energy 69->69 (trace_m54g t0); save-array layout 18/18 heads digest 4f917df60d346ba3; 6 refusals unchanged (`:27`).
+- **CRAWLER (G4)**: alpha `#UNITS` row 6 Supply Crawler plan 10 + `#PLANS` row 10 Convoy + `#ORDERS` row 3 byte 3; type5/plan10/order3/owner3 on base (28,42) -> rec +0xbc 6->7, +0xc0 3->4; 4 negatives unchanged (`:33`).
+- **BATCH (G5)**: 12 actions (10+2): alpha row resolves + pinned non-empty diff; digest e8a6c613b23b7d8d twice; final world 7/4, tile (45,7) elev6 0x10800e; rival differs (`:48`).
+- **REVIEW #470**: 10 P2 triaged — cite :15->:16; G0 PLANS[8]/tech/m53m, G1 tile thr, G2 non-pay/no-remap, G3 save layout; dismissed 1/9 digest + 5 synthetic; G3 tail B10.
+- **NAMED**: rotated M259-M261 verbatim to `docs/named-archive-s350-b72-rows.md` (sha1 bdbece2c…, `evidence/b72_named_rotate.txt:1-2`), stub 532 B; NAMED 249,008.
+- **UNMODELED/OPEN**: road-to/tube-to 0x1b/0x1c; crawler yield >+1; founder tail (B10); cost base-d; footprint; trace_m54g counters.
+- **NEXT**: P31 DONE; next READY slice on origin/main.

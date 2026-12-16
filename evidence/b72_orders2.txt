@@ -1,0 +1,52 @@
+B72  orders batch 2 - construction/founding/crawler orders applied to map + base records
+    alpha #TERRAIN 20 names/work=True; #ORDERS 9 names/keys=True; #UNITS 14 (row1 Colony Pod plan 8, row2 Formers plan 9, row6 Supply Crawler plan 10 preq IndAuto); #PLANS[10]=Convoy #PLANS[8]=Colonize plan-map=True; terrain tech cols=True [(1, 'EcoEng2'), (6, 'Magnets'), (12, 'EcoEng'), (16, 'EnvEcon')]
+    B47 pins mask-digest 1890ca381a49456c work-digest 3ac8261247753863 == pinned 1890ca381a49456c/3ac8261247753863; input sha16 pins all=True (16 files)
+    recorded cost 9@elev4 (m35v2 COST idx=41 / DEBIT new_energy=31 40->31) True; 16@elev5 (m38a COST idx=39 / DEBIT new_energy=15 31->15) True; road no-pay energy 15->15 mask 0x108006 (m39a) True; magtube STORE 0xa energy 15->15 (m41a) True; TECHFAIL m40a mode=0x6 True / m42n mode=0xc True; ladder ends m41b (6,0x10800e) / m38run2 (6,0x108002) True
+    trace_m54g turn0 found (29,42) bases 1->2 n_bases 18->19 energy 69->69 verified True; prep.json gate_after [] own (28,42) energy 69 class 8 True; m53m_watch new=1 x10 each at 4e8f3c/4e8e89 + new=0 zeroing pair 4e8d79/4e8d80 x9 + 54 WP rows True
+ok   G0 alpha #TERRAIN/#ORDERS/#UNITS/#PLANS rows + B47 template/work pins + recorded cost/tech/ladder/founding/crawler facts + sha16 input pins all agree
+    alpha #TERRAIN 20-row effect table on canonical tile (elev 4, class5 1, mask 0x0): mode|name|byte|threshold|work|rounds|mask0|mask1|elev0|elev1
+    0|Farm|4|8|4|4|0x0|0x8000|4|4 ; 1|Soil Enricher|5|16|8|8|0x0|0x80000|4|4 ; 2|Mine|6|16|8|8|0x0|0x10|4|4 ; 3|Solar Collector|7|12|4|6|0x0|0x40|4|4 ; 4|Forest|8|8|4|4|0x0|0x200000|4|4
+    5|Road|9|4|1|2|0x0|0x4|4|4 ; 6|Mag Tube|10|4|3|2|0x0|0x8|4|4 ; 7|Bunker|11|10|5|5|0x0|0x800|4|4 ; 8|Airbase|12|20|10|10|0x0|0x40000|4|4 ; 9|Sensor Array|13|8|4|4|0x0|0x80000000|4|4
+    10|Fungus|14|12|6|6|0x0|0x0|4|4 ; 11|Fungus|15|12|6|6|0x0|0x20|4|4 ; 12|Condenser|16|24|12|12|0x0|0x400000|4|4 ; 13|Echelon Mirror|17|24|12|12|0x0|0x800000|4|4 ; 14|Thermal Borehole|18|48|24|24|0x0|0x1000000|4|4
+    15|Aquifer|19|36|18|18|0x0|0x0|4|4 ; 16|Raise Land|20|24|12|12|0x0|0x0|4|5 ; 17|Lower Land|21|24|12|12|0x0|0x0|4|3 ; 18|Level Terrain|22|16|8|8|0x0|0x0|4|4 ; 19|Monolith|23|16|8|8|0x0|0x2000|4|4
+    table digest b360b3fa608de168 / b360b3fa608de168 pinned b360b3fa608de168; exact 20/20 rows == pinned literals True; tile-dependent thresholds (mode,elev,class5,mask,thr) [(3, 4, 0, 0, 8), (3, 4, 1, 0, 12), (3, 4, 2, 0, 16), (5, 6, 1, 1081346, 4), (6, 6, 1, 1081350, 8), (2, 4, 1, 0, 16), (0, 4, 1, 0, 8), (5, 3, 0, 2097152, 6), (5, 3, 0, 32, 6)] ok=True
+ok   G1 all 20 alpha #TERRAIN rows: byte==mode+4, alpha row named, threshold==2*work_units, +2 work/round completion diff (mask/elev) equals the pinned per-row table and twice-run digest b360b3fa608de168
+    terra_cost points elev4/5/6 = 9/16/25 (recorded 9/16/25), fungal elev5 mask&0x20 = 48 (x3), trait /2 = 4
+    raise tile (45,7) elev5 mask 0x108002 EnvEcon: byte 0x14 cost 16 energy [31, 15] -> 12 rounds elev 5->6 mask stays 0x108002 True; 2nd raise refused NOPAY cost 25 > energy 15 energy stays 15 True
+    road (45,7): byte 9 cost 0 energy [15, 15] mask [1081346, 1081350] rounds 2 thr 4 True; magtube w/o Magnets refused NOTUNTILTECH Magnets True; with Magnets byte 0xa mask [1081350, 1081358] rounds 4 thr 8 True
+    tech gates condenser NOTUNTILTECH EcoEng raise NOTUNTILTECH EnvEcon True; remaps farm->soil mode 1 byte 0x5 True, farm->remove-fungus mode 10 byte 0xe True, road->magtube mode 6 byte 0xa True; class gate Scout Patrol NEEDTERRAFORMERS True
+    non-pay modes 0/2/3/4/9 each cost 0 energy stays 50 True; no-remap negatives: farm 0x8000 w/o EcoEng2 stays mode 0 byte 4, farm 0x20 elev3 stays mode 0 byte 4 True
+ok   G2 issue law: cost formula 9/16/25 (fungal x3, trait /2); raise debits 31->15 @elev5 and refuses 25>15 @elev6; non-pay modes debit 0; tech gates refuse Magtube/Condenser/Raise without their alpha tech; setter remaps road->magtube(0xa), farm->soil(5), farm->remove-fungus(0xe); class 9 gate NEEDTERRAFORMERS
+    save-array layout: m54b_clean 18/18 base rec heads digest 4f917df60d346ba3 == pinned 4f917df60d346ba3, x/y/own4/fac decode == sim.save bases True (head0 1c002a000303; tails are loaded-record data, founder tail is B10 model); ring 8 dirs=[(1, -1), (2, 0), (1, 1), (0, 2), (-1, 1), (-2, 0), (-1, -1), (0, -2)]: (29,42) vs base (28,42) offset (1,0) not in ring -> legal True; apply founding -> base_count [18, 19] bases_ours [1, 2] record #18 [29, 42, 3, 3] head 1d002a000303 units [6, 5] energy [69, 69] rec-zero-tail True True
+    refusal NOTONROCKY               at (29,42) tile elev=6 class5=2 mask=0x0 -> gates ['NOTONROCKY'] refused=NOTONROCKY bases=18 units=6 energy=69 True
+    refusal FUNGUSDANGUS             at (29,42) tile elev=6 class5=0 mask=0x20 -> gates ['FUNGUSDANGUS'] refused=FUNGUSDANGUS bases=18 units=6 energy=69 True
+    refusal NOTONMONOLITH            at (29,42) tile elev=4 class5=0 mask=0x2000 -> gates ['NOTONMONOLITH'] refused=NOTONMONOLITH bases=18 units=6 energy=69 True
+    refusal NOTINTRIAD               at (29,42) tile elev=2 class5=0 mask=0x0 -> gates ['NOTINTRIAD'] refused=NOTINTRIAD bases=18 units=6 energy=69 True
+    refusal BASETOONEAR via (28,42)  at (30,42) tile elev=4 class5=0 mask=0x0 -> gates ['BASETOONEAR via (28,42)'] refused=BASETOONEAR via (28,42) bases=18 units=6 energy=69 True
+    refusal NEEDCOLONISTS            at (29,42) tile elev=4 class5=0 mask=0x0 -> gates ['NEEDCOLONISTS'] refused=NEEDCOLONISTS bases=18 units=6 energy=69 True
+ok   G3 founding on map/base records: alpha #UNITS row 1 Colony Pod (type 0, plan 8, class 8) at (29,42): 304-B base record appended x=29 y=42 own4=fac=3 (head 1d002a000303), count 18->19, bases_ours 1->2, pod consumed 6->5, energy 69->69 (trace m54g); 5 tile-gate refusals + class gate leave records untouched
+    base0 (28,42) owner3 seed +0xbc=6 +0xc0=3 True; crawler cid 900 type5 plan10 order3 owner3 on base tile -> diff {'+0xbc': [6, 7], '+0xc0': [3, 4]}, record now +0xbc=7 +0xc0=4, crawler survives True, alpha rows #UNITS[6]=Supply Crawler #PLANS[10]=Convoy #ORDERS[3]=Convoy
+    negative FILTER order       -> refused FILTER order, record +0xbc=6 +0xc0=3 True
+    negative FILTER tile        -> refused FILTER tile, record +0xbc=6 +0xc0=3 True
+    negative FILTER type+plan   -> refused FILTER type+plan, record +0xbc=6 +0xc0=3 True
+    negative FILTER owner       -> refused FILTER owner, record +0xbc=6 +0xc0=3 True
+ok   G4 supply crawler Convoy (alpha #UNITS row 6 plan 10, #PLANS row 10 Convoy, #ORDERS row 3 byte 3): plan/order/owner/tile filter feeds base record +0xbc and +0xc0 each +1 (6->7, 3->4), crawler survives; order 0, off-base tile, Scout Patrol and foreign-owner cases leave the record unchanged
+    batch actions=12 applied=10 refused=2 alpha-row-resolves=True applied-diff-nonempty=True refused-empty-diff=True pinned-diffs=True final-world=True rival-noop-digest 55f23dbef4717bc7 != e8a6c613b23b7d8d
+    00 terraform alpha=#TERRAIN[16]Raise Land refused=None diff=['byte 0->20', 'mask 0x108002->0x108002', 'elev 5->6', 'rounds 12 thr 24', 'energy 31->15']
+    01 terraform alpha=#TERRAIN[16]Raise Land refused=NOPAY cost 25 > energy 15 diff=[]
+    02 terraform alpha=#TERRAIN[5]Road refused=None diff=['byte 0->9', 'mask 0x108002->0x108006', 'elev 6->6', 'rounds 2 thr 4', 'energy 15->15']
+    03 terraform alpha=#TERRAIN[6]Mag Tube refused=NOTUNTILTECH Magnets diff=[]
+    04 terraform alpha=#TERRAIN[6]Mag Tube refused=None diff=['byte 0->10', 'mask 0x108006->0x10800e', 'elev 6->6', 'rounds 4 thr 8', 'energy 15->15']
+    05 terraform alpha=#TERRAIN[0]Farm refused=None diff=['byte 0->4', 'mask 0x0->0x8000', 'elev 4->4', 'rounds 4 thr 8', 'energy 15->15']
+    06 terraform alpha=#TERRAIN[2]Mine refused=None diff=['byte 0->6', 'mask 0x0->0x10', 'elev 4->4', 'rounds 8 thr 16', 'energy 15->15']
+    07 terraform alpha=#TERRAIN[9]Sensor Array refused=None diff=['byte 0->13', 'mask 0x0->0x80000000', 'elev 4->4', 'rounds 4 thr 8', 'energy 15->15']
+    08 terraform alpha=#TERRAIN[4]Forest refused=None diff=['byte 0->8', 'mask 0x0->0x200000', 'elev 4->4', 'rounds 4 thr 8', 'energy 15->15']
+    09 terraform alpha=#TERRAIN[3]Solar Collector refused=None diff=['byte 0->7', 'mask 0x0->0x40', 'elev 4->4', 'rounds 6 thr 12', 'energy 15->15']
+    10 founding  alpha=#UNITS[1]Colony Pod+#PLANS[8]Colonize refused=None diff=['base_count 18->19', 'bases_ours 1->2', 'record 18 at (29,42) own4=3 fac=3', 'record_head 1d002a000303', 'units 7->6', 'energy 15->15']
+    11 crawler   alpha=#UNITS[6]Supply Crawler+#PLANS[10]Convoy+#ORDERS[3]Convoy refused=None diff=['+0xbc 6->7', '+0xc0 3->4']
+    batch digest e8a6c613b23b7d8d / e8a6c613b23b7d8d pinned e8a6c613b23b7d8d over 12 action rows
+ok   G5 applied-order ledger: every applied action names its alpha row (resolves in alpha.json) and has a pinned non-empty diff (10 applied, 2 refusals with reason + empty diff); twice-run rows+digest e8a6c613b23b7d8d identical and pinned; no-op rival empty-diff digest differs
+DIGEST e3c5f704d867e175
+PREVIOUS DIGEST e3c5f704d867e175
+PASS B72: 6/6 gates  digest e3c5f704d867e175
+DECLARED UNMODELED: road-to/tube-to execution (0x1b/0x1c), crawler branch A tile-yield magnitude beyond recorded +1 / per-visit vs per-round folding, founder record tail is B10's zero-record model (save-loaded bases carry tails), cost base-distance and foreign-owner branch (inert for player 3, M38), faction trait bit 0x2000 measured only as /2, raise/lower 5x5/7x7 footprint + neighbour erosion, unit classes beyond type 0/1/2, AI order choice, full-turn counters from trace_m54g, RNG/seed
