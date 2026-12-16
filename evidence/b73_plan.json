@@ -1,0 +1,29 @@
+{
+  "orders": [
+    {
+      "dest": [
+        34,
+        42
+      ],
+      "order": "move_to",
+      "turn": 0,
+      "unit": 0
+    },
+    {
+      "mode": 0,
+      "order": "terraform",
+      "turn": 0,
+      "unit": 1
+    },
+    {
+      "dest": [
+        22,
+        42
+      ],
+      "order": "move_to",
+      "turn": 1,
+      "unit": 2
+    }
+  ],
+  "schema": "smac-order-plan/1"
+}

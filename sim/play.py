@@ -145,7 +145,7 @@ def score(sim_obs, gold_obs, fields=FIELDS):
 
 def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
          rules_path=DEFAULT_RULES, golden=None, plan=None, human_hook=None,
-         human_model_fn=None):
+         human_model_fn=None, checkpoint_path=None, checkpoint_at=None, resume=None):
     """Play `turns` rounds headless and return the canonical smac-sim-state/2 trace.
     `plan` (rung B67): optional smac-order-plan/1 dict driving the human slot through
     sim.orderplay (None -> the shipped no-orders run).
@@ -165,6 +165,36 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
     if human_hook is None and plan is not None:
         from . import orderplay as soop
         human_hook = soop.make_hook(plan, turns=turns)
+    if resume is not None:
+        if resume.get("schema") != "smac-sim-checkpoint/1":
+            raise ValueError("bad checkpoint schema %r" % (resume.get("schema"),))
+        if resume.get("mode") != mode:
+            raise ValueError("checkpoint mode %r != requested mode %r"
+                             % (resume.get("mode"), mode))
+        if resume.get("turns") != turns:
+            raise ValueError("checkpoint target turns %r != requested %r"
+                             % (resume.get("turns"), turns))
+        if not (0 < int(resume.get("next_round", 0)) < turns):
+            raise ValueError("checkpoint next_round %r invalid for turns %d"
+                             % (resume.get("next_round"), turns))
+        snaps = list(resume["snaps"])
+    run_turns = turns
+    if checkpoint_path is not None and resume is None:
+        if checkpoint_at is None or not (1 <= checkpoint_at < turns):
+            raise ValueError("--checkpoint needs --at N with 1 <= N < turns")
+        run_turns = checkpoint_at
+    on_round = None
+    spath = {"p": None}
+    if checkpoint_path is not None and resume is None:
+        def on_round(w, eng, rnd, counts, events, econ_log, research_log,
+                     expansion, slot_hook):
+            if rnd + 1 == checkpoint_at:
+                from . import checkpoint as socp
+                payload = socp.capture_run(
+                    mode, seed, turns, checkpoint_at, spath["p"],
+                    map_path, rules_path, w, eng, counts, events, econ_log,
+                    research_log, expansion, slot_hook, snaps)
+                socp.write_checkpoint(checkpoint_path, payload)
     if mode == "new":
         ng = sonew.build(sonew.DEFAULTS)
         start_img = sonew.start_image(sonew.DEFAULTS)   # B58: m289 turn-0 state (18 bases)
@@ -174,15 +204,25 @@ def play(mode, sav_path=None, turns=TURNS, seed=SEED, map_path=DEFAULT_MAP,
             p = os.path.join(tmpd, "b45_newgame.SAV")
             with open(p, "wb") as fh:
                 fh.write(start_img)
+            if resume is not None and sha16(p) != resume.get("sav_sha16"):
+                raise ValueError("checkpoint start-save sha %s != %s"
+                                 % (resume.get("sav_sha16"), sha16(p)))
+            spath["p"] = p
             exp = sofp.recorded_expansion(p)   # B65: recorded m289 expansion for --new
             slot = human_model_fn(p)           # B66: the human slot in --new too
-            res = soai.simulate(p, map_path, rules_path, turns, snapshots=snaps,
-                                expansion=exp, human_hook=human_hook, slot_hook=slot)
+            res = soai.simulate(p, map_path, rules_path, run_turns, snapshots=snaps,
+                                expansion=exp, human_hook=human_hook, slot_hook=slot,
+                                resume=resume, on_round=on_round)
     else:
+        if resume is not None and sha16(sav_path) != resume.get("sav_sha16"):
+            raise ValueError("checkpoint sav sha %s != %s"
+                             % (resume.get("sav_sha16"), sha16(sav_path)))
+        spath["p"] = sav_path
         exp = sofp.recorded_expansion(sav_path)    # B59: recorded m289 expansion stream
         slot = human_model_fn(sav_path)            # B66: the recorded human slot
-        res = soai.simulate(sav_path, map_path, rules_path, turns, snapshots=snaps,
-                            expansion=exp, human_hook=human_hook, slot_hook=slot)
+        res = soai.simulate(sav_path, map_path, rules_path, run_turns, snapshots=snaps,
+                            expansion=exp, human_hook=human_hook, slot_hook=slot,
+                            resume=resume, on_round=on_round)
     w = res["world"]
     human = w.sv.own_player
     for s in snaps:
@@ -604,10 +644,37 @@ def main(argv=None):
     ap.add_argument("--trace", default=None, help="also write the primary mode's trace JSON here")
     ap.add_argument("--orders-file", default=None,
                     help="B67 smac-order-plan/1 JSON driving the human slot")
+    ap.add_argument("--checkpoint", default=None,
+                    help="B75 write the live state at --at (turn N) to this JSON file")
+    ap.add_argument("--at", type=int, default=None,
+                    help="B75 turn number for --checkpoint (1 <= N < --turns)")
+    ap.add_argument("--resume", default=None,
+                    help="B75 resume from a smac-sim-checkpoint/1 JSON file")
     args = ap.parse_args(argv)
     if not args.new and not args.sav:
         args.new = True
     sav = args.sav or DEFAULT_SAV
+    if (args.checkpoint or args.resume) and args.orders_file:
+        ap.error("--orders-file cannot be combined with --checkpoint/--resume")
+    if args.checkpoint or args.resume:
+        from . import checkpoint as socp
+        mode = "sav" if args.sav and not args.new else "new"
+        resume = socp.load_checkpoint(args.resume) if args.resume else None
+        r = play(mode, sav_path=sav, turns=args.turns, seed=args.seed,
+                 map_path=args.map_path, rules_path=args.rules,
+                 checkpoint_path=args.checkpoint, checkpoint_at=args.at,
+                 resume=resume)
+        if args.trace:
+            with open(args.trace, "w", encoding="utf-8") as fh:
+                fh.write(r["blob"] + "\n")
+            print("trace %s (%d B, digest %s)" % (args.trace, len(r["blob"]), r["digest"]))
+        if args.checkpoint:
+            print("checkpoint %s at %d  mode %s" % (args.checkpoint, args.at, mode))
+        else:
+            print("resume %s from round %d  mode %s"
+                  % (args.resume, resume["next_round"], mode))
+        print("digest %s  turns %d" % (r["digest"], len(r["snaps"])))
+        return 0
     if args.orders_file:
         from . import orderplay as soop
         plan = soop.load_plan(args.orders_file)

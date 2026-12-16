@@ -1,0 +1,16 @@
+ok   MU1 reddens ['G0']   TERRAIN_NAMES Road misspelled: alpha #TERRAIN row name pin reddens G0
+ok   MU2 reddens ['G0']   input sha16 pin for alpha.json wrong: G0 pins redden
+ok   MU3 reddens ['G1', 'G2', 'G5']   terraform byte mode+5 not mode+4: G1 byte table, G2 byte checks, G5 batch diff bytes redden
+ok   MU4 reddens ['G1', 'G2', 'G5']   reported threshold off by +1: G1 table, G2 threshold checks, G5 pinned diffs redden
+ok   MU5 reddens ['G1']   effect-table row prints mask|1: G1 exact pinned rows redden
+ok   MU6 reddens ['G2', 'G5']   cost formula +1: G2 cost/debit points and G5 raise diffs/refusal strings redden
+ok   MU7 reddens ['G2', 'G5']   Road enters the pay block: G2 road cost/debit and G5 batch road/magtube actions redden
+ok   MU8 reddens ['G2', 'G5']   tech capability gate dropped: G2 magtube/condenser/raise gates and G5 batch actions redden
+ok   MU9 reddens ['G2']   Former class gate dropped: G2 Scout Patrol NEEDTERRAFORMERS reddens
+ok   MU10 reddens ['G3']   NOTONROCKY gate dropped: G3 rocky refusal case founds and reddens
+ok   MU11 reddens ['G3', 'G5']   founder appends x+1: G3 record/head and G5 founding diff redden
+ok   MU12 reddens ['G4']   crawler Convoy-order predicate dropped: G4 order-0 negative case reddens
+ok   MU13 reddens ['G4', 'G5']   crawler adds +2 to +0xbc: G4 diff/record and G5 batch crawler diff redden
+ok   MU14 reddens ['G5']   applied ledger drops the alpha row: G5 alpha-row resolve/self-check reddens
+ok   MU15 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 15 mutants, NO-OP MU15
