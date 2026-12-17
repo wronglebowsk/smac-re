@@ -277,3 +277,13 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
   P37/B78 sim.session, P38/B79 sim.goldenband, P39/B80 savemid; NEXT_PROMPT bullet replaced.
   test_track_mode real-queue expectation now DERIVES from the shipped queue (head slice + state -> mode)
   instead of pinning last_build/next_rung numbers (which broke after every merge).
+
+## Session 351-p0 — B76: combat depth over the B52 unmodeled surface
+
+- **PICK**: P35/B76 READY on origin/main; branch `milestone/b76`; spine §B76 authored first.
+- **ACCEPT**: `python3 -u -m sim.combat2` -> `PASS B76: 8/8 gates  digest 5dd3df72bee804dc` (`evidence/b76_combat2.txt:21`), x2; `python3 -u scripts/b76_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b76_mutate.txt:10`). B52 `2269ba678d88a622` (`evidence/b52_combat.txt:23`) and B69 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`) unchanged.
+- **MODEL**: `sim/combat.py` new B76 arms (chassis slot default None; `weapon_base_ex`/`armor_base_ex` FUN_005ac310/5ac440 with probe-vs-probe 16/16 + missile-chassis x3/2 when weapon strength<99; `se_spread`/`effective_morale` FUN_005ac0a0 + #SOCIO MORALE rating 2/3 +1 clamp 1..6; `retreat_allowed` COMBATRETREATED netplay-human-only). `sim/combat2.py`: `Stack` (0x9332a8/0x9332aa chain order), `pick_defender` FUN_00500b90 scoring, `resolve_stack`, `bombard_n`/`bombard` FUN_00502cd0 param_5==1 branch (RULES 3/2, floor maxHP//2, air skip unless ability 0x20, attacker no damage).
+- **GATES** (`evidence/b76_combat2.txt`): G0 alpha rows + shard anchors + B69 sha16 (`:4`); G1 missile W12 144 vs 96, no-opp 18/12, PB 792, probe 16/16 vs 0/8 (`:6`); G2 se_spread map / socio ratings / clamp / psi (`:8`); G3 stack pick x16 tie last, probe->0x0b, dead removed (`:10`); G4 bombard n 2/7/999, floor 5/0/5, air 0x20 (`:12`); G5 retreat guard (`:14`); G6 B69 parity 47/47 A 8/47 D 17/47, 0 missile/probe fights (`:16`); G7 determinism (`:18`).
+- **NAMED**: rotated B37 (1447 B, sha1 5a3ca8921f24935da004e97b54b64c8c446ad8a0) via `scripts/b76_named_rotate.py` and M391 (1975 B, sha1 e1275f249ee8305093dc197c04c640d3a88642d9) via `scripts/b76_named_rotate2.py`, both VERBATIM `--verify` PASS (0 lost/invented tokens, `evidence/b76_named_rotate.txt:2`, `evidence/b76_named_rotate2.txt:2`); NAMED 249,932 B.
+- **UNMODELED**: modifier trigger rows, dialog/overrun flow, facility/ability morale terms, stack cleanup, PRNG, messages.
+- **NEXT**: P35 DONE; next READY slice on origin/main.

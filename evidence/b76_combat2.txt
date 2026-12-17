@@ -1,0 +1,22 @@
+B76  combat depth - 0x92ae85 domain weapon + 0x0b probe + SE-morale caller + stack/bombard/retreat + B69 parity
+    alpha: {'WEAPONS': 21, 'DEFENSES': 10, 'PLANS': 13, 'CHASSIS': 9, 'TRIAD': 3}; rows Probe Team mode 11, Covert Ops, PB strength 99, missile flag [8]
+    shard anchors: {'weapon probe head': True, 'armor probe head': True, 'x3/2': True, 'psi <<3': True, 'se caller': True, 'stack chains': True, 'bombard': True, 'retreat': True}; B69 raw sha16 0d837676bce64596 == 0d837676bce64596
+ok   G0 pins + alpha rows: WEAPONS 21/DEFENSES 10/PLANS 13/CHASSIS 9/TRIAD 3, probe mode 11 row 18, PLANS row 11 Covert Ops, missile flag only chassis 8, PB strength 99; shard anchors for probe head, 0x92ae85 x3/2, SE caller clamp, stack chains, bombard 3/2, COMBATRETREATED; B69 sha16
+    domain: missile-chassis W12=144 vs normal=96 (no opponent 18/12); PB 99 excluded 792/792; weapon probe-vs-probe 16, armor 16, probe-vs-scout weapon 0 armor 8; psi no-opponent 3, psi armor no-opponent 1
+ok   G1 0x92ae85 x3/2 + 0x0b probe arms: Missile W12 144 vs 96 (12*3//2<<3), no-opponent 18, PB 99 excluded 792; probe-vs-probe 16/16, probe-vs-nonprobe 0 weapon / 8 armor; psi no-opponent 3/1
+    se_spread -5..5 = [-3, -3, -2, -1, -1, 0, 1, 1, 2, 3, 3]; socio MORALE settings (0,0,0,3)=2, (1,2,1,3)=4; eff raw3 r2=4 r4=3 se4=6 se-3=1 raw0=1 psi=3 clamp6=6
+ok   G2 SE-morale caller: SE dword clamp -4..4 map -4->-3..4->3; #SOCIO MORALE rating 2 -> +1, 4 -> no; effective clamp 1..6, psi returns raw; B38 grid ratings
+    stack order True len 3; pick over [a,b(dmg5),c] = c (plan<8 x16 score tie last wins); probe attacker picks covert; resolve_stack removes dead -> True
+ok   G3 multi-defender stack: chain order, FUN_00500b90 scoring ((D*remHP/maxHP)//8 - W) x16 for plan<8/9, probe attacker only plan 0x0b, dead defender removed, survivors stay
+    bombard n(256,256)=2 (1152,256)=7 (1152,0)=999 (0,10)=1; stack events [(6, 5, 5), 'air', (4, 0, 2), (5, 5, 15)] rng used 3 att dmg 0 mp True; air bit0x20 event n=7 dmg=0
+ok   G4 artillery/bombard: n=clamp((3*A)//(2*D)+1,1,999) (2/7/999), rand()%n draws, floor cap min(draw, remHP-maxHP//2) leaves >= half HP (5/0/5), air skipped unless ability 0x20/tile, attacker no damage, movement consumed
+    retreat_allowed: solo=None netplay-nonhuman=None netplay-human-dead=None netplay-human-alive=COMBATRETREATED
+ok   G5 retreat guard: COMBATRETREATED only when netplay!=0 and the defender is the human player and survives; solo path returns None
+    B69 parity: valid 47 matched 47; exact A 8/47 D 17/47; fights using missile chassis 0, probe plan 0x0b 0 (arms inactive in the capture)
+ok   G6 B69 recorded-fight parity: 47/47 valid fights replay through Stack+pick_defender+combat.resolve to the recorded outcome; A exact 8/47, D exact 17/47; capture contains 0 missile-chassis and 0 plan-0x0b fights
+    determinism: two in-process measurements rows equal=True digest 4ad9434cc0f9260c == 4ad9434cc0f9260c
+ok   G7 determinism: two in-process runs equal rows and digest
+DIGEST 5dd3df72bee804dc
+PREVIOUS DIGEST 5dd3df72bee804dc
+PASS B76: 8/8 gates  digest 5dd3df72bee804dc
+DECLARED UNMODELED: modifier trigger truth table (caller rows); FUN_00502cd0 dialog/message flow and base-capture overrun; FUN_005ac0a0 probe-plan 0x0b facility/wonder branch, 0x927a68/0x927a98 facility terms and 0x95da9c/0x95da40 ability modifiers; FUN_00501fc0 stack cleanup/retreat-move details; FUN_004febe0 modifier arms beyond B52; PRNG distribution/seed; COMBATWIN/LOSS/SURVIVE message posting; native/air-drop/second-weapon branches

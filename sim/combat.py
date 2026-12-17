@@ -97,15 +97,17 @@ def psi_ratios():
 class UnitType:
     """Unit type: alpha #WEAPONS / #DEFENSES row indices, reactor byte, plan, domain."""
 
-    __slots__ = ("weapon", "armor", "reactor", "plan", "domain", "name")
+    __slots__ = ("weapon", "armor", "reactor", "plan", "domain", "name", "chassis")
 
-    def __init__(self, weapon=0, armor=0, reactor=1, plan=-1, domain=0, name=""):
+    def __init__(self, weapon=0, armor=0, reactor=1, plan=-1, domain=0, name="",
+                 chassis=None):
         self.weapon = weapon
         self.armor = armor
         self.reactor = reactor
         self.plan = plan
         self.domain = domain
         self.name = name
+        self.chassis = chassis          # B76: alpha #CHASSIS ordinal (None = B52 default)
 
 
 class Unit:
@@ -256,6 +258,94 @@ def promote(u, rng):
             return False
     u.morale += 1
     return True
+
+
+# ---------------------------------------------------------------------------
+# B76 (P35) combat depth arms: 0x92ae85 domain weapon x3/2, 0x0b probe special,
+# SE-morale caller, retreat marker.  B52 defaults (chassis=None) are unchanged.
+MISSILE_CHASSIS = 8
+PROBE_PLAN = 0x0b
+PROBE_WEAPON_MODE = 0x0b
+PROBE_STRENGTH = 0x10
+BLAST_STRENGTH_LIMIT = 99
+RETREAT_MARKER = "COMBATRETREATED"
+
+
+def weapon_mode(utype):
+    """alpha #WEAPONS col 3 (mode byte; row 18 Probe Team = 11)."""
+    return int(fld("WEAPONS", utype.weapon, 3))
+
+
+def chassis_missile(chassis):
+    """alpha #CHASSIS row col 11 == 1 -> the 0x92ae85 missile/chassis flag."""
+    if chassis is None or chassis < 0 or chassis >= len(alpha()["CHASSIS"]):
+        return False
+    return str(alpha()["CHASSIS"][chassis]["fields"][11]).strip() == "1"
+
+
+def weapon_base_ex(att_type, defn=None, allow_psi=0, chassis=None):
+    """FUN_005ac310 with the B76 arms.  defn=None means no opponent present."""
+    if defn is not None and weapon_mode(att_type) == PROBE_WEAPON_MODE \
+            and defn.plan == PROBE_PLAN:
+        return PROBE_STRENGTH
+    s = weapon_signed(att_type)
+    if allow_psi == 0 and (s < 0 or (defn is not None and armor_signed(defn) < 0)):
+        if defn is None:
+            return psi_ratios()["att"][0]
+        return psi_ratios()["att"][defn.domain] << 3
+    v = abs(s)
+    ch = att_type.chassis if chassis is None else chassis
+    if chassis_missile(ch) and s < BLAST_STRENGTH_LIMIT:
+        v = (v * 3) // 2
+    return v << 3 if defn is not None else v
+
+
+def armor_base_ex(deft, att=None, allow_psi=0):
+    """FUN_005ac440 with the B76 probe arm.  att=None means no opponent present."""
+    if att is not None and weapon_mode(deft) == PROBE_WEAPON_MODE \
+            and att.plan == PROBE_PLAN:
+        return PROBE_STRENGTH
+    s = armor_signed(deft)
+    if allow_psi == 0 and (s < 0 or (att is not None and weapon_signed(att) < 0)):
+        if att is None:
+            return psi_ratios()["def"][deft.domain]
+        return psi_ratios()["def"][deft.domain] << 3
+    v = max(1, min(9999, s))
+    return v << 3 if att is not None else v
+
+
+def se_spread(se_dword):
+    """FUN_005ac0a0 SE dword clamp -4..4 then x<-1 -> x+1, x>1 -> x-1."""
+    x = max(-4, min(4, int(se_dword)))
+    if x < -1:
+        return x + 1
+    if x > 1:
+        return x - 1
+    return x
+
+
+def _clamp_morale(v, lo=0):
+    return max(lo, min(MORALE_MAX, int(v)))
+
+
+def effective_morale(raw, se_dword=None, morale_rating=0, param_5=True, psi=False):
+    """FUN_005ac0a0 + FUN_004fe720/930 caller: raw byte + SE spread (+morale rating
+    in {2,3} -> +1), clamped 0..6 (caller param_5: 1..6).  psi returns raw."""
+    if psi:
+        return raw
+    base = raw if se_dword is None else raw + se_spread(se_dword)
+    eff = _clamp_morale(base, 0)
+    if param_5 and 1 < int(morale_rating) < 4:
+        eff += 1
+    return _clamp_morale(eff, 1 if param_5 else 0)
+
+
+def retreat_allowed(netplay, def_owner, human_player, defender_alive):
+    """COMBATRETREATED guard (shard_012.c:33782-33798): netplay only, human
+    defender, defender survives.  Returns the marker or None."""
+    if netplay and def_owner == human_player and defender_alive:
+        return RETREAT_MARKER
+    return None
 
 
 class SeqRng:
