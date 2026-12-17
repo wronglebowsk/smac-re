@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s353 round 8 (kickoff lane-<lane>.md)**: b43 P46/B88 seed50 (box); b44 P47/B89 `sim.rngcensus`; b42 P48/B90 `sim.aifound`; p0 P49/B91 `sim.board2`; b41 P50/B92 combat4; b46 P51/B93 `sim.basescreen`. NAMED: rotate a FULL block first.
+- **s353 round 8**: b43 B88 seed50 (box); b44 B89 `sim.rngcensus`; b42 B90 `sim.aifound`; p0 B91 `sim.board2`; b41 B92 combat4; b46 B93 `sim.basescreen`. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -43,7 +43,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 ## THE INSTRUMENTS (run FIRST)
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
-2. `scripts/sim_preflight`-free sim work needs no box. **Box runs only** (parity recordings): 
+2. sim needs no box. **Box only** (parity recordings): 
    `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE, uid 1000; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
@@ -144,3 +144,4 @@ audit the NAMED registry by heading identity after the merge).
 - B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9m; qfix; 9mut NO-OP MU9 (b86_mutate:10).
 - B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 15 kinds, unknown rej; 14mut NO-OP MU8 (b87_mutate:16).
 - B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 => CRT+LCG 305419896; 2x30t equal; sim 6/30 both modes; 8mut NO-OP MU9 (b82_mutate:10).
+- B90: `sim.aifound` 6/6 `466d5061df8be87b` (b90_aifound:30); 11mut NO-OP MU11 (b90_mutate:12); forced nb 30/30 past t6; AI path 0 LCG.

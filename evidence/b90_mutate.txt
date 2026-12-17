@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G0']   PINS trace_a zeroed: trace pin check fails -> G0 red
+ok   MU2 reddens ['G1', 'G5']   plan8 predicate anchor reported absent -> G1 red; artifact anchors move G5
+ok   MU3 reddens ['G1', 'G5']   scan_rng reports a spurious LCG ref -> G1 red; artifact anchors move G5
+ok   MU4 reddens ['G1']   startup local_24 caps changed 3/4/5 -> 4/5/6 -> G1 red
+ok   MU5 reddens ['G2']   found_predicate accepts every case/esi -> G2 red
+ok   MU6 reddens ['G2', 'G5']   chooser probe mismatches brute argmax -> G2 red; artifact probe moves G5
+ok   MU7 reddens ['G3', 'G5']   replay drops the round-14 destroy from the series -> G3 red; artifact moves G5
+ok   MU8 reddens ['G3', 'G5']   old_first_div blinded -> G3 red; artifact old divergence moves G5
+ok   MU9 reddens ['G4', 'G5']   regression literals reported (29,30) -> G4 red; artifact moves G5
+ok   MU10 reddens ['G5']   digest salted with id(table) -> G5 red
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 10 mutants, NO-OP MU11

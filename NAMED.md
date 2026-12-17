@@ -1,3 +1,14 @@
+## B90 (s353-b42, P48, 6/6, 11mut NO-OP MU11) — AI base-founding decision law `sim/aifound*.py`; `sim.aifound` -> **`PASS B90: 6/6 gates  digest 466d5061df8be87b`**; mut `evidence/b90_mutate.txt:12`; `evidence/b90_aifound.txt:30`.
+| claim | ev | conf |
+|---|---|---|
+| G0 pins traceA/B e4bf6767../f31ddcfc.., sav 74d0f44a.., shards f2d37c12../fcfcc641.. | `:7` | V MU1 |
+| G1 FUN_0055f650 plan==8 + 25-ring chooser + own-tile founder; 0 CRT/LCG refs | `:10` | V MU2 MU3 |
+| G1 FUN_0059ce10 _rand%3 caps 3/4/5, %8 slot, score (base+val)*0x20, 0x420, founder; AI leg CRT only, human leg LCG | `:11-12` | V MU4 |
+| G2 m289 7/7 self-argmax; ungated loses fac1(27,29); chooser 26-tile parity diff (13,1,15,2) | `:15` | V MU5 MU6 |
+| G3 forced n_bases rebuilt 30/30 (turns 7..30); founds r12,16,19,25,28; destroy r14 legal; old m289-fixture div turn7 19 vs 18 | `:18-19` | V MU7 MU8 |
+| G4 sim.play m289 30/30 both modes + literals; G5 digest 466d5061df8be87b 2058 B | `:23`,`:27` | V MU9 MU10 |
+| OPEN event timing from recorded deltas; startup static only | `:1` | OPEN |
+
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
 |---|---|---|

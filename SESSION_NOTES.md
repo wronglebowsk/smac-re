@@ -278,3 +278,13 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
   B87 metaflow digest 04caca13fdfbe27c. P0-P45 all DONE.
 - s353 prep: P46/B88 forced-seed 50-turn recording (b43), P47/B89 sim.rngcensus (b44), P48/B90 sim.aifound
   (b42), P49/B91 sim.board2 (p0), P50/B92 combat4 (b41), P51/B93 basescreen (b46).
+
+## Session 353-b42 — B90: AI base-founding decision law (`sim.aifound`)
+
+- **PICK**: P48/B90 READY on origin/main `3eb4f48`; branch `milestone/b90`; spine §B90 authored first.
+- **ACCEPT**: `python3 -u -m sim.aifound` -> `PASS B90: 6/6 gates  digest 466d5061df8be87b` (`evidence/b90_aifound.txt:30`); `python3 -u scripts/b90_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b90_mutate.txt:12`): MU1 G0; MU2 G1+G5; MU3 G1+G5; MU4 G1; MU5 G2; MU6 G2+G5; MU7 G3+G5; MU8 G3+G5; MU9 G4+G5; MU10 G5.
+- **MODEL** `sim/aifoundcore.py` + `sim/aifound.py`: decoded FUN_0055f650 (`shard_014.c:7075`): plan byte load (`:7200`), colony predicate `local_48==8` (`:8847-8848,8952`), 25-ring tables `DAT_0067850c`/`DAT_00678990` (`:8871-8872`) loop `local_30<0x19` (`:8950`), own-tile founder `FUN_004cca50` (`:8991`); the whole function has **ZERO CRT/LCG refs** (`scan_rng` = []). Startup FUN_0059ce10 (`shard_015.c:14328`): `_rand()%3` tuple with caps local_24 3/4/5 (`:14378-14398`), `_rand()%8` slot skip (`:14611-14617`), site score `((base+val)*0x20)` (`:14716`) over 0x420-loop (`:14755`), founder `FUN_004e47d0` (`:14761`); FUN_005aa030 weighted leg (`:22077-22114`) = CRT `_rand()` for AI (bit clear), LCG `FUN_00625af1` human only.
+- **NUMBERS** (`evidence/b90_aifound.txt`): G0 pins traceA `e4bf6767cc3168ec`, traceB `f31ddcfcd3f649be`, sav `74d0f44ab9b9290b`, shards `f2d37c1231a38f1b`/`fcfcc641560d1d64` (`:7`); G1 anchors all true, `b55_rng []` (`:10-12`); G2 m289 scan 7/7 self-argmax, ungated 6/7 loses fac1(27,29), chooser 26-tile parity 0 mism diff-tile (13,1,15,2) (`:15`); G3 forced n_bases rebuilt 30/30 (turns 7..30 exact; founds rounds 12,16,19,25,28, destroy 14, all sites legal, end 22) (`:18-19`); old recorded-m289 fixture diverges turn 7 19 vs 18 both modes (`:20`); G4 sim.play m289 30/30 both modes, literals (30,30), GOLDEN_NB 30/30, digests new `60350ca38ad13e3d` sav `dc80dd91bdec42ad` (`:23-24`); G5 `smac-aifound/1` 2,058 B digest `466d5061df8be87b` x2 (`:27`).
+- **ROTATION**: none (NAMED had room; B90 block added at top).
+- **UNMODELED**: forced trace event TIMING comes from its recorded n_bases deltas (B59/B65 schedule pattern); sites chosen by decoded chooser (no forced founder log); startup placement statically decoded not run; hub per-site gate tables remain B15/B17/B18. No box, /proc, gdb, game-binary load.
+- **NEXT**: P48 DONE; next READY slice on origin/main.
