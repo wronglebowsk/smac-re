@@ -337,6 +337,6 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - **LAW**: LCG re-seeded every round from r55 — `FUN_00625ad4(DAT_0092a380 + round*0xd)` (shard_013.c:8179, call 0x519d35): args 10376,10389.. = 9661+55*13.. (`evidence/p29_rng.txt:50`); reseed not a draw; chain prev -> seed.lcg_before (reset arg) -> next reconciles 12/12.
 - **TABLE crt/lcg**: 171/9, 449/6, 529/12, 583/11, 579/7, 745/11, 572/5, 663/14, 620/7, 709/5, 656/16, 816/4; totals 7092/107 (`evidence/b95_draws.txt:14-26`).
 - **PITFALLS**: gdb stops on Wine SIGUSR1 (handle pass); title attach misses the boot seed -> attach when terran.exe appears; FUN_006259da is generic XOR-swap -> log 0x625ad4 only.
-- **ROTATION**: M334 already rotated on origin by B97 (`docs/named-archive-b97-m334-rows.md`, sha1 1ab7062…; our duplicate `named-archive-b95-rows.md` dropped); NAMED +B95 block.
+- **ROTATION**: M334 already rotated on origin by B97 (`docs/named-archive-b97-m334-rows.md`, sha1 1ab7062…; our duplicate archive + b95 rotator dropped); NAMED +B95 block.
 - **UNMODELED**: boundary states only (no call attribution — B96); ptd from startup CRT_SRAND; boot+load in turn 0; no replay; no box in accept.
 - **NEXT**: P53 DONE; next READY slice on origin/main.
