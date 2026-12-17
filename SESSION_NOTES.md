@@ -317,3 +317,14 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - **DRIFT** (678a266): B49 FAIL 3/7 c50bfc1b078fd6a3, B56 FAIL 7/8 red=G2 6a26d32e508dd282 (autosaves clobbered 12-16 by box runs; 13 vs 17 saves); CHANGED B45/B53/B58/B64/B65/B67 (digest moved; B64 30/30 after B90 = 8fb8e0cc36e7c2c7) + B60/B62/B63 superseded (B66/B68/B64).
 - **UNMODELED**: settled accepts as recorded, no new pins, no other rung's evidence committed (run rewrites B49/B56/B64; restored); no box, /proc, gdb, game-binary load.
 - **NEXT**: P55 DONE; next READY slice on origin/main.
+
+## Session 354-b41 — B98: combat batch 5 — FUN_004fe310 base factor 2/3/4 + 0x6784a0-ring drop tail
+
+- **PICK**: P56/B98 READY on origin/main; branch `milestone/b98`; spine §B98 authored first.
+- **ACCEPT**: `python3 -u -m sim.combat5` -> `PASS B98: 8/8 gates  digest 2f7904f935ffe721` (`evidence/b98_combat5.txt:20`), x2 identical; `python3 -u scripts/b98_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU13` (`evidence/b98_mutate.txt:15`): MU1 G0; MU2 G1; MU3 G1+G2; MU4 G1; MU5 G2; MU6 G3; MU7 G3; MU8 G4; MU9 G4; MU10 G5; MU11 G6; MU12 G7; MU13 NO-OP.
+- **MODEL** `sim/combat5.py`: `bf5_detail`/`base_factor5` = exact FUN_004fe310 (clauses A/B/C, returns 2/3/4; 985b7c owner; native psi tid<0x40; 0x200000 land clause); `airdrop5` = FUN_004cf4c0 tail (legality, local_8/local_14, 8-ring scoring at 0x6784a0/0x6784c4 with injected `_rand`, flag 0x20, target move, no-base damage `+= 2*reactor` clamped `cap-1`, foreign-base capture); `febe0_5` swaps `local_20=base_factor5` and restores `C4.base_factor`.
+- **CORRECTION**: B92's foreign-base damage vector (2/9/29) is the NO-BASE branch — the true body adds 2*reactor on a non-base target and captures a foreign base (damage 0); B92 `base_factor` diverged on the 985b7c rows (2/4 vs true 3). `combat4` untouched, digest pinned.
+- **GATES** (`evidence/b98_combat5.txt`): G0 spans/anchors/ring/alpha pins (:3); G1 fe310 arms incl. attacker-absent (:5); G2 febe0_5 d/md/row26 (:7); G3 ring scoring (:9); G4 landing tail (:11); G5 predicates/marks (:13); G6 determinism (:15); G7 B52/B69/B76/B85/B92 `ca850e1e579de04b` (:17).
+- **NAMED**: rotated `## Method that worked` (2884->388 stub, full prose block) VERBATIM to `docs/named-archive-b98-method-rows.md`; `scripts/b98_named_rotate.py --verify` PASS (`evidence/b98_named_rotate.txt:2`); NAMED 247,842 B with B98 block.
+- **UNMODELED**: FUN_005832b0 road-bonus/animation/UI calls, 25-ring air-defence + b2fa0/555030 interiors, 985b7c/985ab8/985b10/985ae8 globals, CRT `_rand` stream (B83), message strings.
+- **NEXT**: P56 DONE; next READY slice on origin/main.

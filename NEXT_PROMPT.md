@@ -64,8 +64,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
    bp prints the OLD eax; ZERO CALLS can be the GAME — scan /proc for the vptr.
 3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps —
    a hw watchpoint on the FIELD answers "who writes it").
-4-11. VERBATIM `docs/pick-archive.md` §trim-s256 (gdb printf/call-frame; >90 s census never
-   foreground; non-discriminating PASS is no PASS; hw-watchpoint read-back).
+4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
 14-23. VERBATIM `§trim-s262` / `§trim-s245`: queue-tail STALE ids + id-0 sentinel + negatives-belong-to-
@@ -146,3 +145,4 @@ audit the NAMED registry by heading identity after the merge).
 - B99: `sim.unitscreen` 6/6 `e97a6b4caf4dd977` (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
 - B97: `sim.regress` 5/5 `1bc9caf8dae6b694` (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
+- B98: `sim.combat5` 8/8 `2f7904f935ffe721` (`b98_combat5:20`); 12mut MU13 (`b98_mutate:15`).
