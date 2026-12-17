@@ -1,3 +1,11 @@
+## B118 (s358-b42 6/6) sim.playlaw cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29; evidence/b118_mutate.txt:16); 13mut NO-OP MU14; rot B115+B61.
+|G0 pins|evidence/b118_playlaw.txt:8|V MU1|
+|G1 law 12,16,19,25,29+d15 anti-copy|:12|V MU2 MU3 MU4|
+|G2 loop|:17|V MU5 MU9 MU10|
+|G3 m289 30/30|:20|V MU6 MU12|
+|G4 9/30 9/50 t10 6v7|:24|V MU7 MU13|
+|G5 digest|:27|V MU8|
+
 ## B119 (s358-b44, P75, 8/8) — sim.govstate: `PASS B119: 8/8 gates  digest a23b95e994b1434f` (`evidence/b119_govstate.txt:22`; `b119_mutate.txt:14`).
 |claim|ev|conf|
 |---|---|---|

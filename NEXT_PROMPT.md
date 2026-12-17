@@ -10,9 +10,7 @@ TOOL CALLS:
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B; never
 `rm`/`git checkout --`; patch/append.
-Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
-SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settled text
--> `reference/NAMED.md`; RULES+pointer stay.
+Caps (`evidence.py budget`): NEXT_PROMPT warn 12k/fail 16k; SKILL 55k; NOTES 110k; NAMED fail 250k. Split settled -> `reference/NAMED.md`.
 
 ## OPERATING MODEL v2 (s345) — canonical: `docs/OPERATING-MODEL.md`
 
@@ -138,7 +136,6 @@ audit the NAMED registry by heading identity after the merge).
 - B97: regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
-- B100-B105.
 - B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
 - B103: regress 6/6 195261c7dac6917b; 25mut NO-OP MU14.
 - B101: drawcalls 6/6 c57ca2bad13f76be; 8mut MU10.
@@ -158,6 +155,7 @@ audit the NAMED registry by heading identity after the merge).
 - B113: 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut MU8 (evidence/b113_mutate.txt:10).
 - B114: 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
+- B118: playlaw 6/6 cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29); 13mut MU14; 9/30 9/50 +6.
 - B119: govstate 8/8 a23b95e994b1434f (b119_govstate.txt:22; b119_mutate.txt:14); 12mut NO-OP MU14.
 - B121: pacts 8/8 f6914ed272891e1b (evidence/b121_pacts.txt:104); 20mut+PASS NO-OP MU20 (evidence/b121_mutate.txt:23).
 - B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
