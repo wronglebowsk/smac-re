@@ -48,12 +48,20 @@ def m1():
 
 
 def m2():
-    """One function header dropped from the corpus parse (last parsed entry)."""
+    """A real call edge removed from the corpus bytes: the turn loop's call to
+    FUN_00521070 (its only call site) is renamed to an undefined token inside the
+    FUN_00522240 body, so the edge vanishes and the parser recomputes counts+digest."""
     orig = BASE["parse_corpus"]
 
-    def drop_last():
-        return orig()[:-1]
-    G.parse_corpus = drop_last
+    def drop_turn_edge():
+        out = []
+        for e in orig():
+            if e["fn"] == "FUN_00522240":
+                e = dict(e)
+                e["body"] = e["body"].replace("FUN_00521070(", "UNDEFINED_X(")
+            out.append(e)
+        return out
+    G.parse_corpus = drop_turn_edge
 
 
 def m3():
@@ -81,8 +89,9 @@ def m5():
 MUTANTS = [
     ("MU1", m1, ["G0"],
      "pins.CENSUS_DIGEST_PIN zeroed: G0 census-pin check reddens (only G0 reads it)"),
-    ("MU2", m2, ["G1", "G3"],
-     "parse_corpus drops its last header: G1 header/edge counts+digest redden, G3 artifact digest changes"),
+    ("MU2", m2, ["G1", "G2", "G3"],
+     "parse_corpus renames the real turn-loop edge FUN_00522240->FUN_00521070: G1 anchor+edge digest, "
+     "G2 reachability/witness, G3 artifact digest redden"),
     ("MU3", m3, ["G2", "G3"],
      "BFS truncated to depth 1: G2 reachability counts/witness/pins redden, G3 digest changes"),
     ("MU4", m4, ["G3"],

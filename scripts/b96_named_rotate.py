@@ -39,10 +39,9 @@ def main(argv):
     rot = engine()
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        rc = rot.main([argv[0]] + [a for a in argv[1:] if a != "--verify"] if "--verify" in argv
-                      else [argv[0]])
+        rc = rot.main(argv)
         if "--verify" not in argv:
-            rc2 = rot.main([argv[0], "--verify"])
+            rc2 = rot.main(argv + ["--verify"])
             rc = rc or rc2
     text = buf.getvalue()
     print(text, end="")

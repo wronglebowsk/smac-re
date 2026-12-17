@@ -121,6 +121,8 @@ def gate_g1(st):
         e = first.get(fn)
         if not e or (e["file"], e["line"], e["addr"], e["size"]) != (f, ln, addr, size):
             roots_ok = False
+        if sum(1 for x in st["entries"] if x["fn"] == fn) != 1:
+            roots_ok = False
     fake = """// ==== FAKE_A @ 0x1000 size=30
 void FAKE_A(void)
 {
@@ -187,10 +189,14 @@ def gate_g2(st):
                  key=lambda x: (-x[1], x[0]))
     top_ok = (tuple(crt[:2]) == pins.TOP_PIN["crt"]
               and tuple(lcg[:2]) == pins.TOP_PIN["lcg"])
+    cr = pins.CENSUS_ROLE_COUNTS
     tot_ok = (sum(r["sites"] for r in attr) == pins.CENSUS_SITES
-              and sum(r["crt_rand"] for r in attr) == 170
-              and sum(r["lcg_draw"] + r["lcg_seed"] for r in attr) == 101
-              and sum(r["lcg_state"] for r in attr) == 1)
+              and sum(r["crt_rand"] for r in attr) == cr["crt_rand"]
+              and sum(r["lcg_draw"] for r in attr) == cr["lcg_draw"]
+              and sum(r["lcg_seed"] for r in attr) == cr["lcg_seed"]
+              and sum(r["lcg_state"] for r in attr) == cr["lcg_state"])
+    no_root_consumer = all(r["fn"] not in G.ROOTS for r in attr)
+    ok = ok and no_root_consumer and "0" not in reach["dist_hist"]
     return (ok and wit_ok and role_ok and top_ok and tot_ok,
             "reach %d maxd %d consumers %d/%d/%d unr %d witness %s roles %s top %s totals %s"
             % (reach["reach_functions"], reach["max_dist"],
@@ -225,6 +231,7 @@ class Report:
     def __init__(self):
         self.lines = []
         self.gates = []
+        self.optional = []
 
     def say(self, s=""):
         self.lines.append(s)
@@ -294,21 +301,19 @@ def evaluate():
         R.say("  %-12s %s:%s addr %s sites %d (crt %d lcg %d seed %d state %d) direct callers %d"
               % (x["fn"], x["file"], x["line"], x["addr"], x["sites"],
                  x["crt_rand"], x["lcg_draw"], x["lcg_seed"], x["lcg_state"], x["callers"]))
-    R.say("optional B95 comparison (never a gate, not in digest):")
     dsch = os.path.join(ROOT, "sim", "drawsched.py")
     bevid = os.path.join(ROOT, "evidence", "b95_draws.txt")
     if os.path.exists(dsch) and os.path.exists(bevid):
         ls = open(bevid, encoding="utf-8", errors="replace").read().splitlines()
-        R.say("  B95 merged: evidence/b95_draws.txt present (%d lines); recorded per-turn schedule"
-              " vs static attribution: %d reachable consumer fns (%d CRT sites, %d LCG sites) -"
-              " static graph is function-level, no per-turn step prediction."
-              % (len(ls), art["reach"]["reach_consumers"],
-                 art["roles"]["crt_rand"]["reach_sites"],
-                 art["roles"]["lcg_draw"]["reach_sites"] + art["roles"]["lcg_seed"]["reach_sites"]))
+        R.optional.append("optional B95 comparison (never a gate, not in digest):")
+        R.optional.append("  B95 merged: evidence/b95_draws.txt present (%d lines); recorded per-turn schedule"
+                          " vs static attribution: %d reachable consumer fns (%d CRT sites, %d LCG sites) -"
+                          " static graph is function-level, no per-turn step prediction."
+                          % (len(ls), art["reach"]["reach_consumers"],
+                             art["roles"]["crt_rand"]["reach_sites"],
+                             art["roles"]["lcg_draw"]["reach_sites"] + art["roles"]["lcg_seed"]["reach_sites"]))
         for ln in ls[:20]:
-            R.say("  | " + ln)
-    else:
-        R.say("  B95 (sim.drawsched / evidence/b95_draws.txt) not present at run time - skipped.")
+            R.optional.append("  | " + ln)
     checks = [
         ("G0 B89 census pins re-verified", gate_g0(st)),
         ("G1 call graph from ghidra_out call-site bytes", gate_g1(st)),
@@ -331,9 +336,20 @@ def accept(out_path=EVID):
     else:
         R.say("PASS B96: %d/%d gates  digest %s" % (n_ok, n_all, digest))
         rc_ = 0
+    print("\n".join(R.lines))
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write("\n".join(R.lines) + "\n")
+        opt_path = os.path.join(os.path.dirname(out_path), "b96_b95_optional.txt")
+        opt = R.optional or [
+            "optional B95 comparison (never a gate, not in digest):",
+            "  B95 (sim.drawsched / evidence/b95_draws.txt) not present at run time - skipped.",
+        ]
+        with open(opt_path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(opt) + "\n")
+        if R.optional:
+            for ln in R.optional:
+                print(ln)
     return rc_
 
 
