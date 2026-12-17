@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   SHA_HOOK zeroed: hook sha16 != pin -> G0
+ok   MU2 reddens ['G0']   parse_log drops one bp line: hook breakpoint set incomplete -> G0
+ok   MU3 reddens ['G1', 'G5']   run B turn-3 lo arg flipped: A != B events -> G1; artifact run-b events move -> G5
+ok   MU4 reddens ['G2', 'G3', 'G4', 'G5']   turn-5 call dropped from both runs: per-turn count 10 != B95 11 -> G2; histogram pin red -> G3; chain skips a state -> G4; artifact moves -> G5
+ok   MU5 reddens ['G3', 'G5']   turn-10 site 0x588577 misattributed to 0x5aa212: site->fn mapping + histogram pin red -> G3; artifact moves -> G5
+ok   MU6 reddens ['G4']   chain_check blinded: drop/dup/flip probes no longer flagged -> G4
+ok   MU7 reddens ['G5']   digest salted with id(art): build digest != sha256(blob), builds disagree -> G5
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8

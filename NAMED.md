@@ -1,3 +1,14 @@
+## B101 (s355-b43, P59, 6/6, 7mut NO-OP MU8) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls` -> **`PASS B101: 6/6 gates  digest c57ca2bad13f76be`** (`evidence/b101_drawcalls.txt:49`; mut `evidence/b101_mutate.txt:9`).
+| claim | ev | conf |
+|---|---|---|
+| G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pins; 13 bounds | `:43` | V MU1 MU2 |
+| G1 129 events + 9 seeds + bounds equal A==B; probes | `:44` | V MU3 |
+| G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 | `:45` | V MU4 |
+| G3 6 sites 4 fns (585720/5ebb36/519b00 x3/5aa030); site sha 110ab5cf hist 3ceab871 | `:14-36,46` | V MU4 MU5 |
+| G4 chain prev->seeds->next one step each, 12/12 | `:47` | V MU6 |
+| G5 digest x2, blob 51017 B | `:48` | V MU7 |
+| UNMODELED: pre/post draws 18/4, CRT, 2-level stack | `:11` | OPEN |
+
 ## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 2f7904f935ffe721`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot Method (`b98_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
