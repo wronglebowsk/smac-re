@@ -1,0 +1,1204 @@
+0xeede532c in __kernel_vsyscall ()
+Breakpoint 1 at 0x5804b6
+Breakpoint 2 at 0x5804c7
+Breakpoint 3 at 0x5804c1
+Breakpoint 4 at 0x5b0a01
+Breakpoint 5 at 0x5b0a07
+Breakpoint 6 at 0x5907f5
+Breakpoint 7 at 0x591051
+Breakpoint 8 at 0x64c6ee
+Breakpoint 9 at 0x51f554
+Breakpoint 10 at 0x625ad4
+Breakpoint 11 at 0x4e5560
+Breakpoint 12 at 0x56cdf0
+Breakpoint 13 at 0x55f650
+Breakpoint 14 at 0x4cca50
+Breakpoint 15 at 0x563d8b
+[New LWP 643694]
+[New LWP 643695]
+[New LWP 643696]
+[New LWP 643697]
+[New LWP 643698]
+[New LWP 643699]
+[New LWP 643700]
+[New LWP 643701]
+[New LWP 643702]
+[New LWP 643703]
+[New LWP 643704]
+[New LWP 643705]
+[New LWP 643706]
+[New LWP 643707]
+[New LWP 643708]
+[LWP 643706 exited]
+[LWP 643705 exited]
+[LWP 643708 exited]
+[LWP 643707 exited]
+[LWP 643695 exited]
+[LWP 643694 exited]
+[New LWP 643709]
+[New LWP 643710]
+[New LWP 643711]
+[New LWP 643712]
+[New LWP 643713]
+[New LWP 643714]
+[New LWP 643715]
+TIMEHOOK site=5804b6 forced=0x12345678 (305419896)
+CRT_SRAND state=0x12345678 (305419896)
+TIMEHOOK site=5804c1 forced=0x12345678 (305419896)
+LCG_SEED call=625ad4 arg=0x12345678 (305419896) ret=0x005804c7 year=0 round=0 lcg_before=0x81fdbee7
+LCG_INIT state0x999fa0=0x12345678 (305419896)
+BOUNDARY t=0 year=0 round=0 crt=0x12345678 (305419896) lcg=0x12345678 (305419896) ptd=0x01400f80 src=seed
+QUEUE y=2150 r=50 base=9 owner=6 item=2 head_before=-6 min=39 bx=14 by=56
+QUEUE y=2150 r=50 base=17 owner=6 item=-3 head_before=-3 min=25 bx=23 by=53
+QUEUE y=2150 r=50 base=9 owner=6 item=2 head_before=2 min=4 bx=14 by=56
+QUEUE y=2150 r=50 base=17 owner=6 item=-3 head_before=-3 min=25 bx=23 by=53
+AIPOD y=2150 r=50 unit=59 owner=6 type=0 plan=8 order=0 x=15 y2=55
+PODCALL y=2150 r=50 unit=59 owner=6 type=0 order=0 x=15 y2=55 caller=0x0056cf17
+AIPOD y=2150 r=50 unit=55 owner=6 type=0 plan=8 order=0 x=11 y2=55
+PODCALL y=2150 r=50 unit=55 owner=6 type=0 order=0 x=11 y2=55 caller=0x0056cf17
+AIPOD y=2150 r=50 unit=47 owner=6 type=0 plan=8 order=24 x=9 y2=53
+PODCALL y=2150 r=50 unit=47 owner=6 type=0 order=24 x=9 y2=53 caller=0x0056cf17
+BOUNDARY year=2151 round=51 crt=0xcb650cb5 (3412397237) lcg=0xa63075ff (2788193791) ptd=0x01400f80 src=yearstore
+BASESNAP y=2151 r=51 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2151 r=51 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=4
+BASESNAP y=2151 r=51 i=2 owner=2 pop=4 x=2 y2=18 head=-6 min=11
+BASESNAP y=2151 r=51 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=24
+BASESNAP y=2151 r=51 i=4 owner=5 pop=3 x=4 y2=4 head=322 min=28
+BASESNAP y=2151 r=51 i=5 owner=6 pop=1 x=10 y2=56 head=0 min=22
+BASESNAP y=2151 r=51 i=6 owner=2 pop=3 x=61 y2=11 head=128 min=9
+BASESNAP y=2151 r=51 i=7 owner=4 pop=3 x=12 y2=28 head=-24 min=32
+BASESNAP y=2151 r=51 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=4
+BASESNAP y=2151 r=51 i=9 owner=6 pop=1 x=14 y2=56 head=2 min=4
+BASESNAP y=2151 r=51 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=10
+BASESNAP y=2151 r=51 i=11 owner=1 pop=5 x=15 y2=11 head=2 min=10
+BASESNAP y=2151 r=51 i=12 owner=5 pop=3 x=12 y2=6 head=323 min=18
+BASESNAP y=2151 r=51 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=18
+BASESNAP y=2151 r=51 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=16
+BASESNAP y=2151 r=51 i=15 owner=6 pop=2 x=1 y2=61 head=-6 min=4
+BASESNAP y=2151 r=51 i=16 owner=5 pop=1 x=16 y2=4 head=0 min=30
+BASESNAP y=2151 r=51 i=17 owner=6 pop=1 x=23 y2=53 head=-3 min=25
+QUEUE y=2151 r=51 base=11 owner=1 item=2 head_before=2 min=17 bx=15 by=11
+QUEUE y=2151 r=51 base=11 owner=1 item=64 head_before=2 min=8 bx=15 by=11
+QUEUE y=2151 r=51 base=4 owner=5 item=322 head_before=322 min=1 bx=4 by=4
+QUEUE y=2151 r=51 base=12 owner=5 item=323 head_before=323 min=2 bx=12 by=6
+QUEUE y=2151 r=51 base=4 owner=5 item=324 head_before=322 min=1 bx=4 by=4
+QUEUE y=2151 r=51 base=12 owner=5 item=325 head_before=323 min=2 bx=12 by=6
+QUEUE y=2151 r=51 base=16 owner=5 item=0 head_before=0 min=30 bx=16 by=4
+QUEUE y=2151 r=51 base=9 owner=6 item=2 head_before=2 min=7 bx=14 by=56
+QUEUE y=2151 r=51 base=17 owner=6 item=-3 head_before=-3 min=28 bx=23 by=53
+QUEUE y=2151 r=51 base=9 owner=6 item=2 head_before=2 min=8 bx=14 by=56
+QUEUE y=2151 r=51 base=17 owner=6 item=-3 head_before=-3 min=28 bx=23 by=53
+AIPOD y=2151 r=51 unit=59 owner=6 type=0 plan=8 order=0 x=15 y2=55
+PODCALL y=2151 r=51 unit=59 owner=6 type=0 order=0 x=15 y2=55 caller=0x0056cf17
+AIPOD y=2151 r=51 unit=55 owner=6 type=0 plan=8 order=0 x=11 y2=53
+PODCALL y=2151 r=51 unit=55 owner=6 type=0 order=0 x=11 y2=53 caller=0x0056cf17
+AIPOD y=2151 r=51 unit=47 owner=6 type=0 plan=8 order=24 x=7 y2=53
+PODCALL y=2151 r=51 unit=47 owner=6 type=0 order=24 x=7 y2=53 caller=0x0056cf17
+BOUNDARY year=2152 round=52 crt=0x0b59e864 (190441572) lcg=0xb20611cd (2986742221) ptd=0x01400f80 src=yearstore
+BASESNAP y=2152 r=52 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2152 r=52 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=8
+BASESNAP y=2152 r=52 i=2 owner=2 pop=4 x=2 y2=18 head=-6 min=17
+BASESNAP y=2152 r=52 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=30
+BASESNAP y=2152 r=52 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=1
+BASESNAP y=2152 r=52 i=5 owner=6 pop=1 x=10 y2=56 head=0 min=26
+BASESNAP y=2152 r=52 i=6 owner=2 pop=3 x=61 y2=11 head=128 min=14
+BASESNAP y=2152 r=52 i=7 owner=4 pop=3 x=12 y2=28 head=-24 min=37
+BASESNAP y=2152 r=52 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=8
+BASESNAP y=2152 r=52 i=9 owner=6 pop=1 x=14 y2=56 head=2 min=8
+BASESNAP y=2152 r=52 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=13
+BASESNAP y=2152 r=52 i=11 owner=1 pop=5 x=15 y2=11 head=64 min=8
+BASESNAP y=2152 r=52 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=2
+BASESNAP y=2152 r=52 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=20
+BASESNAP y=2152 r=52 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=19
+BASESNAP y=2152 r=52 i=15 owner=6 pop=2 x=1 y2=61 head=-6 min=8
+BASESNAP y=2152 r=52 i=16 owner=5 pop=1 x=16 y2=4 head=0 min=32
+BASESNAP y=2152 r=52 i=17 owner=6 pop=1 x=23 y2=53 head=-3 min=28
+QUEUE y=2152 r=52 base=6 owner=2 item=130 head_before=128 min=1 bx=61 by=11
+QUEUE y=2152 r=52 base=9 owner=6 item=2 head_before=2 min=11 bx=14 by=56
+QUEUE y=2152 r=52 base=9 owner=6 item=-6 head_before=2 min=2 bx=14 by=56
+QUEUE y=2152 r=52 base=17 owner=6 item=2 head_before=-3 min=31 bx=23 by=53
+QUEUE y=2152 r=52 base=17 owner=6 item=-3 head_before=2 min=19 bx=23 by=53
+AIPOD y=2152 r=52 unit=59 owner=6 type=0 plan=8 order=24 x=16 y2=54
+PODCALL y=2152 r=52 unit=59 owner=6 type=0 order=24 x=16 y2=54 caller=0x0056cf17
+AIPOD y=2152 r=52 unit=55 owner=6 type=0 plan=8 order=0 x=10 y2=52
+PODCALL y=2152 r=52 unit=55 owner=6 type=0 order=0 x=10 y2=52 caller=0x0056cf17
+AIPOD y=2152 r=52 unit=47 owner=6 type=0 plan=8 order=24 x=6 y2=52
+PODCALL y=2152 r=52 unit=47 owner=6 type=0 order=24 x=6 y2=52 caller=0x0056cf17
+BOUNDARY year=2153 round=53 crt=0xa25c18e7 (2723944679) lcg=0x995d2d19 (2573020441) ptd=0x01400f80 src=yearstore
+BASESNAP y=2153 r=53 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=1
+BASESNAP y=2153 r=53 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=12
+BASESNAP y=2153 r=53 i=2 owner=2 pop=4 x=2 y2=18 head=-6 min=23
+BASESNAP y=2153 r=53 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=36
+BASESNAP y=2153 r=53 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=3
+BASESNAP y=2153 r=53 i=5 owner=6 pop=1 x=10 y2=56 head=0 min=30
+BASESNAP y=2153 r=53 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=1
+BASESNAP y=2153 r=53 i=7 owner=4 pop=3 x=12 y2=28 head=-24 min=42
+BASESNAP y=2153 r=53 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=12
+BASESNAP y=2153 r=53 i=9 owner=6 pop=1 x=14 y2=56 head=-6 min=2
+BASESNAP y=2153 r=53 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=16
+BASESNAP y=2153 r=53 i=11 owner=1 pop=5 x=15 y2=11 head=64 min=16
+BASESNAP y=2153 r=53 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=5
+BASESNAP y=2153 r=53 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=22
+BASESNAP y=2153 r=53 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=22
+BASESNAP y=2153 r=53 i=15 owner=6 pop=2 x=1 y2=61 head=-6 min=12
+BASESNAP y=2153 r=53 i=16 owner=5 pop=1 x=16 y2=4 head=0 min=34
+BASESNAP y=2153 r=53 i=17 owner=6 pop=1 x=23 y2=53 head=-3 min=19
+QUEUE y=2153 r=53 base=11 owner=1 item=-27 head_before=64 min=6 bx=15 by=11
+QUEUE y=2153 r=53 base=10 owner=2 item=131 head_before=131 min=1 bx=5 by=11
+AIPOD y=2153 r=53 unit=58 owner=6 type=0 plan=8 order=24 x=16 y2=54
+PODCALL y=2153 r=53 unit=58 owner=6 type=0 order=24 x=16 y2=54 caller=0x0056cf17
+AIPOD y=2153 r=53 unit=54 owner=6 type=0 plan=8 order=0 x=10 y2=52
+PODCALL y=2153 r=53 unit=54 owner=6 type=0 order=0 x=10 y2=52 caller=0x0056cf17
+AIPOD y=2153 r=53 unit=46 owner=6 type=0 plan=8 order=24 x=5 y2=51
+PODCALL y=2153 r=53 unit=46 owner=6 type=0 order=24 x=5 y2=51 caller=0x0056cf17
+AIPOD y=2153 r=53 unit=54 owner=6 type=0 plan=8 order=0 x=10 y2=52
+PODCALL y=2153 r=53 unit=54 owner=6 type=0 order=0 x=10 y2=52 caller=0x0056cf17
+BOUNDARY year=2154 round=54 crt=0x4bbffd7c (1270873468) lcg=0x98719ede (2557583070) ptd=0x01400f80 src=yearstore
+BASESNAP y=2154 r=54 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=2
+BASESNAP y=2154 r=54 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=16
+BASESNAP y=2154 r=54 i=2 owner=2 pop=4 x=2 y2=18 head=-6 min=29
+BASESNAP y=2154 r=54 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=42
+BASESNAP y=2154 r=54 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=5
+BASESNAP y=2154 r=54 i=5 owner=6 pop=1 x=10 y2=56 head=0 min=34
+BASESNAP y=2154 r=54 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=6
+BASESNAP y=2154 r=54 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=47
+BASESNAP y=2154 r=54 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=16
+BASESNAP y=2154 r=54 i=9 owner=6 pop=2 x=14 y2=56 head=-6 min=5
+BASESNAP y=2154 r=54 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=1
+BASESNAP y=2154 r=54 i=11 owner=1 pop=5 x=15 y2=11 head=-27 min=6
+BASESNAP y=2154 r=54 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=7
+BASESNAP y=2154 r=54 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=24
+BASESNAP y=2154 r=54 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=25
+BASESNAP y=2154 r=54 i=15 owner=6 pop=2 x=1 y2=61 head=-6 min=16
+BASESNAP y=2154 r=54 i=16 owner=5 pop=1 x=16 y2=4 head=0 min=36
+BASESNAP y=2154 r=54 i=17 owner=6 pop=1 x=23 y2=53 head=-3 min=22
+QUEUE y=2154 r=54 base=11 owner=1 item=2 head_before=-27 min=14 bx=15 by=11
+QUEUE y=2154 r=54 base=11 owner=1 item=2 head_before=2 min=14 bx=15 by=11
+QUEUE y=2154 r=54 base=3 owner=4 item=-7 head_before=-7 min=48 bx=7 by=27
+QUEUE y=2154 r=54 base=7 owner=4 item=-7 head_before=-24 min=53 bx=12 by=28
+QUEUE y=2154 r=54 base=13 owner=4 item=0 head_before=0 min=25 bx=7 by=17
+QUEUE y=2154 r=54 base=5 owner=6 item=-27 head_before=0 min=38 bx=10 by=56
+QUEUE y=2154 r=54 base=9 owner=6 item=386 head_before=-6 min=5 bx=14 by=56
+QUEUE y=2154 r=54 base=15 owner=6 item=0 head_before=-6 min=16 bx=1 by=61
+QUEUE y=2154 r=54 base=17 owner=6 item=-3 head_before=-3 min=22 bx=23 by=53
+AIPOD y=2154 r=54 unit=57 owner=6 type=0 plan=8 order=24 x=15 y2=53
+PODCALL y=2154 r=54 unit=57 owner=6 type=0 order=24 x=15 y2=53 caller=0x0056cf17
+AIPOD y=2154 r=54 unit=53 owner=6 type=0 plan=8 order=0 x=11 y2=53
+PODCALL y=2154 r=54 unit=53 owner=6 type=0 order=0 x=11 y2=53 caller=0x0056cf17
+AIPOD y=2154 r=54 unit=45 owner=6 type=0 plan=8 order=24 x=5 y2=51
+PODCALL y=2154 r=54 unit=45 owner=6 type=0 order=24 x=5 y2=51 caller=0x0056cf17
+BOUNDARY year=2155 round=55 crt=0x55716881 (1433495681) lcg=0xa44217c3 (2755794883) ptd=0x01400f80 src=yearstore
+BASESNAP y=2155 r=55 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=3
+BASESNAP y=2155 r=55 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=20
+BASESNAP y=2155 r=55 i=2 owner=2 pop=4 x=2 y2=18 head=-6 min=35
+BASESNAP y=2155 r=55 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=48
+BASESNAP y=2155 r=55 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=7
+BASESNAP y=2155 r=55 i=5 owner=6 pop=2 x=10 y2=56 head=-27 min=38
+BASESNAP y=2155 r=55 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=11
+BASESNAP y=2155 r=55 i=7 owner=4 pop=4 x=12 y2=28 head=-7 min=53
+BASESNAP y=2155 r=55 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=20
+BASESNAP y=2155 r=55 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=11
+BASESNAP y=2155 r=55 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=3
+BASESNAP y=2155 r=55 i=11 owner=1 pop=5 x=15 y2=11 head=2 min=14
+BASESNAP y=2155 r=55 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=11
+BASESNAP y=2155 r=55 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=25
+BASESNAP y=2155 r=55 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=28
+BASESNAP y=2155 r=55 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=23
+BASESNAP y=2155 r=55 i=16 owner=5 pop=2 x=16 y2=4 head=0 min=38
+BASESNAP y=2155 r=55 i=17 owner=6 pop=2 x=23 y2=53 head=-3 min=36
+LCG_SEED call=625ad4 arg=0x00002888 (10376) ret=0x00519d3a year=2155 round=55 lcg_before=0xa44217c3
+QUEUE y=2155 r=55 base=11 owner=1 item=2 head_before=2 min=23 bx=15 by=11
+QUEUE y=2155 r=55 base=11 owner=1 item=2 head_before=2 min=14 bx=15 by=11
+QUEUE y=2155 r=55 base=11 owner=1 item=-6 head_before=2 min=14 bx=15 by=11
+QUEUE y=2155 r=55 base=2 owner=2 item=-41 head_before=-6 min=5 bx=2 by=18
+QUEUE y=2155 r=55 base=11 owner=1 item=-6 head_before=-6 min=14 bx=15 by=11
+QUEUE y=2155 r=55 base=14 owner=1 item=-4 head_before=-4 min=31 bx=20 by=10
+QUEUE y=2155 r=55 base=16 owner=5 item=1 head_before=0 min=11 bx=16 by=4
+AIPOD y=2155 r=55 unit=70 owner=5 type=0 plan=8 order=0 x=16 y2=4
+PODCALL y=2155 r=55 unit=70 owner=5 type=0 order=0 x=16 y2=4 caller=0x0056cf17
+QUEUE y=2155 r=55 base=5 owner=6 item=384 head_before=-27 min=7 bx=10 by=56
+QUEUE y=2155 r=55 base=15 owner=6 item=-27 head_before=0 min=0 bx=1 by=61
+QUEUE y=2155 r=55 base=17 owner=6 item=0 head_before=-3 min=5 bx=23 by=53
+AIPOD y=2155 r=55 unit=71 owner=6 type=0 plan=8 order=24 x=1 y2=61
+PODCALL y=2155 r=55 unit=71 owner=6 type=0 order=24 x=1 y2=61 caller=0x0056cf17
+AIPOD y=2155 r=55 unit=56 owner=6 type=0 plan=8 order=24 x=13 y2=53
+PODCALL y=2155 r=55 unit=56 owner=6 type=0 order=24 x=13 y2=53 caller=0x0056cf17
+AIPOD y=2155 r=55 unit=52 owner=6 type=0 plan=8 order=0 x=13 y2=53
+PODCALL y=2155 r=55 unit=52 owner=6 type=0 order=0 x=13 y2=53 caller=0x0056cf17
+AIPOD y=2155 r=55 unit=44 owner=6 type=0 plan=8 order=24 x=3 y2=51
+PODCALL y=2155 r=55 unit=44 owner=6 type=0 order=24 x=3 y2=51 caller=0x0056cf17
+AIPOD y=2155 r=55 unit=44 owner=6 type=0 plan=8 order=0 x=3 y2=51
+PODCALL y=2155 r=55 unit=44 owner=6 type=0 order=0 x=3 y2=51 caller=0x0056cf17
+BOUNDARY year=2156 round=56 crt=0x811eade8 (2166271464) lcg=0xa76fffd9 (2809135065) ptd=0x01400f80 src=yearstore
+BASESNAP y=2156 r=56 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=4
+BASESNAP y=2156 r=56 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=24
+BASESNAP y=2156 r=56 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=5
+BASESNAP y=2156 r=56 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=54
+BASESNAP y=2156 r=56 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=9
+BASESNAP y=2156 r=56 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=9
+BASESNAP y=2156 r=56 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=16
+BASESNAP y=2156 r=56 i=7 owner=4 pop=4 x=12 y2=28 head=-7 min=59
+BASESNAP y=2156 r=56 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=24
+BASESNAP y=2156 r=56 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=17
+BASESNAP y=2156 r=56 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=5
+BASESNAP y=2156 r=56 i=11 owner=2 pop=4 x=15 y2=11 head=128 min=0
+BASESNAP y=2156 r=56 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=15
+BASESNAP y=2156 r=56 i=13 owner=4 pop=2 x=7 y2=17 head=0 min=26
+BASESNAP y=2156 r=56 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=31
+BASESNAP y=2156 r=56 i=15 owner=6 pop=1 x=1 y2=61 head=-27 min=0
+BASESNAP y=2156 r=56 i=16 owner=5 pop=1 x=16 y2=4 head=1 min=11
+BASESNAP y=2156 r=56 i=17 owner=6 pop=2 x=23 y2=53 head=0 min=7
+LCG_SEED call=625ad4 arg=0x00002895 (10389) ret=0x00519d3a year=2156 round=56 lcg_before=0xa76fffd9
+QUEUE y=2156 r=56 base=1 owner=2 item=130 head_before=130 min=1 bx=12 by=14
+QUEUE y=2156 r=56 base=13 owner=4 item=-3 head_before=0 min=0 bx=7 by=17
+AIPOD y=2156 r=56 unit=72 owner=4 type=0 plan=8 order=24 x=7 y2=17
+PODCALL y=2156 r=56 unit=72 owner=4 type=0 order=24 x=7 y2=17 caller=0x0056cf17
+AIPOD y=2156 r=56 unit=72 owner=4 type=0 plan=8 order=24 x=7 y2=19
+AIPOD y=2156 r=56 unit=72 owner=4 type=0 plan=8 order=24 x=7 y2=21
+AIPOD y=2156 r=56 unit=67 owner=5 type=0 plan=8 order=0 x=17 y2=5
+PODCALL y=2156 r=56 unit=67 owner=5 type=0 order=0 x=17 y2=5 caller=0x0056cf17
+AIPOD y=2156 r=56 unit=68 owner=6 type=0 plan=8 order=24 x=2 y2=62
+PODCALL y=2156 r=56 unit=68 owner=6 type=0 order=24 x=2 y2=62 caller=0x0056cf17
+AIPOD y=2156 r=56 unit=50 owner=6 type=0 plan=8 order=24 x=13 y2=53
+PODCALL y=2156 r=56 unit=50 owner=6 type=0 order=24 x=13 y2=53 caller=0x0056cf17
+BOUNDARY year=2157 round=57 crt=0x7930fe24 (2033253924) lcg=0x4d51cb24 (1297206052) ptd=0x01400f80 src=yearstore
+BASESNAP y=2157 r=57 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=5
+BASESNAP y=2157 r=57 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=1
+BASESNAP y=2157 r=57 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=11
+BASESNAP y=2157 r=57 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=60
+BASESNAP y=2157 r=57 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=11
+BASESNAP y=2157 r=57 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=16
+BASESNAP y=2157 r=57 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=21
+BASESNAP y=2157 r=57 i=7 owner=4 pop=4 x=12 y2=28 head=-7 min=65
+BASESNAP y=2157 r=57 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=28
+BASESNAP y=2157 r=57 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=22
+BASESNAP y=2157 r=57 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=7
+BASESNAP y=2157 r=57 i=11 owner=2 pop=4 x=15 y2=11 head=128 min=7
+BASESNAP y=2157 r=57 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=20
+BASESNAP y=2157 r=57 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=0
+BASESNAP y=2157 r=57 i=14 owner=1 pop=2 x=20 y2=10 head=-4 min=34
+BASESNAP y=2157 r=57 i=15 owner=6 pop=1 x=1 y2=61 head=-27 min=3
+BASESNAP y=2157 r=57 i=16 owner=5 pop=1 x=16 y2=4 head=1 min=13
+BASESNAP y=2157 r=57 i=17 owner=6 pop=2 x=23 y2=53 head=0 min=16
+LCG_SEED call=625ad4 arg=0x000028a2 (10402) ret=0x00519d3a year=2157 round=57 lcg_before=0x4d51cb24
+QUEUE y=2157 r=57 base=14 owner=1 item=65 head_before=-4 min=37 bx=20 by=10
+AIPOD y=2157 r=57 unit=70 owner=4 type=0 plan=8 order=24 x=7 y2=23
+PODCALL y=2157 r=57 unit=70 owner=4 type=0 order=24 x=7 y2=23 caller=0x0056cf17
+AIPOD y=2157 r=57 unit=70 owner=4 type=0 plan=8 order=24 x=7 y2=25
+AIPOD y=2157 r=57 unit=70 owner=4 type=0 plan=8 order=24 x=7 y2=27
+AIPOD y=2157 r=57 unit=65 owner=5 type=0 plan=8 order=0 x=18 y2=6
+PODCALL y=2157 r=57 unit=65 owner=5 type=0 order=0 x=18 y2=6 caller=0x0056cf17
+AIPOD y=2157 r=57 unit=66 owner=6 type=0 plan=8 order=24 x=4 y2=62
+PODCALL y=2157 r=57 unit=66 owner=6 type=0 order=24 x=4 y2=62 caller=0x0056cf17
+BOUNDARY year=2158 round=58 crt=0xa0e31e6d (2699239021) lcg=0xb128aa40 (2972232256) ptd=0x01400f80 src=yearstore
+BASESNAP y=2158 r=58 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=6
+BASESNAP y=2158 r=58 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=4
+BASESNAP y=2158 r=58 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=17
+BASESNAP y=2158 r=58 i=3 owner=4 pop=4 x=7 y2=27 head=-7 min=66
+BASESNAP y=2158 r=58 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=14
+BASESNAP y=2158 r=58 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=23
+BASESNAP y=2158 r=58 i=6 owner=2 pop=3 x=61 y2=11 head=130 min=26
+BASESNAP y=2158 r=58 i=7 owner=4 pop=4 x=12 y2=28 head=-7 min=71
+BASESNAP y=2158 r=58 i=8 owner=7 pop=4 x=57 y2=13 head=-6 min=32
+BASESNAP y=2158 r=58 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=27
+BASESNAP y=2158 r=58 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=9
+BASESNAP y=2158 r=58 i=11 owner=2 pop=4 x=15 y2=11 head=128 min=14
+BASESNAP y=2158 r=58 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=25
+BASESNAP y=2158 r=58 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=0
+BASESNAP y=2158 r=58 i=14 owner=1 pop=2 x=20 y2=10 head=65 min=37
+BASESNAP y=2158 r=58 i=15 owner=6 pop=1 x=1 y2=61 head=-27 min=6
+BASESNAP y=2158 r=58 i=16 owner=5 pop=1 x=16 y2=4 head=1 min=15
+BASESNAP y=2158 r=58 i=17 owner=6 pop=2 x=23 y2=53 head=0 min=24
+LCG_SEED call=625ad4 arg=0x000028af (10415) ret=0x00519d3a year=2158 round=58 lcg_before=0xb128aa40
+QUEUE y=2158 r=58 base=14 owner=1 item=65 head_before=65 min=13 bx=20 by=10
+QUEUE y=2158 r=58 base=6 owner=2 item=130 head_before=130 min=4 bx=61 by=11
+QUEUE y=2158 r=58 base=11 owner=2 item=130 head_before=128 min=3 bx=15 by=11
+QUEUE y=2158 r=58 base=6 owner=2 item=0 head_before=130 min=4 bx=61 by=11
+QUEUE y=2158 r=58 base=3 owner=4 item=-8 head_before=-7 min=0 bx=7 by=27
+QUEUE y=2158 r=58 base=7 owner=4 item=-24 head_before=-7 min=5 bx=12 by=28
+AIPOD y=2158 r=58 unit=69 owner=4 type=0 plan=8 order=24 x=9 y2=27
+PODCALL y=2158 r=58 unit=69 owner=4 type=0 order=24 x=9 y2=27 caller=0x0056cf17
+AIPOD y=2158 r=58 unit=69 owner=4 type=0 plan=8 order=24 x=11 y2=27
+AIPOD y=2158 r=58 unit=69 owner=4 type=0 plan=8 order=24 x=12 y2=28
+AIPOD y=2158 r=58 unit=65 owner=5 type=0 plan=8 order=0 x=19 y2=7
+PODCALL y=2158 r=58 unit=65 owner=5 type=0 order=0 x=19 y2=7 caller=0x0056cf17
+AIPOD y=2158 r=58 unit=65 owner=5 type=0 plan=8 order=0 x=19 y2=7
+PODCALL y=2158 r=58 unit=65 owner=5 type=0 order=0 x=19 y2=7 caller=0x0056cf17
+QUEUE y=2158 r=58 base=5 owner=6 item=384 head_before=384 min=1 bx=10 by=56
+QUEUE y=2158 r=58 base=17 owner=6 item=0 head_before=0 min=3 bx=23 by=53
+AIPOD y=2158 r=58 unit=75 owner=6 type=0 plan=8 order=24 x=23 y2=53
+PODCALL y=2158 r=58 unit=75 owner=6 type=0 order=24 x=23 y2=53 caller=0x0056cf17
+AIPOD y=2158 r=58 unit=66 owner=6 type=0 plan=8 order=24 x=4 y2=60
+PODCALL y=2158 r=58 unit=66 owner=6 type=0 order=24 x=4 y2=60 caller=0x0056cf17
+QUEUE y=2158 r=58 base=8 owner=7 item=-8 head_before=-6 min=0 bx=57 by=13
+BOUNDARY year=2159 round=59 crt=0x052e4e89 (86920841) lcg=0x982bb838 (2553002040) ptd=0x01400f80 src=yearstore
+BASESNAP y=2159 r=59 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=7
+BASESNAP y=2159 r=59 i=1 owner=2 pop=3 x=12 y2=14 head=130 min=7
+BASESNAP y=2159 r=59 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=23
+BASESNAP y=2159 r=59 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=0
+BASESNAP y=2159 r=59 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=18
+BASESNAP y=2159 r=59 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=1
+BASESNAP y=2159 r=59 i=6 owner=2 pop=3 x=61 y2=11 head=0 min=4
+BASESNAP y=2159 r=59 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=5
+BASESNAP y=2159 r=59 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=0
+BASESNAP y=2159 r=59 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=32
+BASESNAP y=2159 r=59 i=10 owner=2 pop=4 x=5 y2=11 head=131 min=11
+BASESNAP y=2159 r=59 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=3
+BASESNAP y=2159 r=59 i=12 owner=5 pop=3 x=12 y2=6 head=325 min=29
+BASESNAP y=2159 r=59 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=0
+BASESNAP y=2159 r=59 i=14 owner=1 pop=2 x=20 y2=10 head=65 min=13
+BASESNAP y=2159 r=59 i=15 owner=6 pop=1 x=1 y2=61 head=-27 min=9
+BASESNAP y=2159 r=59 i=16 owner=5 pop=1 x=16 y2=4 head=1 min=17
+BASESNAP y=2159 r=59 i=17 owner=6 pop=1 x=23 y2=53 head=0 min=3
+LCG_SEED call=625ad4 arg=0x000028bc (10428) ret=0x00519d3a year=2159 round=59 lcg_before=0x982bb838
+QUEUE y=2159 r=59 base=1 owner=2 item=132 head_before=130 min=10 bx=12 by=14
+QUEUE y=2159 r=59 base=2 owner=2 item=-41 head_before=-41 min=29 bx=2 by=18
+QUEUE y=2159 r=59 base=6 owner=2 item=134 head_before=0 min=4 bx=61 by=11
+QUEUE y=2159 r=59 base=10 owner=2 item=0 head_before=131 min=11 bx=5 by=11
+QUEUE y=2159 r=59 base=11 owner=2 item=130 head_before=130 min=3 bx=15 by=11
+QUEUE y=2159 r=59 base=11 owner=2 item=130 head_before=130 min=10 bx=15 by=11
+QUEUE y=2159 r=59 base=12 owner=5 item=321 head_before=325 min=3 bx=12 by=6
+AIPOD y=2159 r=59 unit=65 owner=5 type=0 plan=8 order=0 x=19 y2=7
+PODCALL y=2159 r=59 unit=65 owner=5 type=0 order=0 x=19 y2=7 caller=0x0056cf17
+QUEUE y=2159 r=59 base=5 owner=6 item=384 head_before=384 min=6 bx=10 by=56
+AIPOD y=2159 r=59 unit=73 owner=6 type=0 plan=8 order=24 x=22 y2=52
+PODCALL y=2159 r=59 unit=73 owner=6 type=0 order=24 x=22 y2=52 caller=0x0056cf17
+AIPOD y=2159 r=59 unit=66 owner=6 type=0 plan=8 order=24 x=4 y2=58
+PODCALL y=2159 r=59 unit=66 owner=6 type=0 order=24 x=4 y2=58 caller=0x0056cf17
+BOUNDARY year=2160 round=60 crt=0x0199612c (26829100) lcg=0x4b51914f (1263636815) ptd=0x01400f80 src=yearstore
+BASESNAP y=2160 r=60 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=8
+BASESNAP y=2160 r=60 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=10
+BASESNAP y=2160 r=60 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=29
+BASESNAP y=2160 r=60 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=6
+BASESNAP y=2160 r=60 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=23
+BASESNAP y=2160 r=60 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=6
+BASESNAP y=2160 r=60 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=9
+BASESNAP y=2160 r=60 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=12
+BASESNAP y=2160 r=60 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=4
+BASESNAP y=2160 r=60 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=38
+BASESNAP y=2160 r=60 i=10 owner=2 pop=4 x=5 y2=11 head=0 min=13
+BASESNAP y=2160 r=60 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=10
+BASESNAP y=2160 r=60 i=12 owner=5 pop=3 x=12 y2=6 head=321 min=3
+BASESNAP y=2160 r=60 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=1
+BASESNAP y=2160 r=60 i=14 owner=1 pop=2 x=20 y2=10 head=65 min=15
+BASESNAP y=2160 r=60 i=15 owner=6 pop=1 x=1 y2=61 head=-27 min=12
+BASESNAP y=2160 r=60 i=16 owner=5 pop=1 x=16 y2=4 head=1 min=19
+BASESNAP y=2160 r=60 i=17 owner=6 pop=1 x=23 y2=53 head=0 min=7
+LCG_SEED call=625ad4 arg=0x000028c9 (10441) ret=0x00519d3a year=2160 round=60 lcg_before=0x4b51914f
+QUEUE y=2160 r=60 base=11 owner=2 item=-6 head_before=130 min=17 bx=15 by=11
+QUEUE y=2160 r=60 base=3 owner=4 item=0 head_before=-8 min=12 bx=7 by=27
+QUEUE y=2160 r=60 base=16 owner=5 item=324 head_before=1 min=1 bx=16 by=4
+AIPOD y=2160 r=60 unit=64 owner=5 type=0 plan=8 order=0 x=17 y2=7
+PODCALL y=2160 r=60 unit=64 owner=5 type=0 order=0 x=17 y2=7 caller=0x0056cf17
+AIPOD y=2160 r=60 unit=72 owner=6 type=0 plan=8 order=24 x=21 y2=51
+PODCALL y=2160 r=60 unit=72 owner=6 type=0 order=24 x=21 y2=51 caller=0x0056cf17
+AIPOD y=2160 r=60 unit=65 owner=6 type=0 plan=8 order=24 x=4 y2=56
+PODCALL y=2160 r=60 unit=65 owner=6 type=0 order=24 x=4 y2=56 caller=0x0056cf17
+BOUNDARY year=2161 round=61 crt=0x8a4b313c (2320183612) lcg=0x03d63359 (64369497) ptd=0x01400f80 src=yearstore
+BASESNAP y=2161 r=61 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2161 r=61 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=14
+BASESNAP y=2161 r=61 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=35
+BASESNAP y=2161 r=61 i=3 owner=4 pop=4 x=7 y2=27 head=0 min=12
+BASESNAP y=2161 r=61 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=27
+BASESNAP y=2161 r=61 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=11
+BASESNAP y=2161 r=61 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=14
+BASESNAP y=2161 r=61 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=19
+BASESNAP y=2161 r=61 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=8
+BASESNAP y=2161 r=61 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=43
+BASESNAP y=2161 r=61 i=10 owner=2 pop=5 x=5 y2=11 head=0 min=15
+BASESNAP y=2161 r=61 i=11 owner=2 pop=4 x=15 y2=11 head=-6 min=17
+BASESNAP y=2161 r=61 i=12 owner=5 pop=3 x=12 y2=6 head=321 min=6
+BASESNAP y=2161 r=61 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=2
+BASESNAP y=2161 r=61 i=14 owner=1 pop=2 x=20 y2=10 head=65 min=17
+BASESNAP y=2161 r=61 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=15
+BASESNAP y=2161 r=61 i=16 owner=5 pop=1 x=16 y2=4 head=324 min=1
+BASESNAP y=2161 r=61 i=17 owner=6 pop=1 x=23 y2=53 head=0 min=11
+LCG_SEED call=625ad4 arg=0x000028d6 (10454) ret=0x00519d3a year=2161 round=61 lcg_before=0x03d63359
+QUEUE y=2161 r=61 base=14 owner=1 item=65 head_before=65 min=1 bx=20 by=10
+QUEUE y=2161 r=61 base=11 owner=2 item=130 head_before=-6 min=19 bx=15 by=11
+QUEUE y=2161 r=61 base=4 owner=5 item=0 head_before=324 min=0 bx=4 by=4
+QUEUE y=2161 r=61 base=4 owner=5 item=324 head_before=0 min=0 bx=4 by=4
+QUEUE y=2161 r=61 base=12 owner=5 item=324 head_before=321 min=10 bx=12 by=6
+QUEUE y=2161 r=61 base=16 owner=5 item=325 head_before=324 min=3 bx=16 by=4
+QUEUE y=2161 r=61 base=9 owner=6 item=386 head_before=386 min=2 bx=14 by=56
+QUEUE y=2161 r=61 base=9 owner=6 item=386 head_before=386 min=2 bx=14 by=56
+AIPOD y=2161 r=61 unit=66 owner=6 type=0 plan=8 order=24 x=20 y2=50
+PODCALL y=2161 r=61 unit=66 owner=6 type=0 order=24 x=20 y2=50 caller=0x0056cf17
+AIPOD y=2161 r=61 unit=60 owner=6 type=0 plan=8 order=24 x=3 y2=55
+PODCALL y=2161 r=61 unit=60 owner=6 type=0 order=24 x=3 y2=55 caller=0x0056cf17
+BOUNDARY year=2162 round=62 crt=0x23a978ec (598309100) lcg=0xa30f8e6a (2735705706) ptd=0x01400f80 src=yearstore
+BASESNAP y=2162 r=62 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2162 r=62 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=18
+BASESNAP y=2162 r=62 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=41
+BASESNAP y=2162 r=62 i=3 owner=4 pop=4 x=7 y2=27 head=0 min=20
+BASESNAP y=2162 r=62 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=0
+BASESNAP y=2162 r=62 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=16
+BASESNAP y=2162 r=62 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=19
+BASESNAP y=2162 r=62 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=25
+BASESNAP y=2162 r=62 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=15
+BASESNAP y=2162 r=62 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=2
+BASESNAP y=2162 r=62 i=10 owner=2 pop=5 x=5 y2=11 head=0 min=18
+BASESNAP y=2162 r=62 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=19
+BASESNAP y=2162 r=62 i=12 owner=5 pop=3 x=12 y2=6 head=324 min=10
+BASESNAP y=2162 r=62 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=3
+BASESNAP y=2162 r=62 i=14 owner=1 pop=2 x=20 y2=10 head=65 min=1
+BASESNAP y=2162 r=62 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=19
+BASESNAP y=2162 r=62 i=16 owner=5 pop=1 x=16 y2=4 head=325 min=3
+BASESNAP y=2162 r=62 i=17 owner=6 pop=1 x=23 y2=53 head=0 min=15
+LCG_SEED call=625ad4 arg=0x000028e3 (10467) ret=0x00519d3a year=2162 round=62 lcg_before=0xa30f8e6a
+QUEUE y=2162 r=62 base=14 owner=1 item=65 head_before=65 min=3 bx=20 by=10
+QUEUE y=2162 r=62 base=14 owner=1 item=65 head_before=65 min=3 bx=20 by=10
+QUEUE y=2162 r=62 base=5 owner=6 item=386 head_before=384 min=3 bx=10 by=56
+AIPOD y=2162 r=62 unit=62 owner=6 type=0 plan=8 order=24 x=20 y2=48
+PODCALL y=2162 r=62 unit=62 owner=6 type=0 order=24 x=20 y2=48 caller=0x0056cf17
+FOUNDCALL y=2162 r=62 unit=62 owner=6 x=20 y2=48 caller=0x00563d8b nameptr=0x00000000
+FOUNDRES y=2162 r=62 unit=62 result=18
+AIPOD y=2162 r=62 unit=56 owner=6 type=0 plan=8 order=24 x=5 y2=55
+PODCALL y=2162 r=62 unit=56 owner=6 type=0 order=24 x=5 y2=55 caller=0x0056cf17
+BOUNDARY year=2163 round=63 crt=0x8a0459f0 (2315540976) lcg=0x4951577a (1230067578) ptd=0x01400f80 src=yearstore
+BASESNAP y=2163 r=63 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2163 r=63 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=22
+BASESNAP y=2163 r=63 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=47
+BASESNAP y=2163 r=63 i=3 owner=4 pop=4 x=7 y2=27 head=0 min=26
+BASESNAP y=2163 r=63 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=2
+BASESNAP y=2163 r=63 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=3
+BASESNAP y=2163 r=63 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=24
+BASESNAP y=2163 r=63 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=32
+BASESNAP y=2163 r=63 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=22
+BASESNAP y=2163 r=63 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=6
+BASESNAP y=2163 r=63 i=10 owner=2 pop=5 x=5 y2=11 head=0 min=22
+BASESNAP y=2163 r=63 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=25
+BASESNAP y=2163 r=63 i=12 owner=5 pop=3 x=12 y2=6 head=324 min=14
+BASESNAP y=2163 r=63 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=4
+BASESNAP y=2163 r=63 i=14 owner=1 pop=1 x=20 y2=10 head=65 min=3
+BASESNAP y=2163 r=63 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=23
+BASESNAP y=2163 r=63 i=16 owner=5 pop=1 x=16 y2=4 head=325 min=5
+BASESNAP y=2163 r=63 i=17 owner=6 pop=2 x=23 y2=53 head=0 min=19
+BASESNAP y=2163 r=63 i=18 owner=6 pop=1 x=20 y2=48 head=384 min=10
+LCG_SEED call=625ad4 arg=0x000028f0 (10480) ret=0x00519d3a year=2163 round=63 lcg_before=0x4951577a
+QUEUE y=2163 r=63 base=14 owner=1 item=65 head_before=65 min=6 bx=20 by=10
+QUEUE y=2163 r=63 base=14 owner=1 item=65 head_before=65 min=6 bx=20 by=10
+QUEUE y=2163 r=63 base=11 owner=2 item=130 head_before=130 min=4 bx=15 by=11
+QUEUE y=2163 r=63 base=11 owner=2 item=130 head_before=130 min=4 bx=15 by=11
+QUEUE y=2163 r=63 base=12 owner=5 item=324 head_before=324 min=14 bx=12 by=6
+QUEUE y=2163 r=63 base=3 owner=4 item=-8 head_before=0 min=5 bx=7 by=27
+QUEUE y=2163 r=63 base=3 owner=4 item=-8 head_before=-8 min=5 bx=7 by=27
+QUEUE y=2163 r=63 base=7 owner=4 item=-24 head_before=-24 min=39 bx=12 by=28
+QUEUE y=2163 r=63 base=13 owner=4 item=-3 head_before=-3 min=4 bx=7 by=17
+AIPOD y=2163 r=63 unit=73 owner=4 type=0 plan=8 order=24 x=7 y2=27
+PODCALL y=2163 r=63 unit=73 owner=4 type=0 order=24 x=7 y2=27 caller=0x0056cf17
+AIPOD y=2163 r=63 unit=73 owner=4 type=0 plan=8 order=24 x=9 y2=27
+AIPOD y=2163 r=63 unit=73 owner=4 type=0 plan=8 order=24 x=11 y2=27
+QUEUE y=2163 r=63 base=12 owner=5 item=324 head_before=324 min=18 bx=12 by=6
+QUEUE y=2163 r=63 base=18 owner=6 item=384 head_before=384 min=12 bx=20 by=48
+QUEUE y=2163 r=63 base=18 owner=6 item=384 head_before=384 min=14 bx=20 by=48
+AIPOD y=2163 r=63 unit=54 owner=6 type=0 plan=8 order=24 x=7 y2=55
+PODCALL y=2163 r=63 unit=54 owner=6 type=0 order=24 x=7 y2=55 caller=0x0056cf17
+BOUNDARY year=2164 round=64 crt=0x62b7b10e (1656205582) lcg=0x8fee2a99 (2414750361) ptd=0x01400f80 src=yearstore
+BASESNAP y=2164 r=64 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2164 r=64 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=26
+BASESNAP y=2164 r=64 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=53
+BASESNAP y=2164 r=64 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=5
+BASESNAP y=2164 r=64 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=4
+BASESNAP y=2164 r=64 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=8
+BASESNAP y=2164 r=64 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=29
+BASESNAP y=2164 r=64 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=39
+BASESNAP y=2164 r=64 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=29
+BASESNAP y=2164 r=64 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=10
+BASESNAP y=2164 r=64 i=10 owner=2 pop=5 x=5 y2=11 head=0 min=26
+BASESNAP y=2164 r=64 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=4
+BASESNAP y=2164 r=64 i=12 owner=5 pop=3 x=12 y2=6 head=324 min=21
+BASESNAP y=2164 r=64 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=6
+BASESNAP y=2164 r=64 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=0
+BASESNAP y=2164 r=64 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=27
+BASESNAP y=2164 r=64 i=16 owner=5 pop=1 x=16 y2=4 head=325 min=7
+BASESNAP y=2164 r=64 i=17 owner=6 pop=2 x=23 y2=53 head=0 min=26
+BASESNAP y=2164 r=64 i=18 owner=6 pop=1 x=20 y2=48 head=384 min=14
+LCG_SEED call=625ad4 arg=0x000028fd (10493) ret=0x00519d3a year=2164 round=64 lcg_before=0x8fee2a99
+AIPOD y=2164 r=64 unit=66 owner=1 type=0 plan=8 order=24 x=48 y2=22
+PODCALL y=2164 r=64 unit=66 owner=1 type=0 order=24 x=48 y2=22 caller=0x0056cf17
+AIPOD y=2164 r=64 unit=64 owner=1 type=0 plan=8 order=0 x=48 y2=22
+PODCALL y=2164 r=64 unit=64 owner=1 type=0 order=0 x=48 y2=22 caller=0x0056cf17
+QUEUE y=2164 r=64 base=10 owner=2 item=130 head_before=0 min=3 bx=5 by=11
+QUEUE y=2164 r=64 base=11 owner=2 item=130 head_before=130 min=12 bx=15 by=11
+AIPOD y=2164 r=64 unit=75 owner=2 type=0 plan=8 order=0 x=5 y2=11
+PODCALL y=2164 r=64 unit=75 owner=2 type=0 order=0 x=5 y2=11 caller=0x0056cf17
+AIPOD y=2164 r=64 unit=75 owner=2 type=0 plan=8 order=24 x=3 y2=11
+QUEUE y=2164 r=64 base=12 owner=5 item=321 head_before=324 min=21 bx=12 by=6
+AIPOD y=2164 r=64 unit=69 owner=4 type=0 plan=8 order=24 x=12 y2=28
+PODCALL y=2164 r=64 unit=69 owner=4 type=0 order=24 x=12 y2=28 caller=0x0056cf17
+AIPOD y=2164 r=64 unit=69 owner=4 type=0 plan=8 order=24 x=12 y2=30
+QUEUE y=2164 r=64 base=12 owner=5 item=321 head_before=321 min=25 bx=12 by=6
+QUEUE y=2164 r=64 base=12 owner=5 item=324 head_before=321 min=5 bx=12 by=6
+QUEUE y=2164 r=64 base=12 owner=5 item=324 head_before=324 min=7 bx=12 by=6
+QUEUE y=2164 r=64 base=17 owner=6 item=0 head_before=0 min=5 bx=23 by=53
+QUEUE y=2164 r=64 base=18 owner=6 item=384 head_before=384 min=16 bx=20 by=48
+QUEUE y=2164 r=64 base=18 owner=6 item=384 head_before=384 min=17 bx=20 by=48
+AIPOD y=2164 r=64 unit=75 owner=6 type=0 plan=8 order=24 x=23 y2=53
+PODCALL y=2164 r=64 unit=75 owner=6 type=0 order=24 x=23 y2=53 caller=0x0056cf17
+BOUNDARY year=2165 round=65 crt=0x8d51c1b0 (2370945456) lcg=0xd543a845 (3577980997) ptd=0x01400f80 src=yearstore
+BASESNAP y=2165 r=65 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2165 r=65 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=31
+BASESNAP y=2165 r=65 i=2 owner=2 pop=4 x=2 y2=18 head=-41 min=59
+BASESNAP y=2165 r=65 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=10
+BASESNAP y=2165 r=65 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=6
+BASESNAP y=2165 r=65 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=13
+BASESNAP y=2165 r=65 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=34
+BASESNAP y=2165 r=65 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=46
+BASESNAP y=2165 r=65 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=36
+BASESNAP y=2165 r=65 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=14
+BASESNAP y=2165 r=65 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=3
+BASESNAP y=2165 r=65 i=11 owner=2 pop=4 x=15 y2=11 head=130 min=12
+BASESNAP y=2165 r=65 i=12 owner=5 pop=3 x=12 y2=6 head=324 min=7
+BASESNAP y=2165 r=65 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=8
+BASESNAP y=2165 r=65 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=3
+BASESNAP y=2165 r=65 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=31
+BASESNAP y=2165 r=65 i=16 owner=5 pop=1 x=16 y2=4 head=325 min=9
+BASESNAP y=2165 r=65 i=17 owner=6 pop=1 x=23 y2=53 head=0 min=5
+BASESNAP y=2165 r=65 i=18 owner=6 pop=1 x=20 y2=48 head=384 min=17
+LCG_SEED call=625ad4 arg=0x0000290a (10506) ret=0x00519d3a year=2165 round=65 lcg_before=0xd543a845
+AIPOD y=2165 r=65 unit=63 owner=1 type=0 plan=8 order=24 x=48 y2=24
+PODCALL y=2165 r=65 unit=63 owner=1 type=0 order=24 x=48 y2=24 caller=0x0056cf17
+AIPOD y=2165 r=65 unit=61 owner=1 type=0 plan=8 order=24 x=48 y2=24
+PODCALL y=2165 r=65 unit=61 owner=1 type=0 order=24 x=48 y2=24 caller=0x0056cf17
+QUEUE y=2165 r=65 base=11 owner=2 item=-6 head_before=130 min=20 bx=15 by=11
+QUEUE y=2165 r=65 base=12 owner=5 item=321 head_before=324 min=7 bx=12 by=6
+AIPOD y=2165 r=65 unit=70 owner=2 type=0 plan=8 order=24 x=2 y2=12
+PODCALL y=2165 r=65 unit=70 owner=2 type=0 order=24 x=2 y2=12 caller=0x0056cf17
+QUEUE y=2165 r=65 base=12 owner=5 item=321 head_before=321 min=7 bx=12 by=6
+AIPOD y=2165 r=65 unit=66 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2165 r=65 unit=66 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+QUEUE y=2165 r=65 base=12 owner=5 item=321 head_before=321 min=9 bx=12 by=6
+QUEUE y=2165 r=65 base=12 owner=5 item=321 head_before=321 min=12 bx=12 by=6
+QUEUE y=2165 r=65 base=17 owner=6 item=384 head_before=384 min=19 bx=20 by=48
+QUEUE y=2165 r=65 base=17 owner=6 item=0 head_before=384 min=1 bx=20 by=48
+QUEUE y=2165 r=65 base=5 owner=6 item=386 head_before=386 min=18 bx=10 by=56
+AIPOD y=2165 r=65 unit=70 owner=6 type=0 plan=8 order=24 x=22 y2=54
+PODCALL y=2165 r=65 unit=70 owner=6 type=0 order=24 x=22 y2=54 caller=0x0056cf17
+BOUNDARY year=2166 round=66 crt=0x1b731480 (460526720) lcg=0xd19c071f (3516663583) ptd=0x01400f80 src=yearstore
+BASESNAP y=2166 r=66 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2166 r=66 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=37
+BASESNAP y=2166 r=66 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=65
+BASESNAP y=2166 r=66 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=15
+BASESNAP y=2166 r=66 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=8
+BASESNAP y=2166 r=66 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=18
+BASESNAP y=2166 r=66 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=39
+BASESNAP y=2166 r=66 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=53
+BASESNAP y=2166 r=66 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=43
+BASESNAP y=2166 r=66 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=18
+BASESNAP y=2166 r=66 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=5
+BASESNAP y=2166 r=66 i=11 owner=2 pop=4 x=15 y2=11 head=-6 min=20
+BASESNAP y=2166 r=66 i=12 owner=5 pop=3 x=12 y2=6 head=321 min=12
+BASESNAP y=2166 r=66 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=10
+BASESNAP y=2166 r=66 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=6
+BASESNAP y=2166 r=66 i=15 owner=6 pop=2 x=1 y2=61 head=-27 min=35
+BASESNAP y=2166 r=66 i=16 owner=6 pop=1 x=23 y2=53 head=0 min=9
+BASESNAP y=2166 r=66 i=17 owner=6 pop=1 x=20 y2=48 head=0 min=1
+LCG_SEED call=625ad4 arg=0x00002917 (10519) ret=0x00519d3a year=2166 round=66 lcg_before=0xd19c071f
+AIPOD y=2166 r=66 unit=61 owner=1 type=0 plan=8 order=24 x=48 y2=26
+PODCALL y=2166 r=66 unit=61 owner=1 type=0 order=24 x=48 y2=26 caller=0x0056cf17
+FOUNDCALL y=2166 r=66 unit=61 owner=1 x=48 y2=26 caller=0x00563d8b nameptr=0x00000000
+FOUNDRES y=2166 r=66 unit=61 result=18
+AIPOD y=2166 r=66 unit=59 owner=1 type=0 plan=8 order=0 x=48 y2=26
+PODCALL y=2166 r=66 unit=59 owner=1 type=0 order=0 x=48 y2=26 caller=0x0056cf17
+AIPOD y=2166 r=66 unit=67 owner=2 type=0 plan=8 order=24 x=2 y2=14
+PODCALL y=2166 r=66 unit=67 owner=2 type=0 order=24 x=2 y2=14 caller=0x0056cf17
+AIPOD y=2166 r=66 unit=65 owner=4 type=0 plan=8 order=24 x=14 y2=30
+PODCALL y=2166 r=66 unit=65 owner=4 type=0 order=24 x=14 y2=30 caller=0x0056cf17
+QUEUE y=2166 r=66 base=15 owner=6 item=0 head_before=-27 min=3 bx=1 by=61
+AIPOD y=2166 r=66 unit=68 owner=6 type=0 plan=8 order=24 x=24 y2=54
+PODCALL y=2166 r=66 unit=68 owner=6 type=0 order=24 x=24 y2=54 caller=0x0056cf17
+BOUNDARY year=2167 round=67 crt=0x7bd26575 (2077386101) lcg=0xf1510a5e (4048620126) ptd=0x01400f80 src=yearstore
+BASESNAP y=2167 r=67 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2167 r=67 i=1 owner=2 pop=3 x=12 y2=14 head=132 min=43
+BASESNAP y=2167 r=67 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=72
+BASESNAP y=2167 r=67 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=20
+BASESNAP y=2167 r=67 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=9
+BASESNAP y=2167 r=67 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=23
+BASESNAP y=2167 r=67 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=44
+BASESNAP y=2167 r=67 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=60
+BASESNAP y=2167 r=67 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=50
+BASESNAP y=2167 r=67 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=22
+BASESNAP y=2167 r=67 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=7
+BASESNAP y=2167 r=67 i=11 owner=2 pop=5 x=15 y2=11 head=-6 min=22
+BASESNAP y=2167 r=67 i=12 owner=2 pop=2 x=12 y2=6 head=128 min=0
+BASESNAP y=2167 r=67 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=12
+BASESNAP y=2167 r=67 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=9
+BASESNAP y=2167 r=67 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=7
+BASESNAP y=2167 r=67 i=16 owner=6 pop=1 x=23 y2=53 head=0 min=13
+BASESNAP y=2167 r=67 i=17 owner=6 pop=1 x=20 y2=48 head=0 min=3
+BASESNAP y=2167 r=67 i=18 owner=1 pop=2 x=48 y2=26 head=2 min=10
+LCG_SEED call=625ad4 arg=0x00002924 (10532) ret=0x00519d3a year=2167 round=67 lcg_before=0xf1510a5e
+QUEUE y=2167 r=67 base=18 owner=1 item=0 head_before=2 min=4 bx=48 by=26
+AIPOD y=2167 r=67 unit=59 owner=1 type=0 plan=8 order=24 x=47 y2=25
+PODCALL y=2167 r=67 unit=59 owner=1 type=0 order=24 x=47 y2=25 caller=0x0056cf17
+QUEUE y=2167 r=67 base=1 owner=2 item=132 head_before=132 min=3 bx=12 by=14
+QUEUE y=2167 r=67 base=11 owner=2 item=-6 head_before=-6 min=25 bx=15 by=11
+QUEUE y=2167 r=67 base=2 owner=2 item=-41 head_before=-41 min=79 bx=2 by=18
+QUEUE y=2167 r=67 base=2 owner=2 item=-41 head_before=-41 min=79 bx=2 by=18
+AIPOD y=2167 r=67 unit=67 owner=2 type=0 plan=8 order=0 x=0 y2=14
+PODCALL y=2167 r=67 unit=67 owner=2 type=0 order=0 x=0 y2=14 caller=0x0056cf17
+AIPOD y=2167 r=67 unit=64 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2167 r=67 unit=64 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+QUEUE y=2167 r=67 base=5 owner=6 item=386 head_before=386 min=1 bx=10 by=56
+AIPOD y=2167 r=67 unit=67 owner=6 type=0 plan=8 order=24 x=23 y2=55
+PODCALL y=2167 r=67 unit=67 owner=6 type=0 order=24 x=23 y2=55 caller=0x0056cf17
+BOUNDARY year=2168 round=68 crt=0x69666a2b (1768319531) lcg=0xea98399f (3935844767) ptd=0x01400f80 src=yearstore
+BASESNAP y=2168 r=68 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2168 r=68 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=3
+BASESNAP y=2168 r=68 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=79
+BASESNAP y=2168 r=68 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=25
+BASESNAP y=2168 r=68 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=10
+BASESNAP y=2168 r=68 i=5 owner=6 pop=2 x=10 y2=56 head=386 min=1
+BASESNAP y=2168 r=68 i=6 owner=2 pop=3 x=61 y2=11 head=134 min=49
+BASESNAP y=2168 r=68 i=7 owner=4 pop=4 x=12 y2=28 head=-24 min=67
+BASESNAP y=2168 r=68 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=57
+BASESNAP y=2168 r=68 i=9 owner=6 pop=2 x=14 y2=56 head=386 min=26
+BASESNAP y=2168 r=68 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=9
+BASESNAP y=2168 r=68 i=11 owner=2 pop=5 x=15 y2=11 head=-6 min=25
+BASESNAP y=2168 r=68 i=12 owner=2 pop=2 x=12 y2=6 head=128 min=4
+BASESNAP y=2168 r=68 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=14
+BASESNAP y=2168 r=68 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=12
+BASESNAP y=2168 r=68 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=16
+BASESNAP y=2168 r=68 i=16 owner=6 pop=1 x=23 y2=53 head=0 min=17
+BASESNAP y=2168 r=68 i=17 owner=6 pop=1 x=20 y2=48 head=0 min=5
+BASESNAP y=2168 r=68 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=4
+LCG_SEED call=625ad4 arg=0x00002931 (10545) ret=0x00519d3a year=2168 round=68 lcg_before=0xea98399f
+QUEUE y=2168 r=68 base=18 owner=1 item=2 head_before=0 min=7 bx=48 by=26
+QUEUE y=2168 r=68 base=18 owner=1 item=2 head_before=2 min=4 bx=48 by=26
+AIPOD y=2168 r=68 unit=58 owner=1 type=0 plan=8 order=24 x=45 y2=25
+PODCALL y=2168 r=68 unit=58 owner=1 type=0 order=24 x=45 y2=25 caller=0x0056cf17
+QUEUE y=2168 r=68 base=6 owner=2 item=132 head_before=134 min=0 bx=61 by=11
+AIPOD y=2168 r=68 unit=64 owner=2 type=0 plan=8 order=0 x=0 y2=12
+PODCALL y=2168 r=68 unit=64 owner=2 type=0 order=0 x=0 y2=12 caller=0x0056cf17
+QUEUE y=2168 r=68 base=7 owner=4 item=-2 head_before=-24 min=2 bx=12 by=28
+AIPOD y=2168 r=68 unit=62 owner=4 type=0 plan=8 order=24 x=13 y2=29
+PODCALL y=2168 r=68 unit=62 owner=4 type=0 order=24 x=13 y2=29 caller=0x0056cf17
+QUEUE y=2168 r=68 base=4 owner=5 item=324 head_before=324 min=11 bx=4 by=4
+QUEUE y=2168 r=68 base=5 owner=6 item=384 head_before=386 min=6 bx=10 by=56
+QUEUE y=2168 r=68 base=5 owner=6 item=384 head_before=384 min=7 bx=10 by=56
+QUEUE y=2168 r=68 base=9 owner=6 item=1 head_before=386 min=26 bx=14 by=56
+QUEUE y=2168 r=68 base=15 owner=6 item=1 head_before=0 min=16 bx=1 by=61
+QUEUE y=2168 r=68 base=16 owner=6 item=1 head_before=0 min=17 bx=23 by=53
+QUEUE y=2168 r=68 base=17 owner=6 item=0 head_before=0 min=5 bx=20 by=48
+QUEUE y=2168 r=68 base=9 owner=6 item=1 head_before=1 min=12 bx=14 by=56
+QUEUE y=2168 r=68 base=15 owner=6 item=1 head_before=1 min=1 bx=1 by=61
+QUEUE y=2168 r=68 base=16 owner=6 item=1 head_before=1 min=3 bx=23 by=53
+QUEUE y=2168 r=68 base=5 owner=6 item=384 head_before=384 min=7 bx=10 by=56
+AIPOD y=2168 r=68 unit=64 owner=6 type=0 plan=8 order=24 x=25 y2=55
+PODCALL y=2168 r=68 unit=64 owner=6 type=0 order=24 x=25 y2=55 caller=0x0056cf17
+AIPOD y=2168 r=68 unit=64 owner=6 type=0 plan=8 order=24 x=26 y2=54
+AIPOD y=2168 r=68 unit=64 owner=6 type=0 plan=8 order=24 x=27 y2=53
+BOUNDARY year=2169 round=69 crt=0xbd9cf27d (3181179517) lcg=0x556c87d6 (1433176022) ptd=0x01400f80 src=yearstore
+BASESNAP y=2169 r=69 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2169 r=69 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=8
+BASESNAP y=2169 r=69 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=86
+BASESNAP y=2169 r=69 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=30
+BASESNAP y=2169 r=69 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=10
+BASESNAP y=2169 r=69 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=7
+BASESNAP y=2169 r=69 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=0
+BASESNAP y=2169 r=69 i=7 owner=4 pop=4 x=12 y2=28 head=-2 min=2
+BASESNAP y=2169 r=69 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=64
+BASESNAP y=2169 r=69 i=9 owner=6 pop=2 x=14 y2=56 head=1 min=14
+BASESNAP y=2169 r=69 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=11
+BASESNAP y=2169 r=69 i=11 owner=2 pop=5 x=15 y2=11 head=-6 min=31
+BASESNAP y=2169 r=69 i=12 owner=2 pop=2 x=12 y2=6 head=128 min=8
+BASESNAP y=2169 r=69 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=16
+BASESNAP y=2169 r=69 i=14 owner=2 pop=1 x=20 y2=10 head=128 min=15
+BASESNAP y=2169 r=69 i=15 owner=6 pop=2 x=1 y2=61 head=1 min=5
+BASESNAP y=2169 r=69 i=16 owner=6 pop=1 x=23 y2=53 head=1 min=7
+BASESNAP y=2169 r=69 i=17 owner=6 pop=1 x=20 y2=48 head=0 min=7
+BASESNAP y=2169 r=69 i=18 owner=1 pop=2 x=48 y2=26 head=2 min=4
+LCG_SEED call=625ad4 arg=0x0000293e (10558) ret=0x00519d3a year=2169 round=69 lcg_before=0x556c87d6
+AIPOD y=2169 r=69 unit=55 owner=1 type=0 plan=8 order=24 x=43 y2=25
+PODCALL y=2169 r=69 unit=55 owner=1 type=0 order=24 x=43 y2=25 caller=0x0056cf17
+FOUNDCALL y=2169 r=69 unit=55 owner=1 x=43 y2=25 caller=0x00563d8b nameptr=0x00000000
+FOUNDRES y=2169 r=69 unit=55 result=19
+QUEUE y=2169 r=69 base=11 owner=2 item=132 head_before=-6 min=1 bx=15 by=11
+QUEUE y=2169 r=69 base=14 owner=2 item=134 head_before=128 min=0 bx=20 by=10
+QUEUE y=2169 r=69 base=14 owner=2 item=134 head_before=134 min=0 bx=20 by=10
+QUEUE y=2169 r=69 base=6 owner=2 item=132 head_before=132 min=5 bx=61 by=11
+AIPOD y=2169 r=69 unit=61 owner=2 type=0 plan=8 order=0 x=0 y2=10
+PODCALL y=2169 r=69 unit=61 owner=2 type=0 order=0 x=0 y2=10 caller=0x0056cf17
+AIPOD y=2169 r=69 unit=60 owner=4 type=0 plan=8 order=24 x=14 y2=30
+PODCALL y=2169 r=69 unit=60 owner=4 type=0 order=24 x=14 y2=30 caller=0x0056cf17
+QUEUE y=2169 r=69 base=5 owner=6 item=384 head_before=384 min=12 bx=10 by=56
+QUEUE y=2169 r=69 base=9 owner=6 item=1 head_before=1 min=0 bx=14 by=56
+QUEUE y=2169 r=69 base=5 owner=6 item=384 head_before=384 min=14 bx=10 by=56
+AIPOD y=2169 r=69 unit=62 owner=6 type=0 plan=8 order=24 x=28 y2=52
+PODCALL y=2169 r=69 unit=62 owner=6 type=0 order=24 x=28 y2=52 caller=0x0056cf17
+AIPOD y=2169 r=69 unit=62 owner=6 type=0 plan=8 order=24 x=27 y2=51
+BOUNDARY year=2170 round=70 crt=0x0b39fc36 (188349494) lcg=0xfc052b3a (4228197178) ptd=0x01400f80 src=yearstore
+BASESNAP y=2170 r=70 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2170 r=70 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=13
+BASESNAP y=2170 r=70 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=94
+BASESNAP y=2170 r=70 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=35
+BASESNAP y=2170 r=70 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=11
+BASESNAP y=2170 r=70 i=5 owner=6 pop=2 x=10 y2=56 head=384 min=14
+BASESNAP y=2170 r=70 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=5
+BASESNAP y=2170 r=70 i=7 owner=4 pop=4 x=12 y2=28 head=-2 min=9
+BASESNAP y=2170 r=70 i=8 owner=7 pop=4 x=57 y2=13 head=-8 min=71
+BASESNAP y=2170 r=70 i=9 owner=6 pop=2 x=14 y2=56 head=1 min=0
+BASESNAP y=2170 r=70 i=10 owner=2 pop=4 x=5 y2=11 head=130 min=14
+BASESNAP y=2170 r=70 i=11 owner=2 pop=5 x=15 y2=11 head=132 min=1
+BASESNAP y=2170 r=70 i=12 owner=2 pop=2 x=12 y2=6 head=128 min=12
+BASESNAP y=2170 r=70 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=18
+BASESNAP y=2170 r=70 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=0
+BASESNAP y=2170 r=70 i=15 owner=6 pop=2 x=1 y2=61 head=1 min=12
+BASESNAP y=2170 r=70 i=16 owner=6 pop=2 x=23 y2=53 head=1 min=13
+BASESNAP y=2170 r=70 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=9
+BASESNAP y=2170 r=70 i=18 owner=1 pop=2 x=48 y2=26 head=2 min=7
+BASESNAP y=2170 r=70 i=19 owner=1 pop=1 x=43 y2=25 head=2 min=10
+LCG_SEED call=625ad4 arg=0x0000294b (10571) ret=0x00519d3a year=2170 round=70 lcg_before=0xfc052b3a
+QUEUE y=2170 r=70 base=18 owner=1 item=0 head_before=2 min=1 bx=48 by=26
+QUEUE y=2170 r=70 base=19 owner=1 item=2 head_before=2 min=12 bx=43 by=25
+QUEUE y=2170 r=70 base=19 owner=1 item=1 head_before=2 min=3 bx=43 by=25
+QUEUE y=2170 r=70 base=1 owner=2 item=132 head_before=132 min=18 bx=12 by=14
+QUEUE y=2170 r=70 base=2 owner=2 item=-41 head_before=-41 min=102 bx=2 by=18
+QUEUE y=2170 r=70 base=6 owner=2 item=132 head_before=132 min=10 bx=61 by=11
+QUEUE y=2170 r=70 base=10 owner=2 item=135 head_before=135 min=17 bx=5 by=11
+QUEUE y=2170 r=70 base=11 owner=2 item=133 head_before=132 min=10 bx=15 by=11
+QUEUE y=2170 r=70 base=12 owner=2 item=128 head_before=128 min=16 bx=12 by=6
+QUEUE y=2170 r=70 base=14 owner=2 item=134 head_before=134 min=3 bx=20 by=10
+AIPOD y=2170 r=70 unit=58 owner=2 type=0 plan=8 order=0 x=62 y2=10
+PODCALL y=2170 r=70 unit=58 owner=2 type=0 order=0 x=62 y2=10 caller=0x0056cf17
+AIPOD y=2170 r=70 unit=56 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2170 r=70 unit=56 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+QUEUE y=2170 r=70 base=5 owner=6 item=384 head_before=384 min=19 bx=10 by=56
+QUEUE y=2170 r=70 base=5 owner=6 item=1 head_before=384 min=1 bx=10 by=56
+QUEUE y=2170 r=70 base=16 owner=6 item=386 head_before=1 min=1 bx=23 by=53
+AIPOD y=2170 r=70 unit=58 owner=6 type=0 plan=8 order=24 x=25 y2=51
+PODCALL y=2170 r=70 unit=58 owner=6 type=0 order=24 x=25 y2=51 caller=0x0056cf17
+QUEUE y=2170 r=70 base=8 owner=7 item=-38 head_before=-8 min=6 bx=57 by=13
+QUEUE y=2170 r=70 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2171 round=71 crt=0x296af47c (694875260) lcg=0x22ad1396 (581768086) ptd=0x01400f80 src=yearstore
+BASESNAP y=2171 r=71 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2171 r=71 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=18
+BASESNAP y=2171 r=71 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=102
+BASESNAP y=2171 r=71 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=40
+BASESNAP y=2171 r=71 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=12
+BASESNAP y=2171 r=71 i=5 owner=6 pop=2 x=10 y2=56 head=1 min=3
+BASESNAP y=2171 r=71 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=10
+BASESNAP y=2171 r=71 i=7 owner=4 pop=4 x=12 y2=28 head=-2 min=16
+BASESNAP y=2171 r=71 i=8 owner=7 pop=4 x=57 y2=13 head=-38 min=6
+BASESNAP y=2171 r=71 i=9 owner=6 pop=2 x=14 y2=56 head=1 min=6
+BASESNAP y=2171 r=71 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=17
+BASESNAP y=2171 r=71 i=11 owner=2 pop=5 x=15 y2=11 head=133 min=10
+BASESNAP y=2171 r=71 i=12 owner=2 pop=2 x=12 y2=6 head=128 min=16
+BASESNAP y=2171 r=71 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=20
+BASESNAP y=2171 r=71 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=3
+BASESNAP y=2171 r=71 i=15 owner=6 pop=2 x=1 y2=61 head=1 min=16
+BASESNAP y=2171 r=71 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=1
+BASESNAP y=2171 r=71 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=14
+BASESNAP y=2171 r=71 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=1
+BASESNAP y=2171 r=71 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=3
+LCG_SEED call=625ad4 arg=0x00002958 (10584) ret=0x00519d3a year=2171 round=71 lcg_before=0x22ad1396
+QUEUE y=2171 r=71 base=12 owner=2 item=132 head_before=128 min=2 bx=12 by=6
+QUEUE y=2171 r=71 base=4 owner=5 item=324 head_before=324 min=12 bx=4 by=4
+AIPOD y=2171 r=71 unit=56 owner=2 type=0 plan=8 order=0 x=60 y2=10
+PODCALL y=2171 r=71 unit=56 owner=2 type=0 order=0 x=60 y2=10 caller=0x0056cf17
+AIPOD y=2171 r=71 unit=55 owner=4 type=0 plan=8 order=24 x=13 y2=29
+PODCALL y=2171 r=71 unit=55 owner=4 type=0 order=24 x=13 y2=29 caller=0x0056cf17
+QUEUE y=2171 r=71 base=4 owner=5 item=324 head_before=324 min=14 bx=4 by=4
+QUEUE y=2171 r=71 base=15 owner=6 item=0 head_before=1 min=2 bx=1 by=61
+AIPOD y=2171 r=71 unit=57 owner=6 type=0 plan=8 order=24 x=25 y2=49
+PODCALL y=2171 r=71 unit=57 owner=6 type=0 order=24 x=25 y2=49 caller=0x0056cf17
+QUEUE y=2171 r=71 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2172 round=72 crt=0xcf7a52bb (3480900283) lcg=0x076bbae9 (124500713) ptd=0x01400f80 src=yearstore
+BASESNAP y=2172 r=72 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2172 r=72 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=23
+BASESNAP y=2172 r=72 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=112
+BASESNAP y=2172 r=72 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=45
+BASESNAP y=2172 r=72 i=4 owner=5 pop=4 x=4 y2=4 head=324 min=15
+BASESNAP y=2172 r=72 i=5 owner=6 pop=2 x=10 y2=56 head=1 min=10
+BASESNAP y=2172 r=72 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=15
+BASESNAP y=2172 r=72 i=7 owner=4 pop=4 x=12 y2=28 head=-2 min=23
+BASESNAP y=2172 r=72 i=8 owner=7 pop=5 x=57 y2=13 head=-38 min=6
+BASESNAP y=2172 r=72 i=9 owner=6 pop=2 x=14 y2=56 head=1 min=12
+BASESNAP y=2172 r=72 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=22
+BASESNAP y=2172 r=72 i=11 owner=2 pop=5 x=15 y2=11 head=133 min=21
+BASESNAP y=2172 r=72 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=2
+BASESNAP y=2172 r=72 i=13 owner=4 pop=1 x=7 y2=17 head=-3 min=22
+BASESNAP y=2172 r=72 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=6
+BASESNAP y=2172 r=72 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=3
+BASESNAP y=2172 r=72 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=6
+BASESNAP y=2172 r=72 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=19
+BASESNAP y=2172 r=72 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=3
+BASESNAP y=2172 r=72 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=5
+LCG_SEED call=625ad4 arg=0x00002965 (10597) ret=0x00519d3a year=2172 round=72 lcg_before=0x076bbae9
+QUEUE y=2172 r=72 base=18 owner=1 item=0 head_before=0 min=6 bx=48 by=26
+QUEUE y=2172 r=72 base=19 owner=1 item=1 head_before=1 min=5 bx=43 by=25
+QUEUE y=2172 r=72 base=1 owner=2 item=132 head_before=132 min=1 bx=12 by=14
+QUEUE y=2172 r=72 base=4 owner=5 item=324 head_before=324 min=15 bx=4 by=4
+AIPOD y=2172 r=72 unit=53 owner=2 type=0 plan=8 order=0 x=58 y2=10
+PODCALL y=2172 r=72 unit=53 owner=2 type=0 order=0 x=58 y2=10 caller=0x0056cf17
+QUEUE y=2172 r=72 base=4 owner=5 item=321 head_before=324 min=15 bx=4 by=4
+QUEUE y=2172 r=72 base=3 owner=4 item=-8 head_before=-8 min=50 bx=7 by=27
+QUEUE y=2172 r=72 base=7 owner=4 item=-2 head_before=-2 min=30 bx=12 by=28
+QUEUE y=2172 r=72 base=13 owner=4 item=-3 head_before=-3 min=24 bx=7 by=17
+AIPOD y=2172 r=72 unit=51 owner=4 type=0 plan=8 order=24 x=14 y2=30
+PODCALL y=2172 r=72 unit=51 owner=4 type=0 order=24 x=14 y2=30 caller=0x0056cf17
+QUEUE y=2172 r=72 base=4 owner=5 item=321 head_before=321 min=18 bx=4 by=4
+QUEUE y=2172 r=72 base=4 owner=5 item=324 head_before=321 min=0 bx=4 by=4
+QUEUE y=2172 r=72 base=4 owner=5 item=324 head_before=324 min=0 bx=4 by=4
+AIPOD y=2172 r=72 unit=53 owner=6 type=0 plan=8 order=24 x=26 y2=48
+PODCALL y=2172 r=72 unit=53 owner=6 type=0 order=24 x=26 y2=48 caller=0x0056cf17
+QUEUE y=2172 r=72 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2173 round=73 crt=0xd1e28598 (3521283480) lcg=0x1cebb5ad (485209517) ptd=0x01400f80 src=yearstore
+BASESNAP y=2173 r=73 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2173 r=73 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=1
+BASESNAP y=2173 r=73 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=122
+BASESNAP y=2173 r=73 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=50
+BASESNAP y=2173 r=73 i=4 owner=5 pop=3 x=4 y2=4 head=324 min=0
+BASESNAP y=2173 r=73 i=5 owner=6 pop=2 x=10 y2=56 head=1 min=16
+BASESNAP y=2173 r=73 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=20
+BASESNAP y=2173 r=73 i=7 owner=4 pop=4 x=12 y2=28 head=-2 min=30
+BASESNAP y=2173 r=73 i=8 owner=7 pop=5 x=57 y2=13 head=-38 min=6
+BASESNAP y=2173 r=73 i=9 owner=6 pop=2 x=14 y2=56 head=1 min=17
+BASESNAP y=2173 r=73 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=27
+BASESNAP y=2173 r=73 i=11 owner=2 pop=4 x=15 y2=11 head=133 min=22
+BASESNAP y=2173 r=73 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=6
+BASESNAP y=2173 r=73 i=13 owner=4 pop=2 x=7 y2=17 head=-3 min=24
+BASESNAP y=2173 r=73 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=9
+BASESNAP y=2173 r=73 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=7
+BASESNAP y=2173 r=73 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=11
+BASESNAP y=2173 r=73 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=22
+BASESNAP y=2173 r=73 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=6
+BASESNAP y=2173 r=73 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=7
+LCG_SEED call=625ad4 arg=0x00002972 (10610) ret=0x00519d3a year=2173 round=73 lcg_before=0x1cebb5ad
+QUEUE y=2173 r=73 base=4 owner=5 item=321 head_before=324 min=0 bx=4 by=4
+AIPOD y=2173 r=73 unit=46 owner=2 type=0 plan=8 order=0 x=59 y2=9
+PODCALL y=2173 r=73 unit=46 owner=2 type=0 order=0 x=59 y2=9 caller=0x0056cf17
+QUEUE y=2173 r=73 base=7 owner=4 item=-6 head_before=-2 min=37 bx=12 by=28
+AIPOD y=2173 r=73 unit=45 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2173 r=73 unit=45 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+AIPOD y=2173 r=73 unit=45 owner=4 type=0 plan=8 order=24 x=13 y2=29
+AIPOD y=2173 r=73 unit=75 owner=5 type=0 plan=8 order=0 x=29 y2=23
+PODCALL y=2173 r=73 unit=75 owner=5 type=0 order=0 x=29 y2=23 caller=0x0056cf17
+AIPOD y=2173 r=73 unit=73 owner=5 type=0 plan=8 order=0 x=29 y2=23
+PODCALL y=2173 r=73 unit=73 owner=5 type=0 order=0 x=29 y2=23 caller=0x0056cf17
+QUEUE y=2173 r=73 base=5 owner=6 item=0 head_before=1 min=3 bx=10 by=56
+QUEUE y=2173 r=73 base=9 owner=6 item=-27 head_before=1 min=3 bx=14 by=56
+AIPOD y=2173 r=73 unit=47 owner=6 type=0 plan=8 order=24 x=27 y2=47
+PODCALL y=2173 r=73 unit=47 owner=6 type=0 order=24 x=27 y2=47 caller=0x0056cf17
+QUEUE y=2173 r=73 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2174 round=74 crt=0x6422bf54 (1679998804) lcg=0xa58a1827 (2777290791) ptd=0x01400f80 src=yearstore
+BASESNAP y=2174 r=74 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2174 r=74 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=6
+BASESNAP y=2174 r=74 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=132
+BASESNAP y=2174 r=74 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=55
+BASESNAP y=2174 r=74 i=4 owner=2 pop=1 x=4 y2=4 head=128 min=0
+BASESNAP y=2174 r=74 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=3
+BASESNAP y=2174 r=74 i=6 owner=2 pop=3 x=61 y2=11 head=132 min=25
+BASESNAP y=2174 r=74 i=7 owner=4 pop=5 x=12 y2=28 head=-6 min=37
+BASESNAP y=2174 r=74 i=8 owner=7 pop=5 x=57 y2=13 head=-38 min=6
+BASESNAP y=2174 r=74 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=3
+BASESNAP y=2174 r=74 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=32
+BASESNAP y=2174 r=74 i=11 owner=2 pop=3 x=15 y2=11 head=133 min=23
+BASESNAP y=2174 r=74 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=10
+BASESNAP y=2174 r=74 i=13 owner=4 pop=2 x=7 y2=17 head=-3 min=27
+BASESNAP y=2174 r=74 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=12
+BASESNAP y=2174 r=74 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=11
+BASESNAP y=2174 r=74 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=16
+BASESNAP y=2174 r=74 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=25
+BASESNAP y=2174 r=74 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=9
+BASESNAP y=2174 r=74 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=9
+LCG_SEED call=625ad4 arg=0x0000297f (10623) ret=0x00519d3a year=2174 round=74 lcg_before=0xa58a1827
+QUEUE y=2174 r=74 base=6 owner=2 item=132 head_before=132 min=3 bx=61 by=11
+QUEUE y=2174 r=74 base=11 owner=2 item=135 head_before=133 min=2 bx=15 by=11
+QUEUE y=2174 r=74 base=11 owner=2 item=135 head_before=135 min=2 bx=15 by=11
+QUEUE y=2174 r=74 base=11 owner=2 item=135 head_before=135 min=2 bx=15 by=11
+QUEUE y=2174 r=74 base=6 owner=2 item=135 head_before=132 min=3 bx=61 by=11
+AIPOD y=2174 r=74 unit=46 owner=2 type=0 plan=8 order=0 x=59 y2=11
+PODCALL y=2174 r=74 unit=46 owner=2 type=0 order=0 x=59 y2=11 caller=0x0056cf17
+QUEUE y=2174 r=74 base=7 owner=4 item=-2 head_before=-6 min=1 bx=12 by=28
+QUEUE y=2174 r=74 base=7 owner=4 item=-2 head_before=-2 min=7 bx=12 by=28
+AIPOD y=2174 r=74 unit=45 owner=4 type=0 plan=8 order=24 x=13 y2=29
+PODCALL y=2174 r=74 unit=45 owner=4 type=0 order=24 x=13 y2=29 caller=0x0056cf17
+AIPOD y=2174 r=74 unit=75 owner=5 type=0 plan=8 order=24 x=28 y2=24
+PODCALL y=2174 r=74 unit=75 owner=5 type=0 order=24 x=28 y2=24 caller=0x0056cf17
+AIPOD y=2174 r=74 unit=73 owner=5 type=0 plan=8 order=24 x=28 y2=24
+PODCALL y=2174 r=74 unit=73 owner=5 type=0 order=24 x=28 y2=24 caller=0x0056cf17
+QUEUE y=2174 r=74 base=17 owner=6 item=0 head_before=0 min=1 bx=20 by=48
+AIPOD y=2174 r=74 unit=85 owner=6 type=0 plan=8 order=24 x=20 y2=48
+PODCALL y=2174 r=74 unit=85 owner=6 type=0 order=24 x=20 y2=48 caller=0x0056cf17
+AIPOD y=2174 r=74 unit=47 owner=6 type=0 plan=8 order=24 x=28 y2=46
+PODCALL y=2174 r=74 unit=47 owner=6 type=0 order=24 x=28 y2=46 caller=0x0056cf17
+QUEUE y=2174 r=74 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2175 round=75 crt=0xbb309773 (3140523891) lcg=0x41507026 (1095790630) ptd=0x01400f80 src=yearstore
+BASESNAP y=2175 r=75 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2175 r=75 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=11
+BASESNAP y=2175 r=75 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=142
+BASESNAP y=2175 r=75 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=60
+BASESNAP y=2175 r=75 i=4 owner=2 pop=1 x=4 y2=4 head=128 min=2
+BASESNAP y=2175 r=75 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=7
+BASESNAP y=2175 r=75 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=3
+BASESNAP y=2175 r=75 i=7 owner=4 pop=5 x=12 y2=28 head=-2 min=7
+BASESNAP y=2175 r=75 i=8 owner=7 pop=5 x=57 y2=13 head=-38 min=6
+BASESNAP y=2175 r=75 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=6
+BASESNAP y=2175 r=75 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=38
+BASESNAP y=2175 r=75 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=2
+BASESNAP y=2175 r=75 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=14
+BASESNAP y=2175 r=75 i=13 owner=4 pop=2 x=7 y2=17 head=-3 min=30
+BASESNAP y=2175 r=75 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=15
+BASESNAP y=2175 r=75 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=15
+BASESNAP y=2175 r=75 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=21
+BASESNAP y=2175 r=75 i=17 owner=6 pop=1 x=20 y2=48 head=0 min=1
+BASESNAP y=2175 r=75 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=16
+BASESNAP y=2175 r=75 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=14
+LCG_SEED call=625ad4 arg=0x0000298c (10636) ret=0x00519d3a year=2175 round=75 lcg_before=0x41507026
+QUEUE y=2175 r=75 base=10 owner=2 item=135 head_before=135 min=7 bx=5 by=11
+QUEUE y=2175 r=75 base=6 owner=2 item=135 head_before=135 min=8 bx=61 by=11
+AIPOD y=2175 r=75 unit=46 owner=2 type=0 plan=8 order=0 x=60 y2=10
+PODCALL y=2175 r=75 unit=46 owner=2 type=0 order=0 x=60 y2=10 caller=0x0056cf17
+AIPOD y=2175 r=75 unit=45 owner=4 type=0 plan=8 order=24 x=14 y2=30
+PODCALL y=2175 r=75 unit=45 owner=4 type=0 order=24 x=14 y2=30 caller=0x0056cf17
+AIPOD y=2175 r=75 unit=75 owner=5 type=0 plan=8 order=0 x=27 y2=25
+PODCALL y=2175 r=75 unit=75 owner=5 type=0 order=0 x=27 y2=25 caller=0x0056cf17
+FOUNDCALL y=2175 r=75 unit=75 owner=5 x=27 y2=25 caller=0x00563d8b nameptr=0x00000000
+FOUNDRES y=2175 r=75 unit=75 result=20
+AIPOD y=2175 r=75 unit=73 owner=5 type=0 plan=8 order=0 x=27 y2=25
+PODCALL y=2175 r=75 unit=73 owner=5 type=0 order=0 x=27 y2=25 caller=0x0056cf17
+AIPOD y=2175 r=75 unit=83 owner=6 type=0 plan=8 order=24 x=20 y2=50
+PODCALL y=2175 r=75 unit=83 owner=6 type=0 order=24 x=20 y2=50 caller=0x0056cf17
+AIPOD y=2175 r=75 unit=47 owner=6 type=0 plan=8 order=24 x=29 y2=45
+PODCALL y=2175 r=75 unit=47 owner=6 type=0 order=24 x=29 y2=45 caller=0x0056cf17
+QUEUE y=2175 r=75 base=8 owner=7 item=-38 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2176 round=76 crt=0x6d2d4a55 (1831684693) lcg=0xeb505cdf (3947912415) ptd=0x01400f80 src=yearstore
+BASESNAP y=2176 r=76 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2176 r=76 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=16
+BASESNAP y=2176 r=76 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=152
+BASESNAP y=2176 r=76 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=65
+BASESNAP y=2176 r=76 i=4 owner=2 pop=1 x=4 y2=4 head=128 min=4
+BASESNAP y=2176 r=76 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=11
+BASESNAP y=2176 r=76 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=8
+BASESNAP y=2176 r=76 i=7 owner=4 pop=5 x=12 y2=28 head=-2 min=16
+BASESNAP y=2176 r=76 i=8 owner=7 pop=5 x=57 y2=13 head=-38 min=6
+BASESNAP y=2176 r=76 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=9
+BASESNAP y=2176 r=76 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=7
+BASESNAP y=2176 r=76 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=8
+BASESNAP y=2176 r=76 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=18
+BASESNAP y=2176 r=76 i=13 owner=4 pop=2 x=7 y2=17 head=-3 min=33
+BASESNAP y=2176 r=76 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=18
+BASESNAP y=2176 r=76 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=19
+BASESNAP y=2176 r=76 i=16 owner=6 pop=2 x=23 y2=53 head=386 min=26
+BASESNAP y=2176 r=76 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=3
+BASESNAP y=2176 r=76 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=22
+BASESNAP y=2176 r=76 i=19 owner=1 pop=1 x=43 y2=25 head=1 min=17
+BASESNAP y=2176 r=76 i=20 owner=5 pop=2 x=27 y2=25 head=321 min=10
+LCG_SEED call=625ad4 arg=0x00002999 (10649) ret=0x00519d3a year=2176 round=76 lcg_before=0xeb505cdf
+QUEUE y=2176 r=76 base=19 owner=1 item=-3 head_before=1 min=1 bx=43 by=25
+QUEUE y=2176 r=76 base=6 owner=2 item=135 head_before=135 min=13 bx=61 by=11
+AIPOD y=2176 r=76 unit=46 owner=2 type=0 plan=8 order=0 x=58 y2=10
+PODCALL y=2176 r=76 unit=46 owner=2 type=0 order=0 x=58 y2=10 caller=0x0056cf17
+AIPOD y=2176 r=76 unit=46 owner=2 type=0 plan=8 order=0 x=59 y2=11
+PODCALL y=2176 r=76 unit=46 owner=2 type=0 order=0 x=59 y2=11 caller=0x0056cf17
+AIPOD y=2176 r=76 unit=46 owner=2 type=0 plan=8 order=0 x=61 y2=11
+PODCALL y=2176 r=76 unit=46 owner=2 type=0 order=0 x=61 y2=11 caller=0x0056cf17
+QUEUE y=2176 r=76 base=13 owner=4 item=-2 head_before=-3 min=0 bx=7 by=17
+AIPOD y=2176 r=76 unit=43 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2176 r=76 unit=43 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+AIPOD y=2176 r=76 unit=43 owner=4 type=0 plan=8 order=24 x=13 y2=29
+QUEUE y=2176 r=76 base=20 owner=5 item=325 head_before=321 min=15 bx=27 by=25
+AIPOD y=2176 r=76 unit=71 owner=5 type=0 plan=8 order=24 x=28 y2=26
+PODCALL y=2176 r=76 unit=71 owner=5 type=0 order=24 x=28 y2=26 caller=0x0056cf17
+QUEUE y=2176 r=76 base=16 owner=6 item=-6 head_before=386 min=4 bx=23 by=53
+AIPOD y=2176 r=76 unit=81 owner=6 type=0 plan=8 order=24 x=22 y2=50
+PODCALL y=2176 r=76 unit=81 owner=6 type=0 order=24 x=22 y2=50 caller=0x0056cf17
+AIPOD y=2176 r=76 unit=45 owner=6 type=0 plan=8 order=24 x=27 y2=45
+PODCALL y=2176 r=76 unit=45 owner=6 type=0 order=24 x=27 y2=45 caller=0x0056cf17
+QUEUE y=2176 r=76 base=8 owner=7 item=448 head_before=-38 min=6 bx=57 by=13
+BOUNDARY year=2177 round=77 crt=0xa8396e7e (2822336126) lcg=0x75035e8a (1963155082) ptd=0x01400f80 src=yearstore
+BASESNAP y=2177 r=77 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2177 r=77 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=21
+BASESNAP y=2177 r=77 i=2 owner=2 pop=5 x=2 y2=18 head=-41 min=212
+BASESNAP y=2177 r=77 i=3 owner=4 pop=4 x=7 y2=27 head=-8 min=70
+BASESNAP y=2177 r=77 i=4 owner=2 pop=2 x=4 y2=4 head=128 min=6
+BASESNAP y=2177 r=77 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=15
+BASESNAP y=2177 r=77 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=13
+BASESNAP y=2177 r=77 i=7 owner=4 pop=5 x=12 y2=28 head=-2 min=25
+BASESNAP y=2177 r=77 i=8 owner=7 pop=5 x=57 y2=13 head=448 min=6
+BASESNAP y=2177 r=77 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=12
+BASESNAP y=2177 r=77 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=11
+BASESNAP y=2177 r=77 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=14
+BASESNAP y=2177 r=77 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=22
+BASESNAP y=2177 r=77 i=13 owner=4 pop=2 x=7 y2=17 head=-2 min=0
+BASESNAP y=2177 r=77 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=21
+BASESNAP y=2177 r=77 i=15 owner=6 pop=2 x=1 y2=61 head=0 min=23
+BASESNAP y=2177 r=77 i=16 owner=6 pop=2 x=23 y2=53 head=-6 min=4
+BASESNAP y=2177 r=77 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=6
+BASESNAP y=2177 r=77 i=18 owner=1 pop=2 x=48 y2=26 head=0 min=26
+BASESNAP y=2177 r=77 i=19 owner=1 pop=2 x=43 y2=25 head=-3 min=1
+BASESNAP y=2177 r=77 i=20 owner=5 pop=2 x=27 y2=25 head=325 min=15
+LCG_SEED call=625ad4 arg=0x000029a6 (10662) ret=0x00519d3a year=2177 round=77 lcg_before=0x75035e8a
+QUEUE y=2177 r=77 base=18 owner=1 item=-3 head_before=0 min=2 bx=48 by=26
+AIPOD y=2177 r=77 unit=87 owner=1 type=0 plan=8 order=24 x=48 y2=26
+PODCALL y=2177 r=77 unit=87 owner=1 type=0 order=24 x=48 y2=26 caller=0x0056cf17
+AIPOD y=2177 r=77 unit=87 owner=1 type=0 plan=8 order=24 x=48 y2=28
+AIPOD y=2177 r=77 unit=87 owner=1 type=0 plan=8 order=24 x=47 y2=27
+LCG_SEED call=625ad4 arg=0x000025ce (9678) ret=0x005af155 year=2177 round=77 lcg_before=0x561bb43a
+LCG_SEED call=625ad4 arg=0x000001c2 (450) ret=0x005ae964 year=2177 round=77 lcg_before=0xb32ff474
+LCG_SEED call=625ad4 arg=0x000001e4 (484) ret=0x005ae964 year=2177 round=77 lcg_before=0x7f681b4a
+LCG_SEED call=625ad4 arg=0x000002d0 (720) ret=0x005ae964 year=2177 round=77 lcg_before=0x9099b532
+LCG_SEED call=625ad4 arg=0x000004d0 (1232) ret=0x005ae964 year=2177 round=77 lcg_before=0xfabaf222
+LCG_SEED call=625ad4 arg=0x00000882 (2178) ret=0x005ae964 year=2177 round=77 lcg_before=0xf263a2a6
+LCG_SEED call=625ad4 arg=0x00000ab6 (2742) ret=0x005ae964 year=2177 round=77 lcg_before=0x6478faf2
+LCG_SEED call=625ad4 arg=0x000009ee (2542) ret=0x005ae964 year=2177 round=77 lcg_before=0xb620a250
+LCG_SEED call=625ad4 arg=0x000007a2 (1954) ret=0x005ae964 year=2177 round=77 lcg_before=0x84704bba
+LCG_SEED call=625ad4 arg=0x00000b64 (2916) ret=0x005ae964 year=2177 round=77 lcg_before=0x448819c4
+LCG_SEED call=625ad4 arg=0x00000b28 (2856) ret=0x005ae964 year=2177 round=77 lcg_before=0x5a119edc
+LCG_SEED call=625ad4 arg=0x00000832 (2098) ret=0x005ae964 year=2177 round=77 lcg_before=0xfb19ee3e
+LCG_SEED call=625ad4 arg=0x00000bc6 (3014) ret=0x005ae964 year=2177 round=77 lcg_before=0x51b786a8
+LCG_SEED call=625ad4 arg=0x00001042 (4162) ret=0x005ae964 year=2177 round=77 lcg_before=0x66dbdb2a
+LCG_SEED call=625ad4 arg=0x00000ca2 (3234) ret=0x005ae964 year=2177 round=77 lcg_before=0x2ea71b64
+LCG_SEED call=625ad4 arg=0x00000b02 (2818) ret=0x005ae964 year=2177 round=77 lcg_before=0x27c9ff5a
+LCG_SEED call=625ad4 arg=0x00001238 (4664) ret=0x005ae964 year=2177 round=77 lcg_before=0x30d70424
+TIMEHOOK site=5b0a01 forced=0x12345678 (305419896)
+LCG_SEED call=625ad4 arg=0x12345678 (305419896) ret=0x005b0a07 year=2177 round=77 lcg_before=0x62043488
+LCG_CLIMATE state0x999fa0=0x12345678 (305419896)
+QUEUE y=2177 r=77 base=2 owner=2 item=133 head_before=-41 min=42 bx=2 by=18
+QUEUE y=2177 r=77 base=6 owner=2 item=135 head_before=135 min=18 bx=61 by=11
+AIPOD y=2177 r=77 unit=44 owner=2 type=0 plan=8 order=24 x=63 y2=11
+PODCALL y=2177 r=77 unit=44 owner=2 type=0 order=24 x=63 y2=11 caller=0x0056cf17
+QUEUE y=2177 r=77 base=8 owner=7 item=2 head_before=448 min=6 bx=57 by=13
+QUEUE y=2177 r=77 base=3 owner=4 item=-24 head_before=-8 min=3 bx=7 by=27
+AIPOD y=2177 r=77 unit=42 owner=4 type=0 plan=8 order=24 x=13 y2=29
+PODCALL y=2177 r=77 unit=42 owner=4 type=0 order=24 x=13 y2=29 caller=0x0056cf17
+QUEUE y=2177 r=77 base=20 owner=5 item=325 head_before=325 min=20 bx=27 by=25
+AIPOD y=2177 r=77 unit=69 owner=5 type=0 plan=8 order=24 x=28 y2=24
+PODCALL y=2177 r=77 unit=69 owner=5 type=0 order=24 x=28 y2=24 caller=0x0056cf17
+QUEUE y=2177 r=77 base=15 owner=6 item=386 head_before=0 min=0 bx=1 by=61
+AIPOD y=2177 r=77 unit=86 owner=6 type=0 plan=8 order=0 x=1 y2=61
+PODCALL y=2177 r=77 unit=86 owner=6 type=0 order=0 x=1 y2=61 caller=0x0056cf17
+AIPOD y=2177 r=77 unit=86 owner=6 type=0 plan=8 order=24 x=0 y2=60
+AIPOD y=2177 r=77 unit=79 owner=6 type=0 plan=8 order=24 x=24 y2=50
+PODCALL y=2177 r=77 unit=79 owner=6 type=0 order=24 x=24 y2=50 caller=0x0056cf17
+AIPOD y=2177 r=77 unit=43 owner=6 type=0 plan=8 order=24 x=27 y2=47
+PODCALL y=2177 r=77 unit=43 owner=6 type=0 order=24 x=27 y2=47 caller=0x0056cf17
+QUEUE y=2177 r=77 base=8 owner=7 item=2 head_before=2 min=13 bx=57 by=13
+QUEUE y=2177 r=77 base=8 owner=7 item=448 head_before=2 min=4 bx=57 by=13
+BOUNDARY year=2178 round=78 crt=0x06f638be (116799678) lcg=0x67549a54 (1733597780) ptd=0x01400f80 src=yearstore
+BASESNAP y=2178 r=78 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2178 r=78 i=1 owner=2 pop=4 x=12 y2=14 head=132 min=26
+BASESNAP y=2178 r=78 i=2 owner=2 pop=5 x=2 y2=18 head=133 min=42
+BASESNAP y=2178 r=78 i=3 owner=4 pop=4 x=7 y2=27 head=-24 min=3
+BASESNAP y=2178 r=78 i=4 owner=2 pop=2 x=4 y2=4 head=128 min=9
+BASESNAP y=2178 r=78 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=21
+BASESNAP y=2178 r=78 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=18
+BASESNAP y=2178 r=78 i=7 owner=4 pop=5 x=12 y2=28 head=-2 min=34
+BASESNAP y=2178 r=78 i=8 owner=7 pop=5 x=57 y2=13 head=448 min=5
+BASESNAP y=2178 r=78 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=15
+BASESNAP y=2178 r=78 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=15
+BASESNAP y=2178 r=78 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=20
+BASESNAP y=2178 r=78 i=12 owner=2 pop=2 x=12 y2=6 head=132 min=26
+BASESNAP y=2178 r=78 i=13 owner=4 pop=2 x=7 y2=17 head=-2 min=4
+BASESNAP y=2178 r=78 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=24
+BASESNAP y=2178 r=78 i=15 owner=6 pop=2 x=1 y2=61 head=386 min=0
+BASESNAP y=2178 r=78 i=16 owner=6 pop=2 x=23 y2=53 head=-6 min=8
+BASESNAP y=2178 r=78 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=11
+BASESNAP y=2178 r=78 i=18 owner=1 pop=2 x=48 y2=26 head=-3 min=2
+BASESNAP y=2178 r=78 i=19 owner=1 pop=2 x=43 y2=25 head=-3 min=4
+BASESNAP y=2178 r=78 i=20 owner=5 pop=2 x=27 y2=25 head=325 min=20
+LCG_SEED call=625ad4 arg=0x000029b3 (10675) ret=0x00519d3a year=2178 round=78 lcg_before=0x67549a54
+AIPOD y=2178 r=78 unit=85 owner=1 type=0 plan=8 order=24 x=46 y2=28
+PODCALL y=2178 r=78 unit=85 owner=1 type=0 order=24 x=46 y2=28 caller=0x0056cf17
+QUEUE y=2178 r=78 base=1 owner=2 item=133 head_before=132 min=4 bx=12 by=14
+QUEUE y=2178 r=78 base=2 owner=2 item=133 head_before=133 min=34 bx=2 by=18
+QUEUE y=2178 r=78 base=12 owner=2 item=135 head_before=132 min=3 bx=12 by=6
+QUEUE y=2178 r=78 base=2 owner=2 item=133 head_before=133 min=34 bx=2 by=18
+QUEUE y=2178 r=78 base=6 owner=2 item=135 head_before=135 min=23 bx=61 by=11
+AIPOD y=2178 r=78 unit=42 owner=2 type=0 plan=8 order=24 x=1 y2=11
+PODCALL y=2178 r=78 unit=42 owner=2 type=0 order=24 x=1 y2=11 caller=0x0056cf17
+AIPOD y=2178 r=78 unit=42 owner=2 type=0 plan=8 order=24 x=3 y2=11
+AIPOD y=2178 r=78 unit=41 owner=4 type=0 plan=8 order=24 x=14 y2=30
+PODCALL y=2178 r=78 unit=41 owner=4 type=0 order=24 x=14 y2=30 caller=0x0056cf17
+AIPOD y=2178 r=78 unit=69 owner=5 type=0 plan=8 order=24 x=30 y2=24
+PODCALL y=2178 r=78 unit=69 owner=5 type=0 order=24 x=30 y2=24 caller=0x0056cf17
+AIPOD y=2178 r=78 unit=86 owner=6 type=0 plan=8 order=24 x=62 y2=60
+PODCALL y=2178 r=78 unit=86 owner=6 type=0 order=24 x=62 y2=60 caller=0x0056cf17
+AIPOD y=2178 r=78 unit=79 owner=6 type=0 plan=8 order=24 x=25 y2=49
+PODCALL y=2178 r=78 unit=79 owner=6 type=0 order=24 x=25 y2=49 caller=0x0056cf17
+AIPOD y=2178 r=78 unit=43 owner=6 type=0 plan=8 order=24 x=27 y2=49
+PODCALL y=2178 r=78 unit=43 owner=6 type=0 order=24 x=27 y2=49 caller=0x0056cf17
+BOUNDARY year=2179 round=79 crt=0x7ed9d297 (2128204439) lcg=0x5169dcc0 (1365892288) ptd=0x01400f80 src=yearstore
+BASESNAP y=2179 r=79 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2179 r=79 i=1 owner=2 pop=4 x=12 y2=14 head=133 min=4
+BASESNAP y=2179 r=79 i=2 owner=2 pop=5 x=2 y2=18 head=133 min=34
+BASESNAP y=2179 r=79 i=3 owner=4 pop=4 x=7 y2=27 head=-24 min=8
+BASESNAP y=2179 r=79 i=4 owner=2 pop=2 x=4 y2=4 head=128 min=12
+BASESNAP y=2179 r=79 i=5 owner=6 pop=2 x=10 y2=56 head=0 min=25
+BASESNAP y=2179 r=79 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=23
+BASESNAP y=2179 r=79 i=7 owner=4 pop=5 x=12 y2=28 head=-2 min=43
+BASESNAP y=2179 r=79 i=8 owner=7 pop=5 x=57 y2=13 head=448 min=12
+BASESNAP y=2179 r=79 i=9 owner=6 pop=2 x=14 y2=56 head=-27 min=18
+BASESNAP y=2179 r=79 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=19
+BASESNAP y=2179 r=79 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=26
+BASESNAP y=2179 r=79 i=12 owner=2 pop=2 x=12 y2=6 head=135 min=3
+BASESNAP y=2179 r=79 i=13 owner=4 pop=2 x=7 y2=17 head=-2 min=8
+BASESNAP y=2179 r=79 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=27
+BASESNAP y=2179 r=79 i=15 owner=6 pop=2 x=1 y2=61 head=386 min=4
+BASESNAP y=2179 r=79 i=16 owner=6 pop=2 x=23 y2=53 head=-6 min=12
+BASESNAP y=2179 r=79 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=14
+BASESNAP y=2179 r=79 i=18 owner=1 pop=2 x=48 y2=26 head=-3 min=4
+BASESNAP y=2179 r=79 i=19 owner=1 pop=2 x=43 y2=25 head=-3 min=7
+BASESNAP y=2179 r=79 i=20 owner=5 pop=2 x=27 y2=25 head=325 min=25
+LCG_SEED call=625ad4 arg=0x000029c0 (10688) ret=0x00519d3a year=2179 round=79 lcg_before=0x5169dcc0
+QUEUE y=2179 r=79 base=2 owner=2 item=133 head_before=133 min=34 bx=2 by=18
+AIPOD y=2179 r=79 unit=85 owner=1 type=0 plan=8 order=24 x=46 y2=30
+PODCALL y=2179 r=79 unit=85 owner=1 type=0 order=24 x=46 y2=30 caller=0x0056cf17
+FOUNDCALL y=2179 r=79 unit=85 owner=1 x=46 y2=30 caller=0x00563d8b nameptr=0x00000000
+FOUNDRES y=2179 r=79 unit=85 result=21
+QUEUE y=2179 r=79 base=2 owner=2 item=133 head_before=133 min=44 bx=2 by=18
+QUEUE y=2179 r=79 base=2 owner=2 item=133 head_before=133 min=26 bx=2 by=18
+QUEUE y=2179 r=79 base=2 owner=2 item=133 head_before=133 min=26 bx=2 by=18
+QUEUE y=2179 r=79 base=6 owner=2 item=135 head_before=135 min=28 bx=61 by=11
+QUEUE y=2179 r=79 base=8 owner=7 item=2 head_before=448 min=12 bx=57 by=13
+AIPOD y=2179 r=79 unit=42 owner=2 type=0 plan=8 order=24 x=3 y2=9
+PODCALL y=2179 r=79 unit=42 owner=2 type=0 order=24 x=3 y2=9 caller=0x0056cf17
+QUEUE y=2179 r=79 base=7 owner=4 item=-8 head_before=-2 min=7 bx=12 by=28
+AIPOD y=2179 r=79 unit=41 owner=4 type=0 plan=8 order=24 x=12 y2=30
+PODCALL y=2179 r=79 unit=41 owner=4 type=0 order=24 x=12 y2=30 caller=0x0056cf17
+AIPOD y=2179 r=79 unit=41 owner=4 type=0 plan=8 order=24 x=13 y2=29
+QUEUE y=2179 r=79 base=20 owner=5 item=0 head_before=325 min=3 bx=27 by=25
+AIPOD y=2179 r=79 unit=69 owner=5 type=0 plan=8 order=24 x=32 y2=24
+PODCALL y=2179 r=79 unit=69 owner=5 type=0 order=24 x=32 y2=24 caller=0x0056cf17
+QUEUE y=2179 r=79 base=5 owner=6 item=-8 head_before=0 min=2 bx=10 by=56
+AIPOD y=2179 r=79 unit=92 owner=6 type=0 plan=8 order=24 x=10 y2=56
+PODCALL y=2179 r=79 unit=92 owner=6 type=0 order=24 x=10 y2=56 caller=0x0056cf17
+AIPOD y=2179 r=79 unit=85 owner=6 type=0 plan=8 order=24 x=62 y2=58
+PODCALL y=2179 r=79 unit=85 owner=6 type=0 order=24 x=62 y2=58 caller=0x0056cf17
+AIPOD y=2179 r=79 unit=79 owner=6 type=0 plan=8 order=24 x=25 y2=51
+PODCALL y=2179 r=79 unit=79 owner=6 type=0 order=24 x=25 y2=51 caller=0x0056cf17
+AIPOD y=2179 r=79 unit=42 owner=6 type=0 plan=8 order=24 x=27 y2=51
+PODCALL y=2179 r=79 unit=42 owner=6 type=0 order=24 x=27 y2=51 caller=0x0056cf17
+AIPOD y=2179 r=79 unit=42 owner=6 type=0 plan=8 order=24 x=28 y2=52
+QUEUE y=2179 r=79 base=8 owner=7 item=2 head_before=2 min=19 bx=57 by=13
+QUEUE y=2179 r=79 base=8 owner=7 item=448 head_before=2 min=10 bx=57 by=13
+BOUNDARY year=2180 round=80 crt=0x224a495e (575293790) lcg=0x37699871 (929667185) ptd=0x01400f80 src=yearstore
+BASESNAP y=2180 r=80 i=0 owner=3 pop=3 x=28 y2=42 head=2 min=0
+BASESNAP y=2180 r=80 i=1 owner=2 pop=4 x=12 y2=14 head=133 min=8
+BASESNAP y=2180 r=80 i=2 owner=2 pop=5 x=2 y2=18 head=133 min=26
+BASESNAP y=2180 r=80 i=3 owner=4 pop=4 x=7 y2=27 head=-24 min=13
+BASESNAP y=2180 r=80 i=4 owner=2 pop=2 x=4 y2=4 head=128 min=15
+BASESNAP y=2180 r=80 i=5 owner=6 pop=2 x=10 y2=56 head=-8 min=2
+BASESNAP y=2180 r=80 i=6 owner=2 pop=3 x=61 y2=11 head=135 min=28
+BASESNAP y=2180 r=80 i=7 owner=4 pop=5 x=12 y2=28 head=-8 min=7
+BASESNAP y=2180 r=80 i=8 owner=7 pop=5 x=57 y2=13 head=448 min=11
+BASESNAP y=2180 r=80 i=9 owner=6 pop=3 x=14 y2=56 head=-27 min=21
+BASESNAP y=2180 r=80 i=10 owner=2 pop=5 x=5 y2=11 head=135 min=23
+BASESNAP y=2180 r=80 i=11 owner=2 pop=3 x=15 y2=11 head=135 min=32
+BASESNAP y=2180 r=80 i=12 owner=2 pop=2 x=12 y2=6 head=135 min=7
+BASESNAP y=2180 r=80 i=13 owner=4 pop=2 x=7 y2=17 head=-2 min=12
+BASESNAP y=2180 r=80 i=14 owner=2 pop=1 x=20 y2=10 head=134 min=30
+BASESNAP y=2180 r=80 i=15 owner=6 pop=2 x=1 y2=61 head=386 min=8
+BASESNAP y=2180 r=80 i=16 owner=6 pop=2 x=23 y2=53 head=-6 min=16
+BASESNAP y=2180 r=80 i=17 owner=6 pop=2 x=20 y2=48 head=0 min=17
+BASESNAP y=2180 r=80 i=18 owner=1 pop=2 x=48 y2=26 head=-3 min=6
+BASESNAP y=2180 r=80 i=19 owner=1 pop=2 x=43 y2=25 head=-3 min=10
+BASESNAP y=2180 r=80 i=20 owner=5 pop=2 x=27 y2=25 head=0 min=3
+BASESNAP y=2180 r=80 i=21 owner=1 pop=1 x=46 y2=30 head=2 min=10
+LCG_SEED call=625ad4 arg=0x000029cd (10701) ret=0x00519d3a year=2180 round=80 lcg_before=0x37699871
+QUEUE y=2180 r=80 base=21 owner=1 item=2 head_before=2 min=13 bx=46 by=30
+QUEUE y=2180 r=80 base=21 owner=1 item=0 head_before=2 min=4 bx=46 by=30
+QUEUE y=2180 r=80 base=2 owner=2 item=-42 head_before=133 min=17 bx=2 by=18
+[Inferior 1 (process 643679) detached]

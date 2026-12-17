@@ -1,0 +1,26 @@
+ok   MU1 red ['G0']  hook sha16 pin off by one: G0 reddens
+ok   MU2 red ['G0', 'G3']  claimed QUEUE total 217 not 216: G0+G3 redden
+ok   MU3 red ['G2']  first founder result 19 not 18: G2 reddens
+ok   MU4 red ['G3']  claimed Colony Pod choices 22 not 21: G3 reddens
+ok   MU5 red ['G1', 'G4']  trace delta list with 15 instead of 14: G1+G4 redden
+ok   MU6 red ['G5']  canonical blob digest pin off by one: G5 reddens
+ok   MU7 red []  NO-OP: one extra space in the printed header changes nothing, every gate stays green
+ok   MU8 red ['G0']  forced clock literal off by one: G0 seed check reddens
+ok   MU9 red ['G0', 'G3']  claimed BASESNAP total 575 not 574: G0+G3 redden
+ok   MU10 red ['G0']  claimed AIPOD count 150 not 149: G0 reddens
+ok   MU11 red ['G4']  claimed live destroy turn 14 not 15: G4 reddens
+ok   MU12 red ['G4']  claimed live founder turn 13 not 12: G4 reddens
+ok   MU13 red ['G3']  count transition at 2176 as +2: G3 reddens
+ok   MU14 red ['G3']  destroyed base tile (16,5) not (16,4): G3 reddens
+ok   MU15 red ['G3']  owner transfer tile x=12 not 11: G3 reddens
+ok   MU16 red ['G3']  claimed 154 tile-years not 153: G3 reddens
+ok   MU17 red ['G3']  head break 131 not 130: G3 reddens
+ok   MU18 red ['G3']  claimed Scout Patrol item2 count 18 not 19: G3 reddens
+ok   MU19 red ['G3']  claimed Colony Pod switches 15 not 14: G3 reddens
+ok   MU20 red ['G0']  claimed BOUNDARY events 30 not 31: G0 reddens
+ok   MU21 red ['G0']  claimed PODCALL count 129 not 128: G0 reddens
+ok   MU22 red ['G0', 'G2']  claimed FOUNDCALL count 4 not 5: G0+G2 redden
+ok   MU23 red ['G0', 'G2']  claimed FOUNDRES count 4 not 5: G0+G2 redden
+ok   MU24 red ['G3']  claimed destroy round 64 not 65: G3 reddens
+ok   MU25 red ['G3', 'G4']  boundary 2180 count 21 not 22: G3+G4 redden
+RUN PASS 25 mutants, NO-OP MU7

@@ -93,9 +93,7 @@ audit the NAMED registry by heading identity after the merge).
 - B48: 10/10 71c8184032c26df1 (b48_roundtrip:25); 11mut NO-OP MU11 (b48_mutate:12).
 - B50: 7/7 a030db9cfbe73b9b (b50_support:10); 8/8; 8mut NO-OP MU8 (b50_mutate:9).
 - B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
-- B55: 7/7 9693c58b6cc92f6a (b55_uiflow:51); 12mut NO-OP MU13 (b55_mutate:14).
 - B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
-- B51: 7/7 5ead80dcdc5f76f7 (b51_diplo:19); 12mut NO-OP MU12 (b51_mutate:13).
 - B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
 - B52: 6/6 2269ba678d88a622 (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
 - B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
@@ -157,3 +155,4 @@ audit the NAMED registry by heading identity after the merge).
 - B109: sim.diplo2 8/8 5243883b33d00232 (evidence/b109_diplo2.txt:70); 9mut MU10 (evidence/b109_mutate.txt:12).
 - B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33); 9mut MU10.
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); R-ORD1 recon; 7mut NO-OP MU8 (b108_mutate:9).
+- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee; founder turns 12,16,19,25,29, destroy 15 (p58_prod.txt).

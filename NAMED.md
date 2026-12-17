@@ -1,3 +1,13 @@
+## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins 5 files, clock 0x12345678, A==B 1159|`evidence/p58_prod.txt:2`|V MU1|
+|G1 traces 30r A==B; deltas 12,14,16,19,25,28|`evidence/p58_prod.txt:3`|V MU5|
+|G2 5 founders r62,66,69,75,79 res 18,18,19,20,21; AIPOD>PODCALL>FOUNDCALL|`evidence/p58_prod.txt:4`|V MU3|
+|G3 574 snap/216 QUEUE; 21 Colony/14 switch; head 152/153, destroy r65|`evidence/p58_prod.txt:5,200-201`|V MU2 MU4 MU9|
+|G4 live founders 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
+|G5 A/B blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
+
 ## B110 (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into pane (0,25,800,548)=HUD inset, overlay base>unit>imp>terrain, no selection. `python3 -u -m sim.mapscreen` -> **`PASS B110: 5/5 gates  digest e9809e13361fa58f`** (`evidence/b110_mapscreen.txt:23`; mut `evidence/b110_mutate.txt:10`).
 |claim|ev|conf|
 |---|---|---|
@@ -1367,12 +1377,13 @@ this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event
 | 0x92bdf0: 0 refs; 0 address dwords unaligned or aligned | `:78` | V MU10 A6 |
 | OPEN: the bits' NOUNS; 4dc77c/57cb1e=zero | - | INF |
 
-## M370 (s336-c3, x6, STATIC 19/19). ACCEPT `python3 -u scripts/m370_pref_writers.py` -> **`PASS M370: 19/19`** `2fa7ea3c1bf74394` (`evidence/m370_pref_writers.txt:197`); harness 25/25 (`evidence/m370_mutate.txt:30`).
-| 85 refs = 43 STORE/39 READ/3 BOUND; (site,cell) text==bytes (rel32 filtered); loader 11 stores/cell, BY CALL SHAPE, backward the only injection | `:7,16,87-103` | V MU1 MU2 MU8 |
-| 11 cells named BOTH sides (diff VAs): Difficulty Faction Map-Type Top-Menu Preferences More-Preferences Announce Rules Semaphore Time-Controls Customize | `:105-130` | V MU3 MU4 MU5 |
-| 32 non-loader stores, 13 fns: 12 copy 0x985a** bitmaps, 5 flip one mirror bit, 4 `&0x1800000`, 5 call-return, 2 CARRIED | `:131-150` | V MU9 MU14 MU15 MU18 |
-| RIVALS: 11 cells, 32 extra writers, 0x92bde8=2; 0x92bdfc CMP-ONLY; sweep 0x92bf18..0x92bf30 | `:152-164` | V MU7 MU10 MU16 |
-| INF: 0x92bf0c serialises as `Semaphore` but is always `x&0x1800000`; 0x5f1394 chain-2 | - | INF |
+## M370 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m374-m336-rows.md` (sha1 `2c4be7505d696682f101c5c5e1d61bfd48252706`, 973 B): (s336-c3, x6, STATIC 19/19). ACCEPT `python3 -u scripts/m370_pref_writers.py` -> **`PASS M370: 19/19`** `2fa7ea3c1bf7439. One line per archived claim:
+- 85 refs = 43 STORE/39 READ/3 BOUND; (site,cell) text==bytes [V MU1 MU2 MU8]
+- 11 cells named BOTH sides (diff VAs): Difficulty Faction Map [V MU3 MU4 MU5]
+- 32 non-loader stores, 13 fns: 12 copy 0x985a** bitmaps, 5 fl [V MU9 MU14 MU15 MU18]
+- RIVALS: 11 cells, 32 extra writers, 0x92bde8=2; 0x92bdfc CMP [V MU7 MU10 MU16]
+- INF: 0x92bf0c serialises as `Semaphore` but is always `x&0x1 [INF]
+- path tokens: `evidence/m370_pref_writers.txt:197` `evidence/m370_mutate.txt:30`
 
 ## M331 - ROTATED VERBATIM to `docs/named-archive-b54-b17-rows.md` (sha1 `3fa12337ccf4252396e8717de6dafb57f79cc244`, 1458 B): (s310-chain2, STATIC 14/14, review #345 hardened) - block+2fc/+308 = upkeep INCOME siblings. One line per archived claim:
 - census 23→10(3W/7R)/7→4(2W/2R) STRIDE; feeders 4eacd9/4f5cb0; excl facprof+2fc×3, 997b20 heap, loade [V MU1,2,5,6,10,1]
@@ -1540,16 +1551,14 @@ this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event
 - "39" = consumers' bound (`cmp esi,0x27` @0x4f4a35), array ends rec 72; projects are this loop's (`jl` 0x57a866 skips 5 trailing stores) [V]
 - OPEN: a non-UI writer putting 6+ into `0x8f0c11`/`0x985aec` (the inclusive clamp would index `0x94d2c4`, outside the table); FUN_0060c555's API; [lead]
 
-## M336 (s318-chain2, STATIC 7/7) — `0x8f0090` = the DIFFICULTY byte of RECORD 1 (stride 0x176, frame `0x8eff18`); one UNCLAMPED `#DIFF` reader 0x486788; index 6 -> `0x94d2c4` — `evidence/m336_cell090_consumer.txt:1`
-
-| claim | line | kind |
-|---|---|---|
-| ADDRESS census (3 forms; residue): loads at +2 = {0x486788} only, 6 stores, residue EMPTY, no address materialisation | `:1-14` | V MU1,MU4,MU9,MU14 |
-| TARGET=FRAME+0x176+2; end `0x8f0ac8`; rec-1 ptr `0x8f008e` @0x525c42 | `:16-23` | V MU2,MU5 |
-| chain: k=[ebp-0x8] (0x4865dc/5f5/77c) -> +1 -> imul 0x176 -> `[ecx+0x8eff1a]` -> `[edx*4+0x94d2ac]`, 0 gap | `:25-39` | V MU3,MU13 |
-| walk stride `add eax,0x176` (0x4e24ab), 8 iters, iter 1 = TARGET; field+2 store sources = each register's own load (0x8f0c11 x3, lit 0) | `:41-56` | V MU8,MU11 |
-| base/end READ 0x57ac74/0x57ac88 = 6 rows; only clamp 0x486f30 `FUN_00423af0(diff,0,6)` INCLUSIVE => 6 -> `0x94d2c4` | `:58-90` | V MU6,MU7,MU10,MU12 |
-| OPEN: FUN_0058e7f0 >=6? — ANSWERED by `## M340`: ADMITTED verbatim (7/7); record indices assumed 0..7 | - | lead |
+## M336 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m374-m336-rows.md` (sha1 `dd260032c670c353d7a469522f72253c7c25ff9a`, 1081 B): (s318-chain2, STATIC 7/7) — `0x8f0090` = the DIFFICULTY byte of RECORD 1 (stride 0x176, frame `0x8eff18`); one UNCLAMPED. One line per archived claim:
+- ADDRESS census (3 forms; residue): loads at +2 = {0x486788} [V MU1,MU4,MU9,MU14]
+- TARGET=FRAME+0x176+2; end `0x8f0ac8`; rec-1 ptr `0x8f008e` @ [V MU2,MU5]
+- chain: k=[ebp-0x8] (0x4865dc/5f5/77c) -> +1 -> imul 0x176 -> [V MU3,MU13]
+- walk stride `add eax,0x176` (0x4e24ab), 8 iters, iter 1 = TA [V MU8,MU11]
+- base/end READ 0x57ac74/0x57ac88 = 6 rows; only clamp 0x486f3 [V MU6,MU7,MU10,MU12]
+- OPEN: FUN_0058e7f0 >=6? — ANSWERED by `## M340`: ADMITTED ve [lead]
+- path tokens: `evidence/m336_cell090_consumer.txt:1`
 
 ## B29 - ROTATED VERBATIM to `docs/named-archive-b86-b29-rows.md` (sha1 `ce6649199802bff6e22a1a40ceaf8af47e3d0d8c`, 1319 B): (s319 BUILD, zero box) — ITEM TABLE DERIVED from alpha through M337's LOADER LAW (`sim/itemtable.py`): `ALPHA_SHIFT=1` becomes a measured consequence. One line per archived claim:
 - window == census: 72 recs, branch 39, widths 42/2/27 (`:77`) — V MU2.
@@ -1900,13 +1909,15 @@ this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event
 - ACCEPT `PASS M371: 18/18 digest 4e82206112fe63ad` (`evidence/m371_war_contact.txt:128`), twice byte-identical (`evidence/m371_twice.txt:4`); harness [V]
 - path tokens: `evidence/m371_war_contact.txt:8` `evidence/m371_mutate.txt:35`
 
-## M374 (s338-c2, STATIC 23/23). ACCEPT `scripts/m374_semaphore_bits.py` -> **`PASS M374: 23/23`** `705bd8cd7ed3f705` (`evidence/m374_semaphore_bits.txt:76`); harness **20/20, cov G1-G5** (`evidence/m374_mutate.txt:23`).
-| 0x92bf0c bits 23/24 <- 0x985ae8 <- `test eax,0x10000/0x20000`@0x4dc88b/9e -> `or ecx,0x800000/0x1000000`@0x4dc892/a5; mask 0x1800000; eax=ds:0x99aa38 | `:9-13,44` | V MU1 MU2 MU3 MU11 MU12 |
-| RULES word = 18 bits: 0x985ac4 bits 0..15 (one ecx load @0x4dc5f6) + stage 16/17; clear 0xfe7fffff@0x4dc604; INI Semaphore=00000000 | `:15-21,47` | V MU4 MU5 MU13 MU14 |
-| #RULES 18 items = 18 bits (#AIEDITOR 11/11, contiguous 0..10); tail items = "Randomize faction leader personalities"/"...social agendas" | `:22-27` | V MU6 MU15 ALGO1 |
-| bit23: 0x59ef11 five rand fields + 0x5a1446 pairing arm; bit24: 0x5a1150 12-slot assignment (stride 0x59c, 8 factions) | `:29-41` | V MU7-MU10 MU16 MU17 |
-| script keys are PE strings RULES/AIEDITOR/AIEDITOR2/SCENRULES; FUN_004dc5f0 pushes RULES @0x4dc6fb | `:43-49` | V MU18 |
-| OPEN: the 12 slots' identity (SE-choice/agenda grid, INF); bit position 23/24 cause | - | INF |
+## M374 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m374-m336-rows.md` (sha1 `ffbf3f01f2095534a8828e5f25e517a956a34e83`, 1135 B): (s338-c2, STATIC 23/23). ACCEPT `scripts/m374_semaphore_bits.py` -> **`PASS M374: 23/23`** `705bd8cd7ed3f705` (`evidence. One line per archived claim:
+- 0x92bf0c bits 23/24 <- 0x985ae8 <- `test eax,0x10000/0x20000 [V MU1 MU2 MU3 MU11 MU12]
+- RULES word = 18 bits: 0x985ac4 bits 0..15 (one ecx load @0x4 [V MU4 MU5 MU13 MU14]
+- #RULES 18 items = 18 bits (#AIEDITOR 11/11, contiguous 0..10 [V MU6 MU15 ALGO1]
+- bit23: 0x59ef11 five rand fields + 0x5a1446 pairing arm; bit [V MU7-MU10 MU16 MU17]
+- script keys are PE strings RULES/AIEDITOR/AIEDITOR2/SCENRULE [V MU18]
+- OPEN: the 12 slots' identity (SE-choice/agenda grid, INF); b [INF]
+- path tokens: `evidence/m374_semaphore_bits.txt:76` `evidence/m374_mutate.txt:23`
+
 ## M376 - ROTATED VERBATIM to `docs/named-archive-b45-m376-rows.md` (sha1 `f71dc6a4edc760dc956f886bbd3152e32ade6b23`, 2051 B): 0x92babc = the alpha #SOCIO SE-effect matrix, one word table (s339-c2 STATIC 29/29). One line per archived claim:
 - GEOMETRY (emu of 0x5a11ca..f3): `0x92babc + 0xd4*a + 0x2c*b`; cell = 11 dwords (@0x52b822/0x5a1203/0x57ab94); rows `0x350/0xd4`=4, [V MU1-MU9 MU30 MU31]
 - SOURCE FUN_0057a070 = alpha `#SOCIO`: 11 keywords into 0x9270c0 (capacity `(0x927538-0x9270c0)/0x68` from the compare/stride insns [V MU10-MU12 MU32 MU26]

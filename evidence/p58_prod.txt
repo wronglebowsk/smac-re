@@ -1,0 +1,202 @@
+P58-ANS: forced-seed production calendar + founder-call capture (box n100 Wine+gdb; evidence/p58_gdb_a.log sha16 fcbec079caa07052, evidence/trace_p58a.jsonl sha16 53d98f53832f6b44)
+ok   G0   pins hook=d4c33a22c540d2ce,gdb=fcbec079caa07052,gdb=be82c7d23cdbb472,trace=53d98f53832f6b44,trace=b9283909573a23e8; bps 15 forced True seed True; events A/B 1159/1159 eq True; BOUNDARY 31 BASESNAP 574 QUEUE 216 AIPOD 149 PODCALL 128 FOUNDCALL 5 FOUNDRES 5 years 2151..2180
+ok   G1   A==B canonical turns 30/30 eq True; 9-key state only True; header y2150 n18 p3; years 2151..2180; deltas [12, 14, 16, 19, 25, 28]; independent runs seeds/pid differ True
+ok   G2   founders [(2162, 62, 62, 6, 20, 48, 18), (2166, 66, 61, 1, 48, 26, 18), (2169, 69, 55, 1, 43, 25, 19), (2175, 75, 75, 5, 27, 25, 20), (2179, 79, 85, 1, 46, 30, 21)]; AIPOD->PODCALL->FOUNDCALL(0x563d8b)->FOUNDRES chain True order True; result==next snapshot index/owner/tile True; 128 PODCALL all in 149 AIPOD r/u True; round==year-2100 True
+ok   G3   574 snapshots over 30 boundaries 2151..2180; counts 18->22 trans {2163: 1, 2166: -1, 2167: 1, 2170: 1, 2176: 1, 2180: 1}; destroy r65 [(2166, 16, 4, 5)] at boundary 2166; owner transfers [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2), (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)]; QUEUE 216 (4 y2150 + 212 run) all 216 join boundary snapshots (bad 0); heads 152/153 match, break [(2170, (5, 11), 130, 135)]; intra-year chains 59 bad 0; item0 Colony Pod 21 (switch 14); item2 19; POLICY True
+ok   G4   live founder turns [12, 16, 19, 25, 29] destroy turn 15; trace deltas [12, 14, 16, 19, 25, 28]; early rows (turn,state_after.year,event.year) [(14, 2165, 2165), (28, 2179, 2179)] state_after.year==event year (one turn early); normal founder rows (turn,state_after.year,event.year) [(12, 2163, 2162), (16, 2167, 2166), (19, 2170, 2169), (25, 2176, 2175)] state_after.year==event year+1; boundary 2179=21 2180=22, 2165=19 2166=18
+ok   G5   runs A/B blobs equal True; digest aa1e59b6acb68ae4 len 1410 pin aa1e59b6acb68ae4/1410
+FOUNDERS (year round unit owner tile result; AIPOD/PODCALL same round+unit; FOUNDCALL 0x563d8b)
+  y=2162 r=62 unit=62 owner=6 tile=(20,48) result=18 aipod=1 podcall=1 caller=0x00563d8b nameptr=0x00000000
+  y=2166 r=66 unit=61 owner=1 tile=(48,26) result=18 aipod=1 podcall=1 caller=0x00563d8b nameptr=0x00000000
+  y=2169 r=69 unit=55 owner=1 tile=(43,25) result=19 aipod=1 podcall=1 caller=0x00563d8b nameptr=0x00000000
+  y=2175 r=75 unit=75 owner=5 tile=(27,25) result=20 aipod=1 podcall=1 caller=0x00563d8b nameptr=0x00000000
+  y=2179 r=79 unit=85 owner=1 tile=(46,30) result=21 aipod=2 podcall=2 caller=0x00563d8b nameptr=0x00000000
+PER-TURN PRODUCTION CALENDAR (boundary snapshot bases; QUEUE head_before->item chain per tile; item names: 0 Colony Pod, 2 Scout Patrol else item#N)
+  y=2151 bases=18 queue_events=11
+    b4 tile=(4,4) owner=5 322->322(item#322)->324(item#324)
+    b12 tile=(12,6) owner=5 323->323(item#323)->325(item#325)
+    b9 tile=(14,56) owner=6 2->2(Scout Patrol)->2(Scout Patrol)
+    b11 tile=(15,11) owner=1 2->2(Scout Patrol)->64(item#64)
+    b16 tile=(16,4) owner=5 0->0(Colony Pod)
+    b17 tile=(23,53) owner=6 -3->-3(item#-3)->-3(item#-3)
+  y=2152 bases=18 queue_events=5
+    b9 tile=(14,56) owner=6 2->2(Scout Patrol)->-6(item#-6)
+    b17 tile=(23,53) owner=6 -3->2(Scout Patrol)->-3(item#-3)
+    b6 tile=(61,11) owner=2 128->130(item#130)
+  y=2153 bases=18 queue_events=2
+    b10 tile=(5,11) owner=2 131->131(item#131)
+    b11 tile=(15,11) owner=1 64->-27(item#-27)
+  y=2154 bases=18 queue_events=9
+    b15 tile=(1,61) owner=6 -6->0(Colony Pod)
+    b13 tile=(7,17) owner=4 0->0(Colony Pod)
+    b3 tile=(7,27) owner=4 -7->-7(item#-7)
+    b5 tile=(10,56) owner=6 0->-27(item#-27)
+    b7 tile=(12,28) owner=4 -24->-7(item#-7)
+    b9 tile=(14,56) owner=6 -6->386(item#386)
+    b11 tile=(15,11) owner=1 -27->2(Scout Patrol)->2(Scout Patrol)
+    b17 tile=(23,53) owner=6 -3->-3(item#-3)
+  y=2155 bases=18 queue_events=10
+    b15 tile=(1,61) owner=6 0->-27(item#-27)
+    b2 tile=(2,18) owner=2 -6->-41(item#-41)
+    b5 tile=(10,56) owner=6 -27->384(item#384)
+    b11 tile=(15,11) owner=1 2->2(Scout Patrol)->2(Scout Patrol)->-6(item#-6)->-6(item#-6)
+    b16 tile=(16,4) owner=5 0->1(item#1)
+    b14 tile=(20,10) owner=1 -4->-4(item#-4)
+    b17 tile=(23,53) owner=6 -3->0(Colony Pod)
+  y=2156 bases=18 queue_events=2
+    b13 tile=(7,17) owner=4 0->-3(item#-3)
+    b1 tile=(12,14) owner=2 130->130(item#130)
+  y=2157 bases=18 queue_events=1
+    b14 tile=(20,10) owner=1 -4->65(item#65)
+  y=2158 bases=18 queue_events=9
+    b3 tile=(7,27) owner=4 -7->-8(item#-8)
+    b5 tile=(10,56) owner=6 384->384(item#384)
+    b7 tile=(12,28) owner=4 -7->-24(item#-24)
+    b11 tile=(15,11) owner=2 128->130(item#130)
+    b14 tile=(20,10) owner=1 65->65(item#65)
+    b17 tile=(23,53) owner=6 0->0(Colony Pod)
+    b8 tile=(57,13) owner=7 -6->-8(item#-8)
+    b6 tile=(61,11) owner=2 130->130(item#130)->0(Colony Pod)
+  y=2159 bases=18 queue_events=8
+    b2 tile=(2,18) owner=2 -41->-41(item#-41)
+    b10 tile=(5,11) owner=2 131->0(Colony Pod)
+    b5 tile=(10,56) owner=6 384->384(item#384)
+    b12 tile=(12,6) owner=5 325->321(item#321)
+    b1 tile=(12,14) owner=2 130->132(item#132)
+    b11 tile=(15,11) owner=2 130->130(item#130)->130(item#130)
+    b6 tile=(61,11) owner=2 0->134(item#134)
+  y=2160 bases=18 queue_events=3
+    b3 tile=(7,27) owner=4 -8->0(Colony Pod)
+    b11 tile=(15,11) owner=2 130->-6(item#-6)
+    b16 tile=(16,4) owner=5 1->324(item#324)
+  y=2161 bases=18 queue_events=8
+    b4 tile=(4,4) owner=5 324->0(Colony Pod)->324(item#324)
+    b12 tile=(12,6) owner=5 321->324(item#324)
+    b9 tile=(14,56) owner=6 386->386(item#386)->386(item#386)
+    b11 tile=(15,11) owner=2 -6->130(item#130)
+    b16 tile=(16,4) owner=5 324->325(item#325)
+    b14 tile=(20,10) owner=1 65->65(item#65)
+  y=2162 bases=18 queue_events=3 FOUND result=18 unit=62 owner=6 tile=(20,48)
+    b5 tile=(10,56) owner=6 384->386(item#386)
+    b14 tile=(20,10) owner=1 65->65(item#65)->65(item#65)
+  y=2163 bases=19 queue_events=12
+    b13 tile=(7,17) owner=4 -3->-3(item#-3)
+    b3 tile=(7,27) owner=4 0->-8(item#-8)->-8(item#-8)
+    b12 tile=(12,6) owner=5 324->324(item#324)->324(item#324)
+    b7 tile=(12,28) owner=4 -24->-24(item#-24)
+    b11 tile=(15,11) owner=2 130->130(item#130)->130(item#130)
+    b14 tile=(20,10) owner=1 65->65(item#65)->65(item#65)
+    b18 tile=(20,48) owner=6 384->384(item#384)->384(item#384)
+  y=2164 bases=19 queue_events=9
+    b10 tile=(5,11) owner=2 0->130(item#130)
+    b12 tile=(12,6) owner=5 324->321(item#321)->321(item#321)->324(item#324)->324(item#324)
+    b11 tile=(15,11) owner=2 130->130(item#130)
+    b18 tile=(20,48) owner=6 384->384(item#384)->384(item#384)
+    b17 tile=(23,53) owner=6 0->0(Colony Pod)
+  y=2165 bases=19 queue_events=8
+    b5 tile=(10,56) owner=6 386->386(item#386)
+    b12 tile=(12,6) owner=5 324->321(item#321)->321(item#321)->321(item#321)->321(item#321)
+    b11 tile=(15,11) owner=2 130->-6(item#-6)
+    b17 tile=(20,48) owner=6 384->384(item#384)->0(Colony Pod)
+  y=2166 bases=18 queue_events=1 FOUND result=18 unit=61 owner=1 tile=(48,26)
+    b15 tile=(1,61) owner=6 -27->0(Colony Pod)
+  y=2167 bases=19 queue_events=6
+    b2 tile=(2,18) owner=2 -41->-41(item#-41)->-41(item#-41)
+    b5 tile=(10,56) owner=6 386->386(item#386)
+    b1 tile=(12,14) owner=2 132->132(item#132)
+    b11 tile=(15,11) owner=2 -6->-6(item#-6)
+    b18 tile=(48,26) owner=1 2->0(Colony Pod)
+  y=2168 bases=19 queue_events=15
+    b15 tile=(1,61) owner=6 0->1(item#1)->1(item#1)
+    b4 tile=(4,4) owner=5 324->324(item#324)
+    b5 tile=(10,56) owner=6 386->384(item#384)->384(item#384)->384(item#384)
+    b7 tile=(12,28) owner=4 -24->-2(item#-2)
+    b9 tile=(14,56) owner=6 386->1(item#1)->1(item#1)
+    b17 tile=(20,48) owner=6 0->0(Colony Pod)
+    b16 tile=(23,53) owner=6 0->1(item#1)->1(item#1)
+    b18 tile=(48,26) owner=1 0->2(Scout Patrol)->2(Scout Patrol)
+    b6 tile=(61,11) owner=2 134->132(item#132)
+  y=2169 bases=19 queue_events=7 FOUND result=19 unit=55 owner=1 tile=(43,25)
+    b5 tile=(10,56) owner=6 384->384(item#384)->384(item#384)
+    b9 tile=(14,56) owner=6 1->1(item#1)
+    b11 tile=(15,11) owner=2 -6->132(item#132)
+    b14 tile=(20,10) owner=2 128->134(item#134)->134(item#134)
+    b6 tile=(61,11) owner=2 132->132(item#132)
+  y=2170 bases=20 queue_events=15
+    b2 tile=(2,18) owner=2 -41->-41(item#-41)
+    b10 tile=(5,11) owner=2 135->135(item#135)
+    b5 tile=(10,56) owner=6 384->384(item#384)->1(item#1)
+    b12 tile=(12,6) owner=2 128->128(item#128)
+    b1 tile=(12,14) owner=2 132->132(item#132)
+    b11 tile=(15,11) owner=2 132->133(item#133)
+    b14 tile=(20,10) owner=2 134->134(item#134)
+    b16 tile=(23,53) owner=6 1->386(item#386)
+    b19 tile=(43,25) owner=1 2->2(Scout Patrol)->1(item#1)
+    b18 tile=(48,26) owner=1 2->0(Colony Pod)
+    b8 tile=(57,13) owner=7 -8->-38(item#-38)->-38(item#-38)
+    b6 tile=(61,11) owner=2 132->132(item#132)
+  y=2171 bases=20 queue_events=5
+    b15 tile=(1,61) owner=6 1->0(Colony Pod)
+    b4 tile=(4,4) owner=5 324->324(item#324)->324(item#324)
+    b12 tile=(12,6) owner=2 128->132(item#132)
+    b8 tile=(57,13) owner=7 -38->-38(item#-38)
+  y=2172 bases=20 queue_events=12
+    b4 tile=(4,4) owner=5 324->324(item#324)->321(item#321)->321(item#321)->324(item#324)->324(item#324)
+    b13 tile=(7,17) owner=4 -3->-3(item#-3)
+    b3 tile=(7,27) owner=4 -8->-8(item#-8)
+    b1 tile=(12,14) owner=2 132->132(item#132)
+    b7 tile=(12,28) owner=4 -2->-2(item#-2)
+    b19 tile=(43,25) owner=1 1->1(item#1)
+    b18 tile=(48,26) owner=1 0->0(Colony Pod)
+    b8 tile=(57,13) owner=7 -38->-38(item#-38)
+  y=2173 bases=20 queue_events=5
+    b4 tile=(4,4) owner=5 324->321(item#321)
+    b5 tile=(10,56) owner=6 1->0(Colony Pod)
+    b7 tile=(12,28) owner=4 -2->-6(item#-6)
+    b9 tile=(14,56) owner=6 1->-27(item#-27)
+    b8 tile=(57,13) owner=7 -38->-38(item#-38)
+  y=2174 bases=20 queue_events=9
+    b7 tile=(12,28) owner=4 -6->-2(item#-2)->-2(item#-2)
+    b11 tile=(15,11) owner=2 133->135(item#135)->135(item#135)->135(item#135)
+    b17 tile=(20,48) owner=6 0->0(Colony Pod)
+    b8 tile=(57,13) owner=7 -38->-38(item#-38)
+    b6 tile=(61,11) owner=2 132->132(item#132)->135(item#135)
+  y=2175 bases=20 queue_events=3 FOUND result=20 unit=75 owner=5 tile=(27,25)
+    b10 tile=(5,11) owner=2 135->135(item#135)
+    b8 tile=(57,13) owner=7 -38->-38(item#-38)
+    b6 tile=(61,11) owner=2 135->135(item#135)
+  y=2176 bases=21 queue_events=6
+    b13 tile=(7,17) owner=4 -3->-2(item#-2)
+    b16 tile=(23,53) owner=6 386->-6(item#-6)
+    b20 tile=(27,25) owner=5 321->325(item#325)
+    b19 tile=(43,25) owner=1 1->-3(item#-3)
+    b8 tile=(57,13) owner=7 -38->448(item#448)
+    b6 tile=(61,11) owner=2 135->135(item#135)
+  y=2177 bases=21 queue_events=9
+    b15 tile=(1,61) owner=6 0->386(item#386)
+    b2 tile=(2,18) owner=2 -41->133(item#133)
+    b3 tile=(7,27) owner=4 -8->-24(item#-24)
+    b20 tile=(27,25) owner=5 325->325(item#325)
+    b18 tile=(48,26) owner=1 0->-3(item#-3)
+    b8 tile=(57,13) owner=7 448->2(Scout Patrol)->2(Scout Patrol)->448(item#448)
+    b6 tile=(61,11) owner=2 135->135(item#135)
+  y=2178 bases=21 queue_events=5
+    b2 tile=(2,18) owner=2 133->133(item#133)->133(item#133)
+    b12 tile=(12,6) owner=2 132->135(item#135)
+    b1 tile=(12,14) owner=2 132->133(item#133)
+    b6 tile=(61,11) owner=2 135->135(item#135)
+  y=2179 bases=21 queue_events=11 FOUND result=21 unit=85 owner=1 tile=(46,30)
+    b2 tile=(2,18) owner=2 133->133(item#133)->133(item#133)->133(item#133)->133(item#133)
+    b5 tile=(10,56) owner=6 0->-8(item#-8)
+    b7 tile=(12,28) owner=4 -2->-8(item#-8)
+    b20 tile=(27,25) owner=5 325->0(Colony Pod)
+    b8 tile=(57,13) owner=7 448->2(Scout Patrol)->2(Scout Patrol)->448(item#448)
+    b6 tile=(61,11) owner=2 135->135(item#135)
+  y=2180 bases=22 queue_events=3
+    b2 tile=(2,18) owner=2 133->-42(item#-42)
+    b21 tile=(46,30) owner=1 2->2(Scout Patrol)->0(Colony Pod)
+QUEUE SUMMARY item counts: -42:1, -41:5, -38:7, -27:4, -24:3, -8:7, -7:2, -6:8, -4:1, -3:11, -2:5, 0:21, 1:11, 2:19, 64:1, 65:7, 128:1, 130:11, 131:1, 132:10, 133:9, 134:4, 135:12, 321:10, 322:1, 323:1, 324:14, 325:4, 384:14, 386:8, 448:3
+ITEM0 Colony Pod choices (y base owner tile hb): (2151 b16 o5 (16,4) hb0); (2154 b13 o4 (7,17) hb0); (2154 b15 o6 (1,61) hb-6); (2155 b17 o6 (23,53) hb-3); (2158 b6 o2 (61,11) hb130); (2158 b17 o6 (23,53) hb0); (2159 b10 o2 (5,11) hb131); (2160 b3 o4 (7,27) hb-8); (2161 b4 o5 (4,4) hb324); (2164 b17 o6 (23,53) hb0); (2165 b17 o6 (20,48) hb384); (2166 b15 o6 (1,61) hb-27); (2167 b18 o1 (48,26) hb2); (2168 b17 o6 (20,48) hb0); (2170 b18 o1 (48,26) hb2); (2171 b15 o6 (1,61) hb1); (2172 b18 o1 (48,26) hb0); (2173 b5 o6 (10,56) hb1); (2174 b17 o6 (20,48) hb0); (2179 b20 o5 (27,25) hb325); (2180 b21 o1 (46,30) hb2)
+SNAPSHOT TRANSITIONS: counts {2163: 1, 2166: -1, 2167: 1, 2170: 1, 2176: 1, 2180: 1}; owner transfers [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2), (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)]; destroy drops [(2166, 16, 4, 5)]
+HEADS: 153 tile-years first-event head_before vs boundary snapshot; breaks [(2170, (5, 11), 130, 135)]; intra-year chain 59 bad 0; run changed 94 unchanged 118 (all 95 changed/121 unchanged)
+PASS P58-ANS: 6/6 gates  digest 5eca84b5e553b6ee

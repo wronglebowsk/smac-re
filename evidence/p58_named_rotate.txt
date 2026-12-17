@@ -1,0 +1,4 @@
+M374: archived 1135 B  sha1 computed ffbf3f01f2095534a8828e5f25e517a956a34e83 stub ffbf3f01f2095534a8828e5f25e517a956a34e83 match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 6 stub-bullets 7 claim-prefixes 6 missing 0
+M336: archived 1081 B  sha1 computed dd260032c670c353d7a469522f72253c7c25ff9a stub dd260032c670c353d7a469522f72253c7c25ff9a match=True  tokens body 1 stub 2 lost 0 invented 0  claims archived 6 stub-bullets 7 claim-prefixes 6 missing 0
+M370: archived 973 B  sha1 computed 2c4be7505d696682f101c5c5e1d61bfd48252706 stub 2c4be7505d696682f101c5c5e1d61bfd48252706 match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 5 stub-bullets 6 claim-prefixes 5 missing 0
+VERIFY PASS
