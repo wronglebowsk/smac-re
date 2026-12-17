@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   ROUTES title handler pin wrong: G0 title_stop pin fails
+ok   MU2 reddens ['G1']   loaded-game route waits instead of clicking OK: G1 loaded fails
+ok   MU3 reddens ['G2']   unknown pane with modal bars blind-clicked, not rejected: G2 fails
+ok   MU4 reddens ['G1']   vote pane click at x=400 not leftmost YEA 310: G1 vote fails
+ok   MU5 reddens ['G3', 'G5']   T1 confirm-after-press frame dropped: G3 sig + G5 pin fail
+ok   MU6 reddens ['G4']   SESSION_KINDS drops help: G4 kind cover fails
+ok   MU7 reddens ['G5']   transcript text salted with id(): G5 digest x2/pin fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8

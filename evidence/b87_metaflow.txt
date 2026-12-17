@@ -1,0 +1,13 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+g0 classify_kinds=15 routes=15 set_equal=True anchors=True trace_t0-2_confirm=True hist_kinds=24 hist_need=True handlers=15 ok=True
+g1 routes_checked=23 bad=[] quit_prompt_no_ok=True ok=True
+g2 rej_modal_bars=True rej_no_chrome=True rej_unrouted_kind=True inject_turn3=True turns=2 year=2103 state=REJECTED ok=True
+g3 turns=5 year=2106 sig_ok=True clicks_in=True ai_frames=3 ai_no_press=True flip_years=[2102, 2103, 2104, 2105, 2106] confirm@400,222=True presses=5 ok=True
+g4 session_kinds=12 expected=12 equal=True routes=15 split=True panes=3 ok=True
+g5 digest1=739da36b1247d5e1 digest2=739da36b1247d5e1 x2=True pin=True pressed_ctl_no_reclick=True ok=True
+digest 739da36b1247d5e1
