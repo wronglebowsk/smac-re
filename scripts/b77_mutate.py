@@ -65,7 +65,11 @@ MUTANTS = [
      "shard anchor string typo: G0 anchor count reddens"),
     ("MU17", 'PIN_BATCH = "d4e51cc09cb27291"', 'PIN_BATCH = "1111111111111111"', ["G5"],
      "batch digest pin wrong: G5 reddens"),
-    ("MU18", '\"\"\"sim.orders3 - rung B77', '\"\"\"sim.orders3 -  rung B77', [],
+    ("MU18", 'if fung and yok and (not tech_a) and tech_b:', 'if fung and yok and tech_b:',
+     ["G1"], "fungus tech_a gate dropped: G1 fungus tech_a->Road case reddens"),
+    ("MU19", 'WORK_PER_ROUND = 2', 'WORK_PER_ROUND = 1', ["G1", "G2", "G5"],
+     "per-round terraform work 1 not 2: G1/G2 ladder rounds and G5 rows redden"),
+    ("MU20", '\"\"\"sim.orders3 - rung B77', '\"\"\"sim.orders3 -  rung B77', [],
      "NO-OP: a docstring space changes nothing, so every gate must stay green"),
 ]
 

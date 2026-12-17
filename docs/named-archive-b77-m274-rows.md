@@ -1,4 +1,4 @@
-# NAMED.md `## B7` - ROTATED VERBATIM (byte-exact) by scripts/b75_named_rotate.py (s350 lane b44, B75 headroom rotation)
+# NAMED.md `## M274` - ROTATED VERBATIM (byte-exact) by scripts/b77_named_rotate.py (s351 lane b42, B77 headroom rotation)
 
 ~~~M274
 ## M274 (s214, PASS 6/6) - the region loop is NEVER clamped to the 94-slot row; the spill lands in the sibling verdict array

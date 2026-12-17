@@ -1,12 +1,13 @@
-## B77 (s351-b42, P36, 6/6, 18mut NO-OP MU18) — orders batch 3 (`sim/orders3.py`): road-to/tube-to 0x1b/0x1c execution + crawler branch-A tile-yield magnitude + per-visit fold. `python3 -u -m sim.orders3` -> **`PASS B77: 6/6 gates  digest 15640e0ae6ba0d61`** (`evidence/b77_orders3.txt:39`); 18/18 NO-OP MU18 (`evidence/b77_mutate.txt:19`).
+## B77 (s351-b42, P36, 6/6, 20mut NO-OP MU20) — orders batch 3 (`sim/orders3.py`): road-to/tube-to 0x1b/0x1c execution + crawler branch-A tile-yield magnitude + per-visit fold. `python3 -u -m sim.orders3` -> **`PASS B77: 6/6 gates  digest 603e23280967a1e3`** (`evidence/b77_orders3.txt:40`); 20/20 NO-OP MU20 (`evidence/b77_mutate.txt:21`).
 | claim | ev | conf |
 |---|---|---|
-| G0 alpha ORDERS 7/8, TERRAIN 5/6, tech 18, 24 shard anchors, m53m/m53n counts | `evidence/b77_orders3.txt:5` | V MU15 MU16 |
-| G1 road-to ROADTODONE (2 Road rounds, 1 step); G2 tube-to Magnets mode 5->6 TUBETODONE | `evidence/b77_orders3.txt:8`, `:11` | V MU1 MU2 MU6 MU9 |
-| G3 branch-A = B47 yield per slot, slot3 0, branch B +1 | `evidence/b77_orders3.txt:14` | V MU10 MU11 MU12 |
-| G4 per-visit fold 11,7,4 -> 12,7,4 (2 passes same; per-pass 13 rejected); c4/c0 | `evidence/b77_orders3.txt:17` | V MU13 MU14 |
-| G5 17-row batch d4e51cc09cb27291 x2, rival differs | `evidence/b77_orders3.txt:36` | V MU17 |
-| OPEN: fungus tech ids; greedy pathfinder; chooser pane; 4e78e0 baseline | `evidence/b77_orders3.txt:40` | OPEN |
+| G0 alpha ORDERS 7/8, TERRAIN 5/6, tech 18, 24 shard anchors, m53m/m53n counts, computed sha16 | `evidence/b77_orders3.txt:5` | V MU16 |
+| G1 road-to ROADTODONE (2 Road rounds +2/round, 1 step); fungus mode10/tech_a/walk; gates | `evidence/b77_orders3.txt:9` | V MU2 MU3 MU4 MU5 MU6 MU9 MU18 MU19 |
+| G2 tube-to Magnets mode 5->6 TUBETODONE; roadless chain; silent refusal | `evidence/b77_orders3.txt:12` | V MU1 MU2 MU6 MU7 MU8 MU9 MU19 |
+| G3 branch-A = B47 yield per slot (7 tiles d1b9719fe45ad4eb), slot3 0, branch B +1 | `evidence/b77_orders3.txt:15` | V MU10 MU11 MU12 MU15 |
+| G4 per-visit fold 11,7,4->12,7,4 x2 passes (13 per-pass rejected); 2-crawler 13; c4/c0 | `evidence/b77_orders3.txt:18` | V MU10 MU12 MU13 MU14 |
+| G5 17-row batch d4e51cc09cb27291 x2, rival differs | `evidence/b77_orders3.txt:37` | V MU1 MU2 MU6 MU7 MU8 MU9 MU10 MU12 MU13 MU14 MU17 MU19 |
+| OPEN: fungus tech ids; greedy pathfinder; chooser pane; 4e78e0 baseline | `evidence/b77_orders3.txt:41` | OPEN |
 
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |

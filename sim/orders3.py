@@ -58,6 +58,7 @@ TECH_MAGNETS = "Magnets"
 MAGNETS_ID = 18
 CRAWLER_TYPE, CRAWLER_PLAN, CONVOY_BYTE = 5, 10, 3
 SLOT_N, SLOT_M, SLOT_E = 0, 1, 2
+WORK_PER_ROUND = 2      # B47: the executor applies +2 work per round (alpha work col sets the threshold)
 
 
 def _digest(rows):
@@ -97,7 +98,7 @@ def _fn_body(src, addr):
 # --- road-to / tube-to (FUN_004d8920 issue, FUN_004ce710 execution) ----------
 def land_cat(tile):
     """*tile & 0xe0: the shard's land test is (byte0 & 0xe0) >= 0x60 (elev >= 3)."""
-    return 0x60 if not tile.sea else 0x00
+    return 0x60 if tile.elev >= 3 else 0x00
 
 
 def tile_yield_ok(tile):
@@ -116,6 +117,7 @@ def route_issue(world, unit, kind, base_idx, base_rec=None):
     if unit.get("class_") != 9:
         res["refused"] = "NEEDTERRAFORMERS"
         return None, res
+    # triad domain from the unit type record (0x92ae81[domain]); recorded types 0/1/2 are land
     if unit.get("domain", "land") != "land":
         res["refused"] = "NOTINTRIAD"
         return None, res
@@ -150,7 +152,8 @@ def next_dir(world, x, y, tx, ty):
     return None if best is None else best[1]
 
 
-def _terraform_step(world, unit, mode, work=2):
+def _terraform_step(world, unit, mode, work=None):
+    work = WORK_PER_ROUND if work is None else work
     tile = world.tile(unit["x"], unit["y"])
     eff = T.remap_exec(mode, tile, tuple(world.techs))
     na, done, t2 = T.step(unit.get("accum", 0), eff, tile, work)
@@ -342,10 +345,10 @@ def gate_g0():
            RESOURCEINFO[0][1:4], tc["ri0"]),
         "    shard anchors %d/24: %s" % (sum(1 for v in anchors.values() if v),
                                         " ".join(k for k, v in anchors.items() if not v) or "all"),
-        "    recorded m53m branchA %d x10 branchB %d x10 zero-pair %d/%d %s; m53n visit70 pass1 (c6c0=1 rebuild 0->11 BCADD 11 -> 12 4e934a) + pass2 (11->12) %s; input sha16 pins all=%s (%d files)"
+        "    recorded m53m branchA %d x10 branchB %d x10 zero-pair %d/%d %s; m53n visit70 pass1 (c6c0=1 rebuild 0->11 BCADD 11 -> 12 4e934a) + pass2 (11->12) %s; input sha16 pins all=%s (%d files) computed %s"
         % (m53m.count("new=1 eip=0x4e8f3c"), m53m.count("new=1 eip=0x4e8e89"),
            m53m.count("new=0 eip=0x4e8d79"), m53m.count("new=0 eip=0x4e8d80"), m53m_ok, m53n_ok,
-           sha_ok, len(PINS)),
+           sha_ok, len(PINS), " ".join("%s=%s" % (os.path.basename(k), v) for k, v in sorted(shas.items()))),
         _line(ok, "G0", "alpha rows + tech id 18 + RESOURCEINFO ocean; 24 shard anchors of the issuer/executor/sweep/fold clauses; recorded m53m/m53n literal counts; sha16 pins"),
     ]
     return ok, rows
@@ -417,14 +420,32 @@ def gate_g1():
     evo = route_round(wo, uo)
     own_ok = (evo["action"] == "move" and evo["to"] == [6, 12]
               and wo.tile(4, 12).mask == 1 and uo["order"] == 0x1B)
-    ok = road_ok and sea_ok and gate_ok and own_ok
+    # fungus pre-branch: fungus tile, lacks tech_a, has tech_b -> mode 10 Remove Fungus, order kept
+    def fcase(ta, tb):
+        wf = _route_world(tile=T.Tile(elev=4, class5=1, mask=0x20))
+        uf = _former(cid=414)
+        route_issue(wf, uf, ROAD_TO, 0)
+        return route_round(wf, uf, tech_a=ta, tech_b=tb), uf
+
+    eva, ufa = fcase(False, True)
+    evb, ufb = fcase(True, True)
+    evc, ufc = fcase(False, False)
+    fung_ok = (eva.get("action") == "remove_fungus" and eva.get("mode") == 10
+               and eva.get("done") is False and eva.get("accum") == 2 and ufa["order"] == 0x1B
+               and evb.get("action") == "terraform" and evb.get("mode") == 5
+               and evb.get("mode_exec") == 5
+               and evc.get("action") == "move" and ufc["order"] == 0x1B)
+    ok = road_ok and sea_ok and gate_ok and own_ok and fung_ok
     rows.append("    sea: issue refused %s order %d; forced sea round %s order %d %s; "
                 "gates Scout class %s, sea domain %s order 0 both %s; owned tile (mask 1 owner 2) "
                 "round %s to %s mask 0x%x order 0x%x %s"
                 % (rs["refused"], 0 if sea_issue else 9, evs2["action"] if sea_ok else "?", us["order"],
                    sea_ok, r1b["refused"], r2g["refused"], gate_ok, evo["action"], evo.get("to"),
                    wo.tile(4, 12).mask if own_ok else -1, uo["order"] if own_ok else -1, own_ok))
-    rows.append(_line(ok, "G1", "road-to execution FUN_004ce710: 2 Road ladder rounds (alpha #TERRAIN row 5, work 1 -> thr 4, mask 0->0x4) with the order byte kept, one ring step, arrival clears with ROADTODONE; sea clears; issue gates NEEDTERRAFORMERS/NOTINTRIAD/NOTINOCEAN; owned tile walks"))
+    rows.append("    fungus tile (elev4 mask 0x20): lacks tech_a + has tech_b -> %s mode %s accum %s order 0x%x; tech_a -> %s mode %s->%s; no tech_b -> %s; all %s"
+                % (eva.get("action"), eva.get("mode"), eva.get("accum"), ufa["order"],
+                   evb.get("action"), evb.get("mode"), evb.get("mode_exec"), evc.get("action"), fung_ok))
+    rows.append(_line(ok, "G1", "road-to execution FUN_004ce710: 2 Road ladder rounds (alpha #TERRAIN row 5, work 1 -> thr 4, +2/round, mask 0->0x4) with the order byte kept, one ring step, arrival clears with ROADTODONE; sea clears; issue gates NEEDTERRAFORMERS/NOTINTRIAD/NOTINOCEAN; owned tile walks; fungus pre-branch: lacks tech_a + has tech_b -> mode 10 Remove Fungus, tech_a -> Road, else walks"))
     return ok, rows
 
 
@@ -581,13 +602,20 @@ def gate_g4():
     wb.units.append(_crawler(cid=542, x=6, y=12, slot=1, bidx=1))
     finb, _ = fold_visit(wb, 0, (11, 7, 4), passes=2)
     b_ok = finb == (11, 8, 4)
-    ok = one_ok and pervisit_ok and disc_ok and e_ok and b_ok
+    # two crawlers in one visit (branch A ocean nutrient 1 + branch B +1) -> scratch 2, folded once
+    wm = _crawl_world(T.Tile(elev=1, class5=0, mask=0))
+    wm.units.append(_crawler(cid=543, slot=0))
+    wm.units.append(_crawler(cid=544, x=6, y=12, slot=0, bidx=1))
+    finm, shm = fold_visit(wm, 0, (11, 7, 4), passes=2)
+    m_ok = finm == (13, 7, 4) and shm == [[13, 7, 4], [13, 7, 4]] and crawler_row(wm, 0) == [2, 0, 0, 0]
+    ok = one_ok and pervisit_ok and disc_ok and e_ok and b_ok and m_ok
     rows = [
         "    rebuilt (11,7,4) + ocean crawler slot0 (nutrient 1): 1 pass -> %s shots %s %s; 2 passes -> %s shots %s %s; "
         "per-pass accumulation would be 11+2*1=%d != %d %s"
         % (fin1, sh1, one_ok, fin2, sh2, pervisit_ok, perpass_val, fin2[0], disc_ok),
-        "    forest slot2 energy 1: 2 passes -> %s (c4 4->5 via 4eaa10) %s; branch-B c0 slot1 2 passes -> %s (c0 7->8 as recorded) %s"
-        % (fine, e_ok, finb, b_ok),
+        "    forest slot2 energy 1: 2 passes -> %s (c4 4->5 via 4eaa10) %s; branch-B c0 slot1 2 passes -> %s (c0 7->8 as recorded) %s; "
+        "two crawlers (branchA 1 + branchB 1 -> scratch [2,0,0]) 2 passes -> %s shots %s %s"
+        % (fine, e_ok, finb, b_ok, finm, shm, m_ok),
         _line(ok, "G4", "per-visit folding: 4e78e0 rebuilds bc/c0/c4 before 4e92c0/4e93f0/4eaa10 add scratch; two passes (d64 0->1) rebuild each time so the crawler yields +1 ONCE per visit (11->12), not per pass (would be 13); +0xc4 energy folds via 4eaa10; c0 7->8 branch-B case matches the recorded base70 values"),
     ]
     return ok, rows

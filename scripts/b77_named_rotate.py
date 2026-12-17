@@ -23,8 +23,8 @@ NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b77-m274-rows.md")
 ARCHIVE_REL = "docs/named-archive-b77-m274-rows.md"
 TAGS = ["M274"]
-HEADER = ("# NAMED.md `## B7` - ROTATED VERBATIM (byte-exact) by scripts/b75_named_rotate.py "
-          "(s350 lane b44, B75 headroom rotation)\n\n")
+HEADER = ("# NAMED.md `## M274` - ROTATED VERBATIM (byte-exact) by scripts/b77_named_rotate.py "
+          "(s351 lane b42, B77 headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
 

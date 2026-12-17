@@ -15,5 +15,7 @@ ok   MU14 reddens ['G4', 'G5']   mineral slot folds energy scratch: G4 branch-B 
 ok   MU15 reddens ['G3']   G3 table digest pin zeroed: G3 reddens
 ok   MU16 reddens ['G0']   shard anchor string typo: G0 anchor count reddens
 ok   MU17 reddens ['G5']   batch digest pin wrong: G5 reddens
-ok   MU18 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
-RUN PASS 18 mutants, NO-OP MU18
+ok   MU18 reddens ['G1']   fungus tech_a gate dropped: G1 fungus tech_a->Road case reddens
+ok   MU19 reddens ['G1', 'G2', 'G5']   per-round terraform work 1 not 2: G1/G2 ladder rounds and G5 rows redden
+ok   MU20 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 20 mutants, NO-OP MU20
