@@ -2,8 +2,8 @@
 """b118_named_rotate.py — rotate settled FULL NAMED.md blocks VERBATIM to an archive to
 give the `## B118` block (s358 lane b42) registry headroom (NAMED 249,997/250,000 B).
 
-Block B113 is moved byte-for-byte into
-docs/named-archive-b118-b113-rows.md between ~~~TAG sentinels; sha1 over
+Block B115 and B61 are moved byte-for-byte into
+docs/named-archive-b118-b115-b61-rows.md between ~~~TAG sentinels; sha1 over
 exactly those bytes. The stub keeps one line per archived claim (claim head 60 chars,
 full conf column) plus every evidence/ + scripts/ + sim/ + docs/ path token.
 
@@ -18,11 +18,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b118-b113-rows.md")
-ARCHIVE_REL = "docs/named-archive-b118-b113-rows.md"
-TAGS = ["B113"]
-HEADER = ("# NAMED.md `## B113` - ROTATED VERBATIM (byte-exact) by "
-          "scripts/b118_named_rotate.py (s358 lane b42, B118 headroom rotation)\n\n")
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b118-b115-b61-rows.md")
+ARCHIVE_REL = "docs/named-archive-b118-b115-b61-rows.md"
+TAGS = ["B115", "B61"]
+HEADER = ("# NAMED.md `## B115`/`## B61` - ROTATED VERBATIM (byte-exact) by "
+          "scripts/b118_named_rotate.py (s358 lane b42, B118 post-merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
 

@@ -158,4 +158,5 @@ audit the NAMED registry by heading identity after the merge).
 - B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
 - B118: playlaw 6/6 cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29); 13mut MU14; 9/30 9/50 +6.
+- B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - **r13**: P69-ANS P74-P78

@@ -1,4 +1,4 @@
-## B118 (s358-b42 6/6) sim.playlaw PASS digest cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29; evidence/b118_mutate.txt:16); rot B113.
+## B118 (s358-b42 6/6) sim.playlaw PASS digest cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29; evidence/b118_mutate.txt:16); rot B115+B61.
 |claim|ev|conf|
 |---|---|---|
 |G0 pins+roster|evidence/b118_playlaw.txt:8|V MU1|
@@ -8,6 +8,12 @@
 |G4 9/30 9/50 t10 6v7 +6/+6|:24|V MU7 MU13|
 |G5 cf5dea41c46b64a5|:27|V MU8|
 
+## B122 (s358-b46, P78, 7/7, 8mut NE MU9) — `sim.uiwalk2` input walk on B115 stack base>report>map via B74 clicks on rendered geom; `python3 -u -m sim.uiwalk2` -> **`PASS B122: 7/7 gates  digest 34440123d7078470`** (`evidence/b122_uiwalk2.txt:26`; `evidence/b122_mutate.txt:10`); rot B101+B113+B112.
+- G0 pins+B74 26 [V MU1]; G1 regions 20/22/3 sha 32ae8996/a9a548c0/c0a7afb9 [V MU2]
+- G2 stacks 1/2/3 clicks (511,569)->base/cancel GOTO:report, (511,549)->report/cancel GOTO:map [V MU3]
+- G3 frames fa069aac/54c9e898/ae6fa2ce back==step [V MU3 MU4]; G4 OFF_PANE/GAP reject, NONE no-op, cross gap [V MU5 MU6]
+- G5 strip c01ebe0470e0bbc7 76047B ==B115 x2 [V MU7]; G6 sha 34440123d7078470 smac-uiwalk2/1 [V MU8]; OPEN timing, B93/105/110 inherited
+
 ## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
 - G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]
 - G1 `:3` 50r traces A==B, deltas 14 [V MU10 MU28]
@@ -16,14 +22,9 @@
 - G4 `:6` live 12,16,19,25,29 + destroy 15; map 010268e08e132711 [V MU21-MU24]
 - G5 `:7` blob dcab7782a95a9306 2824B [V MU25]
 
-## B112 (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25`; `evidence/b112_mutate.txt:12`) `PASS B112: 8/8 gates  digest 84cba8762bdc1283`.
-|claim|ev|conf|
-|---|---|---|
-|G0 pins+7 calls; G1 216 QUEUE item0 21/switch 14 base 121/216|`evidence/b112_govchoice.txt:3,7`|V MU1 MU2 MU9|
-|G2 entry; G3 enc [-38,99999] fac -1..-71|`:10`,`:12`|V MU3 MU4|
-|G4 formula 0x400/8/8; G5 0 RNG|`:14`,`:16`|V MU5 MU6|
-|G6 16 missing, 0/216 evaluable -> BLOCKED; G7 216 rows digest x2 84cba8762bdc1283|`:19`,`:23`|V MU7 MU8 MU11|
-|OPEN missing inputs|§B112|OPEN|
+## B112 - ROTATED VERBATIM to `docs/named-archive-b122-rows.md` (sha1 `f7bccd1c771e54220e1286ef8d90d5c1bf9f9de9`, 597 B): (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25. One line per archived claim:
+- path tokens: `evidence/b112_mutate.txt:12` `evidence/b112_govchoice.txt:3,7`
+
 ## B114 (s357-b41, P71, 7/7, 14mut NO-OP MU16) — sim.destroy PASS 7/7 fd8ae4a37bb8affe (`evidence/b114_destroy.txt:32`; `evidence/b114_mutate.txt:16`).
 - G1 `evidence/b114_destroy.txt:7` guard pop--/0->FUN_004e4e10 else owner,g18:=0,prev,g7=0x32 [V MU2 MU3 MU13]
 - G2 `evidence/b114_destroy.txt:10` FUN_004e4e10 shift-left; RETRACTS B10 [V MU4]
@@ -40,13 +41,10 @@
 |G4 trace live map 14->15, 28->29; 0 missing/extra|`evidence/b111_foundtime.txt:19`|V MU5|
 |G5 anti-copy state only; G6 digest 123bf955e3225459 1805 B|`evidence/b111_foundtime.txt:22`,`evidence/b111_foundtime.txt:25`|V MU6 MU7|
 
-## B115 (s357-b46, P72, 6/6, 7mut NO-OP MU8) — `sim.screens` walk ONE shared World base(B93)->report(B105)->map(B110), enter/back; `python3 -u -m sim.screens` -> **`PASS B115: 6/6 gates  digest 524938965f524c18`** (`evidence/b115_screens.txt:29`; `evidence/b115_mutate.txt:9`; strip `:20,:22`).
-- G0 pins + B93/105/110 pins [V MU1]; G1 1 live_state call shared world rebuild== [V MU2]
-- G2 walk base>report>map>refused [V MU3]; G3 back==first visit png root refused [V MU4]
-- G4 frames fa069aac/54c9e898/ae6fa2ce walk dbe547525197dde4 strip c01ebe0470e0bbc7 76047B cols== x2 [V MU3 MU5 MU6]
-- G5 fresh equal sha 524938965f524c18 smac-screenwalk/1 [V MU7]; OPEN transitions/anim, B93/105/110 inherited
+## B115 - ROTATED VERBATIM to `docs/named-archive-b118-b115-b61-rows.md` (sha1 `d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7`, 704 B): (s357-b46, P72, 6/6, 7mut NO-OP MU8) — `sim.screens` walk ONE shared World base(B93)->report(B105)->map(B110), enter/bac. One line per archived claim:
+- path tokens: `evidence/b115_screens.txt:29` `evidence/b115_mutate.txt:9`
 
-## B113 - ROTATED VERBATIM to `docs/named-archive-b118-b113-rows.md` (sha1 `7f4330bf4a29467e7bc9aa85b8eacb09da333560`, 842 B): (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`eviden. One line per archived claim:
+## B113 - ROTATED VERBATIM to `docs/named-archive-b122-rows.md` (sha1 `7f4330bf4a29467e7bc9aa85b8eacb09da333560`, 842 B): (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`eviden. One line per archived claim:
 - path tokens: `evidence/b113_calendar.txt:27` `evidence/b113_mutate.txt:10` `evidence/b113_calendar.txt:2` `evidence/b113_named_rotate.txt:4`
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
@@ -129,16 +127,16 @@
 - OPEN autosave corpus NOT restored; 3 superseded stay CHANGED [OPEN]
 - path tokens: `evidence/b103_named_rotate.txt:1` `evidence/b103_drift.txt:80` `evidence/b103_mutate.txt:27` `evidence/b103_drift.txt:7-8,:73` `evidence/b103_drift.txt:74` `evidence/b103_drift.txt:9-21,:75` `evidence/b103_drift.txt:71,:76` `evidence/b103_drift.txt:77` `evidence/b103_drift.txt:78-79` `evidence/b103_drift.txt:12,14,16-18`
 
-## B101 (s355-b43, P59, 6/6, 8mut NO-OP MU10) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls` -> **`PASS B101: 6/6 gates  digest c57ca2bad13f76be`** (`evidence/b101_drawcalls.txt:51`; mut `evidence/b101_mutate.txt:10`).
-| claim | ev | conf |
-|---|---|---|
-| G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pins; 13 bounds | `:45` | V MU1 MU2 |
-| G1 129 events + 9 seeds + bounds equal A==B; probes | `:46` | V MU3 |
-| G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 | `:47` | V MU4 |
-| G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5cf hist 3ceab871; wrapper probe | `:15-37,40,48` | V MU4 MU5 MU9 |
-| G4 chain 12/12 one step each, walked 107+7 | `:41,49` | V MU6 |
-| G5 digest x2, blob 51017 B | `:50` | V MU7 |
-| UNMODELED: pre/post draws 18/4, CRT, 2-level stack | `:11` | OPEN |
+## B101 - ROTATED VERBATIM to `docs/named-archive-b122-rows.md` (sha1 `124224bae8111a58b8bc3b8981322c7419f93a30`, 846 B): (s355-b43, P59, 6/6, 8mut NO-OP MU10) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls. One line per archived claim:
+- G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pi... [V MU1 MU2]
+- G1 129 events + 9 seeds + bounds equal A==B; probes [V MU3]
+- G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 [V MU4]
+- G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5c... [V MU4 MU5 MU9]
+- G4 chain 12/12 one step each, walked 107+7 [V MU6]
+- G5 digest x2, blob 51017 B [V MU7]
+- UNMODELED: pre/post draws 18/4, CRT, 2-level stack [OPEN]
+- path tokens: `evidence/b101_drawcalls.txt:51` `evidence/b101_mutate.txt:10`
+
 ## B104 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `8b8e21b5ae0d831f9a89294ba259aefb716e9a1e`, 788 B): (s355-b41, P62, 8/8, 11mut NO-OP MU12) — `sim.combat6`: air-drop dir `local_c^4` + combat message layer [PASS 8/8 8c95574833afef75]; claims:
 - G0 spans/anchors/17 sites; live ADVISOR/PANE id [V MU1]
 - G1 dir=ring^4; arrival->target; facing 0x9332a1 [V MU2 MU3]
@@ -511,14 +509,13 @@
 - OPEN UNMODELED: HUD chrome rects declared (MENU/COMMLINK/HQ/status chips); Icons.pcx base only; PIL font; $subst raw; [OPEN]
 - path tokens: `sim/uiflow.py` `evidence/b68_uiwalk.txt:15` `evidence/b68_mutate.txt:14` `evidence/b68_uiwalk.txt:8` `evidence/b68_uiwalk.txt:9` `evidence/b68_uiwalk.txt:10` `evidence/b68_uiwalk.txt:11,13` `evidence/b68_uiwalk.txt:12` `evidence/b68_uiwalk.txt:14-15`
 
-## B61 (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -u -m sim.aicombat` -> **`PASS B61: 7/7 gates`** `digest 849cb36490d8aa38` (`evidence/b61_aicombat.txt:58`); 15/15 (`evidence/b61_mutate.txt:16`).
-| claim | ev | conf |
-|---|---|---|
-| G0 offsets 0x24-0x2a, alpha 21/10/7/4/13/3, ring8==STEP_TABLE[:8], save m54b_clean 2150/18/67/human 3, B44 4c5edb1a92011258 | `evidence/b61_aicombat.txt:6` | V MU2 |
-| G1-G4 256 orders, 115 fights (66/49), 0 inv, 67+52-2-115==2, dead probe | `evidence/b61_aicombat.txt:41`, `:50` | V MU4 MU7 MU8 MU9 MU14 MU15 |
-| G2-G3 A/D, indep maxHP, promote cap 6, persist, 0x18 <=2 steps replay, arrived==fights | `evidence/b61_aicombat.txt:44`, `:47` | V MU5 MU6 MU11 MU12 |
-| G5-G6 digest x2 bbfea0776373c7b0; rivals friendly 149, unarmed 45, silent 0, human 14/14, teleport 8 | `evidence/b61_aicombat.txt:53`, `:56` | V MU1 MU3 MU13 |
-| OPEN: ring/stack/base, artillery, triggers, morale 2, AI, LCG | `:57` | OPEN |
+## B61 - ROTATED VERBATIM to `docs/named-archive-b118-b115-b61-rows.md` (sha1 `5d3e471861370702c22e4f8de2682977f27bc191`, 1022 B): (s348-b43, P20, 7/7, 15mut NO-OP MU10) — combat in B44 50-turn run: B54 orders + B52 law (`sim/aicombat.py`). `python3 -. One line per archived claim:
+- G0 offsets 0x24-0x2a, alpha 21/10/7/4/13/3, ring8==STEP_TABL [V MU2]
+- G1-G4 256 orders, 115 fights (66/49), 0 inv, 67+52-2-115==2, [V MU4 MU7 MU8 MU9 MU14 MU15]
+- G2-G3 A/D, indep maxHP, promote cap 6, persist, 0x18 <=2 ste [V MU5 MU6 MU11 MU12]
+- G5-G6 digest x2 bbfea0776373c7b0; rivals friendly 149, unarm [V MU1 MU3 MU13]
+- OPEN: ring/stack/base, artillery, triggers, morale 2, AI, LC [OPEN]
+- path tokens: `evidence/b61_aicombat.txt:58` `evidence/b61_mutate.txt:16` `evidence/b61_aicombat.txt:6` `evidence/b61_aicombat.txt:41` `evidence/b61_aicombat.txt:44` `evidence/b61_aicombat.txt:53`
 
 ## B60 - ROTATED VERBATIM to `docs/named-archive-s349-b68-rows.md` (sha1 `554c9a3c2ca0c3e75b7395828aadd21e5dd845a8`, 1344 B): (s348-b42, P19, 7/7 8mut NO-OP MU8) — human-slot no-orders parity (`sim/humanparity.py`). `python3 -u -m sim.humanparity` -> **`PASS B60: 7/. One line per archived claim:
 - G0-G1 pins golden/save/alpha/m56; start 2150/18/human 3 base pop 3 head 2 box 5 cc 0 c0 3 f0 3 d0 0; 6 units 5 homed (+0x2e) 1 unh [V MU1 MU2]
