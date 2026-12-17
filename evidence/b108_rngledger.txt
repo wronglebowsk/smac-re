@@ -1,0 +1,123 @@
+B108  sim.rngledger: forced-seed per-turn RNG ledger - join B95 boundary states,
+      B101 call-site histogram and B102 values into one per-interval event list
+      (interval, position, site, caller fn, raw value), 107 events.
+UNMODELED: literal hook-log within-interval order (B101 pins counts only; R-ORD1 is a
+deterministic reconstruction); per-call (lo,hi) args; CRT stream; reseed events; no box.
+order rule: R-ORD1: within-interval events are blocks by ascending site address, positions 0..n-1 in B102 draw order (deterministic reconstruction, NOT the literal hook-log order)
+
+per-interval event ledger (R-ORD1 reconstruction; 107 events)
+int year pos site       caller          value
+  0 2151   0 0x588577   FUN_00585720   10103
+  0 2151   1 0x588577   FUN_00585720   24170
+  0 2151   2 0x588577   FUN_00585720   64193
+  0 2151   3 0x5ebb62   FUN_005ebb36   38188
+  0 2151   4 0x5ebb62   FUN_005ebb36    3739
+  0 2151   5 0x5ebb62   FUN_005ebb36   29502
+  0 2151   6 0x5ebb62   FUN_005ebb36   33157
+  0 2151   7 0x5ebb62   FUN_005ebb36   34080
+  0 2151   8 0x5ebb62   FUN_005ebb36   30207
+  1 2152   0 0x588577   FUN_00585720   35666
+  1 2152   1 0x588577   FUN_00585720   45705
+  1 2152   2 0x588577   FUN_00585720   39508
+  1 2152   3 0x588577   FUN_00585720   16803
+  1 2152   4 0x588577   FUN_00585720   15014
+  1 2152   5 0x588577   FUN_00585720    4557
+  2 2153   0 0x588577   FUN_00585720   35016
+  2 2153   1 0x588577   FUN_00585720   38279
+  2 2153   2 0x588577   FUN_00585720   21818
+  2 2153   3 0x588577   FUN_00585720   25425
+  2 2153   4 0x588577   FUN_00585720   17532
+  2 2153   5 0x588577   FUN_00585720   54699
+  2 2153   6 0x588577   FUN_00585720   61198
+  2 2153   7 0x588577   FUN_00585720   43797
+  2 2153   8 0x588577   FUN_00585720     368
+  2 2153   9 0x588577   FUN_00585720   42511
+  2 2153  10 0x588577   FUN_00585720   23586
+  2 2153  11 0x588577   FUN_00585720   11545
+  3 2154   0 0x588577   FUN_00585720   13220
+  3 2154   1 0x588577   FUN_00585720   60083
+  3 2154   2 0x588577   FUN_00585720   12406
+  3 2154   3 0x588577   FUN_00585720   27997
+  3 2154   4 0x588577   FUN_00585720   36632
+  3 2154   5 0x588577   FUN_00585720   51095
+  3 2154   6 0x588577   FUN_00585720   16394
+  3 2154   7 0x588577   FUN_00585720   12257
+  3 2154   8 0x588577   FUN_00585720    1996
+  3 2154   9 0x588577   FUN_00585720   41147
+  3 2154  10 0x588577   FUN_00585720   40670
+  4 2155   0 0x588577   FUN_00585720   30885
+  4 2155   1 0x588577   FUN_00585720   53696
+  4 2155   2 0x588577   FUN_00585720    6687
+  4 2155   3 0x588577   FUN_00585720   41202
+  4 2155   4 0x588577   FUN_00585720   35753
+  4 2155   5 0x588577   FUN_00585720   24820
+  4 2155   6 0x588577   FUN_00585720    6083
+  5 2156   0 0x519d54   FUN_00519b00   12871
+  5 2156   1 0x588577   FUN_00585720   51962
+  5 2156   2 0x588577   FUN_00585720   56849
+  5 2156   3 0x588577   FUN_00585720      60
+  5 2156   4 0x588577   FUN_00585720   56939
+  5 2156   5 0x588577   FUN_00585720   57550
+  5 2156   6 0x588577   FUN_00585720   29141
+  5 2156   7 0x588577   FUN_00585720   39216
+  5 2156   8 0x588577   FUN_00585720   56015
+  5 2156   9 0x588577   FUN_00585720   35298
+  5 2156  10 0x588577   FUN_00585720   65497
+  6 2157   0 0x519d54   FUN_00519b00   24816
+  6 2157   1 0x588577   FUN_00585720   32655
+  6 2157   2 0x588577   FUN_00585720   26530
+  6 2157   3 0x588577   FUN_00585720   49817
+  6 2157   4 0x588577   FUN_00585720   52004
+  7 2158   0 0x519d54   FUN_00519b00   36761
+  7 2158   1 0x588577   FUN_00585720   13348
+  7 2158   2 0x588577   FUN_00585720   61747
+  7 2158   3 0x588577   FUN_00585720   34038
+  7 2158   4 0x588577   FUN_00585720   47069
+  7 2158   5 0x588577   FUN_00585720   22424
+  7 2158   6 0x588577   FUN_00585720   62999
+  7 2158   7 0x588577   FUN_00585720   40074
+  7 2158   8 0x588577   FUN_00585720   57953
+  7 2158   9 0x588577   FUN_00585720    6220
+  7 2158  10 0x588577   FUN_00585720   30523
+  7 2158  11 0x588577   FUN_00585720   33630
+  7 2158  12 0x588577   FUN_00585720    4901
+  7 2158  13 0x588577   FUN_00585720   43584
+  8 2159   0 0x519d54   FUN_00519b00   48706
+  8 2159   1 0x588577   FUN_00585720   59577
+  8 2159   2 0x588577   FUN_00585720   31428
+  8 2159   3 0x588577   FUN_00585720   18259
+  8 2159   4 0x588577   FUN_00585720   42134
+  8 2159   5 0x588577   FUN_00585720    4861
+  8 2159   6 0x588577   FUN_00585720   47160
+  9 2160   0 0x519d54   FUN_00519b00   60651
+  9 2160   1 0x588577   FUN_00585720   40270
+  9 2160   2 0x588577   FUN_00585720    1109
+  9 2160   3 0x588577   FUN_00585720    2480
+  9 2160   4 0x588577   FUN_00585720   37199
+ 10 2161   0 0x519d54   FUN_00519b00    7060
+ 10 2161   1 0x519dbe   FUN_00519b00   20963
+ 10 2161   2 0x51a6fc   FUN_00519b00   36326
+ 10 2161   3 0x588577   FUN_00585720   52237
+ 10 2161   4 0x588577   FUN_00585720   32264
+ 10 2161   5 0x588577   FUN_00585720   35271
+ 10 2161   6 0x588577   FUN_00585720   15482
+ 10 2161   7 0x588577   FUN_00585720   41361
+ 10 2161   8 0x588577   FUN_00585720   60860
+ 10 2161   9 0x5aa212   FUN_005aa030   60907
+ 10 2161  10 0x5aa212   FUN_005aa030   43598
+ 10 2161  11 0x5aa212   FUN_005aa030   44373
+ 10 2161  12 0x5aa212   FUN_005aa030   40624
+ 10 2161  13 0x5aa212   FUN_005aa030    8783
+ 10 2161  14 0x5aa212   FUN_005aa030   11106
+ 10 2161  15 0x5aa212   FUN_005aa030   13145
+ 11 2162   0 0x519d54   FUN_00519b00   19005
+ 11 2162   1 0x588577   FUN_00585720    1656
+ 11 2162   2 0x588577   FUN_00585720    6007
+ 11 2162   3 0x588577   FUN_00585720   36458
+
+ok   G0 pins + three-source parse  b95 sha16 32e1a29713db9966 pin 32e1a29713db9966; rows 12 True; boundaries 13 True; totals crt 7092 lcg 107 True; B101 hist rows 23 True; sites 6 mapped to ghidra_out fns True; per-turn hist counts == B95 lcg_steps True; B102 digest 9a6a9efdeb249dbd pin 9a6a9efdeb249dbd + 12 values sha16 rows True
+ok   G1 per-interval per-site counts == B101  per-interval per-site counts == B101 hist rows True; blocks 23 (pin 23); total 107 == 107 == events 107 True; intervals 12 True; recomputed hist sha16 3ceab8711f8105d7 pin 3ceab8711f8105d7 True
+ok   G2 values == B102 pin  ledger events checked 107, value mismatches vs B102 0; per-interval values sha16 == B102 evidence rows True; B102 build digest == pin 9a6a9efdeb249dbd True; values digest 3b4ecbbdf8a73101
+ok   G3 ledger structure + R-ORD1  12 intervals, 107 events; (interval, position) unique sorted True; fields True; positions contiguous 0..n-1 True; site blocks == ascending-site R-ORD1 True; order rule declared True; counts [9, 6, 12, 11, 7, 11, 5, 14, 7, 5, 16, 4]
+ok   G4 determinism + artifact  build1 digest e7b72ac44cf32bde build2 digest e7b72ac44cf32bde blob identical True | sha256(blob)[:16] e7b72ac44cf32bde pin e7b72ac44cf32bde | artifact smac-rngledger/1 10116 B (pin 10116) intervals 12 events 107 shape True
+PASS B108: 5/5 gates  digest e7b72ac44cf32bde
