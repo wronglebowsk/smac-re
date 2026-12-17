@@ -1,3 +1,11 @@
+## B78 (s351-b46, P37, 7/7, 7mut NO-OP MU8) — click-to-order: clicks->plan->playcli apply->HUD redraw; OPEN chip fixture, queue-head build only. **`PASS B78: 7/7 gates  digest 5d93b931832d5657`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
+| G0 pins, 1357 panes, HUD 80e5d28ed97b2365, chip 954b15786480d578 | `evidence/b78_session.txt:8` | V MU1 |
+| G1 17/17 setup; HUD faction 2 UNIV t1 2101 | `evidence/b78_session.txt:9` | V MU2 |
+| G2 17 clicks pinned; BUILD:3 t1, MOVE:0:34,42 t2; 3 bounds | `evidence/b78_session.txt:10` | V MU3 |
+| G3 plan 18a49a5e899638a0 trace c2dc503ca3a79b82; cid0 (34,42) | `evidence/b78_session.txt:11` | V MU4 |
+| G4 3 PNGs sha pins/ctrl; G5 x2 transcript 5206c7b1815ba41e | evidence/b78_session.txt:12, `:13` | V MU5 MU6 |
+| G6 nav no entry; chip off-HUD refused; dup build refused | `evidence/b78_session.txt:14` | V MU7 |
+
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |
 |---|---|---|
@@ -8,16 +16,15 @@
 | G6 cp sha 9815f0206c5f0a52 x2; resume x2 same | `evidence/b75_checkpoint.txt:21` | V MU7 |
 | OPEN: sim JSON only; no .SAV/orders/combat/diplo/UI | `evidence/b75_checkpoint.txt:1` | OPEN |
 
-## B74 (s350-b46, P33, Tier B 6/6, 6 mutants NO-OP MU7) — UI click dispatch (`sim/uiinput.py` over B68 `sim.uiflow` models from `script_parsed.json`). `python3 -u -m sim.uiinput` -> **`PASS B74: 6/6 gates`** `digest c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6 mutants NO-OP MU7 (`evidence/b74_mutate.txt:8`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins 1357 panes, 20 screens, 115 regions, per-screen counts (TOPMENU 7, FACTION 12, INGAME_HUD 4), table sha 6095c89db236b367, rects inside pane + per-screen disjoint | `evidence/b74_uiinput.txt:7` | V MU1 MU3 MU5 |
-| G1 26/26 path clicks resolve to one region (plan_region 26/26), log match 26, action relation 26/26, ctl_match 26/26 == direct UI.click control, TOPMENU->FACTION->INGAME_HUD, final INGAME_HUD faction 2 UNIV toggle 3 turn 2 year 2102 | `evidence/b74_uiinput.txt:8` | V MU3 |
-| G2 26 region-name + 26 action-code pins (TOPMENU/item:0 START GAME; FACTION/listbox:2 UNIV; INGAME_HUD/button:TURN COMPLETE); 26-step dispatch transcript | `evidence/b74_uiinput.txt:9`, `evidence/b74_uiinput_path.txt:3` | V MU2 MU3 |
-| G3 off-pane rejected: outside screen/pane OFF_PANE, pane padding/adjacent-chip gap GAP, state+log unchanged, raw click NOOP | `evidence/b74_uiinput.txt:10` | V MU4 MU5 |
-| G4 115 region centres+inner corners resolve own region; step-8 lattice sweep over full 800x600 screen 0 overlaps; region areas <= pane area | `evidence/b74_uiinput.txt:11` | V MU5 |
-| G5 determinism content digest 45267ddb7c5eca09 x2; ACCEPT digest c3443ba32d057216 | `evidence/b74_uiinput.txt:12-13` | V MU6 |
-| OPEN UNMODELED: pure coordinate->region mapping; widget rows only; un-routed panes action NONE; off-pane no feedback; UI not wired into sim.play | `evidence/b74_uiinput.txt:7` | OPEN |
+## B74 - ROTATED VERBATIM to `docs/named-archive-b78-b74-rows.md` (sha1 `c5ac16b510694b3641d9d3e2b10ec2c654552665`, 1768 B): (s350-b46, P33, Tier B 6/6, 6 mutants NO-OP MU7) — UI click dispatch (`sim/uiinput.py` over B68 `sim.uiflow` models from. One line per archived claim:
+- G0 pins 1357 panes, 20 screens, 115 regions, per-screen counts (TOPMENU 7, FACTION 12, INGAME_HUD 4), table sha [V MU1 MU3 MU]
+- G1 26/26 path clicks resolve to one region (plan_region 26/26), log match 26, action relation 26/26, ctl_match 26/26 == [V MU3]
+- G2 26 region-name + 26 action-code pins (TOPMENU/item:0 START GAME; FACTION/listbox:2 UNIV; INGAME_HUD/button:TURN [V MU2 MU3]
+- G3 off-pane rejected: outside screen/pane OFF_PANE, pane padding/adjacent-chip gap GAP, state+log unchanged, raw click [V MU4 MU5]
+- G4 115 region centres+inner corners resolve own region; step-8 lattice sweep over full 800x600 screen 0 overlaps; [V MU5]
+- G5 determinism content digest 45267ddb7c5eca09 x2; ACCEPT digest c3443ba32d057216 [V MU6]
+- OPEN UNMODELED: pure coordinate->region mapping; widget rows only; un-routed panes action NONE; off-pane no feedback; [OPEN]
+- path tokens: `evidence/b74_uiinput.txt:13` `evidence/b74_mutate.txt:8` `evidence/b74_uiinput.txt:7` `evidence/b74_uiinput.txt:8` `evidence/b74_uiinput.txt:9` `evidence/b74_uiinput_path.txt:3` `evidence/b74_uiinput.txt:10` `evidence/b74_uiinput.txt:11` `evidence/b74_uiinput.txt:12-13`
 
 ## B73 (s350-b41, P32, 6/6) — `sim.playcli` play CLI: new game + plan via sim.orders -> B44 loop -> HUD text + B8 image. `python3 -u -m sim.playcli` -> **`PASS B73: 6/6 gates`** `digest 73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut.
 | claim | ev | conf |
