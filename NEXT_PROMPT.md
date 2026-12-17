@@ -152,4 +152,4 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
-- P58-ANS: prod calendar/founder capture 6/6 da39cb1ad2866615; founder turns 12,16,19,25,29, destroy 15 (p58_prod.txt).
+- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee; founder turns 12,16,19,25,29, destroy 15 (p58_prod.txt).

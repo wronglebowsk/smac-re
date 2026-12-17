@@ -40,11 +40,14 @@ EXPECT = {
     "clock": 0x12345678,
     "events": 1159,
     "boundaries": [2151 + i for i in range(30)],
+    "n_boundary": 31,
     "snap_rows": 574,
     "queue_total": 216,
     "queue_run": 212,
     "aipod": 149,
     "podcall": 128,
+    "foundcall": 5,
+    "foundres": 5,
     "founders": [
         # year, round, unit, owner, x, y, result
         (2162, 62, 62, 6, 20, 48, 18),
@@ -56,9 +59,17 @@ EXPECT = {
     "trace_deltas": [12, 14, 16, 19, 25, 28],
     "live_founder_turns": [12, 16, 19, 25, 29],
     "live_destroy_turn": 15,
+    "destroy_round": 65,
     "snap_counts": {2163: 19, 2165: 19, 2166: 18, 2179: 21, 2180: 22},
+    "trans": {2163: 1, 2166: -1, 2167: 1, 2170: 1, 2176: 1, 2180: 1},
+    "drops": [(2166, 16, 4, 5)],
+    "trans_own": [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2),
+                  (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)],
+    "n_first": 153,
+    "first_bad": [(2170, (5, 11), 130, 135)],
     "item0": 21,
     "item0_switch": 14,
+    "item2": 19,
     "blob_sha16": "aa1e59b6acb68ae4",
     "blob_len": 1410,
 }
@@ -160,10 +171,10 @@ def g0():
     ok = (pins == {k: EXPECT[k] for k in pins}
           and nbp == 15 and forced and seed_ok
           and len(ea) == len(eb) == EXPECT["events"] and ea == eb
-          and cnt.get("BOUNDARY") == 31 and cnt.get("BASESNAP") == EXPECT["snap_rows"]
+          and cnt.get("BOUNDARY") == EXPECT["n_boundary"] and cnt.get("BASESNAP") == EXPECT["snap_rows"]
           and cnt.get("QUEUE") == EXPECT["queue_total"] and cnt.get("AIPOD") == EXPECT["aipod"]
-          and cnt.get("PODCALL") == EXPECT["podcall"] and cnt.get("FOUNDCALL") == 5
-          and cnt.get("FOUNDRES") == 5 and bnd == EXPECT["boundaries"])
+          and cnt.get("PODCALL") == EXPECT["podcall"] and cnt.get("FOUNDCALL") == EXPECT["foundcall"]
+          and cnt.get("FOUNDRES") == EXPECT["foundres"] and bnd == EXPECT["boundaries"])
     return ok, ("pins %s; bps %d forced %s seed %s; events A/B %d/%d eq %s; BOUNDARY %d "
                 "BASESNAP %d QUEUE %d AIPOD %d PODCALL %d FOUNDCALL %d FOUNDRES %d years %d..%d"
                 % (",".join("%s=%s" % (k.split("_")[0], v) for k, v in pins.items()),
@@ -204,6 +215,7 @@ def g2():
     pod = [d for d in ev if d["k"] == "PODCALL"]
     rows = []
     chain_ok = True
+    order_ok = True
     snap_ok = True
     for c, r in zip(fc, fr):
         row = (int(r["y"]), int(r["r"]), int(r["unit"]), int(c["owner"]),
@@ -218,6 +230,10 @@ def g2():
                 and d.get("caller") == "0x0056cf17"]
         chain_ok = chain_ok and bool(aips) and bool(pods) and len(aips) >= 1
         chain_ok = chain_ok and c.get("caller") == "0x00563d8b" and c.get("nameptr") == "0x00000000"
+        ci, ri = ev.index(c), ev.index(r)
+        ai = [ev.index(d) for d in aips]
+        pi = [ev.index(d) for d in pods]
+        order_ok = order_ok and bool(ai) and bool(pi) and min(ai) < max(pi) < ci and ri == ci + 1
         nxt = snap.get(y + 1, [])
         hit = [s for s in nxt if s["i"] == res]
         snap_ok = snap_ok and len(hit) == 1 and hit[0]["owner"] == ow and hit[0]["x"] == x and hit[0]["y2"] == y2
@@ -227,11 +243,11 @@ def g2():
     pod_ok = all((int(d["r"]), int(d["unit"])) in apk for d in pod) and \
              all(d.get("caller") == "0x0056cf17" for d in pod)
     years_ok = all(y - 2100 == rd for y, rd, *_ in rows)
-    ok = (rows == EXPECT["founders"] and len(fc) == len(fr) == 5
-          and chain_ok and snap_ok and pod_ok and years_ok)
-    return ok, ("founders %s; AIPOD->PODCALL->FOUNDCALL(0x563d8b)->FOUNDRES chain %s; "
+    ok = (rows == EXPECT["founders"] and len(fc) == EXPECT["foundcall"] and len(fr) == EXPECT["foundres"]
+          and chain_ok and order_ok and snap_ok and pod_ok and years_ok)
+    return ok, ("founders %s; AIPOD->PODCALL->FOUNDCALL(0x563d8b)->FOUNDRES chain %s order %s; "
                 "result==next snapshot index/owner/tile %s; %d PODCALL all in %d AIPOD r/u %s; round==year-2100 %s"
-                % (rows, chain_ok, snap_ok, len(pod), len(aip), pod_ok, years_ok))
+                % (rows, chain_ok, order_ok, snap_ok, len(pod), len(aip), pod_ok, years_ok))
 
 
 def prod_model(ev):
@@ -273,6 +289,12 @@ def prod_model(ev):
                     n_unc += 1
                 if d["item"] == 0:
                     item0.append((y, d["base"], d["owner"], d["x"], d["y2"], d["hb"]))
+        # join: y>=2151 -> boundary snapshot of the same year; y=2150 (pre-boundary load calls) -> snapshot 2151
+        tsnap = snap.get(y, []) if y >= 2151 else snap.get(years[0], [])
+        for d in q[y]:
+            if not any(s["owner"] == d["owner"] and s["x"] == d["x"] and s["y2"] == d["y2"]
+                       for s in tsnap):
+                bad_join.append((y, (d["x"], d["y2"]), d["item"]))
         if y < 2151:
             continue
         bytile = {}
@@ -281,9 +303,6 @@ def prod_model(ev):
             if key not in bytile:
                 bytile[key] = []
             bytile[key].append(d)
-            if not any(s["owner"] == d["owner"] and s["x"] == d["x"] and s["y2"] == d["y2"]
-                       for s in snap.get(y, [])):
-                bad_join.append((y, key, d["item"]))
         sh = {(s["x"], s["y2"]): s["head"] for s in snap.get(y, [])}
         for key, evs in bytile.items():
             n_first += 1
@@ -293,6 +312,9 @@ def prod_model(ev):
                 n_chain += 1
                 if x["item"] != z["hb"]:
                     chain_bad.append((y, key, x["item"], z["hb"]))
+    rounds = {int(d["year"]): int(d["round"]) for d in ev
+              if d["k"] == "BOUNDARY" and d.get("src") == "yearstore"}
+    drop_round = rounds.get(drops[0][0], 0) - 1 if drops else 0
     ai = open(os.path.join(ROOT, "sim/ai.py"), encoding="utf-8").read()
     policy = 'POLICY_ITEMS = {0: "Colony Pod", 2: "Scout Patrol"}' in ai
     model = {
@@ -300,6 +322,7 @@ def prod_model(ev):
         "drops": drops, "bad_join": bad_join, "first_bad": first_bad, "n_first": n_first,
         "n_chain": n_chain, "chain_bad": chain_bad, "n_run": n_run, "n_chg": n_chg,
         "n_unc": n_unc, "item0": item0, "item_counts": item_counts, "policy": policy,
+        "destroy_round": drop_round,
         "q_total": sum(len(v) for v in q.values()), "q_2150": len(q.get(2150, []))}
     return model, snap, q
 
@@ -307,27 +330,27 @@ def prod_model(ev):
 def g3():
     ev = parse_log("evidence/p58_gdb_a.log")
     m, snap, q = prod_model(ev)
-    exp_counts = {2163: 19, 2165: 19, 2166: 18, 2179: 21, 2180: 22}
     ok = (m["years"] == EXPECT["boundaries"]
           and sum(m["counts"].values()) == EXPECT["snap_rows"]
           and m["counts"][2151] == 18 and m["counts"][2180] == 22
-          and m["trans"] == {2163: 1, 2166: -1, 2167: 1, 2170: 1, 2176: 1, 2180: 1}
-          and all(m["counts"][y] == v for y, v in exp_counts.items())
-          and m["drops"] == [(2166, 16, 4, 5)]
-          and m["trans_own"] == [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2),
-                                 (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)]
+          and m["trans"] == EXPECT["trans"]
+          and all(m["counts"][y] == v for y, v in EXPECT["snap_counts"].items())
+          and m["drops"] == EXPECT["drops"] and m["destroy_round"] == EXPECT["destroy_round"]
+          and m["trans_own"] == EXPECT["trans_own"]
           and m["q_total"] == EXPECT["queue_total"] and m["q_2150"] == 4
           and m["n_run"] == EXPECT["queue_run"] and not m["bad_join"]
-          and m["first_bad"] == [(2170, (5, 11), 130, 135)]
-          and m["n_first"] == 153 and m["n_chain"] == 59 and not m["chain_bad"]
+          and m["first_bad"] == EXPECT["first_bad"]
+          and m["n_first"] == EXPECT["n_first"] and m["n_chain"] == 59 and not m["chain_bad"]
           and len(m["item0"]) == EXPECT["item0"]
           and sum(1 for e in m["item0"] if e[5] != 0) == EXPECT["item0_switch"]
-          and m["item_counts"].get(2) == 19 and m["policy"])
-    return ok, ("%d snapshots over %d boundaries %d..%d; counts 18->22 trans %s; destroy %s; "
-                "owner transfers %s; QUEUE %d (%d y2150 + %d run) joins bad %d; heads %d/%d match, "
-                "break %s; intra-year chains %d bad %d; item0 Colony Pod %d (switch %d); item2 %d; POLICY %s"
+          and m["item_counts"].get(2) == EXPECT["item2"] and m["policy"])
+    return ok, ("%d snapshots over %d boundaries %d..%d; counts 18->22 trans %s; destroy r%d %s at boundary %d; "
+                "owner transfers %s; QUEUE %d (%d y2150 + %d run) all %d join boundary snapshots (bad %d); "
+                "heads %d/%d match, break %s; intra-year chains %d bad %d; item0 Colony Pod %d (switch %d); "
+                "item2 %d; POLICY %s"
                 % (sum(m["counts"].values()), len(m["years"]), m["years"][0], m["years"][-1],
-                   m["trans"], m["drops"], m["trans_own"], m["q_total"], m["q_2150"], m["n_run"],
+                   m["trans"], m["destroy_round"], m["drops"], (m["drops"][0][0] if m["drops"] else 0),
+                   m["trans_own"], m["q_total"], m["q_2150"], m["n_run"], m["q_total"],
                    len(m["bad_join"]), m["n_first"] - len(m["first_bad"]), m["n_first"],
                    m["first_bad"], m["n_chain"], len(m["chain_bad"]), len(m["item0"]),
                    sum(1 for e in m["item0"] if e[5] != 0), m["item_counts"].get(2, 0), m["policy"]))
@@ -355,23 +378,27 @@ def g4():
             continue
         t = r["turn"]
         if t in live_found:
-            norm.append((t, sa_years[t], founder_years[live_found.index(t)] + 1))
+            # event year: normal trace rows read state_after at event year + 1
+            norm.append((t, sa_years[t], founder_years[live_found.index(t)]))
         else:
-            early.append((t, sa_years[t], founder_years[live_found.index(t + 1)]
-                          if t + 1 in live_found else drop_y - 1))
+            # early rows read state_after at the event year itself
+            ey = founder_years[live_found.index(t + 1)] if t + 1 in live_found else drop_y - 1
+            early.append((t, sa_years[t], ey))
     counts = m["counts"]
+    sc = EXPECT["snap_counts"]
     ok = (live_found == EXPECT["live_founder_turns"] and live_destr == EXPECT["live_destroy_turn"]
           and deltas == deltas_b == EXPECT["trace_deltas"]
+          and early == [(14, 2165, 2165), (28, 2179, 2179)]
+          and all(sa == ey for _t, sa, ey in early)
+          and norm == [(12, 2163, 2162), (16, 2167, 2166), (19, 2170, 2169), (25, 2176, 2175)]
+          and all(sa == ey + 1 for _t, sa, ey in norm)
           and set(deltas) ^ set(live_found + [live_destr]) == {14, 28, 29, 15}
-          and sa_years[14] == 2165 and sa_years[28] == 2179
-          and all(sa_years[t] == ey + 1 for t, ey in
-                  [(12, 2162), (16, 2166), (19, 2169), (25, 2175)])
-          and counts[2179] == 21 and counts[2180] == 22
-          and counts[2165] == 19 and counts[2166] == 18)
-    return ok, ("live founder turns %s destroy turn %d; trace deltas %s; rows 14/28 state_after.year "
-                "%d/%d == event years (one turn early); rows 12/16/19/25 state_after.year = event+1; "
-                "boundary 2179=21 2180=22, 2165=19 2166=18"
-                % (live_found, live_destr, deltas, sa_years[14], sa_years[28]))
+          and all(counts[y] == sc[y] for y in (2165, 2166, 2179, 2180)))
+    return ok, ("live founder turns %s destroy turn %d; trace deltas %s; early rows (turn,state_after.year,event.year) %s "
+                "state_after.year==event year (one turn early); normal founder rows (turn,state_after.year,event.year) %s "
+                "state_after.year==event year+1; boundary 2179=%d 2180=%d, 2165=%d 2166=%d"
+                % (live_found, live_destr, deltas, early, norm,
+                   counts[2179], counts[2180], counts[2165], counts[2166]))
 
 
 def build_blob(m, snap, fc_rows):
@@ -398,20 +425,16 @@ def founder_rows(ev):
 
 
 def g5():
-    b1 = None
-    for _ in range(2):
-        ev = parse_log("evidence/p58_gdb_a.log")
+    out = []
+    for rel in ("evidence/p58_gdb_a.log", "evidence/p58_gdb_b.log"):
+        ev = parse_log(rel)
         m, snap, q = prod_model(ev)
         blob = build_blob(m, snap, founder_rows(ev))
-        digest = hashlib.sha256(blob.encode()).hexdigest()[:16]
-        if b1 is None:
-            b1 = (blob, digest)
-        elif blob != b1[0] or digest != b1[1]:
-            return False, "two builds differ"
-    blob, digest = b1
-    ok = (digest == EXPECT["blob_sha16"] and len(blob) == EXPECT["blob_len"])
-    return ok, ("x2 builds equal digest %s len %d pin %s/%d" %
-                (digest, len(blob), EXPECT["blob_sha16"], EXPECT["blob_len"]))
+        out.append((blob, hashlib.sha256(blob.encode()).hexdigest()[:16]))
+    (ba, da), (bb, db) = out
+    ok = (ba == bb and da == db and da == EXPECT["blob_sha16"] and len(ba) == EXPECT["blob_len"])
+    return ok, ("runs A/B blobs equal %s; digest %s len %d pin %s/%d" %
+                (ba == bb, da, len(ba), EXPECT["blob_sha16"], EXPECT["blob_len"]))
 
 
 GATES = [("G0", g0), ("G1", g1), ("G2", g2), ("G3", g3), ("G4", g4), ("G5", g5)]

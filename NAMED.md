@@ -1,10 +1,10 @@
-## P58-ANS (s356-b43, P58->READY B111) — box n100 prod calendar/founders: `PASS P58-ANS: 6/6 gates  digest da39cb1ad2866615` (`evidence/p58_prod.txt:202`); mut `RUN PASS 7 NO-OP MU7` (`evidence/p58_mutate.txt:8`).
+## P58-ANS (s356-b43, P58->READY B111) — box n100 prod calendar/founders: `PASS P58-ANS: 6/6 gates  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut `RUN PASS 25 NO-OP MU7` (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|
 |---|---|---|
 |G0 pins 5 files, clock 0x12345678, 15 bps, A==B 1159 ev|`evidence/p58_prod.txt:2`|V MU1|
 |G1 traces 30r 2151..2180 A==B; deltas 12,14,16,19,25,28|`evidence/p58_prod.txt:3`|V MU5|
 |G2 5 founders r62,66,69,75,79 res 18,18,19,20,21; AIPOD>PODCALL>FOUNDCALL>RES|`evidence/p58_prod.txt:4`|V MU3|
-|G3 574 snap/216 QUEUE; 21 Colony Pod 14 switch; head 152/153, destroy r65|`evidence/p58_prod.txt:5`|V MU2 MU4|
+|G3 574 snap/216 QUEUE; 21 Colony Pod 14 switch; head 152/153, destroy r65|`evidence/p58_prod.txt:5,200-201`|V MU2 MU4 MU9|
 |G4 live founder turns 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
 |G5 x2 blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
 

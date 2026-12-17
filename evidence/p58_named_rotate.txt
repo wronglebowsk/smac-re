@@ -1,4 +1,4 @@
-M357: archived 1429 B  sha1 computed 0087c94b1c255f13771c2c3e988027ff6c5c91d1 stub 0087c94b1c255f13771c2c3e988027ff6c5c91d1 match=True  tokens body 0 stub 1 lost 0 invented 0  claims archived 8 stub-bullets 8
-M358: archived 1453 B  sha1 computed a6d8655258bd8f97e5eb8fcda908fef066bc0136 stub a6d8655258bd8f97e5eb8fcda908fef066bc0136 match=True  tokens body 1 stub 2 lost 0 invented 0  claims archived 8 stub-bullets 9
-M384: archived 1416 B  sha1 computed 9462c49d5057908a630afe4e6403f55195d3d437 stub 9462c49d5057908a630afe4e6403f55195d3d437 match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 7 stub-bullets 8
+M357: archived 1429 B  sha1 computed 0087c94b1c255f13771c2c3e988027ff6c5c91d1 stub 0087c94b1c255f13771c2c3e988027ff6c5c91d1 match=True  tokens body 0 stub 1 lost 0 invented 0  claims archived 8 stub-bullets 8 claim-prefixes 8 missing 0
+M358: archived 1453 B  sha1 computed a6d8655258bd8f97e5eb8fcda908fef066bc0136 stub a6d8655258bd8f97e5eb8fcda908fef066bc0136 match=True  tokens body 1 stub 2 lost 0 invented 0  claims archived 8 stub-bullets 9 claim-prefixes 8 missing 0
+M384: archived 1416 B  sha1 computed 9462c49d5057908a630afe4e6403f55195d3d437 stub 9462c49d5057908a630afe4e6403f55195d3d437 match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 7 stub-bullets 8 claim-prefixes 7 missing 0
 VERIFY PASS

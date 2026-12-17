@@ -104,15 +104,26 @@ def main(argv):
             nclaims = sum(1 for ln in body.splitlines() if ln.startswith("| ") and
                           not ln.startswith("| claim") and not ln.startswith("|---"))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
+            prefixes = []
+            for ln in body.splitlines():
+                if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"):
+                    cells = [c.strip() for c in ln.strip("|").split("|")]
+                    ci = 1 if len(cells) >= 3 and re.fullmatch(r"\d+", cells[0]) else 0
+                    claim = cells[ci] if cells else ""
+                    if claim:
+                        prefixes.append(claim[:40])
+            miss = [pfx for pfx in prefixes if pfx not in stub]
             print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d "
-                  "lost %d invented %d  claims archived %d stub-bullets %d"
+                  "lost %d invented %d  claims archived %d stub-bullets %d claim-prefixes %d missing %d"
                   % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok),
-                     len(lost), len(invented), nclaims, nbul))
+                     len(lost), len(invented), nclaims, nbul, len(prefixes), len(miss)))
             if lost:
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
-            ok = ok and got == want and not lost and not invented
+            if miss:
+                print("   CLAIM PREFIX MISSING:", miss)
+            ok = ok and got == want and not lost and not invented and not miss and nclaims <= nbul
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
