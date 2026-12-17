@@ -1,0 +1,2 @@
+B86: archived 1109 B  sha1 computed 0c3b3d710a78dc2e82397e397ac3a158e8e0c931 stub 0c3b3d710a78dc2e82397e397ac3a158e8e0c931 match=True  tokens body 6 stub 7 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
+VERIFY PASS

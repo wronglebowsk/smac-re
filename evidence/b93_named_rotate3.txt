@@ -1,0 +1,2 @@
+M284: archived 1244 B  sha1 computed 88f9b451cba84c061428b247543286b4337ecb9b stub 88f9b451cba84c061428b247543286b4337ecb9b match=True  tokens body 2 stub 3 lost 0 invented 0  claims archived 0 stub-bullets 1 citations lost 0 unbounded-ticks 0
+VERIFY PASS
