@@ -145,5 +145,8 @@ audit the NAMED registry by heading identity after the merge).
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
+- **s355 round 10**: b42 B100; b43 B101; b44 B102; p0 B103; b41 B104; b46 B105.
+- B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut NO-OP MU6 (b105_mutate:11).
+
 - B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14; drift 11/11 0 unexplained.
 - **s355 round 10 (lane-<lane>.md)**: b42 P58/B100 foundtime; b43 P59/B101 drawcalls (box); b44 P60/B102 rngreplay; p0 P61/B103 drift; b41 P62/B104 combat6; b46 P63/B105 reportscreen.

@@ -70,7 +70,7 @@ OK      B92 pin=ca850e1e579de04b got=ca850e1e579de04b printed=B92 gates=8/8 rc=0
 OK      B93 pin=4057d1dc377af633 got=4057d1dc377af633 printed=B93 gates=6/6 rc=0
 SUMMARY rungs=48 ok=43 changed=3 fail=2
 
-g0 frozen_sha=be03a096fc89607f frozen_table=a835aa5053ac93db rungs=48 span=True nextprompt=55 outside=7 self=True frozen_ok=True table_ok=True lines_ok=True np_pins=True gates_stated=46/48 same_meta=True pins_applied=True drift=5/5 drift_ok=True ok=True
+g0 frozen_sha=be03a096fc89607f frozen_table=a835aa5053ac93db rungs=48 span=True nextprompt=56 outside=8 self=True frozen_ok=True table_ok=True lines_ok=True np_pins=True gates_stated=46/48 same_meta=True pins_applied=True drift=5/5 drift_ok=True ok=True
 g1 cases=8 mism=0 all-ok selfchecks=3 control_ok=OK corrupt_pin_changed=CHANGED exit_nonzero_fail=FAIL self_ok=True ok=True
 g2 rows=11 counts=environment-clobbered=2,stale-pin=6,stale-pin-superseded=3,unexplained=0 table_digest=fbaa5038a83e276e pin=fbaa5038a83e276e pin_ok=True lines_ok=True cites_ok=True applied=True frozen_probe=True weird_caught=True ok=True
 g3 rungs=48 ok=43 changed=3 fail=2 derived_mism=0 dispos_ok=True bad=none counts=True ledger=True ledger_eq=True new_red=caught revert_probe=caught x2=True live=6d6346881f2e6c02 live_pin=6d6346881f2e6c02 ok=True
