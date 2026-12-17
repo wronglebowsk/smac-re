@@ -1,3 +1,13 @@
+## B83 (s352-b44, P41, 7/7, 7mut NO-OP MU8) — RNG law `sim/rng*.py`; `sim.rng` -> **`PASS B83: 7/7 gates  digest 3d66ad0dffa70970`** (`evidence/b83_rng.txt:12`); `evidence/b83_mutate.txt:8`; rot B28 (`evidence/b83_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 anchors+constants 0x343fd/0x269ec3, 0x19660d/0x3c6ef35f | `evidence/b83_rng.txt:5` | V MU1 |
+| G1+G2 vectors 41/18467/6334, srand, swap/low16, inverse | `:6-7` | V MU2 MU3 MU5 |
+| G3 clock flow reads->CRT/LCG, reseed, 92a380, bracket | `:8` | V MU4 |
+| G4 live 3613281997/2381211618 ->6 inv 3882359551/3882405436, 35879/40864ms | `:9` | V MU5 |
+| G5 policy+save spans lack 0x999fa0/0x92a380; G6 digest 4142 B shape | `:10-11` | V MU6 MU7 |
+| OPEN decision args, CRT TLS, 92a380 uses, RNG order, seed replay | `:4` | OPEN |
+
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
@@ -1337,19 +1347,16 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - INFERRED/OPEN: `base_rec+0x50` = queue head; `row+12` runtime value (.bss) => numeric ENERGY outcome; FUN_004e40a0 = ECONOMIC FACTOR - lead (`:39`).
 - ACCEPT `scripts/m334_powershort_census.py` 7/7 `5b5ece39af02baba`; harness 45/45 `a5a5091e533f7883`, selftest 6/6 (`evidence/m334_mutate.txt:47-49`).
 
-## B28 (s316 BUILD, zero box) — the UPKEEP FEEDER made EXECUTABLE on the save's OWN base records; the CARRIED HALF-UNIT becomes a modeled block-A field (`sim/feeder.py` law, `sim/composedfeeder.py` run, spine §B28). ACCEPT `python3 -u -m sim.selftest --b28` -> **`PASS B28: 8/8 gates`** digest(rows) `705a4520c08c4062` / print `99c52201f073499d` / container `38bba29ab857654b`, 2 runs byte-identical (`evidence/b28_feeder_exec.txt:9`); harness `python3 -u scripts/b28_mutate.py` -> **`HARNESS PASS 18/18`** digest `3974d739da3af55f`, 8/8 gates covered, NO-OP `[]` (`evidence/b28_mutate.txt:20-23`). Post-#351-review: G4 asserts the pinned offset+value (244 / -1), G3 asserts the inert window against a control scan, G7 asserts the exact 7/8 and its miss, G6 measures the honest run's zero touch set.
+## B28 - ROTATED VERBATIM to `docs/named-archive-b83-rows.md` (sha1 `151d01022765ab8868bf9e7ce322718b11a883c6`, 2354 B): (s316 BUILD, zero box) — the UPKEEP FEEDER made EXECUTABLE on the save's OWN base records; the CARRIED HALF-UNIT becomes a modeled block-A field. One line per archived claim:
+- `ds:0x985ba0` is CARRIED in the save's state header (file offset 244) and reads -1 in m54b_clean; the 4f48dc sign skip fires and the halving runs 0 [V MU6]
+- the container's own `+300` octet is the executable feeder's full-price total 8/8; the no-list rival's exact 7/8 and its single miss `[own_player=3]` [V MU5/MU9/MU10/ME3]
+- bounds are the PARSED immediates 1 / 0x22 / 0x27: VISITS 1..38, CHARGES 1..34, upkeep dword at row+0x10 [V MU4/ME2]
+- charged only when the bit is set in the base's own `+0x8c` bitmap (18/18); ids 32..38 inert here (0/18 in `+0x90..+0x93`, 14/18 control windows [V MU5/MU9/ME6; bitmap WIDTH past `+0x8f` OPEN]
+- charge = `trunc((cost+carry)/2)` (cdq/sub/sar, not a shift), parity written back into bit5; full-price leaves the carry [V MU1/MU2/MU3/MU8]
+- FIXTURE-ONLY persistence: no carry written by the save's own run; honest run touches `[]` and rewrites bit5 unchanged [V MU3/MU7/MU8/MU11/MU12/ME4/ME5 (fixture-only)]
+- the NOUN of `ds:0x985ba0`; `ebx` == the charged base's owner [INFERRED]
+- path tokens: `sim/feeder.py` `sim/composedfeeder.py` `evidence/b28_feeder_exec.txt:9` `scripts/b28_mutate.py` `evidence/b28_mutate.txt:20-23` `docs/named-archive-b28-feeder-rows.md` `evidence/b28_feeder_exec.txt:5`
 
-ROTATED VERBATIM to `docs/named-archive-b28-feeder-rows.md` (sha1 `bd196a95e56c8016`); this stub governs: one line per claim; acceptance `python3 -u -m sim.selftest --b28` -> **`PASS B28: 8/8 gates`** digest `705a4520c08c4062`, harness `scripts/b28_mutate.py` -> **18/18** `3974d739da3af55f`.
-
-| claim (one line each; full rows in the archive) | evidence | conf |
-|---|---|---|
-| `ds:0x985ba0` is CARRIED in the save's state header (file offset 244) and reads -1 in m54b_clean; the 4f48dc sign skip fires and the halving runs 0 times here | `evidence/b28_feeder_exec.txt:5` | V MU6 |
-| the container's own `+300` octet is the executable feeder's full-price total 8/8; the no-list rival's exact 7/8 and its single miss `[own_player=3]` are asserted | `:8` | V MU5/MU9/MU10/ME3 |
-| bounds are the PARSED immediates 1 / 0x22 / 0x27: VISITS 1..38, CHARGES 1..34, upkeep dword at row+0x10 | `:3` | V MU4/ME2 |
-| charged only when the bit is set in the base's own `+0x8c` bitmap (18/18); ids 32..38 inert here (0/18 in `+0x90..+0x93`, 14/18 control windows nonzero) | `:4` | V MU5/MU9/ME6; bitmap WIDTH past `+0x8f` OPEN |
-| charge = `trunc((cost+carry)/2)` (cdq/sub/sar, not a shift), parity written back into bit5; full-price leaves the carry | `:6` | V MU1/MU2/MU3/MU8 |
-| FIXTURE-ONLY persistence: no carry written by the save's own run; honest run touches `[]` and rewrites bit5 unchanged | `:7` | V MU3/MU7/MU8/MU11/MU12/ME4/ME5 (fixture-only) |
-| the NOUN of `ds:0x985ba0`; `ebx` == the charged base's owner | M333 G6 (no .text writer) | INFERRED |
 ## M335 (s317-chain2, pick (x6), STATIC 7/7) — the difficulty LADDER: `ds:0x985aec` indexes alpha.txt's six `#DIFF` names at `0x94d2ac` in file order; 4 = Thinker, 5 = Transcend - FULL rows VERBATIM at `docs/named-archive-m387-m335-rows.md` (sha1 `3414cbfc831e5ffd1e9df8ed54757cb2061a8ee2`, 2355 B); this stub governs.
 ## M337 (s318-chain1, x8, STATIC 8/8) — item table row order = alpha `#FACILITIES` FILE order (rec i = alpha row i-1)
 

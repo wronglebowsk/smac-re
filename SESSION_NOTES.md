@@ -286,3 +286,13 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
   FUN_005804a0 shard_014.c:25938-25941 + shard_015 sites, two equal traces, sim.seedpin); P41/B83
   sim.rng LCG law + live-probe parity; P42/B84 sim.bandwork in-band vs out-of-band worklist;
   P43/B85 combat3; P44/B86 pathfinder MP/multi-step law; P45/B87 sim.metaflow dialog flow.
+
+## Session 352-b44 — B83: the original's RNG law (sim.rng)
+
+- **PICK**: P41/B83 READY on origin/main; branch `milestone/b83`; spine §B83 authored first.
+- **ACCEPT**: `python3 -u -m sim.rng` -> `PASS B83: 7/7 gates  digest 3d66ad0dffa70970` (`evidence/b83_rng.txt:12`), two passes identical; `python3 -u scripts/b83_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b83_mutate.txt:8`): MU1 G0+G1+G6, MU2 G1+G6, MU3 G2+G3+G6, MU4 G3+G6, MU5 G2+G4+G6, MU6 G5, MU7 G6.
+- **MODEL**: `sim/rngcore.py` CrtRand (`_rand` state*0x343fd+0x269ec3, `(state>>16)&0x7fff`, default 1, srand), GameLcg (state*0x19660d+0x3c6ef35f, draw `((state&0xffff)*(hi-lo)>>16)+lo` with hi<lo swap, seed XOR-swap returns old, inverse), RngPair (FUN_005804a0 two timeGetTime reads -> CRT then LCG, climate reseed, DAT_0092a380=draw(0,0x7fff)+1 -> CRT srand, decision bracket). `sim/rng.py` G0-G6; byte constants parsed from the shard anchors and compared with the module.
+- **NUMBERS**: CRT default 1 -> 41/18467/6334 (`evidence/b83_rng.txt:6`); LCG seed 1 -> 0x3c88596c/0x5e8885db/0x8116017e (`:7`); seed flow scene [1000,1007] -> crt 1000 / lcg 1007, dat_92a380 12353 (`:8`); live probe loadA 3613281997 -> 3882359551 (35879 ms before 3882395430), loadB 2381211618 -> 3882405436 (40864 ms before 3882446300), both 6 steps, forward returns state (`:9`); artifact 4142 B (`:11`).
+- **NAMED**: rotated settled full `## B28` VERBATIM (2354 -> 1543 B stub) -> `docs/named-archive-b83-rows.md` (`evidence/b83_named_rotate.txt:2`, VERIFY PASS); B83 block 803 B; NAMED 249,841 B.
+- **UNMODELED**: decision-site argument registers (decompiler shows `FUN_00625ad4()` with no arg at `ghidra_out/shard_015.c:6817,6824,7490,7493`), CRT TLS block, other DAT_0092a380 uses, RNG consumption order, seed replay (P40/B82 sim.seedpin). No box, /proc, gdb, game-binary load.
+- **NEXT**: P41 DONE; next READY slice on origin/main.
