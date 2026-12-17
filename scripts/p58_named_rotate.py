@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""p58_named_rotate.py — rotate three settled FULL NAMED.md blocks VERBATIM to an
+"""p58_named_rotate.py — rotate two settled FULL NAMED.md blocks VERBATIM to an
 archive to give the `## P58-ANS` block (s356 lane b43) registry headroom
-(NAMED 249,776/250,000 B; P58-ANS block ~<=850 B).
+(NAMED origin/main 249,981/250,000 B; P58-ANS block ~<=850 B).
 
 Moved byte-for-byte (including trailing blank lines) into
-docs/named-archive-p58-ans-m357-m358-m384-rows.md between ~~~TAG sentinels; the sha1
-is over exactly those bytes. The stub keeps one line per archived claim plus every
-evidence/ + scripts/ + sim/ + docs/ path token.
+docs/named-archive-p58-ans-m374-m336-rows.md between ~~~TAG sentinels; the sha1
+is over exactly those bytes. The stub keeps one line per archived claim (claim head
+60 chars, full conf column) plus every evidence/ + scripts/ + sim/ + docs/ path token.
 
     python3 scripts/p58_named_rotate.py            # rotate (idempotent)
     python3 scripts/p58_named_rotate.py --verify   # sha1 + bidirectional token coverage
@@ -19,10 +19,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-p58-ans-m357-m358-m384-rows.md")
-ARCHIVE_REL = "docs/named-archive-p58-ans-m357-m358-m384-rows.md"
-TAGS = ["M357", "M358", "M384"]
-HEADER = ("# NAMED.md `## M357`/`## M358`/`## M384` - ROTATED VERBATIM (byte-exact) by "
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-p58-ans-m374-m336-rows.md")
+ARCHIVE_REL = "docs/named-archive-p58-ans-m374-m336-rows.md"
+TAGS = ["M374", "M336", "M370"]
+HEADER = ("# NAMED.md `## M374`/`## M336`/`## M370` - ROTATED VERBATIM (byte-exact) by "
           "scripts/p58_named_rotate.py (s356 lane b43, P58-ANS headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
@@ -56,9 +56,9 @@ def make_stub(tag, body, digest):
             cells = [c.strip() for c in l.strip("|").split("|")]
             ci = 1 if len(cells) >= 3 and re.fullmatch(r"\d+", cells[0]) else 0
             claim = cells[ci] if cells else ""
-            if len(claim) > 90:
-                claim = claim[:90].rsplit(" ", 1)[0]
-            conf = cells[-1][:12] if len(cells) >= 3 else ""
+            if len(claim) > 60:
+                claim = claim[:60].rstrip()
+            conf = cells[-1] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))

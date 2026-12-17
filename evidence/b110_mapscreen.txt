@@ -1,0 +1,23 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+TEXT DIGEST
+MAP VIEW 64x64 tiles=4096 year=2150 player=3
+PANE rect=0,25,800,548 (800x523) top=25 bottom=548
+WINDOW scale=8 grid=144,30,656,542 (512x512) scroll=none
+OVERLAY base > unit > improvement > terrain
+COUNTS base=18 unit=27 improvement=926 terrain=3125
+LIVE bases=18 units=81 unit_tiles=45 improved=934
+OVERLAP base+unit=18 unit+imp=8 base+imp=2
+SELECTION none
+MODEL DIGEST e9809e13361fa58f
+PNG SHA16 d8817ae009439c37
+TEXT SHA16 782a44c0890af59c
+g0 panes=1357 hud_panes=True map_ids=14 no_view=True alpha=True pins=True sizes=True world=64x64 bases=18 units=81 rect=(0, 25, 800, 548) bars=((0, 0, 799, 24), (0, 548, 799, 591)) imask=81eca87c ok=True
+g1 scale=8 exp=8 grid=[144, 30, 656, 542] dims=512x512 sentinel=0 bad_cls=0 centre_mismatch=0 hidden_png_differs=True hidden_invalid+digest=True ok=True
+g2 precedence=['base', 'unit', 'improvement', 'terrain'] probes=True counts={'base': 18, 'unit': 27, 'improvement': 926, 'terrain': 3125} overlap={'base+unit': 18, 'unit+improvement': 8, 'base+improvement': 2, 'unit_tiles': 45} owner_bad=0 sel_probe=True rev_digest_differs=True rev_changed_tiles=971/exp=971 palette=33 declared_distinct=33 ok=True
+g3 selection=None selected_render_equal=True highlight_pixels=0 ok=True
+g4 same_model=True digest=e9809e13361fa58f pin=e9809e13361fa58f png_sha=d8817ae009439c37 pin=d8817ae009439c37 size=(800, 600) mode=RGB differs_from_icons=True used_colors=31/31 in_png=True text_lines=8 text_sha=782a44c0890af59c ok=True
+digest e9809e13361fa58f

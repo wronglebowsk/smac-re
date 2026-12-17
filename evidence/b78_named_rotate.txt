@@ -1,2 +1,0 @@
-B74: archived 1768 B  sha1 computed c5ac16b510694b3641d9d3e2b10ec2c654552665 stub c5ac16b510694b3641d9d3e2b10ec2c654552665 match=True  tokens body 10 stub 11 lost 0 invented 0  claims archived 7 stub-bullets 8
-VERIFY PASS
