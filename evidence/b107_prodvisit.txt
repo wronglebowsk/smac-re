@@ -1,0 +1,33 @@
+B107 sim.prodvisit: production-visit phase - statically decoded parts only (order, call-chain shape, founder plan caps, FUN_0055f650 callers, synthetic visit trace)
+OUT OF SCOPE: governor choice FUN_004f6030 (UNMODELED); founder-call capture (P58-ANS/B111)
+
+G0  pins {'shard_012.c': 'd24d8a7353bbfb21', 'shard_013.c': '96c24279b0fe7a31', 'shard_014.c': 'f2d37c1231a38f1b', 'shard_015.c': 'fcfcc641560d1d64'} | shards 42 | anchors 17/17 | bad []
+ok   G0 pins + function-anchor lines  four shard sha16 pins match; 42 shards; all 17 decoded anchor lines equal their cited lines (20695,20707,20711,20715,20720,20722,14831,14832,14650,11659,11666,11668,11570,24182,13811,2663,2734
+
+G1  phase_order ['FUN_00520540', 'FUN_00556690', 'FUN_005a1ad0'] | order {'visit_before_strategy': True, 'strategy_before_unit': True, 'production_loop_calls_visit': True, 'visit_fn_calls_4ef6d0': True, 'c10_per_player_before_ai_turn': True, 'stage_per_player_before_ai_turn': True, 'ai_turn_calls_unit_order': True, 'unit_loop_active_before_order': True}
+ok   G1 within-turn visit order  FUN_005208f0 runs FUN_00520540 then FUN_00556690 then FUN_005a1ad0; FUN_00520540 loops owned bases calling FUN_004f5a70 -> FUN_004ef6d0; FUN_00520c10/FUN_00521070 visit before AI turn; FUN_0056d0c0 calls FUN_0056cdf0; FUN_0050ef60 active before unit order
+
+G2  visit chain {'income_add': True, 'income_guards': True, 'governor_gate': True, 'governor_gate_full': True, 'governor_call': True, 'pay_loop': True, 'price_calls': True, 'storage_gate': True, 'colony_branch': True, '5ae0_governor_then_store': True, '5ae0_calls_4f6030': True, '5ae0_calls_4e5560': True, 'head_store': True}
+ok   G2 production-visit call-chain shape   FUN_004ef6d0: income add (+0x20 += +0x68) guarded, full governor-gate token set (uVar10 mask, flags1c/0x80000000, flags18 0x80000000/8, terrain clause) -> FUN_004e5ae0 -> FUN_004f6030 then FUN_004e5560 head store, pay loop while head != -0x26, price FUN_004e40a0*FUN_005ac950, storage gate, colony branch plan==8 && world_byte==1 && capacity>1
+
+G3  startup caps (3, 4, 5) | tuples ((30, 6, 2, 3, 5), (60, 12, 3, 4, 6), (80, 16, 4, 5, 6)) | prelude_ok True | cap_by_draw [3, 4, 5, 3]
+ok   G3 founder plan caps 3/4/5  FUN_0059ce10 _rand()%3 prelude parses to tuples (0x1e,6,2,3,5)/(0x3c,0xc,3,4,6)/(0x50,0x10,4,5,6), caps (3,4,5); startup_cap(draw) returns 3/4/5 for mod-3 draws
+
+G4  FUN_0055f650 callers [('shard_013.c', 2170, 'FUN_0050d140'), ('shard_014.c', 13716, 'FUN_0056cdf0')] | plan8_anchored True
+ok   G4 FUN_0055f650 callers (exactly two)  all 42 shards scanned; exactly two direct call sites: shard_013.c:2170 (FUN_0050d140) and shard_014.c:13716 (FUN_0056cdf0); colony plan-8 predicate anchored in FUN_0055f650
+
+G5  trace cases 5 | phase_order ['FUN_00520540', 'FUN_00556690', 'FUN_005a1ad0'] | colony steps ['income_add', 'governor_gate', 'governor_call', 'head_store', 'pay', 'colony_pod_branch']
+    colony_affordable: income 40->47 applied=True gov=True gate(uVar10=0 A=True B=True) pay=1 outcome=complete_colony
+    facility_unaffordable: income 10->13 applied=True gov=True gate(uVar10=0 A=True B=True) pay=1 outcome=abort_storage
+    idle_no_queue: income 5->5 applied=False gov=True gate(uVar10=0 A=True B=True) pay=0 outcome=empty_queue
+    human_gate_closed: income 20->24 applied=True gov=False gate(uVar10=1 A=False B=False) pay=1 outcome=complete
+    income_flag_skip: income 30->30 applied=False gov=True gate(uVar10=0 A=True B=True) pay=1 outcome=complete
+ok   G5 structured synthetic visit trace  5 synthetic cases equal expected table (income applied/skipped, governor gate from flags/human bit, pay price gate + storage arithmetic, colony branch, outcomes) and phase_order == [visit, strategy, unit order]
+
+G7  scope {'governor_choice': 'UNMODELED', 'founder_call_capture': 'UNMODELED', 'p58_dependency': False} | governor events UNMODELED True | steps_ok True
+ok   G7 scope guard (governor choice / founder capture unmodeled)  every governor event has choice None/status UNMODELED; no founder-call event claimed; head source synthetic-input; artifact scope governor_choice=UNMODELED, founder_call_capture=UNMODELED, p58_dependency=false
+
+G6  determinism x2 digest c58c2c752b8271fe [sha256(blob)[:16]] | len 6403 pin c58c2c752b8271fe/6403
+ok   G6 determinism + smac-prodvisit/1 digest  two independent builds give the identical canonical smac-prodvisit/1 digest c58c2c752b8271fe; sha256(blob)[:16] == pin; 6403 B == pin
+
+PASS B107: 8/8 gates  digest c58c2c752b8271fe

@@ -8,6 +8,14 @@
 | G6 x2 5243883b33d00232; G7 B36/B51/B57 | `:68-69`,`:65` | V MU8 MU9 |
 | OPEN AI=B57; B-bits | `:70` | OPEN |
 
+## B107 (s356-b42, P65, 8/8, 9mut NO-OP MU10) — sim.prodvisit: static visit phase, digest c58c2c752b8271fe (`evidence/b107_prodvisit.txt:33`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins+17 anchors; G1 order 520540<556690<5a1ad0|`:4-8`|V MU1 MU2|
+|G2 4ef6d0->4e5ae0->4f6030+4e5560; G3 caps 3/4/5|`:10-14`|V MU3 MU4|
+|G4 2 callers 0050d140/0056cdf0; G5 5 trace cases|`:16-25`|V MU5 MU6 MU9|
+|G6 x2 digest c58c2c752b8271fe 6403B; G7 gov UNMODELED|`:27-31`|V MU7 MU8|
+|OPEN governor choice/founder capture (P58-ANS/B111)|§B107|OPEN|
 ## B106 (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites byte-decoded. `python3 -u -m sim.lcguse` -> **`PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb`** (`evidence/b106_lcguse.txt:47`; mut `evidence/b106_mutate.txt:9`; rot B55/M314/M343/B26).
 | claim | ev | conf |
 |---|---|---|
@@ -514,7 +522,7 @@
 | RATCHET SCORE_NEW 0->3, BASELINE 0->3; shift reddens | `evidence/b45_play.txt:17`, `evidence/b53_pipeline.txt:73` | V MU7 |
 | OPEN: POST end-state; founder replay B59; seed header-only | `evidence/b58_startparity.txt:25` | OPEN |
 
-## B59 - ROTATED VERBATIM to `docs/named-archive-b109-b55-b59-rows.md` (sha1 `1b02690a9a43815bb8568fe496df5c53ce22074a`, 1193 B): (s348-b44, P18, 7/7, 8 mut NO-OP MU8) — AI founding/expansion parity: B44 loop applies the recorded m289 FOUND/DESTROY stream on the derived. One line per archived claim:
+## B59 - ROTATED VERBATIM to `docs/named-archive-b107-b55-b59-rows.md` (sha1 `1b02690a9a43815bb8568fe496df5c53ce22074a`, 1193 B): (s348-b44, P18, 7/7, 8 mut NO-OP MU8) — AI founding/expansion parity: B44 loop applies the recorded m289 FOUND/DESTROY stream on the derived. One line per archived claim:
 - G0 pins; 30 rows 2150/18->2180/23; log 7 FOUND cnt 18..23 + 2 DESTROY 21,24; POST 23 [V MU1]
 - G1 K=11; earliest rounds 6,9,18,19(3),22,23,29; pref[k(t)]==GOLDEN_NB 30/30 [V MU2]
 - G2 7 founds == recorded order; 2 destroys tail (6,12,48),(6,1,43); esi 0; POST 23 [V MU3 MU4]

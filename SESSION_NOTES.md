@@ -267,6 +267,16 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - **UNMODELED**: live AI attitude is B57 fixture; B-bit nouns; expel caller; save/UI; no box//proc/gdb/binary.
 - **NEXT**: P67 DONE; next READY slice on origin/main.
 - **REVIEW #515**: 10 findings triaged — fixed 1 (G4 mid-ticks 0..49), 2 (B39 v1-v4/host/skip parsed at runtime), 5 (NAMED G6 cite :68-69), 6 (G2 direct state_of↔classify on low bytes), 7 (ai_rows empty-allowed guard), 8 (G1 laws on both directions/executors), 10 (NEXT_PROMPT full paths + newline); dismissed 3 (G3 already full-word mirror==post; added full_sym), 4 (bare `:N` = B104/B105 convention, review_lint PASS), 9 (MU8 = B104 MU10 `_line` salt idiom; G6 payload is rows+digest). Digest 5243883b33d00232 unchanged after fixes; mutate RUN PASS 9 mutants NO-OP MU10.
+## Session 356-b42 — B107: production-visit phase, statically decoded parts (sim.prodvisit)
+
+- **PICK**: P65/B107 READY on origin/main; branch `milestone/b107`; spine §B107 authored first.
+- **ACCEPT**: `python3 -u -m sim.prodvisit` -> `PASS B107: 8/8 gates  digest c58c2c752b8271fe` (`evidence/b107_prodvisit.txt:33`), x2 identical; `python3 -u scripts/b107_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b107_mutate.txt:11`): MU1 G0+G6; MU2 G1+G5+G6; MU3 G2+G6; MU4 G3+G6; MU5 G4+G6; MU6 G5+G6; MU7 G6+G7; MU8 G6; MU9 G5+G6; MU10 NO-OP.
+- **MODEL** `sim/prodvisitcore.py`+`sim/prodvisit.py`: order facts FUN_005208f0 phase order [00520540,00556690,005a1ad0]; FUN_00520540 loop `FUN_004f5a70(iVar1)` (shard_013.c:11570) -> FUN_004ef6d0 (shard_012.c:24182); call chain income add (:20695) / guards (:20693-20694) -> governor gate (:20700-20706) -> FUN_004e5ae0 (:20707) -> FUN_004f6030 (:14831)+FUN_004e5560 (:14832) head store (:14650) -> pay loop (:20711) price :20715*:20720 gate :20722 -> colony branch plan==8 && world_byte==1 && capacity>1 (:20737-20738).
+- **CAPS/CALLERS**: FUN_0059ce10 _rand()%3 tuples (0x1e,6,2,3,5)/(0x3c,0xc,3,4,6)/(0x50,0x10,4,5,6) -> caps (3,4,5); startup_cap(draw) [3,4,5,3]; FUN_0055f650 callers exactly (shard_013.c,2170,FUN_0050d140),(shard_014.c,13716,FUN_0056cdf0); plan8 predicate anchored.
+- **TRACE**: 5 synthetic cases: income applied/skipped, governor gate from flags/human bit, pay price gate, storage arithmetic, colony branch, outcomes; governor choice None/UNMODELED, head_source synthetic-input.
+- **ROTATION**: NAMED 249,776 -> 249,421 B after rotating B55+B59 VERBATIM to `docs/named-archive-b107-b55-b59-rows.md` (`scripts/b107_named_rotate.py --verify` PASS); NAMED 249,944 B with B107.
+- **UNMODELED/OUT OF SCOPE**: governor item choice FUN_004f6030 (30,475 B), founder-call capture (P58-ANS/B111), exact FUN_004e40a0/FUN_005ac950 prices, non-colony completion arms, UI/event arms; no box//proc/gdb/binary; no P58 dependency.
+- **NEXT**: P65 DONE; next READY slice on origin/main.
 ## Session 356-B44 — B106: LCG draw-use decode
 
 - **ACCEPT** `python3 -u -m sim.lcguse` -> `PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb` (`evidence/b106_lcguse.txt:47`; blob 3762 B); `python3 -u scripts/b106_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b106_mutate.txt:9`).
