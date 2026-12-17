@@ -274,7 +274,7 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
   equal 30/30 rows; sim exact score 6/30 both modes (div turn 7 n_bases 19 vs 18). B83 sim.rng PASS 7/7
   3d66ad0dffa70970. B84 bandwork PASS 7/7 34c1de2152ea57ee (deterministic year/bases_ours; run-varying
   n_bases/units_ours; sim agree 129 / in-band 31 / out-of-band 40 of 200 cells; first out-of-band turn 31
-  n_bases 23 vs 24). B85 combat3 PASS 9/9 6bf7ba511743b5ee; B86 pathfind PASS 7/7 a5b065dbbf679437;
+  n_bases 23 vs 24; evidence/b84_bandwork.txt:12,14). B85 combat3 PASS 9/9 6bf7ba511743b5ee; B86 pathfind PASS 7/7 a5b065dbbf679437;
   B87 metaflow digest 04caca13fdfbe27c. P0-P45 all DONE.
 - s353 prep: P46/B88 forced-seed 50-turn recording (b43), P47/B89 sim.rngcensus (b44), P48/B90 sim.aifound
   (b42), P49/B91 sim.board2 (p0), P50/B92 combat4 (b41), P51/B93 basescreen (b46).
