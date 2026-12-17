@@ -1,14 +1,14 @@
-ok   MU1 reddens {'G0', 'G7'}   shard sha16 pin zeroed
+ok   MU1 reddens {'G7', 'G0'}   shard sha16 pin zeroed
 ok   MU2 reddens {'G1', 'G7'}   base stride 0x130 -> 0x128
-ok   MU3 reddens {'G2', 'G7'}   buildings offset 0x8c -> 0x8e
+ok   MU3 reddens {'G7', 'G2'}   buildings offset 0x8c -> 0x8e
 ok   MU4 reddens {'G2'}   resolver mask fac&7 -> forced mask 4
-ok   MU5 reddens {'G7', 'G3'}   tech stride 0x105e -> 0x105c
-ok   MU6 reddens {'G7', 'G4'}   energy faction stride 0x20bc -> 0x20b8
+ok   MU5 reddens {'G3', 'G7'}   tech stride 0x105e -> 0x105c
+ok   MU6 reddens {'G4', 'G7'}   energy faction stride 0x20bc -> 0x20b8
 ok   MU7 reddens {'G5'}   player-state table pin zeroed
-ok   MU8 reddens {'G6', 'G7'}   extended bld width 16 -> 14 hex
+ok   MU8 reddens {'G7', 'G6'}   extended bld width 16 -> 14 hex
 ok   MU9 reddens {'G6'}   missing map drops ps (0x8f0d60)
 ok   MU10 reddens {'G7'}   digest salted
-ok   MU12 reddens {'G2', 'G7'}   mask-array byte decl dropped (mask_decls_ok False)
-ok   MU13 reddens {'G7', 'G3'}   tech high-byte/word split 13/8 -> 12/9
+ok   MU12 reddens {'G7', 'G2'}   mask-array byte decl dropped (mask_decls_ok False)
+ok   MU13 reddens {'G3', 'G7'}   tech high-byte/word split 13/8 -> 12/9
 ok   NO-OP NO-OP
 RUN PASS 12 mutants, NO-OP MU14
