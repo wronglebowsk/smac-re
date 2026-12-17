@@ -136,7 +136,6 @@ audit the NAMED registry by heading identity after the merge).
 - B99: unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
 - B94: playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
 - B97: regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
-- B98: combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
 - B100-B105.
 - B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
@@ -159,4 +158,5 @@ audit the NAMED registry by heading identity after the merge).
 - B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
 - B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
+- B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - **r13**: P69-ANS P74-P78
