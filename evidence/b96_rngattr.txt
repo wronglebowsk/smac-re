@@ -1,0 +1,149 @@
+B96  sim.rngattr: static RNG draw attribution - B89 census 272 sites / 91 functions;
+     caller graph from 42 ghidra_out shards (10284 headers, 25645 edges), roots = turn-loop / AI.
+roots:
+  FUN_00522240 turn_loop   shard_013.c:12521 addr 0x522240 size 1497 -> 2436 fns, 77 consumers
+  FUN_00522850 main        shard_013.c:12751 addr 0x522850 size 494 -> 2666 fns, 84 consumers
+  FUN_0055f650 ai_hub      shard_014.c:7075 addr 0x55f650 size 54483 -> 2371 fns, 69 consumers
+  FUN_00556690 ai_strategy shard_014.c:2372 addr 0x556690 size 14349 -> 2358 fns, 67 consumers
+graph: 10284 headers, 10268 distinct names (6 duplicate groups merged), 25645 edges, 8927 nodes with out-edges, edge digest 44da037321a3e574
+reachability: 2666 functions reachable (max dist 11); consumers 91 = 84 reachable + 7 unreachable
+consumer distance histogram: 1=10 2=19 3=27 4=14 5=13 6=1
+per-role reconciliation (sites/fns reach_sites/reach_fns unreach_sites/unreach_fns):
+  crt_rand  170/60  168/59   2/1
+  lcg_draw   92/32   84/27   8/5
+  lcg_seed    9/ 6    9/ 6   0/0
+  lcg_state   1/ 1    0/ 0   1/1
+CRT _rand draw leaders (crt_rand sites):
+  FUN_0056df40 22 crt  dist 2  sites 22  witness_root FUN_0055f650
+  FUN_0059ec90 19 crt  dist 2  sites 19  witness_root FUN_00522850
+  FUN_004f4a50  7 crt  dist 5  sites 7  witness_root FUN_00522240
+  FUN_0051c750  6 crt  dist 2  sites 6  witness_root FUN_00522240
+  FUN_00585720  6 crt  dist 2  sites 7  witness_root FUN_0055f650
+  FUN_00502cd0  5 crt  dist 2  sites 5  witness_root FUN_0055f650
+  FUN_005a0fa0  5 crt  dist 1  sites 5  witness_root FUN_00522850
+  FUN_0055bd90  4 crt  dist 1  sites 4  witness_root FUN_0055f650
+  FUN_0058fa40  4 crt  dist 1  sites 10  witness_root FUN_0055f650
+  FUN_005ad970  4 crt  dist 3  sites 4  witness_root FUN_00522850
+  FUN_005b0860  4 crt  dist 3  sites 4  witness_root FUN_00522850
+  FUN_005b1180  4 crt  dist 3  sites 4  witness_root FUN_00522850
+LCG draw leaders (lcg_draw+lcg_seed sites):
+  FUN_00546800 22 lcg (22 draw, 0 seed)  dist 3  sites 22  witness_root FUN_00522240
+  FUN_00519b00 11 lcg (10 draw, 1 seed)  dist 2  sites 11  witness_root FUN_00522240
+  FUN_00538040  7 lcg (7 draw, 0 seed)  dist 4  sites 7  witness_root FUN_00522240
+  FUN_0058fa40  6 lcg (2 draw, 4 seed)  dist 1  sites 10  witness_root FUN_0055f650
+  FUN_004da2c0  4 lcg (4 draw, 0 seed)  dist None  sites 4  witness_root -
+  FUN_005ae880  4 lcg (3 draw, 1 seed)  dist 3  sites 4  witness_root FUN_00522240
+  FUN_005af140  4 lcg (3 draw, 1 seed)  dist 3  sites 4  witness_root FUN_00522240
+  FUN_005346b0  3 lcg (3 draw, 0 seed)  dist 5  sites 3  witness_root FUN_00522240
+  FUN_005375e0  3 lcg (3 draw, 0 seed)  dist 5  sites 3  witness_root FUN_00522240
+  FUN_0053a9c0  3 lcg (3 draw, 0 seed)  dist 5  sites 3  witness_root FUN_00522240
+  FUN_0053cb20  3 lcg (3 draw, 0 seed)  dist 5  sites 3  witness_root FUN_00522240
+  FUN_005551e0  3 lcg (3 draw, 0 seed)  dist 3  sites 4  witness_root FUN_00522240
+static attribution table (91 consumer functions, sorted by CRT then LCG sites):
+  fn           addr     dist reach callers sites crt lcg_d lcg_s state witness_root
+  FUN_0056df40 0x56df40 2    True  2       22    22  0     0     0     FUN_0055f650
+  FUN_0059ec90 0x59ec90 2    True  2       19    19  0     0     0     FUN_00522850
+  FUN_004f4a50 0x4f4a50 5    True  1       7     7   0     0     0     FUN_00522240
+  FUN_00585720 0x585720 2    True  5       7     6   1     0     0     FUN_0055f650
+  FUN_0051c750 0x51c750 2    True  1       6     6   0     0     0     FUN_00522240
+  FUN_00502cd0 0x502cd0 2    True  2       5     5   0     0     0     FUN_0055f650
+  FUN_005a0fa0 0x5a0fa0 1    True  4       5     5   0     0     0     FUN_00522850
+  FUN_0058fa40 0x58fa40 1    True  2       10    4   2     4     0     FUN_0055f650
+  FUN_0055bd90 0x55bd90 1    True  1       4     4   0     0     0     FUN_0055f650
+  FUN_005ad970 0x5ad970 3    True  1       4     4   0     0     0     FUN_00522850
+  FUN_005b0860 0x5b0860 3    True  2       4     4   0     0     0     FUN_00522850
+  FUN_005b1180 0x5b1180 3    True  2       4     4   0     0     0     FUN_00522850
+  FUN_005b2680 0x5b2680 3    True  2       4     4   0     0     0     FUN_00522850
+  FUN_004ef6d0 0x4ef6d0 5    True  1       3     3   0     0     0     FUN_00522240
+  FUN_004f4060 0x4f4060 5    True  1       3     3   0     0     0     FUN_00522240
+  FUN_0057ecf0 0x57ecf0 1    True  2       3     3   0     0     0     FUN_00522850
+  FUN_005823c0 0x5823c0 4    True  3       3     3   0     0     0     FUN_00522240
+  FUN_005b16c0 0x5b16c0 3    True  2       3     3   0     0     0     FUN_00522850
+  FUN_005b1940 0x5b1940 3    True  2       3     3   0     0     0     FUN_00522850
+  FUN_004cdc70 0x4cdc70 1    True  5       2     2   0     0     0     FUN_0055f650
+  FUN_00552970 0x552970 4    True  1       2     2   0     0     0     FUN_0055f650
+  FUN_005534c0 0x5534c0 4    True  3       2     2   0     0     0     FUN_00522240
+  FUN_00554850 0x554850 2    True  4       2     2   0     0     0     FUN_0055f650
+  FUN_0057e890 0x57e890 2    True  1       2     2   0     0     0     FUN_00522850
+  FUN_0059ce10 0x59ce10 2    True  1       2     2   0     0     0     FUN_00522850
+  FUN_0059e8c0 0x59e8c0 2    True  2       2     2   0     0     0     FUN_00522850
+  FUN_005adbc0 0x5adbc0 3    True  1       2     2   0     0     0     FUN_00522850
+  FUN_005ae650 0x5ae650 3    True  1       2     2   0     0     0     FUN_00522850
+  FUN_005b0bf0 0x5b0bf0 3    True  3       2     2   0     0     0     FUN_00522240
+  FUN_005b0e70 0x5b0e70 3    True  2       2     2   0     0     0     FUN_00522850
+  FUN_005b1420 0x5b1420 3    True  2       2     2   0     0     0     FUN_00522850
+  FUN_005b1d10 0x5b1d10 3    True  3       2     2   0     0     0     FUN_00522850
+  FUN_005b1f80 0x5b1f80 None False 1       2     2   0     0     0     -
+  FUN_005b2210 0x5b2210 3    True  2       2     2   0     0     0     FUN_00522850
+  FUN_005b2420 0x5b2420 3    True  2       2     2   0     0     0     FUN_00522850
+  FUN_005b2970 0x5b2970 2    True  4       2     2   0     0     0     FUN_00522850
+  FUN_005551e0 0x5551e0 3    True  1       4     1   3     0     0     FUN_00522240
+  FUN_005aa030 0x5aa030 3    True  3       2     1   1     0     0     FUN_00522850
+  FUN_00442eb0 0x442eb0 1    True  4       1     1   0     0     0     FUN_0055f650
+  FUN_004cf4c0 0x4cf4c0 1    True  3       1     1   0     0     0     FUN_0055f650
+  FUN_004d0f60 0x4d0f60 3    True  3       1     1   0     0     0     FUN_00522240
+  FUN_004f2ea0 0x4f2ea0 5    True  1       1     1   0     0     0     FUN_00522240
+  FUN_004f5a70 0x4f5a70 4    True  1       1     1   0     0     0     FUN_00522240
+  FUN_004fdaf0 0x4fdaf0 4    True  1       1     1   0     0     0     FUN_0055f650
+  FUN_005024a0 0x5024a0 3    True  1       1     1   0     0     0     FUN_0055f650
+  FUN_00507ef0 0x507ef0 2    True  3       1     1   0     0     0     FUN_0055f650
+  FUN_005537d0 0x5537d0 4    True  2       1     1   0     0     0     FUN_0055f650
+  FUN_0055c920 0x55c920 1    True  1       1     1   0     0     0     FUN_0055f650
+  FUN_0056d960 0x56d960 3    True  2       1     1   0     0     0     FUN_0055f650
+  FUN_005703a0 0x5703a0 1    True  2       1     1   0     0     0     FUN_0055f650
+  FUN_0057e420 0x57e420 2    True  3       1     1   0     0     0     FUN_00522850
+  FUN_00582a60 0x582a60 3    True  2       1     1   0     0     0     FUN_0055f650
+  FUN_0059aa00 0x59aa00 2    True  3       1     1   0     0     0     FUN_00522240
+  FUN_0059e2c0 0x59e2c0 2    True  1       1     1   0     0     0     FUN_00522850
+  FUN_005a0aa0 0x5a0aa0 3    True  8       1     1   0     0     0     FUN_00522240
+  FUN_005ab650 0x5ab650 3    True  9       1     1   0     0     0     FUN_00522240
+  FUN_005acea0 0x5acea0 4    True  2       1     1   0     0     0     FUN_00522850
+  FUN_005ad870 0x5ad870 4    True  2       1     1   0     0     0     FUN_00522850
+  FUN_005ae320 0x5ae320 3    True  2       1     1   0     0     0     FUN_00522850
+  FUN_005ae460 0x5ae460 3    True  2       1     1   0     0     0     FUN_00522850
+  FUN_00546800 0x546800 3    True  4       22    0   22    0     0     FUN_00522240
+  FUN_00519b00 0x519b00 2    True  1       11    0   10    1     0     FUN_00522240
+  FUN_00538040 0x538040 4    True  2       7     0   7     0     0     FUN_00522240
+  FUN_004da2c0 0x4da2c0 None False 0       4     0   4     0     0     -
+  FUN_005ae880 0x5ae880 3    True  1       4     0   3     1     0     FUN_00522240
+  FUN_005af140 0x5af140 3    True  2       4     0   3     1     0     FUN_00522240
+  FUN_005346b0 0x5346b0 5    True  1       3     0   3     0     0     FUN_00522240
+  FUN_005375e0 0x5375e0 5    True  1       3     0   3     0     0     FUN_00522240
+  FUN_0053a9c0 0x53a9c0 5    True  1       3     0   3     0     0     FUN_00522240
+  FUN_0053cb20 0x53cb20 5    True  1       3     0   3     0     0     FUN_00522240
+  FUN_0048b9a0 0x48b9a0 4    True  1       2     0   2     0     0     FUN_00522240
+  FUN_00534fa0 0x534fa0 4    True  4       2     0   2     0     0     FUN_00522240
+  FUN_00537180 0x537180 5    True  1       2     0   2     0     0     FUN_00522240
+  FUN_0053bb90 0x53bb90 5    True  1       2     0   2     0     0     FUN_00522240
+  FUN_00540390 0x540390 5    True  1       2     0   2     0     0     FUN_00522240
+  FUN_00543c50 0x543c50 5    True  1       2     0   2     0     0     FUN_00522240
+  FUN_0041b110 0x41b110 5    True  2       1     0   1     0     0     FUN_00522240
+  FUN_004c40e0 0x4c40e0 2    True  5       1     0   1     0     0     FUN_00522240
+  FUN_004d1280 0x4d1280 6    True  2       1     0   1     0     0     FUN_00522240
+  FUN_004e1280 0x4e1280 None False 1       1     0   1     0     0     -
+  FUN_004e12f0 0x4e12f0 None False 1       1     0   1     0     0     -
+  FUN_00512b40 0x512b40 4    True  2       1     0   1     0     0     FUN_00522240
+  FUN_0052bce0 0x52bce0 2    True  17      1     0   1     0     0     FUN_00522240
+  FUN_00534180 0x534180 4    True  2       1     0   1     0     0     FUN_00522240
+  FUN_005804a0 0x5804a0 1    True  4       1     0   0     1     0     FUN_00522850
+  FUN_00582170 0x582170 2    True  3       1     0   1     0     0     FUN_00522850
+  FUN_00583c70 0x583c70 None False 0       1     0   1     0     0     -
+  FUN_005aa310 0x5aa310 None False 0       1     0   1     0     0     -
+  FUN_005b09b0 0x5b09b0 2    True  15      1     0   0     1     0     FUN_00522240
+  FUN_005ebb36 0x5ebb36 4    True  9       1     0   1     0     0     FUN_00522850
+  FUN_00625ae7 0x625ae7 None False 0       1     0   0     0     1     -
+unreachable consumers (7) - no direct call path from any root in the dump:
+  FUN_005b1f80 shard_015.c:27575 addr 0x5b1f80 sites 2 (crt 2 lcg 0 seed 0 state 0) direct callers 1
+  FUN_004da2c0 shard_012.c:7656 addr 0x4da2c0 sites 4 (crt 0 lcg 4 seed 0 state 0) direct callers 0
+  FUN_004e1280 shard_012.c:11699 addr 0x4e1280 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 1
+  FUN_004e12f0 shard_012.c:11733 addr 0x4e12f0 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 1
+  FUN_00583c70 shard_014.c:28595 addr 0x583c70 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 0
+  FUN_005aa310 shard_015.c:22165 addr 0x5aa310 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 0
+  FUN_00625ae7 shard_021.c:23 addr 0x625ae7 sites 1 (crt 0 lcg 0 seed 0 state 1) direct callers 0
+optional B95 comparison (never a gate, not in digest):
+  B95 (sim.drawsched / evidence/b95_draws.txt) not present at run time - skipped.
+ok   G0 B89 census pins re-verified  census 42 shards/10284 headers/272 sites/91 fns digest ae0194d0912143e7 == pins
+ok   G1 call graph from ghidra_out call-site bytes  headers 10284 names 10268 edges 25645 nodes_out 8927 edge_digest 44da037321a3e574 anchors True roots True posctrl True
+ok   G2 reachability + static attribution  reach 2666 maxd 11 consumers 84/91/7 unr 7 witness True roles True top True totals True
+ok   G3 determinism + artifact  digest 9a4ac988e66311e2 x2 == pin, blob 24917 B, 91 rows round-trip
+PASS B96: 4/4 gates  digest 9a4ac988e66311e2

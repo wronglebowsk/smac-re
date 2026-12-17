@@ -1,0 +1,6 @@
+ok   MU1 reddens ['G0']   pins.CENSUS_DIGEST_PIN zeroed: G0 census-pin check reddens (only G0 reads it)
+ok   MU2 reddens ['G1', 'G3']   parse_corpus drops its last header: G1 header/edge counts+digest redden, G3 artifact digest changes
+ok   MU3 reddens ['G2', 'G3']   BFS truncated to depth 1: G2 reachability counts/witness/pins redden, G3 digest changes
+ok   MU4 reddens ['G3']   digest salted with id(text): G3 determinism pin reddens
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 4 mutants, NO-OP MU5
