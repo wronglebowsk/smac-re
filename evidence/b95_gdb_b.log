@@ -1,0 +1,54 @@
+[New LWP 475182]
+[New LWP 475181]
+[New LWP 475180]
+[New LWP 475179]
+[New LWP 475178]
+[New LWP 475177]
+[New LWP 475176]
+[New LWP 475175]
+[New LWP 475174]
+0xf35c77d0 in ?? ()
+Breakpoint 1 at 0x5804b6
+Breakpoint 2 at 0x5804c7
+Breakpoint 3 at 0x5804c1
+Breakpoint 4 at 0x5b0a01
+Breakpoint 5 at 0x5b0a07
+Breakpoint 6 at 0x5907f5
+Breakpoint 7 at 0x591051
+Breakpoint 8 at 0x64c6ee
+Breakpoint 9 at 0x51f554
+Breakpoint 10 at 0x625ad4
+[New LWP 475202]
+[New LWP 475204]
+[New LWP 475208]
+[New LWP 475209]
+[New LWP 475210]
+[New LWP 475211]
+[New LWP 475212]
+TIMEHOOK site=5804b6 forced=0x12345678 (305419896)
+CRT_SRAND state=0x12345678 (305419896)
+TIMEHOOK site=5804c1 forced=0x12345678 (305419896)
+LCG_SEED call=625ad4 arg=0x12345678 (305419896) ret=0x005804c7 year=0 round=0 lcg_before=0x81fdbee7
+LCG_INIT state0x999fa0=0x12345678 (305419896)
+BOUNDARY t=0 year=0 round=0 crt=0x12345678 (305419896) lcg=0x12345678 (305419896) ptd=0x01400f80 src=seed
+BOUNDARY year=2151 round=51 crt=0xcb650cb5 (3412397237) lcg=0xa63075ff (2788193791) ptd=0x01400f80 src=yearstore
+BOUNDARY year=2152 round=52 crt=0x0b59e864 (190441572) lcg=0xb20611cd (2986742221) ptd=0x01400f80 src=yearstore
+BOUNDARY year=2153 round=53 crt=0xa25c18e7 (2723944679) lcg=0x995d2d19 (2573020441) ptd=0x01400f80 src=yearstore
+BOUNDARY year=2154 round=54 crt=0x4bbffd7c (1270873468) lcg=0x98719ede (2557583070) ptd=0x01400f80 src=yearstore
+BOUNDARY year=2155 round=55 crt=0x55716881 (1433495681) lcg=0xa44217c3 (2755794883) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x00002888 (10376) ret=0x00519d3a year=2155 round=55 lcg_before=0xa44217c3
+BOUNDARY year=2156 round=56 crt=0x811eade8 (2166271464) lcg=0xa76fffd9 (2809135065) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x00002895 (10389) ret=0x00519d3a year=2156 round=56 lcg_before=0xa76fffd9
+BOUNDARY year=2157 round=57 crt=0x7930fe24 (2033253924) lcg=0x4d51cb24 (1297206052) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028a2 (10402) ret=0x00519d3a year=2157 round=57 lcg_before=0x4d51cb24
+BOUNDARY year=2158 round=58 crt=0xa0e31e6d (2699239021) lcg=0xb128aa40 (2972232256) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028af (10415) ret=0x00519d3a year=2158 round=58 lcg_before=0xb128aa40
+BOUNDARY year=2159 round=59 crt=0x052e4e89 (86920841) lcg=0x982bb838 (2553002040) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028bc (10428) ret=0x00519d3a year=2159 round=59 lcg_before=0x982bb838
+BOUNDARY year=2160 round=60 crt=0x0199612c (26829100) lcg=0x4b51914f (1263636815) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028c9 (10441) ret=0x00519d3a year=2160 round=60 lcg_before=0x4b51914f
+BOUNDARY year=2161 round=61 crt=0x8a4b313c (2320183612) lcg=0x03d63359 (64369497) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028d6 (10454) ret=0x00519d3a year=2161 round=61 lcg_before=0x03d63359
+BOUNDARY year=2162 round=62 crt=0x23a978ec (598309100) lcg=0xa30f8e6a (2735705706) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028e3 (10467) ret=0x00519d3a year=2162 round=62 lcg_before=0xa30f8e6a
+[Inferior 1 (process 475165) detached]

@@ -83,9 +83,11 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
-1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, numbers WITH command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
-V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B (additions paired with deletions; result line for the slice); 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
-with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add <paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
+1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
+number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
+V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
+with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add
+<explicit paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
 `milestone.py submit --title ...` -> `ai_review.py <n>` -> read EVERY finding body, fix or dismiss
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
@@ -146,3 +148,4 @@ audit the NAMED registry by heading identity after the merge).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
 - B97: `sim.regress` 5/5 `1bc9caf8dae6b694` (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
 - B98: `sim.combat5` 8/8 `2f7904f935ffe721` (`b98_combat5:20`); 12mut MU13 (`b98_mutate:15`).
+- B95: `sim.drawsched` 5/5 `4969e47eb6ed5dd7` (b95_draws:34); 12mut MU13.
