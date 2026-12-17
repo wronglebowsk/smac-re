@@ -328,3 +328,15 @@ reseed events.
 - **QUEUE/REGISTRY**: P58 -> READY rung B111 (`SLICE_QUEUE.md:90`, evidence/p58_prod.txt pin sha16 9e0f1a60694070c7). NAMED rotated M374+M336+M370 VERBATIM to `docs/named-archive-p58-ans-m374-m336-rows.md` (`scripts/p58_named_rotate.py --verify` PASS, `evidence/p58_named_rotate.txt`), origin/main NAMED 249,981 -> 249,219 + P58-ANS 778 B = 249,997 B. Next: BUILD P58 (B111).
 
 - **REVIEW #516** (7 findings fixed/dismissed): G3 now asserts destroy round 65 from boundary round 66 and all 216 QUEUE joins (incl. y2150->2151 snapshot); G2 asserts AIPOD<PODCALL<FOUNDCALL and immediate FOUNDRES; G4 uses computed early/normal rows (14/28 early, 12/16/19/25 normal); G5 builds the blob independently from runs A and B; mutant coverage 7 -> 25 (clock, all event counts, transitions/drops/transfers, heads, item2, switches, destroy round, snapshot counts); rotation verify now checks claim prefixes; top-line digest is a printed stamp, the pinned digest is G5 blob aa1e59b6acb68ae4. New verdict digest 5eca84b5e553b6ee; file sha16 9e0f1a60694070c7.
+
+
+## Session 357 — round 12 prep: the honest-score round — build B111 from the captured calendar (P58, P69-P73)
+
+- s356 outcome: 5 builds + P58-ANS. B106 lcguse PASS 5/5 6be3af3f2bdf58cb; B107 prodvisit 8/8 c58c2c752b8271fe;
+  B108 rngledger 5/5 e7b72ac44cf32bde; B109 diplo2 8/8 5243883b33d00232; B110 mapscreen 5/5 e9809e13361fa58f;
+  P58-ANS PASS 6/6 5eca84b5e553b6ee (evidence/p58_prod.txt pin 9e0f1a60694070c7: 574 snapshots, 216 queue
+  events, 21 Colony Pod choices, 5 founders at live turns 12,16,19,25,29, destroy at 15; trace deltas
+  misattribute turns 14/28). P58 -> READY rung B111.
+- s357 prep: P58/B111 sim.foundtime (b42, head READY); P69/B112 sim.govchoice (b44); P70/B113 sim.calendar (p0);
+  P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
+  rotate a FULL block first.
