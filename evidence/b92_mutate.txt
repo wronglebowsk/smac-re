@@ -1,0 +1,13 @@
+ok  MU1  reddens ['G0']   MU1: G0 ROW_GLOBAL[21] address pin shifted
+ok  MU2  reddens ['G1']   MU2: G1 row-28 message selector constant 0x6d4
+ok  MU3  reddens ['G1']   MU3: G1 Empath Song bit zeroed (row 33)
+ok  MU4  reddens ['G2']   MU4: G2 Blink bit stripped (row 21 always fires)
+ok  MU5  reddens ['G2']   MU5: G2 probe recognition dropped (x4 early return)
+ok  MU6  reddens ['G3']   MU6: G3 allied() always true (DROPUNIT + base landing)
+ok  MU7  reddens ['G4']   MU7: G4 secondary cap removed
+ok  MU8  reddens ['G5']   MU8: G5 native morale thresholds flattened
+ok  MU9  reddens ['G6']   MU9: G6 gate row text salted per call
+ok  MU10 reddens ['G7']   MU10: G7 B85 regress digest pin zeroed
+ok  MU11 reddens []   NO-OP: NO-OP docstring space
+ok  NO-OP control all gates green True
+RUN PASS 10 mutants, NO-OP MU11

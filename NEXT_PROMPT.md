@@ -1,9 +1,9 @@
 # NEXT_PROMPT.md - footing (OM v2 s345; highest B87 `04caca13fdfbe27c`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B87 + M54A-M393; M241 #180 FAIL.)
 
-Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
-`docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
+Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
+`docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
-## BUDGET — read before anything else (compression CANNOT be relied on)
+## BUDGET — read first (compression CANNOT be relied on)
 
 TOOL CALLS:
 **0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
@@ -52,12 +52,10 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 ## LIVE FACTS / KIT
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
-- **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
-  faction fields = `docs/field-atlas-faction.md`.
-- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play (B45)
-  + ui/uiwalk/uiinput/session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N`,
-  `smac-sim-state/2`, SLICE SCORE.
+- **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
+  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`; faction = `docs/field-atlas-faction.md`.
+- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play + ui/uiwalk/uiinput/
+  session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL s241 text: `docs/pick-archive.md` §s242-traps; laws: skill `instrument-laws.md`,
@@ -87,7 +85,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
    loaded -> constant); llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
    titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
 
-## CLOSING ORDER (full text: `docs/pick-archive.md` §trim-s269; bind)
+## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
 1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
 number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
@@ -148,3 +146,4 @@ audit the NAMED registry by heading identity after the merge).
 - B89: `sim.rngcensus` 6/6 `ae0194d0912143e7` (`b89_rngcensus:283`); 6mut MU7; 272 sites.
 - B93: `sim.basescreen` `4057d1dc377af633` (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
+- B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
