@@ -4,11 +4,12 @@ give the `## B122` block (s358 lane b46) registry headroom (NAMED 249,984/250,00
 
 Blocks B101, B113, B112 are moved byte-for-byte into
 docs/named-archive-b122-rows.md between ~~~TAG sentinels; sha1 over
-exactly those bytes. The stub keeps one line per archived claim (claim head 60 chars,
-full conf column) plus every evidence/ + scripts/ + sim/ + docs/ path token.
+exactly those bytes. The stub keeps one line per archived claim (claim head 60 chars, marked
+with `...` when shortened, full conf column) plus every evidence/ + scripts/ + sim/ + docs/
+path token; --verify recomputes the canonical stub from the archived body and compares it.
 
-    python3 scripts/b116_named_rotate.py            # rotate (idempotent)
-    python3 scripts/b116_named_rotate.py --verify   # sha1 + bidirectional token coverage
+    python3 scripts/b122_named_rotate.py            # rotate (idempotent)
+    python3 scripts/b122_named_rotate.py --verify   # sha1 + canonical stub + token coverage
 """
 import argparse
 import hashlib
@@ -56,7 +57,7 @@ def make_stub(tag, body, digest):
             ci = 1 if len(cells) >= 3 and re.fullmatch(r"\d+", cells[0]) else 0
             claim = cells[ci] if cells else ""
             if len(claim) > 60:
-                claim = claim[:60].rstrip()
+                claim = claim[:57].rstrip() + "..."
             conf = cells[-1] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
@@ -111,18 +112,20 @@ def main(argv):
                     claim = cells[ci] if cells else ""
                     if claim:
                         prefixes.append(claim[:40])
+            expected = make_stub(tag, body, got)
+            canon = (expected == stub)
             miss = [pfx for pfx in prefixes if pfx not in stub]
             print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d "
-                  "lost %d invented %d  claims archived %d stub-bullets %d claim-prefixes %d missing %d"
+                  "lost %d invented %d  claims archived %d stub-bullets %d claim-prefixes %d missing %d canonical_stub=%s"
                   % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok),
-                     len(lost), len(invented), nclaims, nbul, len(prefixes), len(miss)))
+                     len(lost), len(invented), nclaims, nbul, len(prefixes), len(miss), canon))
             if lost:
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
             if miss:
                 print("   CLAIM PREFIX MISSING:", miss)
-            ok = ok and got == want and not lost and not invented and not miss and nclaims <= nbul
+            ok = ok and got == want and not lost and not invented and not miss and canon and nclaims <= nbul
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 

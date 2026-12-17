@@ -121,10 +121,10 @@
 - path tokens: `evidence/b103_named_rotate.txt:1` `evidence/b103_drift.txt:80` `evidence/b103_mutate.txt:27` `evidence/b103_drift.txt:7-8,:73` `evidence/b103_drift.txt:74` `evidence/b103_drift.txt:9-21,:75` `evidence/b103_drift.txt:71,:76` `evidence/b103_drift.txt:77` `evidence/b103_drift.txt:78-79` `evidence/b103_drift.txt:12,14,16-18`
 
 ## B101 - ROTATED VERBATIM to `docs/named-archive-b122-rows.md` (sha1 `124224bae8111a58b8bc3b8981322c7419f93a30`, 846 B): (s355-b43, P59, 6/6, 8mut NO-OP MU10) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls. One line per archived claim:
-- G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pins; [V MU1 MU2]
+- G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pi... [V MU1 MU2]
 - G1 129 events + 9 seeds + bounds equal A==B; probes [V MU3]
 - G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 [V MU4]
-- G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5cf h [V MU4 MU5 MU9]
+- G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5c... [V MU4 MU5 MU9]
 - G4 chain 12/12 one step each, walked 107+7 [V MU6]
 - G5 digest x2, blob 51017 B [V MU7]
 - UNMODELED: pre/post draws 18/4, CRT, 2-level stack [OPEN]

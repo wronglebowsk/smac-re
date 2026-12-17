@@ -229,11 +229,20 @@ def gate_g4(stack, recs):
                for s, x, y in gaps]
     gap_ok = all(r["status"] == "REJECT" and r["reason"] == "GAP"
                  for _s, r in gap_res)
+    gap_ev_ok = True
+    for s, x, y in gaps:
+        stg = SC.ScreenStack(stack.world, stack.alpha, stack.panes)
+        if s == "report":
+            stg.enter()
+        hist_before = list(stg.history)
+        ev_gap = UW.Dispatcher(stg).dispatch(x, y)
+        gap_ev_ok = (gap_ev_ok and ev_gap["status"] == "REJECT"
+                     and ev_gap["reason"] == "GAP"
+                     and list(stg.stack) == (["base", "report"]
+                                             if s == "report" else ["base"])
+                     and list(stg.history) == hist_before)
+    gap_ok = gap_ok and gap_ev_ok
     d2 = UW.Dispatcher(st_main)
-    ev_gap = d2.dispatch(gaps[0][1], gaps[0][2])
-    gap_ok = (gap_ok and ev_gap["status"] == "REJECT"
-              and ev_gap["reason"] == "GAP" and list(st_main.stack) == st0
-              and st_main.history == [])
     checks.append(("gap", gap_ok))
     # non-routed regions resolve OK with action NONE and do not navigate
     non = [("base", "menu", "EXPLORE"), ("base", "ok", None),
@@ -257,13 +266,21 @@ def gate_g4(stack, recs):
     bc = UW.region_of(stack.models["base"], "base", "cancel")
     bx, by = UW.center(bc["rect"])
     ev_x = d3.dispatch(bx, by)
-    cross_ok = (ev_x["region"] != "base/cancel"
+    rr = UW.resolve(UW.build_regions("report", st.models["report"]), bx, by)
+    # positive control: the same coordinate on base IS the routed Back control
+    st_base = SC.ScreenStack(stack.world, stack.alpha, stack.panes)
+    ev_pos = UW.Dispatcher(st_base).dispatch(bx, by)
+    cross_ok = (ev_x["status"] == "REJECT" and ev_x["reason"] == "GAP"
+                and ev_x["region"] != "base/cancel"
+                and ev_x["out"] != "goto"
                 and list(st.stack) == ["base", "report"]
                 and st.history == [("enter", "report", 2, True)]
-                and ev_x["out"] != "goto")
-    # and on report the base/cancel coordinate is a gap in the report table
-    rr = UW.resolve(UW.build_regions("report", st.models["report"]), bx, by)
-    cross_ok = cross_ok and rr["status"] == "REJECT" and rr["reason"] == "GAP"
+                and rr["status"] == "REJECT" and rr["reason"] == "GAP"
+                and ev_pos["status"] == "OK"
+                and ev_pos["region"] == "base/cancel"
+                and ev_pos["action"] == "GOTO:report"
+                and ev_pos["out"] == "goto" and ev_pos["ok"] is True
+                and list(st_base.stack) == ["base", "report"])
     checks.append(("cross", cross_ok))
     # report/listbox row non-routed
     st2 = SC.ScreenStack(stack.world, stack.alpha, stack.panes)
@@ -307,6 +324,7 @@ def gate_g5(recs, strip_png, strip_img):
 
 
 def gate_g6(recs, strip_png, blob, digest, lines):
+    calls_before = SC.CALLS
     w2, _r2 = SC.live_state()
     st2 = SC.ScreenStack(w2, None, None)
     recs2, disp2 = UW.scripted_walk(st2)
@@ -322,7 +340,7 @@ def gate_g6(recs, strip_png, blob, digest, lines):
               and [ (r["event"] or {}).get("region") for r in recs2 ]
               == [ (r["event"] or {}).get("region") for r in recs ]
               and sp2 == strip_png and blob2 == blob and dig2 == digest
-              and SC.CALLS == 2)
+              and SC.CALLS == calls_before + 1)
     sha_ok = (hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16] == digest
               and digest == ART_PIN)
     art = json.loads(blob)
