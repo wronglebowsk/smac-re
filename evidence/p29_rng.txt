@@ -36,7 +36,7 @@ S3  The seeds are the wall clock (timeGetTime, millisecond tick count).
       srand(DAT_0092a380) at shard_013.c:12539.
 
 S4  Neither RNG state is in the .SAV.
-    SAVE_FORMAT.md:103-118 section destinations/sizes (read order SAVE_FORMAT.md:27-44). Address spans:
+    SAVE_FORMAT.md:103-127 section destinations/sizes (read order SAVE_FORMAT.md:27-44). Address spans:
       block A 0x94d430+67040 -> 0x95da10; block B 0x927590+11488 -> 0x92a270; header 0x985ab8+796 -> 0x985dd4;
       sections 0x985e5c+16000 -> 0x989cdc, 0x989ce0+3584 -> 0x98aae0, 0x98ad88+26624 -> 0x991588,
       0x92bff0+4096 -> 0x92cff0, 0x991598+256 -> 0x991698, 0x92bf58+152 -> 0x92bff0,

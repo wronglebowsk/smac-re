@@ -1,8 +1,8 @@
-ok   MU1 red ['G0']  smac_state expected to hide 0x999fa0: G0 reddens
+ok   MU1 red ['G0']  smac_state expected to expose 0x999fa0: G0 reddens
 ok   MU2 red ['G1']  CRT LCG constant off by one: G1 reddens
-ok   MU3 red ['G2']  srand seed call not found: G2 reddens
+ok   MU3 red ['G2']  srand seed call not found in FUN_005804a0: G2 reddens
 ok   MU4 red ['G3']  block B end off by one: G3 reddens
 ok   MU5 red ['G4']  inverse-step count 5 not 6: G4 reddens
-ok   MU6 red ['G5']  trace sha16 pin off by one: G5 reddens
+ok   MU6 red ['G5']  claimed secondary score 6 not 5: G5 reddens
 ok   MU7 red []  NO-OP: one extra space in the printed header changes nothing, every gate stays green
 RUN PASS 7 mutants, NO-OP MU7

@@ -1,8 +1,8 @@
 P29-ANS: golden policy under the original's clock-seeded RNG (evidence/p29_rng.txt, docs/golden-policy.md)
-ok    G0   seed harness-only + no RNG addr in smac_state
-ok    G1   CRT _rand + LCG 0x999fa0 constants present
-ok    G2   timeGetTime seeds both RNGs at scene entry (new-game + load)
-ok    G3   spans=10 blockB_end=0x92a270 covers 0x999fa0/0x92a380=False/False
-ok    G4   3613281997/2381211618 are 6 inverse steps past 3882359551/3882405436
-ok    G5   trace sha16 7e9a0c60b2b30c43 rows 50 2151..2200; policy + P29 READY B81
-PASS P29-ANS: 6/6 gates  digest 1a1f3dc9104de06c
+ok    G0   smac_play.py:2994 + :3047-3049 seed comment; smac_state has no seed/RNG addr
+ok    G1   shard_023.c:195-220,4795-4800 + shard_020.c:15694-15708 + shard_021.c:13-38
+ok    G2   FUN_005804a0 :25938-25941; callers shard_013.c:12763, shard_014.c:25092; reseed :26568-26569
+ok    G3   table rows=23 spans=16 blockB_end=0x92a270 covers 0x999fa0/0x92a380=False/False
+ok    G4   loadA 3613281997 = 6 steps past 3882359551; loadB 2381211618 = 6 steps past 3882405436
+ok    G5   sha16 7e9a0c60b2b30c43 rows 50 2151..2200 tail 20; pins {'SCORE_NEW': '30', 'SCORE_SAV': '30'}; b70 score 5/m289 30; policy+queue
+PASS P29-ANS: 6/6 gates  digest 2b8d5d0f72f90a9d

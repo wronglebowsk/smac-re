@@ -54,9 +54,10 @@ def make_stub(tag, body, digest):
         l = ln.rstrip()
         if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
             cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0] if cells else ""
-            if len(claim) > 120:
-                claim = claim[:120].rsplit(" ", 1)[0]
+            ci = 1 if len(cells) >= 3 and re.fullmatch(r"\d+", cells[0]) else 0
+            claim = cells[ci] if cells else ""
+            if len(claim) > 90:
+                claim = claim[:90].rsplit(" ", 1)[0]
             conf = cells[-1][:12] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
