@@ -1,7 +1,7 @@
 # NEXT_PROMPT.md - footing (OM v2 s345; highest B87 `04caca13fdfbe27c`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B87 + M54A-M393; M241 #180 FAIL.)
 
-Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
-`docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
+Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
+`docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
 
@@ -52,12 +52,10 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 ## LIVE FACTS / KIT
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
-- **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
-  faction fields = `docs/field-atlas-faction.md`.
-- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play (B45)
-  + ui/uiwalk/uiinput/session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N`,
-  `smac-sim-state/2`, SLICE SCORE.
+- **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
+  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`; faction = `docs/field-atlas-faction.md`.
+- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play + ui/uiwalk/uiinput/
+  session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL s241 text: `docs/pick-archive.md` §s242-traps; laws: skill `instrument-laws.md`,
@@ -87,7 +85,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
    loaded -> constant); llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
    titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
 
-## CLOSING ORDER (full text: `docs/pick-archive.md` §trim-s269; bind)
+## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
 1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
 number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
@@ -125,24 +123,26 @@ audit the NAMED registry by heading identity after the merge).
 - B65: sim.newfound 7/7 `05d26b780c6ecb14` (b65_newfound:27); 9mut NO-OP MU9 (b65_mutate:11).
 - B68: 7/7 `ddc72b9598435a01` (b68_uiwalk:15); 12mut NO-OP MU13 (b68_mutate:14).
 - B69: sim.combatrecord 5/5 `5867277359c94474` (b69_combatrecord:17); 9mut NO-OP MU9 (b69_mutate:10).
-- B66: `sim.humanparity` 8/8 `f6d3159e570d500d`; SCORE 30; 9mut NO-OP MU10 (b66_mutate:11).
-- B74: `sim.uiinput` 6/6 `c3443ba32d057216` (b74_uiinput:13); 6mut NO-OP MU7 (b74_mutate:8).
-- B73: `sim.playcli` 6/6 `73128ed88c67f8ad`; 7mut NO-OP MU7 (b73_mutate:8).
-- B75: `sim.checkpoint` 7/7 `953df090e2ab3b41`; 8mut NO-OP MU8 (b75_mutate:10).
+- B66: `sim.humanparity` 8/8 `f6d3159e570d500d`; SCORE 30; 9mut MU10 (b66_mutate:11).
+- B74: `sim.uiinput` 6/6 `c3443ba32d057216` (b74_uiinput:13); 6mut MU7 (b74_mutate:8).
+- B73: `sim.playcli` 6/6 `73128ed88c67f8ad` (b73_playcli:22); 7mut MU7 (b73_mutate:8).
+- B75: `sim.checkpoint` 7/7 `953df090e2ab3b41` (b75_checkpoint:22); 8mut MU8 (b75_mutate:10).
 
-- B72: `sim.orders2` 6/6 `e3c5f704d867e175` (b72_orders2:51); 15mut NO-OP MU15 (b72_mutate:16).
-- B71: `sim.goldens` 7/7 `b69d138026a14a02` (b71_goldens:37); 11mut NO-OP MU12 (b71_mutate:13).
-- B76: `sim.combat2` 9/9 `e7b2e22816a2750a` (b76_combat2:23); 8mut NO-OP MU9 (b76_mutate:11).
-- B79: `sim.goldenband` 7/7 `858fc50b0870dd2b` (`b79_goldenband:96`); 8mut NO-OP MU9 (b79_mutate:10).
-- B80(P39): sim.savemid 8/8 `33e0d9c0c51a0d90`; 12mut NO-OP MU12 (b80_mutate:14).
-- B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut NO-OP MU20 (b77_mutate:21).
-- P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
-- B81: `sim.golden50` 5/5 `37f295086f36d554` (b81_golden50:72); 50t secondary, sim 5, m289 30/30; 5mut NO-OP MU6 (b81_mutate:7).
-- B84: `sim.bandwork` 7/7 `34c1de2152ea57ee`; 7mut NO-OP MU8 (b84_mutate:9).
-- B85: `sim.combat3` 9/9 `6bf7ba511743b5ee`; 9mut NO-OP MU10 (b85_mutate:12).
-- B83: `sim.rng` 7/7 `3d66ad0dffa70970`; 9mut NO-OP MU10 (b83_mutate:11).
-- B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9mut NO-OP MU9 (b86_mutate:10).
-- B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 14mut NO-OP MU8 (b87_mutate:16).
-- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 CRT+LCG 305419896; 2x30t equal; 6/30 both; 8mut NO-OP MU9 (b82_mutate:10).
+- B72: `sim.orders2` 6/6 `e3c5f704d867e175` (b72_orders2:51); 15mut MU15 (b72_mutate:16).
+- B71: `sim.goldens` 7/7 `b69d138026a14a02` (b71_goldens:37); 11mut MU12 (b71_mutate:13).
+- B76: `sim.combat2` 9/9 `e7b2e22816a2750a` (b76_combat2:23); 8mut MU9 (b76_mutate:11).
+- B79: `sim.goldenband` 7/7 `858fc50b0870dd2b` (`b79_goldenband:96`); 8mut MU9 (b79_mutate:10).
+- B80(P39): sim.savemid 8/8 `33e0d9c0c51a0d90` (b80_savemid:26); 12mut MU12 (b80_mutate:14).
+- B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut MU20 (b77_mutate:21).
+- P29-ANS: RNG clock-seeded CRT+LCG, not .SAV (`p29_rng.txt`).
+- B81: `sim.golden50` 5/5 `37f295086f36d554` (b81_golden50:72); 50t secondary, sim 5, m289 30/30; 5mut MU6 (b81_mutate:7).
+- B84: `sim.bandwork` 7/7 `34c1de2152ea57ee` (`b84_bandwork:47`); 7mut MU8 (b84_mutate:9).
+- B85: `sim.combat3` 9/9 `6bf7ba511743b5ee` (`b85_combat3:22`); 9mut MU10 (b85_mutate:12).
+- B83: `sim.rng` 7/7 `3d66ad0dffa70970` (`b83_rng:12`); 9mut MU10 (b83_mutate:11).
+- B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9mut MU9 (b86_mutate:10).
+- B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 14mut MU8 (b87_mutate:16).
+- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); 6/30 both; 8mut NO-OP MU9 (b82_mutate:10).
 - B91: `sim.board2` 6/6 `4bf04dc2a609cf41` (b91_board2:38); m289 30 b70 5 b82a/b 6; band 129/31/40; 6mut (b91_mutate:8).
-- B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut NO-OP MU11 (b92_mutate:13).
+- B89: `sim.rngcensus` 6/6 `ae0194d0912143e7` (`b89_rngcensus:283`); 6mut MU7; 272 sites.
+- B93: `sim.basescreen` `4057d1dc377af633` (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
+- B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
