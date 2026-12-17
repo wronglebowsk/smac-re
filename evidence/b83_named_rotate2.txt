@@ -1,0 +1,2 @@
+M346: archived 2061 B  sha1 computed 0a7ec04375d300d82d223b664560816f5456b336 stub 0a7ec04375d300d82d223b664560816f5456b336 pinned 0a7ec04375d300d82d223b664560816f5456b336 matches=True/True  tokens body 4 stub 5 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
+VERIFY PASS
