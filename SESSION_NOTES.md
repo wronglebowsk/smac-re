@@ -286,12 +286,37 @@ reseed events.
 - **PICK/ACCEPT**: P75/B119 READY; branch `milestone/b119`; spine §B119 authored first. `python3 -u -m sim.govstate` -> `PASS B119: 8/8 gates  digest a23b95e994b1434f` (`evidence/b119_govstate.txt:22`; layout table :23-31); x2 == pin; `python3 -u scripts/b119_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU14` (`evidence/b119_mutate.txt:14`): MU1 G0+G7, MU2 G1+G7, MU3 G2+G7, MU4 G2, MU12 G2+G7, MU5 G3+G7, MU13 G3+G7, MU6 G4+G7, MU7 G5, MU8 G6+G7, MU9 G6, MU10 G7.
 - **LAYOUT** (`sim/govstatecore.py`, shard_012.c d24d8a7353bbfb21): base record 0x95da10 stride 0x130 (short 0x98*2 :24543, byte :24545, int 0x4c*4 :14650) 9 rows: x+0x00 i16, y+0x02 i16, owner+0x04 u8, pop+0x06 i8, flags+0x30 i32 (`&0x100000` :24950), min+0x40 i32, head+0x50 i32, bld+0x8c uint8[8] (21 refs :24690..:27785, resolver FUN_00507410 :34027 fac>>3 / :34028 1<<(fac&7)), cnt+0x94 i32 (0x95daa4, 3 refs). tech/attitude 0x94e7a8 stride 0x105e/faction = 0x82f uint16, 21 refs (13 high-byte *2+1, 8 word); strategy 0x927a68 int32 stride 0x59c, 2 refs; energy 0x94d828 int32 stride 0x20bc via iVar7=(int)pbVar19*0x20bc :24550 (no reassign before :28784), 9 refs, 1 pointer view :26523; player state 0x8f0d60 singleton 25 fields 0x01..0x8c, 156 typed + 11 base-int + 1 word view (:28469) = 168 refs on 160 lines, table digest 5e6156a6aac32550.
 - **CAPTURE SPEC** `smac-govstate-capture/1`: `GV y= r= b= o= x= y2= p= h= m= bld=<16hex> cnt=<i32> tech=<8380hex> strat=<i32> energy=<i32> ps=<288hex>`; validator round-trips a synthetic record, rejects each missing required field by name + bad width/type; P58 keys -> missing 6 fields mapping to 6 of B112's 16 missing globals (0x95da9c, 0x95daa4, 0x94e7a8, 0x927a68, 0x94d828, 0x8f0d60).
-- **ROTATION**: merged-head rotations B91+B94+B83+M372+B114+B84+M273+B122+B120 VERBATIM -> `docs/named-archive-b119-rows.md` (`scripts/b119_named_rotate.py --verify` PASS; claim-preserving 60-char stubs); B61+B75+B115+B88+B99 deduped against B120's archive (`docs/named-archive-b120-rows.md`); B119 block 489 B -> NAMED 249,985 B.
+- **ROTATION**: `docs/named-archive-b119-rows.md` owns B83+B114+B84+B122+B120 (B119+b122 60-char stubs, `scripts/b119_named_rotate.py --verify` PASS); B91+B94+M273+M372 overlap B121's merged archive (`docs/named-archive-b121-rows.md`) so b121 stubs kept, b119 TAGS narrowed to 5; B119 block 489 B -> NAMED 249,624 B at merged head.
 - **REVIEW #529** (5 findings fixed): NAMED G7 row cites MU1+MU10 (NO-OP dropped); pop load anchor :24954 (was the :24953 compare); cnt int32 cast asserted at all 3 refs :24960/:24965/:24972; all 21 mask vars' `byte <name> [4];` decls parsed body-local (G2, MU12); tech 13/8 partition split mutant MU13; digest -> a23b95e994b1434f (blob 5483).
 - **UNMODELED**: runtime VALUES of the fields (no extended capture yet -> B112 BLOCKED stands); 10 of B112's 16 globals by class only; bitmap extent 8 B (ids 0..63 only).
 - **NEXT**: P75 DONE; next READY slice (lane b44 stops).
 
 
+## Session 358-b41 — B121: pact execution (`sim.pacts`)
+
+- **PICK/ACCEPT**: P77/B121 READY; branch `milestone/b121`; spine §B121 authored first.
+  `python3 -u -m sim.pacts` -> `PASS B121: 8/8 gates  digest f6914ed272891e1b`
+  (`evidence/b121_pacts.txt:104`, 13025 B), x2 identical; `python3 -u scripts/b121_mutate.py`
+  -> `RUN PASS 20 mutants, NO-OP MU20` (`evidence/b121_mutate.txt:23`). Review #527: all 10
+  findings fixed (G2 evidence schedule/head literal; G3 full-stream + gate-local tag list + slot
+  biconditional; G4 raw-matrix final snapshot; G5 arm cell_post 50 + diff -1; G6 parsed guard;
+  G7 evidence-parsed B57 digests; rotate stubs keep claims; MU21 breaks the PASS contract).
+- **MODEL**: `sim/pactscore.py` + `sim/pacts.py`: synthetic 3-faction world (0,1,2; human -1)
+  50 turns from B109 table + B57 SCHEDULE -> 134 events (45/45/44 per actor; lease 2; contact
+  39, truce 21, treaty 18, pact 18, vendetta 18, expel 18); `plan_for` == `ai_rows` 100/100,
+  actor 2 KeyError declared; 114 scheduled actions replay through the dump byte program, 2
+  leases 0x40/cell 50, 18 expels B|2/A|0x100000; 18 vendettes end 0x80000118 (12 new, 12 ladder,
+  2 slot); 12 ends_war; lease cells 49..0 expire t49; 150 snapshots tally N250 C4 TR28 TY24 P24
+  W120; stream digest 02654765573e6134, snap eec617e3b827daf6, matrix 3ea13cfcaeb15089. G6
+  FUN_004cca50 guard parsed from `ghidra_out/shard_012.c:595-605`: 0x11 / 2 / 0x10, human mask,
+  contact flag; 12/12 cases.
+- **ROTATION**: NAMED 249,984 -> 249,420 B; rotated 15 settled blocks VERBATIM (B61 B88 B99
+  B75 B97 B91 P3-ANS M272 M273 B101 B81 B79 B72 M372 B94) to
+  `docs/named-archive-b121-rows.md`; `scripts/b121_named_rotate.py --verify` PASS (claims kept:
+  40-char table claim prefixes + bullet lines); B121 block 754 B.
+- **UNMODELED**: live AI attitude; slot content seeded 1; no bases/units/pop/energy; B39/B40
+  word-B beyond vectors; query branch named not executed.
+- **NEXT**: P77 DONE; READY P74/B118, P75/B119, P76/B120, P78/B122.
 ## Session 358-p0 — B120: trace label-consistency audit (`sim.labels`)
 
 - **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
