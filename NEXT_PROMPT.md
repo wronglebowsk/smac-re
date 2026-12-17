@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2; highest B116 `d92d900d52639612`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B116 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -83,8 +83,8 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-- B46: sim.ui --shot 8/8 2aadba087d2ed01d (b46_ui:32).
-- B47: sim.terrain 9/9 35b4451418c28f5f (b47_terrain:39); 20mut NO-OP MU10 (b47_mutate:25).
+- B46: ui --shot 8/8 2aadba087d2ed01d (b46_ui:32).
+- B47: terrain 9/9 35b4451418c28f5f (b47_terrain:39); 20mut NO-OP MU10 (b47_mutate:25).
 - B42: 7/7 d53e4aa1f5cb07a0 (b42_research:10); 11/11; 11mut NO-OP MU8 (b42_mutate:12).
 - B44: 9/9 4c5edb1a92011258 (b44_ai:44); 10mut NO-OP MU10 (b44_mutate:11).
 - B48: 10/10 71c8184032c26df1 (b48_roundtrip:25); 11mut NO-OP MU11 (b48_mutate:12).
@@ -95,67 +95,68 @@ audit the NAMED registry by heading identity after the merge).
 - B52: 6/6 2269ba678d88a622 (b52_combat:23, b52_mutate:14); 13mut NO-OP MU11.
 - B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
 - B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77, b53_mutate:11); 10mut NO-OP MU9.
-- B63: sim.board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
-- B62: sim.uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
-- B58: sim.startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26, b58_mutate:11); 9mut NO-OP MU9.
-- B60: sim.humanparity 7/7 0a9c8cbc069474af (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
-- B61: sim.aicombat 7/7 849cb36490d8aa38 (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
+- B63: board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
+- B62: uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
+- B58: startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26, b58_mutate:11); 9mut NO-OP MU9.
+- B60: humanparity 7/7 0a9c8cbc069474af (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
+- B61: aicombat 7/7 849cb36490d8aa38 (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
 
-- B59: sim.foundparity 7/7 4b67bf7f27584b61 (b59_foundparity:28); 8mut NO-OP MU8 (b59_mutate:9).
-- B67: sim.orderplay ef48ba6df93b94a8 (b67_orderplay:25); 11mut NO-OP MU8 (b67_mutate:12).
-- B64: sim.board 7/7 1069dfa3c5a25bd6 (b64_board:110); 8mut NO-OP MU9 (b64_mutate:10).
-- B65: sim.newfound 7/7 05d26b780c6ecb14 (b65_newfound:27); 9mut NO-OP MU9 (b65_mutate:11).
+- B59: foundparity 7/7 4b67bf7f27584b61 (b59_foundparity:28); 8mut NO-OP MU8 (b59_mutate:9).
+- B67: orderplay ef48ba6df93b94a8 (b67_orderplay:25); 11mut NO-OP MU8 (b67_mutate:12).
+- B64: board 7/7 1069dfa3c5a25bd6 (b64_board:110); 8mut NO-OP MU9 (b64_mutate:10).
+- B65: newfound 7/7 05d26b780c6ecb14 (b65_newfound:27); 9mut NO-OP MU9 (b65_mutate:11).
 - B68: 7/7 ddc72b9598435a01 (b68_uiwalk:15); 12mut NO-OP MU13 (b68_mutate:14).
-- B69: sim.combatrecord 5/5 5867277359c94474 (b69_combatrecord:17); 9mut NO-OP MU9 (b69_mutate:10).
-- B66: sim.humanparity 8/8 f6d3159e570d500d; SCORE 30; 9mut MU10 (b66_mutate:11).
-- B74: sim.uiinput 6/6 c3443ba32d057216 (b74_uiinput:13); 6mut MU7 (b74_mutate:8).
-- B73: sim.playcli 6/6 73128ed88c67f8ad (b73_playcli:22); 7mut MU7 (b73_mutate:8).
-- B75: sim.checkpoint 7/7 953df090e2ab3b41 (b75_checkpoint:22); 8mut MU8 (b75_mutate:10).
+- B69: combatrecord 5/5 5867277359c94474 (b69_combatrecord:17); 9mut NO-OP MU9 (b69_mutate:10).
+- B66: humanparity 8/8 f6d3159e570d500d; SCORE 30; 9mut MU10 (b66_mutate:11).
+- B74: uiinput 6/6 c3443ba32d057216 (b74_uiinput:13); 6mut MU7 (b74_mutate:8).
+- B73: playcli 6/6 73128ed88c67f8ad (b73_playcli:22); 7mut MU7 (b73_mutate:8).
+- B75: checkpoint 7/7 953df090e2ab3b41 (b75_checkpoint:22); 8mut MU8 (b75_mutate:10).
 
-- B72: sim.orders2 6/6 e3c5f704d867e175 (b72_orders2:51); 15mut MU15 (b72_mutate:16).
-- B71: sim.goldens 7/7 b69d138026a14a02 (b71_goldens:37); 11mut MU12 (b71_mutate:13).
-- B76: sim.combat2 9/9 e7b2e22816a2750a (b76_combat2:23); 8mut MU9 (b76_mutate:11).
-- B79: sim.goldenband 7/7 858fc50b0870dd2b (b79_goldenband:96); 8mut MU9 (b79_mutate:10).
-- B80(P39): sim.savemid 8/8 33e0d9c0c51a0d90 (b80_savemid:26); 12mut MU12 (b80_mutate:14).
-- B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut MU20 (b77_mutate:21).
+- B72: orders2 6/6 e3c5f704d867e175 (b72_orders2:51); 15mut MU15 (b72_mutate:16).
+- B71: goldens 7/7 b69d138026a14a02 (b71_goldens:37); 11mut MU12 (b71_mutate:13).
+- B76: combat2 9/9 e7b2e22816a2750a (b76_combat2:23); 8mut MU9 (b76_mutate:11).
+- B79: goldenband 7/7 858fc50b0870dd2b (b79_goldenband:96); 8mut MU9 (b79_mutate:10).
+- B80(P39): savemid 8/8 33e0d9c0c51a0d90 (b80_savemid:26); 12mut MU12 (b80_mutate:14).
+- B77: orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut MU20 (b77_mutate:21).
 - P29-ANS: RNG clock-seeded CRT+LCG, not .SAV (p29_rng.txt).
-- B81: sim.golden50 5/5 37f295086f36d554 (b81_golden50:72); 5mut MU6 (b81_mutate:7).
-- B84: sim.bandwork 7/7 34c1de2152ea57ee (b84_bandwork:47); 7mut MU8 (b84_mutate:9).
-- B85: sim.combat3 9/9 6bf7ba511743b5ee (b85_combat3:22); 9mut MU10 (b85_mutate:12).
-- B83: sim.rng 7/7 3d66ad0dffa70970 (b83_rng:12); 9mut MU10 (b83_mutate:11).
-- B86: sim.pathfind 7/7 a5b065dbbf679437 (b86_pathfind:18); 9mut MU9 (b86_mutate:10).
-- B87: sim.metaflow 6/6 04caca13fdfbe27c (b87_metaflow:13); 14mut MU8 (b87_mutate:16).
-- B82: sim.seedpin 5/5 24aa5a033cd060ac (b82_seedpin:29); 8mut NO-OP MU9 (b82_mutate:10).
-- B91: sim.board2 6/6 4bf04dc2a609cf41 (b91_board2:38); 6mut (b91_mutate:8).
-- B89: sim.rngcensus 6/6 ae0194d0912143e7 (b89_rngcensus:283); 6mut MU7; 272 sites.
-- B93: sim.basescreen 4057d1dc377af633 (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
-- B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11.
-- B92: sim.combat4 8/8 ca850e1e579de04b (b92_combat4:20); 10mut MU11 (b92_mutate:13).
-- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 9mut MU10 (b88_mutate:11).
-- B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
-- B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
-- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
-- B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
-- B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
-- B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
-- **s355**: B100-B105.
-- B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
+- B81: golden50 5/5 37f295086f36d554 (b81_golden50:72); 5mut MU6 (b81_mutate:7).
+- B84: bandwork 7/7 34c1de2152ea57ee (b84_bandwork:47); 7mut MU8 (b84_mutate:9).
+- B85: combat3 9/9 6bf7ba511743b5ee (b85_combat3:22); 9mut MU10 (b85_mutate:12).
+- B83: rng 7/7 3d66ad0dffa70970 (b83_rng:12); 9mut MU10 (b83_mutate:11).
+- B86: pathfind 7/7 a5b065dbbf679437 (b86_pathfind:18); 9mut MU9 (b86_mutate:10).
+- B87: metaflow 6/6 04caca13fdfbe27c (b87_metaflow:13); 14mut MU8 (b87_mutate:16).
+- B82: seedpin 5/5 24aa5a033cd060ac (b82_seedpin:29); 8mut NO-OP MU9 (b82_mutate:10).
+- B91: board2 6/6 4bf04dc2a609cf41 (b91_board2:38); 6mut (b91_mutate:8).
+- B89: rngcensus 6/6 ae0194d0912143e7 (b89_rngcensus:283); 6mut MU7; 272 sites.
+- B93: basescreen 4057d1dc377af633 (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
+- B90: aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11.
+- B92: combat4 8/8 ca850e1e579de04b (b92_combat4:20); 10mut MU11 (b92_mutate:13).
+- B88: seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 9mut MU10 (b88_mutate:11).
+- B96: rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
+- B99: unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
+- B94: playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
+- B97: regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
+- B98: combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
+- B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
+- B100-B105.
+- B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
 
-- B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
-- B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
-- B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
-- B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
-- B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
-- B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
-- **r11**: P64-P68 + P58-ANS.
-- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
-- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
-- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
+- B103: regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
+- B101: drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
+- B100: foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
+- B102: rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
+- B106: lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
+- B104: combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
+- B110: mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
+- P64-P68+P58-ANS.
+- B109: diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
+- B107: prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
+- B108: rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
 - P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
-- **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
-- B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
-- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
-- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
-- B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
-- B116: sim.cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27.
+- r12: P58 P69-P73
+- B111: foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
+- B115: screens 6/6 524938965f524c18 (evidence/b115_screens.txt:29); 7mut NO-OP MU8 (evidence/b115_mutate.txt:9).
+- B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
+- B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
+- B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
+- **r13**: P69-ANS P74-P78
