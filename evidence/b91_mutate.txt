@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G0']   load_traces observed sha16 zeroed: G0 golden pin reddens
+ok   MU2 reddens ['G1', 'G5']   build_board b70_50t new score +1: G1 board == pinned measured scores reddens; changed board moves digest off pin -> G5 reddens
+ok   MU3 reddens ['G2']   measure drops bases_ours: G2 bases_ours perturbation probe stops being rejected; real scores unchanged (bases_ours constant 1) so G1 stays green
+ok   MU4 reddens ['G3', 'G5']   band_summary agreement count -1: G3 B84 count pins redden; changed band summary moves artifact digest off pin -> G5 reddens
+ok   MU5 reddens ['G4', 'G5']   policy_of ratchet adds b70_50t: G4 scoreboard policy reddens; changed policy moves artifact digest off pin -> G5 reddens
+ok   MU6 reddens ['G5']   second build_board perturbs golden 0 new score +1: G5 two-build blob/digest disagree
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 6 mutants, NO-OP MU7
