@@ -31,7 +31,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if needed.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s354 round 9 (lane-<lane>.md)**: b42 P52/B94 playai; b43 P53/B95 drawsched (box); b44 P54/B96 rngattr; p0 P55/B97 regress; b41 P56/B98 combat5; b46 P57/B99 unitscreen. NAMED: rotate first.
+- **s354 round 9**: B94 playai, B95 drawsched(box), B96 rngattr, B97 regress, B98 combat5, B99 unitscreen.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -146,4 +146,5 @@ audit the NAMED registry by heading identity after the merge).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
 - B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
+- B96: `sim.rngattr` 4/4 `9a4ac988e66311e2` (`b96_rngattr:149`); 4mut MU5.
 - B99: `sim.unitscreen` 6/6 `e97a6b4caf4dd977` (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).

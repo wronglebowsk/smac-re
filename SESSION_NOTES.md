@@ -274,13 +274,23 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
   sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).
 
+## Session 354-b44 — B96: static RNG draw attribution (sim.rngattr)
+
+- **PICK**: P54/B96 READY; branch `milestone/b96`; spine §B96 written; no box.
+- **ACCEPT**: `python3 -u -m sim.rngattr` -> `PASS B96: 4/4 gates  digest 9a4ac988e66311e2` (`evidence/b96_rngattr.txt:149`), two runs identical; `python3 -u scripts/b96_mutate.py` -> `RUN PASS 4 mutants, NO-OP MU5` (`evidence/b96_mutate.txt:6`): MU1 G0, MU2 G1+G2+G3, MU3 G2+G3, MU4 G3.
+- **MODEL** `sim/rngattr.py` + `sim/rngattr_graph.py` + `sim/rngattr_pins.py`: re-derives B89 census; parses 42 shards into 10284 headers / 10268 names (6 dup groups), comment-stripped calls against defined names -> 25645 edges / 8927 nodes with out-edges (edge digest 44da037321a3e574); roots FUN_00522240 turn loop, FUN_00522850 main, FUN_0055f650 AI hub, FUN_00556690 AI strategy reach 2666 fns; 91 consumers = 84 reachable + 7 unreachable; witness paths checked hop-by-hop; roles crt_rand 170/60 (168/59 reach), lcg_draw 92/32 (84/27), lcg_seed 9/6 (9/6), lcg_state 1/1 unreach. CRT leaders FUN_0056df40 22, FUN_0059ec90 19; LCG FUN_00546800 22, FUN_00519b00 11.
+- **GATES** (`evidence/b96_rngattr.txt:145-148`): G0 B89 census pins 272/91 digest ae0194d0912143e7; G1 graph pins+anchors+roots+posctrl; G2 reachability/witness/roles/top; G3 digest x2 + blob 24917 B.
+- **B95**: `sim.drawsched` / `evidence/b95_draws.txt` absent -> optional comparison skipped (`evidence/b96_b95_optional.txt:1-2`), never a gate.
+- **NAMED**: rotated settled full `## M381` 2148 -> 1643 B stub VERBATIM to `docs/named-archive-b96-m381-rows.md` (`scripts/b96_named_rotate.py --verify` PASS, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79; `evidence/b96_named_rotate.txt:2`); B96 block 846 B; NAMED 249,837 B.
+- **UNMODELED**: dynamic call frequency, indirect/vtable dispatch (zero-direct-caller consumer reported unreachable, not guessed), argument registers/order, duplicate-name merging, RNG laws (B83), per-turn schedule (B95). No box, /proc, gdb, game-binary load.
+- **NEXT**: P54 DONE; next READY slice on origin/main.
 ## Session 354-b46 — B99: unit/status screen from live state (sim.unitscreen)
 
-- **PICK**: P57/B99 READY; `milestone/b99`; spine §B99 first.
+- **PICK**: P57/B99 READY; `milestone/b99`; spine §B99.
 - **ACCEPT**: `python3 -u -m sim.unitscreen` -> `PASS B99: 6/6 gates  digest e97a6b4caf4dd977` (`evidence/b99_unitscreen.txt:28`); `python3 -u scripts/b99_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU6` (`evidence/b99_mutate.txt:10`): MU1 G0; MU2 G1-G5; MU3 G2-G5; MU4 G3-G5; MU5 G4+G5; MU7-MU9 G3-G5.
-- **MODEL** `sim/unitscreencore.py` + `sim/unitscreen.py`: live World = one `sim.ai.simulate(m54b_clean.SAV, planet.MP, alpha.json, 1)` round (18 bases/81 units); unit 0 = owner 3 Scout Patrol type 2 xy 28,42 = save decode, +17 order 0 No Orders, +46 home 0xffff -> support by tile University Base; sheet 6 units i 0,3,7,11,15,21 all Scout Patrol 28,42 No Orders (i3..21 +46=0); rival Unity Rover SPARTANS Hold -> Fort Survivalist(12). Screen = Icons.pcx 800x600 + B93 chrome (base-0 stats: NUTRIENTS `-`, MINERALS storage 0, ENERGY gross 2) + parsed UNITSELECT props (xs 440) stacked B55/B68/B93 (caption substituted) rect (180,197,620,403), 6 listbox rows = owner sheet + OK/Cancel; panel OWNER UNIT STATUS 5 rows (608,61+11i).
+- **MODEL** `sim/unitscreencore.py` + `sim/unitscreen.py`: live World = one `sim.ai.simulate(m54b_clean.SAV, planet.MP, alpha.json, 1)` round (18b/81u); unit 0 = owner 3 Scout Patrol type 2 xy 28,42 = save decode, +17 order 0 No Orders, +46 home 0xffff -> support by tile University Base; sheet 6 units i 0,3,7,11,15,21 all Scout Patrol 28,42 No Orders (i3..21 +46=0); rival Unity Rover SPARTANS Hold -> Fort Survivalist(12). Screen = Icons.pcx 800x600 + B93 chrome (base-0 stats: NUTRIENTS `-`, MINERALS 0, ENERGY 2) + parsed UNITSELECT props (xs 440) stacked B55/B68/B93 (caption substituted) rect (180,197,620,403), 6 listbox rows = owner sheet + OK/Cancel; panel OWNER UNIT STATUS 5 rows (608,61+11i).
 - **GATES** (`evidence/b99_unitscreen.txt`): G0 pins script/alpha/fixture/Icons/sav + OCR + BASE_WORDS + ORDERS 9 (`:23`); G1 live unit vs save decode + sheet + rival (`:24`); G2 pane geometry/caption (`:25`); G3 content+independent pins+5 panel rects (`:26`); G4 PNG x2 != Icons, png b722271395684180, digest e97a6b4caf4dd977 (`:27`); G5 x2 (`:28`).
-- **ROTATION**: rotated `## M381` -> `docs/named-archive-b99-m381-rows.md` (`scripts/b99_named_rotate.py --verify` PASS) for B99 898 B block; NAMED 249,888 B.
-- **REVIEW #498**: 10 P2 fixed (cite, prose, panel rects, MU8/MU9, snapshot, NAMED :N); dismissed sha16.
-- **UNMODELED**: CPane dialog not Script.txt; origin inferred; HP/moves/morale/arms, HUD panel, SUPPORTEDSELECT (pinned only), buttons unrendered; no box, /proc, gdb, game-binary load.
+- **ROTATION**: `## M381` already rotated by B96 on origin; post-merge over-cap: rotated `## M344`+`M348`+`M371` (`docs/named-archive-b99-m344-m348-m371-rows.md`, `scripts/b99_named_rotate2.py --verify` PASS); NAMED 250,732 -> 249,632 B.
+- **REVIEW #498**: 10 P2 fixed (cites, prose, rects, MU8/MU9, snapshot, :N); dismissed sha16.
+- **UNMODELED**: CPane dialog not Script.txt; origin inferred; HP/moves/morale/arms, HUD panel, SUPPORTEDSELECT (pinned), buttons inert; no box//proc/gdb/binary.
 - **NEXT**: P57 DONE; next READY slice on origin/main.

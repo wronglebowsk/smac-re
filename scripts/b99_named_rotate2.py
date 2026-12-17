@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""b99_named_rotate.py - rotate NAMED.md's settled `## M381` block VERBATIM to an archive to
-give B99 (s354 lane b46) registry headroom (NAMED 249,495 B; B99 block ~900 B).
+"""b99_named_rotate2.py - rotate NAMED.md settled `## M344`/`## M348`/`## M371` blocks VERBATIM to an
+archive after the B96 merge pushed NAMED over 250,000 B (B99 block 898 B; M381 already rotated by
+B96 to docs/named-archive-b96-m381-rows.md).
 
-The M381 block (2148 B) is full (not a stub) and not a footing-cited row (B39/B34/B35/M327/M310/M368/M354).
+The M344/M348/M371 blocks are full table blocks (not stubs) and not footing-cited rows (B39/B34/B35/M327/M310/M368/M354).
 The block is moved BYTE-FOR-BYTE (including trailing blank lines) into
-docs/named-archive-b99-m381-rows.md between ~~~M381 sentinels; the sha1 is over exactly those
+docs/named-archive-b99-m344-m348-m371-rows.md between ~~~<tag> sentinels; the sha1 is over exactly those
 bytes.  The stub keeps one line per archived claim plus every evidence/ + scripts/ + sim/ +
 docs/ path token.
 
-    python3 scripts/b99_named_rotate.py            # rotate (idempotent)
-    python3 scripts/b99_named_rotate.py --verify   # sha1 + bidirectional token coverage
+    python3 scripts/b99_named_rotate2.py            # rotate (idempotent)
+    python3 scripts/b99_named_rotate2.py --verify   # sha1 + bidirectional token coverage
 """
 import argparse
 import hashlib
@@ -19,11 +20,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b99-m381-rows.md")
-ARCHIVE_REL = "docs/named-archive-b99-m381-rows.md"
-TAGS = ["M381"]
-HEADER = ("# NAMED.md `## M381` - ROTATED VERBATIM (byte-exact) by scripts/b99_named_rotate.py "
-          "(s354 lane b46, B99 merge headroom rotation)\n\n")
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b99-m344-m348-m371-rows.md")
+ARCHIVE_REL = "docs/named-archive-b99-m344-m348-m371-rows.md"
+TAGS = ["M344", "M348", "M371"]
+HEADER = ("# NAMED.md `## M344`/`## M348`/`## M371` - ROTATED VERBATIM (byte-exact) by scripts/b99_named_rotate2.py "
+          "(s354 lane b46, B99 merge headroom rotation after B96)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
 
