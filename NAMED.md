@@ -7,6 +7,15 @@
 |G3 selection None, selected==default, hi pixels 0|`:21`|V MU4|
 |G4 x2 digest e9809e13361fa58f, PNG d8817ae009439c37, 31 used colours in png, text 782a44c0890af59c|`:22`|V MU5 MU6|
 |OPEN no Script.txt map pane -> HUD inset; flat colour tiles, no art/fog/cursor|§B110|OPEN|
+## B106 (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites byte-decoded. `python3 -u -m sim.lcguse` -> **`PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb`** (`evidence/b106_lcguse.txt:47`; mut `evidence/b106_mutate.txt:9`; rot B55/M314/M343/B26).
+| claim | ev | conf |
+|---|---|---|
+| G0 bytes b106_sites sha16 dcce6143a65b5280; 6/6 call+5->625af1; B101/B102 pins | `:42` | V MU1 MU6 |
+| G1 args/range raw push + def-chain: 588577 slot -0x50<-call 0x584640; 519d54 max(0x985af4,100); 5aa212 slot -4+1<-call 0x5a90a0; literals | `evidence/b106_lcguse.txt:17-22,:43` | V MU2 MU7 |
+| G2 loops/consumers (per-site rows) + 36 exact body anchors: reject-zero 0x400; switch 22; ring fallback 9; argmax 0..0x58 | `:17-22,:44` | V MU3 |
+| G3 per-interval per-site 12x6 == B101 evidence hist 3ceab8711f8105d7/B95/B102; table b077ad705c71e392 | `:24-40,:45` | V MU4 MU6 |
+| G4 x2 digest 6be3af3f2bdf58cb 3762 B smac-lcguse/1 | `:46` | V MU5 |
+| OPEN static-only; computed bound runtime values; non-live sites | `:11-14` | OPEN |
 
 ## B108 (s356-p0, P66, 5/5, 7mut NO-OP MU8) — `sim.rngledger`: `python3 -u -m sim.rngledger` -> **`PASS B108: 5/5 gates  digest e7b72ac44cf32bde`** (`evidence/b108_rngledger.txt:123`; mut `evidence/b108_mutate.txt:9`).
 | claim | ev | conf |
@@ -553,17 +562,16 @@
 - ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) [V MU1-MU12]
 - path tokens: `sim/aidiplo.py` `sim/ai.py` `evidence/b57_aidiplo.txt:41` `evidence/b57_mutate.txt:13` `evidence/b57_aidiplo.txt:8` `evidence/b57_aidiplo.txt:22` `evidence/b57_aidiplo.txt:25` `evidence/b57_aidiplo.txt:28` `evidence/b57_aidiplo.txt:31` `evidence/b57_aidiplo.txt:34` `evidence/b57_aidiplo.txt:37` `evidence/b57_aidiplo.txt:40` `evidence/b57_aidiplo.txt:4`
 
-## B55 (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). `python3 -u -m sim.uiflow` -> **`PASS B55: 7/7 gates`** `digest 9693c58b6cc92f6a` (`evidence/b55_uiflow.txt:51`), on-disk PNG 1280x768 sha256 `ca0fe8ba0d7f34ed0e27149b8694dcb2be09209dc378cf7aac3fe32d11dbe531` (`evidence/b55_uiflow.txt:49`); `python3 -u scripts/b55_mutate.py` 12/12 NO-OP MU13 (`evidence/b55_mutate.txt:14`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 corpus 1,357 panes; 19 reachable routed; every target exists | `evidence/b55_uiflow.txt:8` | V MU1 |
-| G1 hit-test on all 19 panes: row/lb/button centers, header/outside NO-OP, ROW_H=20, disjoint | `evidence/b55_uiflow.txt:10`, `:11-12` | V MU2 MU3 |
-| G2 exe/alpha parity: 6 literals ascending + `FUN_005b2970();` call; model edges; alpha WORLDSIZE/DIFF/FACTIONS | `evidence/b55_uiflow.txt:13-16` | V MU4 MU5 MU8 |
-| G3 coverage + rivals refused + 114-widget coord sweep lands declared targets; listbox select used | `evidence/b55_uiflow.txt:36`, `:39` | V MU1 MU6 MU7 |
-| G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD | `evidence/b55_uiflow.txt:41-42` | V MU5 MU8 |
-| G5 branches/cancels/QUICK START bypass/NO-OP | `evidence/b55_uiflow.txt:43-48` | V MU3 MU5 MU6 MU7 MU8 MU9 MU10 |
-| G6 on-disk PNG bytes hashed == pinned sha256, deterministic vs 2 renders | `evidence/b55_uiflow.txt:49` | V MU11 MU12 |
-| OPEN: widget coords, chrome OK/Cancel, worldgen order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain | `evidence/b55_uiflow.txt:51` | OPEN |
+## B55 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `6c9d55a51e20984d53de87c9d0ee567edb7a76cb`, 1655 B): (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry. One line per archived claim:
+- G0 corpus 1,357 panes; 19 reachable routed; every target exists [V MU1]
+- G1 hit-test on all 19 panes: row/lb/button centers, header/outside NO-OP, ROW_H=20, disjoint [V MU2 MU3]
+- G2 exe/alpha parity: 6 literals ascending + `FUN_005b2970();` call; model edges; alpha WORLDSIZE/DIFF/FACTIONS [V MU4 MU5 MU8]
+- G3 coverage + rivals refused + 114-widget coord sweep lands declared targets; listbox select used [V MU1 MU6 MU7]
+- G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD [V MU5 MU8]
+- G5 branches/cancels/QUICK START bypass/NO-OP [V MU3 MU5 MU6 MU7 MU8 MU9 MU10]
+- G6 on-disk PNG bytes hashed == pinned sha256, deterministic vs 2 renders [V MU11 MU12]
+- OPEN: widget coords, chrome OK/Cancel, worldgen order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain [OPEN]
+- path tokens: `sim/uiflow.py` `evidence/b55_uiflow.txt:51` `evidence/b55_uiflow.txt:49` `scripts/b55_mutate.py` `evidence/b55_mutate.txt:14` `evidence/b55_uiflow.txt:8` `evidence/b55_uiflow.txt:10` `evidence/b55_uiflow.txt:13-16` `evidence/b55_uiflow.txt:36` `evidence/b55_uiflow.txt:41-42` `evidence/b55_uiflow.txt:43-48`
 
 ## B54 (s347-b42, P13, 6/6, 9 mutants NO-OP MU8) — unit orders (`sim/orders.py`): alpha `#ORDERS` 9 rows -> model order bytes; terraform `#TERRAIN+4`; turn loop applies bytes. `python3 -u -m sim.orders` -> **`PASS B54: 6/6 gates`** `digest 275acfd0f4fd3856` (`evidence/b54_orders.txt:21`); 9/9 (`evidence/b54_mutate.txt:10`).
 | claim | evidence | conf |
