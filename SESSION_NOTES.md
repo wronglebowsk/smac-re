@@ -269,6 +269,17 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - **NEXT**: P68 DONE; next READY slice on origin/main.
 - **MERGE HEADROOM** (after B106/B107 landed pushing NAMED over 250k): rotated 19 settled full blocks verbatim to `docs/named-archive-b110-m389-rows.md` via `scripts/b110_named_rotate2.py` (verify PASS; no footing-cited rows), compacted B110 block to 870 B -> NAMED 249,393 B.
 
+
+
+## Session 356-b41 — B109: diplomacy state machine (sim.diplo2)
+
+- **PICK**: P67/B109 READY on origin/main; branch `milestone/b109`; spine section B109 appended first; no box.
+- **ACCEPT**: `python3 -u -m sim.diplo2` -> `PASS B109: 8/8 gates  digest 5243883b33d00232` (`evidence/b109_diplo2.txt:70`), x2 pass digest same (`:68-69`); `python3 -u scripts/b109_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b109_mutate.txt:12`): MU1 G0; MU2/MU3 G1; MU4 G1+G2+G4; MU5 G3+G4+G5; MU6 G4; MU7 G5; MU8 G6; MU9 G7.
+- **MODEL** `sim/diplo2core.py` + `sim/diplo2.py`: 6 states NONE/CONTACT/TRUCE/TREATY/PACT/WAR from word A (AT_WAR 0x10 > PACT > TREATY > TRUCE > commlink 0x8); REPS PACT 0x3, WAR 0x80000118 (0x80000108 lacks 0x10, first bug caught by G3 tbl). G1 builds 6x5 table through dump-extracted `FUN_00551a20` program (`scratch/m574/text.txt`, 161 insns `b20f5818dee2d861`) and `Relations.set`: 30/30 agree, digest `dfa17ce451cf8b29` (`:36`); all 16 recorded B36 events re-execute (`:36`). G2 classifier 2560 words/768 classify pairs (`:38`). G3 transcript via `Diplomacy2.apply` 16/16 (`:56`). G4 pact+lease 0x43/cell50, t50 -> 0x3/cell0 state PACT; B39 host vectors; B40 S1 (`:60`). G5 reused B57 run `e309f628c0c0e92a`/base `4c5edb1a92011258`, 270/270 `ai_rows` trace rows, Diplomacy2 replay == B57 A/B/C, hist `NONE=40 TRUCE=12 WAR=12` (`:63`). G6 x2; G7 B36/B51/B57 live `b20f5818dee2d861`/`5ead80dcdc5f76f7`/`e309f628c0c0e92a` (`:67`,`:65`).
+- **ROTATION** (merge): B55+B59 VERBATIM -> `docs/named-archive-b109-b55-b59-rows.md` (`scripts/b109_named_rotate.py --verify` PASS, `evidence/b109_named_rotate.txt:3`); NAMED 249,776 -> 249,997 B (B109 block 550 B).
+- **UNMODELED**: live AI attitude is B57 fixture; B-bit nouns; expel caller; save/UI; no box//proc/gdb/binary.
+- **NEXT**: P67 DONE; next READY slice on origin/main.
+- **REVIEW #515**: 10 findings triaged — fixed 1 (G4 mid-ticks 0..49), 2 (B39 v1-v4/host/skip parsed at runtime), 5 (NAMED G6 cite :68-69), 6 (G2 direct state_of↔classify on low bytes), 7 (ai_rows empty-allowed guard), 8 (G1 laws on both directions/executors), 10 (NEXT_PROMPT full paths + newline); dismissed 3 (G3 already full-word mirror==post; added full_sym), 4 (bare `:N` = B104/B105 convention, review_lint PASS), 9 (MU8 = B104 MU10 `_line` salt idiom; G6 payload is rows+digest). Digest 5243883b33d00232 unchanged after fixes; mutate RUN PASS 9 mutants NO-OP MU10.
 ## Session 356-b42 — B107: production-visit phase, statically decoded parts (sim.prodvisit)
 
 - **PICK**: P65/B107 READY on origin/main; branch `milestone/b107`; spine §B107 authored first.
