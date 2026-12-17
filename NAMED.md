@@ -1,14 +1,24 @@
-## B92 (s353-b41, P50, 8/8, 10mut NO-OP MU11) — `sim/combat4.py`: `sim.combat4` -> **`PASS B92: 8/8 gates  digest ca850e1e579de04b`** (`evidence/b92_combat4.txt:20`); mut `evidence/b92_mutate.txt:13`.
+## B91 (s353-p0, P49, 6/6, 6mut NO-OP MU7) — `sim/board2.py`+`board2core.py`. `sim.board2` -> **`PASS B91: 6/6 gates  digest 4bf04dc2a609cf41`** (`evidence/b91_board2.txt:38`).
 | claim | ev | conf |
 |---|---|---|
-| G0 RULES21..41 values + ABILITIES bit ordinals + CHASSIS speed/triad/missile + 12 spans + 30 febe0 lines | `:3` | V MU1 |
-| G1 att arms: 28/33/29/41/27/25/31 + x3/2 + rows 22/23/24/26 (override) | `:5` | V MU2 MU3 |
-| G2 def arms: 21/32/34/35/36/37/38/39/40 + mirror 30/31 + probe x4 + psi x4 (512=4*128; ctrl 256) + bf 3 | `:7` | V MU4 MU5 |
-| G3 FUN_004cf4c0 air-drop: 5 refusals, flag 0x20, MP, MADEAIRDROP/ORBITAL, base dmg cap, row 28 | `:9` | V MU6 |
-| G4 rating FUN_005ac550/650 + FUN_00502cd0 cap 256/85/256/0 | `:11` | V MU7 |
-| G5 native owner-0: thresholds, psi raw, se_fe720 bit2 (4/0/2), 27/41 off, opp-0 +1 | `:13` | V MU8 |
-| G6 x2 determinism; G7 B52/B69/B76/B85 regress unchanged | `:15`,`:17` | V MU9 MU10 |
-| OPEN dialog layer, fe310 arms, landing tail, predicate tables, air scramble, PRNG | `:21` | OPEN |
+| G0 4 traces pins: m289 0af0c4bdce180038, b70 7e9a0c60b2b30c43, b82a e4bf6767cc3168ec, b82b f31ddcfcd3f649be | `:22` | V MU1 |
+| G1 board: m289 30/30; b70 5 div t6 nb18!=19; b82a/b 6 div t7 nb19!=18 | `:25` | V MU2 |
+| G2 comparator identity/perturb/drop/extra (synthetic varying bases_ours) | `:28` | V MU3 |
+| G3 band 129/31/40; t31 nb23!=24 gap1; t50 uo9!=5 gap4; work 79/57 | `:31` | V MU4 |
+| G4 m289 30/30 ratchet only; 0 SCORE_ writes | `:34` | V MU5 |
+| G5 rendered-block digest 4bf04dc2a609cf41 x2, persisted txt readback, blob 3424 B | `:37` | V MU6 |
+| OPEN no RNG; band-only; 4 fields only | `:1` | OPEN |
+## B92 (P50, 8/8, 10mut MU11) — `sim.combat4` -> **`PASS B92: 8/8 gates  digest ca850e1e579de04b`** (`evidence/b92_combat4.txt:20`); `b92_mutate.txt:13`; rot B25 (`b92_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 RULES21..41, ABIL bits, CHASSIS, 12 spans, 30 febe0 lines order | `:3` | V MU1 |
+| G1 att arms 28/33/29/41/27/25/31, x3/2, rows 22-24/26 | `:5` | V MU2 MU3 |
+| G2 def arms 21/32/34/35/36/37/38/39/40, mirror 30/31, probe+psi x4, bf 3 | `:7` | V MU4 MU5 |
+| G3 air-drop: 5 refusals, flag 0x20, MP, msgs, dmg cap, row 28 | `:9` | V MU6 |
+| G4 rating 5ac550/650 + cap 256/85/256/0 | `:11` | V MU7 |
+| G5 native: thr, psi raw, se bit2 4/0/2, 27/41 off, opp0 +1 | `:13` | V MU8 |
+| G6 x2; G7 B52/B69/B76/B85 pin | `:15`,`:17` | V MU9 MU10 |
+| OPEN dialog, fe310, landing tail, tables, scramble, PRNG | `:21` | OPEN |
 
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
@@ -1301,17 +1311,16 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - M311's "19 writers unexplained" closes as 10 sentinel clears + 9 memo updates — its window was FORWARD `0..+32 B` (`m311_recidx.py:449`), not symmetric (A5); the image initialises BOTH `ds:0x68cbb0` and `ds:0x68cbb4` to `0xffffffff` (A7); `0x4e8d60`/`0x4e78e0` ANSWERED by M318 (NAMED ## M318).
 - ACCEPTANCE `scripts/m315_bb4_census.py` -> 10/10, digest `3976ca97eedc1e19`, 2 runs byte-identical; `scripts/m315_bb4_mutate.py` -> 29/29 reddening EXACTLY their declared gate SETS (22 literal + 7 CODE mutants via `M315_PATCH`); coverage gap MEASURED: exactly 1 of 22 stores (`0x4f3f7f`) sits outside every `index.csv` function range — the only site where the def-walk falls back to a 36-instruction cap (A10; mutant MU19_unclaimed reddens exactly A10).
 
-## B25 (ROTATED by s329) - MERGED s295 as #319 -> 1556ce9: the MOVE leg made PERSISTENT (sim/composedmove.py). FULL TABLE VERBATIM at `docs/named-archive-m353-rows.md` (sha1 `dd4991b77b2528c9d3bf011d226165c14277c19d`); this stub governs, one line per claim
-| claim | evidence | conf / mutant |
-|---|---|---|
-| **THE LAW IS BYTE-LEVEL CARRY**: 4/4 rounds the container READ differs from the writer's last WRITE only by the falsifier's own bytes; 268/268 (round,unit) start tiles == a FRESH DECODE of the head bytes consumed; (+2,0) mod 64 and 2-accept/1-refuse hold from the RELOADED tile | `evidence/b25_selftest.txt:40-43` (table H), `:63` (G4) | V MU2/MU10/MU14/MU3/MU15 |
-| an image-only poison of record 0 at round 1 shifts its trajectory 39 mod 64 into the FINAL container ([19,42] vs clean [44,42]), 0 of 67 others move; the model-fed movers are blind to the falsifier, not to writing (268 unit bytes each, image == their own clean run) | `:21-23` (table D), `:65` (G6) | V MU1/MU7 |
-| the save's grid is 64x64 (`decode_save --sections`, 90,112 = 64*64*22) vs `planet.MP` 80x80: 37 records land out of the container, 27 return, `found_units` 67 -> 4, all six numbers PINNED in G5; B7 wrapped by the map file: 10 of 67 final tiles outside (4 of 67 at --turns 5) | `:52-53` (table I, mpwidth/wrapskip), `:38` (table F, B7), `:64` (G5) | V MU8/MU12/MU13 |
-| **THE TILE TEST IS NOT THE DECODER**: raw `tile >= width` and `sim/save._unit_ok` differ in 8/44 probes - exactly the records the decoder exempts (25 of the 67 carry +10 in [128,130,131,256,320,321,322,323], so it coord-checks 42); with that rule both agree 44/44, and `found_units` is reproduced from `_unit_ok` 44/44 | `:56` (TOTAL), `:45-55` (table I), `:64` | V MU12/MU16 (archive: RETRACTED by M327) |
-| footprint == move law: 67 unit bytes == 67 tiles written/round at record offset +0 (x only), + 1 modeled header byte/round (year 2151->2154); final image 68 B from the save, 0 B outside a modeled span | `:4-7` (table A), `:61` (G2), `:68` (G7) | V MU3/MU4/MU5 |
-| rivals/controls: nowrite 0 unit bytes, lift 0 + year frozen 2150, budget3 1 accept/round; mpwidth and wrapskip COINCIDENT here (max_x 79 < 80, declared not separated); G8 requires the FULL table-E signature to differ from ALL 5 rival rows (the 3 `:clean` twins coincide by design) | `:26-36` (table E), `:67` (G8) | V MU4/MU5/MU6 |
-| ACCEPT `python3 -u -m sim.selftest --b25` -> **PASS B25: 9/9**, anchor **901a286332960a10**, 2 runs byte-identical and identical to `python3 -u -m sim.composedmove`; **G9 PINS the anchor to a literal** (MU9 reddens G9 and nothing else); harness **13/13 + 3 declared NO-OP**; `--selftest` 5/5 | `:59`, `:69`, `b25_movepersist.txt:69` (its 69 lines are byte-identical to `b25_selftest.txt:1-69`), `b25_mutate.txt:20`, `b25_mutate_selftest.txt:11` | V MU1-MU16 |
-| UNMODELED: MP/spent never crosses the container; y never moves (dy=0) so the y-bound law is unexercised; no blocking/ZOC/terrain refusal; which unit the game moves is not claimed; presses on all 67 records though 25 are not coord-checked | spine §B25 | lead |
+## B25 - ROTATED VERBATIM to `docs/named-archive-b92-rows.md` (sha1 `1df561da73c3b4c7556293d53bae5735cf347d32`, 3092 B): (ROTATED by s329) - MERGED s295 as #319 -> 1556ce9: the MOVE leg made PERSISTENT (sim/composedmove.py). FULL TABLE VERBATIM at `docs/named-a. One line per archived claim:
+- **THE LAW IS BYTE-LEVEL CARRY**: 4/4 rounds the container READ differs from the writer's last WRITE only by the falsifier's own by [V MU2/MU10/MU14/]
+- an image-only poison of record 0 at round 1 shifts its trajectory 39 mod 64 into the FINAL container ([19,42] vs clean [44,42]), 0 [V MU1/MU7]
+- the save's grid is 64x64 (`decode_save --sections`, 90,112 = 64*64*22) vs `planet.MP` 80x80: 37 records land out of the container, [V MU8/MU12/MU13]
+- **THE TILE TEST IS NOT THE DECODER**: raw `tile >= width` and `sim/save._unit_ok` differ in 8/44 probes - exactly the records the  [V MU12/MU16 (arc]
+- footprint == move law: 67 unit bytes == 67 tiles written/round at record offset +0 (x only), + 1 modeled header byte/round (year 2 [V MU3/MU4/MU5]
+- rivals/controls: nowrite 0 unit bytes, lift 0 + year frozen 2150, budget3 1 accept/round; mpwidth and wrapskip COINCIDENT here (ma [V MU4/MU5/MU6]
+- ACCEPT `python3 -u -m sim.selftest --b25` -> **PASS B25: 9/9**, anchor **901a286332960a10**, 2 runs byte-identical and identical t [V MU1-MU16]
+- UNMODELED: MP/spent never crosses the container; y never moves (dy=0) so the y-bound law is unexercised; no blocking/ZOC/terrain r [lead]
+- path tokens: `evidence/b25_selftest.txt:40-43`
 
 ## B26 (s299 BUILD + PR #328 review remediation; settled, ROTATED by s324-chain2) — the composed run crosses a SAVE/LOAD boundary: the container is LOADED, not just written, and the non-carry is counted, not declared away. ACCEPT `PASS 10/10` + harness 19/19 scored + 1 declared NO-OP + selftest 8/8 + entry identity 2/2, anchor `ae43e0ab9c8cfc3d`. FULL-LENGTH BLOCK VERBATIM at `docs/named-archive-b26-governing.md` (sha1 `543c1243f00c`); long-form reasoning at `docs/named-archive-b26-rows.md`; this stub governs
 

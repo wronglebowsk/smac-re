@@ -270,12 +270,13 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 ## Session 353-B41 — B92: combat batch 4 (FUN_004febe0 modifiers, air-drop, native, secondary rating)
 
 - **SLICE**: P50/B92 — remaining B52/B76 unmodeled arms. New `sim/combat4.py` + `scripts/b92_mutate.py`; BUILD_SPINE B92.
-- **MODELLED**: `febe0()` = FUN_004febe0: all 21 RULES rows 21..41 in byte order (att `local_8`, def `local_c`/`iVar14`; penalties `(100-rule)*x/100`), x3/2 native clause, probe `local_c << 2` early return, msg selector 0x6d4/0x6d8. `airdrop()` = FUN_004cf4c0: DROPRANGE/DROPSEA/DROPUNIT/NONCOMDROP/AIRDEFENSES, success sets `0x93327c |= 0x20`, MP only when weapon strength 0, foreign-base landing +2*reactor damage capped maxHP-1, MADEAIRDROP/MADEORBITAL (range <= DAT_0092a280). Native owner-0: FUN_004fe5b0 thresholds, psi-weapon `type<0x40` raw morale, FUN_004fe720 facility-bit-2 SE subtraction (`se_fe720`: 4 -> 4, not se_spread 3), rows 27/36/41 owner gates, opp-owner-0 +1. `rating_5ac550/650` + FUN_00502cd0 cap.
+- **MODELLED**: `febe0()` = FUN_004febe0: all 21 RULES rows 21..41 in byte order, x3/2 native clause, probe `local_c << 2` early return, msg selector 0x6d4/0x6d8. `airdrop()` = FUN_004cf4c0: DROPRANGE/DROPSEA/DROPUNIT/NONCOMDROP/AIRDEFENSES, success sets `0x93327c |= 0x20`, MP only when weapon strength 0, foreign-base landing +2*reactor damage capped maxHP-1, MADEAIRDROP/MADEORBITAL by range<=0x92a280. Native owner-0: FUN_004fe5b0 thresholds, psi-weapon `type<0x40` raw morale, FUN_004fe720 facility-bit-2 SE subtraction (`se_fe720`: 4 -> 4, not se_spread 3), rows 27/36/41 owner gates, opp-owner-0 +1. `rating_5ac550/650` + FUN_00502cd0 cap.
 - **ACCEPT**: `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest ca850e1e579de04b` (`evidence/b92_combat4.txt:20`; gates `:3..:17` odd). `python3 -u scripts/b92_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b92_mutate.txt:13`): MU1 G0, MU2/3 G1, MU4/5 G2, MU6 G3, MU7 G4, MU8 G5, MU9 G6, MU10 G7.
-- **PINS**: RULES21..41 `[25,0,0,0,25,0,25,50,25,50,25,50,50,50,100,50,50,100,100,25,10]`; 0x98ada8 = ABILITIES bitmask (bit = alpha row ordinal); CHASSIS col8/9/11; G0 parses 30 febe0 lines + 12 spans.
+- **PINS**: RULES21..41 = alpha list; 0x98ada8 = ABILITIES bitmask (bit = alpha row ordinal); CHASSIS col8/9/11; G0 parses 30 febe0 lines + 12 spans.
 - **ZERO-VALUE ROWS**: 22/23/24/26 = 0 in alpha -> predicates via `rules` override 10 (`fired` + 281/280/350); arms gate on rule != 0.
-- **FIXED IN-FLIGHT**: base morale must not use `C.effective_morale(param_5=True)` floor-1 (that clamp is FUN_004fe720's caller arm); two G0 anchors fixed to byte text (`iVar7 = ...`).
+- **FIXED IN-FLIGHT**: base morale must not use `C.effective_morale(param_5=True)` floor-1 (FUN_004fe720's caller arm only); two G0 anchors fixed to byte text (`iVar7`).
 - **REGRESS**: G7 B52 2269ba678d88a622 / B69 5867277359c94474 / B76 e7b2e22816a2750a / B85 6bf7ba511743b5ee all-green.
+- **NAMED**: B92 block; rotated B25 verbatim -> `docs/named-archive-b92-rows.md` (`evidence/b92_named_rotate.txt:2` PASS); merge vs B91 both-sides.
 - **UNMODELED**: dialog layer, fe310 arms, landing tail, predicate tables, air scramble, local_44 1.5x, PRNG. **NEXT**: P50 DONE.
 
 ## Session 353 — round 8 prep: RNG-driven replay next (queue P46-P51)
@@ -289,3 +290,12 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
   B87 metaflow digest 04caca13fdfbe27c. P0-P45 all DONE.
 - s353 prep: P46/B88 forced-seed 50-turn recording (b43), P47/B89 sim.rngcensus (b44), P48/B90 sim.aifound
   (b42), P49/B91 sim.board2 (p0), P50/B92 combat4 (b41), P51/B93 basescreen (b46).
+
+## Session 353-p0 — B91: campaign board v2 (sim.board2)
+
+- **PICK**: P49/B91 READY on origin/main; branch `milestone/b91`; spine §B91 authored first.
+- **ACCEPT**: `python3 -u -m sim.board2` -> `PASS B91: 6/6 gates  digest 4bf04dc2a609cf41` (`evidence/b91_board2.txt:38`), x2 identical; `python3 -u scripts/b91_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b91_mutate.txt:8`): MU1 G0; MU2 G1+G5; MU3 G2; MU4 G3+G5; MU5 G4; MU6 G5.
+- **MODEL** `sim/board2.py`+`sim/board2core.py`: loads 4 pinned traces (m289 30t `0af0c4bdce180038`; b70_50t `7e9a0c60b2b30c43`; b82a `e4bf6767cc3168ec`; b82b `f31ddcfcd3f649be`), runs sim.play new/sav 50 turns once, scores each golden through the B45 comparator `sim.play.score`, recomputes the B84 band summary live via `sim.bandwork`.
+- **NUMBERS**: m289 30/30 both div None; b70 5/50 both div t6 n_bases 18 vs 19; b82a+b82b 6/30 both div t7 n_bases 19 vs 18; new==sav obs; sim digests 953df090e2ab3b41/cacf0e33cf43875d. Band B79 858fc50b0870dd2b: 129 agreement/31 in-band/40 out both; t31 nb23 vs [24,24] below gap1; t50 uo9 vs [5,5] above gap4; work #1 n_bases 79, #2 units_ours 57. Rendered block (17 lines) digest 4bf04dc2a609cf41 = sha256(block)[:16], persisted txt block re-hashed & read back by accept; canonical blob 3424 B. G2 probes a synthetic 1,2,3 bases_ours board. Policy m289 ratchet only, 0 SCORE_ writes.
+- **UNMODELED**: no RNG (B83 owns), fixed 4 goldens, band-only summary, 4 comparator fields only.
+- **NEXT**: P49 DONE; next READY slice on origin/main.
