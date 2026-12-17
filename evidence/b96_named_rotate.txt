@@ -1,0 +1,4 @@
+rotated M381: 2148 B -> 1643 B stub, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79
+NAMED.md 248990 B (was 249495 B)
+M381: archived 2148 B  sha1 computed 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 stub 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 match=True  tokens body 2 stub 3 lost 0 invented 0  claims archived 8 stub-bullets 9 citations lost 0 unbounded-ticks 0
+VERIFY PASS
