@@ -279,13 +279,24 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - **UNMODELED**: no Script.txt city-report pane (PRODQUEUE geometry reused, header declared); real screen is CPane; no icons/scroll/selection, only the owner's scalar list + 5 summary rows.
 - **NEXT**: P63 DONE; next READY slice on origin/main.
 
+## Session 355-p0 — B103: regression drift triage (sim.regress)
+
+- **PICK**: P61/B103 READY; branch `milestone/b103`; spine §B103 first; frozen pre-B103 `data/regress_manifest_b97.json` (canonical sha16 `be03a096fc89607f`, 48 rungs, 11 drift) + `evidence/b97_regress.txt` (sha16 `a835aa5053ac93db`, SUMMARY :57 = 48/37/9/2).
+- **ACCEPT**: `python3 -u -m sim.regress` -> `PASS B103: 6/6 gates  digest 195261c7dac6917b` (`evidence/b103_drift.txt:80`), x2 identical; `python3 -u scripts/b103_mutate.py` -> `RUN PASS 25 mutants, NO-OP MU14` (`evidence/b103_mutate.txt:27`; red sets `:1-26`; MU13/15 kill G5/G1; DR<rung> x11 kill rows).
+- **DISPOSITIONS** (`evidence/b103_drift.txt:9-21`): 11/11, 0 unexplained. stale-pin 6 pins updated: B45/B58->953df090e2ab3b41, B53->e29afba1c1377442, B64->8fb8e0cc36e7c2c7, B65->7d8e2f6c7f85c3d9, B67->e7b1f713f964c02d; superseded 3 (explained-but-unfixed, stay CHANGED): B60->B66 f6d3159e570d500d, B62->B68 ddc72b9598435a01, B63->B64 8fb8e0cc36e7c2c7; env-clobbered 2 pins unchanged: B49/B56 (autosaves 5..1 rewritten 2026-12-16 22:22-22:23 to years 2168..2172, expected 2208..2212 absent, 0/17 sig, SE 9a574116c6fb750d != 68fd5fcc19aa09ee; not recoverable locally -> env-dependent).
+- **MODEL** `sim/regresscore.py` + `sim/regress.py`: `derive_dispositions` reads ONLY frozen manifest+table; `corpus_cause` checks slots 5..1 mtimes/years/sig/SE digest; pins applied once, `known_drift` 11->5 (B49/B56/B60/B62/B63); live 43/3/2, live digest 6d6346881f2e6c02; table digest fbaa5038a83e276e.
+- **GATES** (`evidence/b103_drift.txt`): G0 frozen pins+table+applied pins (`:73`), G1 classifier 8+selfchecks 3 (`:74`), G2 derivation+independence+unexplained probe (`:75`), G3 live+ledger+revert probe (`:76`), G4 env cause (`:77`), G5 x2 artifact (`:78`).
+- **UNMODELED**: expected autosave corpus not restored; 3 superseded stay CHANGED; board runs 48 accepts and rewrites B49/B56/B64 evidence (restored, not committed); env check local; no box/gdb/binary.
+- **NEXT**: P61 DONE; next READY slice on origin/main.
+
 ## Session 355-b43 — B101: draw-call attribution on the box
 
-- **PICK**: P59/B101 READY on origin/main; branch `milestone/b101`; spine §B101 first.
+- **PICK**: P59/B101 READY; branch `milestone/b101`; spine §B101 first.
 - **ACCEPT**: `python3 -u -m sim.drawcalls` -> `PASS B101: 6/6 gates  digest c57ca2bad13f76be` (`evidence/b101_drawcalls.txt:51`), x2; `scripts/b101_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU10` (`evidence/b101_mutate.txt:10`): MU1/MU2 G0; MU3 G1+G5; MU4 G2+G3+G4+G5; MU5/MU9 G3+G5; MU6 G4; MU7 G5.
-- **BOX (n100 Wine+gdb)**: `evidence/b101_hook.gdb` 4a3d7aecc1492fac = B95 10 bps + entry bps 0x625a0f/0x625a89 guarded `if $ecx == 0x999fa0` (thiscall; unfiltered hit 5192 local calls); m54b_clean, `smac_play --turns 12 --no-orders --no-verify` tag b101a|b101b; logs b101_gdb_a/b 0d2321a77799e753/24a2bdd5e8dabb2b; traces trace_b101a/b 5ffb745b1496aaa2/29c819beff47bdb6; pids 523839/528734 seeds 1475709076/1082460403; 13 boundaries, 9 seeds, 129 events equal A==B.
-- **MODEL** `sim/drawcallscore.py`+`sim/drawcalls.py`: `w0==0x625b06` -> site=w4 via 625af1; `0x625b15` -> site=w2 via 625b08; else direct. Intervals 0..11 hold 107 advances (all via FUN_00625af1; 0 step-only 625a89 hits, 625b08 0 static callers), per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg_steps (`evidence/b95_draws.txt:14-25`); 18 pre-t0 + 4 post-t12 draws outside.
-- **SITES** 0x588577 FUN_00585720 76; 0x5ebb62 FUN_005ebb36 6; 0x519d54/0x519dbe/0x51a6fc FUN_00519b00 1/1/1; 0x5aa212 FUN_005aa030 7 (turn 10); all call+5 of 115-call census `evidence/b101_callsites.txt` b26089e9ec5534f9.
-- **GATES** (`evidence/b101_drawcalls.txt`): G0 pins (:45); G1 A==B + probes (:46); G2 vs B95 (:47); G3 6 sites + fn census + callsite census + wrapper probe, site sha 110ab5cfdb97733a hist sha 3ceab8711f8105d7 (:15-37,40,48); G4 chain 12/12 walked 107+7 seeds (:41,49); G5 digest x2 51017 B (:50).
-- **UNMODELED**: only 0x625a0f/0x625a89 entries attributed; pre/post draws; 2-level stack; CRT; step path synthetic-probe only; no replay; no box in accept.
+- **BOX (n100 Wine+gdb)**: `evidence/b101_hook.gdb` 4a3d7aecc1492fac = B95 10 bps + 0x625a0f/0x625a89 guarded `if $ecx == 0x999fa0` (thiscall; unfiltered 5192 local calls); m54b_clean, `smac_play --turns 12 --no-orders --no-verify` b101a|b101b; logs b101_gdb_a/b 0d2321a77799e753/24a2bdd5e8dabb2b; traces trace_b101a/b 5ffb745b1496aaa2/29c819beff47bdb6; pids 523839/528734; 13 bounds, 9 seeds, 129 events A==B.
+- **MODEL** `sim/drawcallscore.py`+`sim/drawcalls.py`: `w0==0x625b06` -> site=w4 via 625af1; `0x625b15` -> site=w2 via 625b08; else direct. Intervals 0..11: 107 advances (all via 625af1; 0 625a89 hits, 625b08 0 static callers), per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg (`evidence/b95_draws.txt:14-25`); 18 pre-t0 + 4 post-t12 outside.
+- **SITES** 0x588577 FUN_00585720 76; 0x5ebb62 FUN_005ebb36 6; 0x519d54/0x519dbe/0x51a6fc FUN_00519b00 1/1/1; 0x5aa212 FUN_005aa030 7; all call+5 in `evidence/b101_callsites.txt` b26089e9ec5534f9.
+- **GATES** (`evidence/b101_drawcalls.txt`): G0 pins (:45); G1 A==B (:46); G2 vs B95 (:47); G3 sites+census+wrapper probe, site sha 110ab5cf hist sha 3ceab871 (:15-37,40,48); G4 chain 12/12 walked 107+7 (:41,49); G5 digest x2 (:50).
+- **ROTATION** (merge): settled full blocks B66 -> `docs/named-archive-b101-b66-rows.md` and M380 -> `docs/named-archive-b101-m380-rows.md` VERBATIM (`scripts/b101_named_rotate*.py --verify` PASS); NAMED 250,726 -> 249,875 B.
+- **UNMODELED**: only 0x625a0f/0x625a89 entries attributed; pre/post draws; 2-level stack; CRT; step path probe-only; no box in accept.
 - **NEXT**: P59 DONE; next READY slice on origin/main.
