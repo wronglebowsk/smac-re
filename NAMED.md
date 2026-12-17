@@ -1,11 +1,11 @@
-## B80 (s351-b41, P39, 8/8, 12mut NO-OP MU12) — mid-run SAV save/reload (`sim/savemid.py`, `sim/savemidcore.py`; `savewriter.build_image` +`unit_records=`). `python3 -u -m sim.savemid` -> **`PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90`** (`evidence/b80_savemid.txt:25`); 12mut NO-OP MU12 (`evidence/b80_mutate.txt:14`); rot B71 (`evidence/b80_named_rotate.txt:2`).
+## B80 (s351-b41, P39, 8/8, 12mut NO-OP MU12) — mid-run SAV save/reload (`sim/savemid.py`, `sim/savemidcore.py`; `savewriter.build_image` +`unit_records=`). `python3 -u -m sim.savemid` -> **`PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90`** (`evidence/b80_savemid.txt:26`); 12mut NO-OP MU12 (`evidence/b80_mutate.txt:14`); rot B71 (`evidence/b80_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
-| G1 live @20 y2170 nb22 nu116 uo3 | `evidence/b80_savemid.txt:5` | V MU2 |
-| G2 re-parse field-for-field | `evidence/b80_savemid.txt:8` | V MU3 MU4 MU5 MU6 |
-| G3 reload==live; G4 continue x2 33e0d9c0c51a0d90 | `evidence/b80_savemid.txt:11-15` | V MU7 MU8 |
-| G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:17-24` | V MU1 MU9 MU10 MU11 |
-| OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:1` | OPEN |
+| G0 pins; G1 live @20 y2170 nb22 nu116 uo3 | `evidence/b80_savemid.txt:3`, `:7` | V MU1 MU2 |
+| G2 re-parse field-for-field | `evidence/b80_savemid.txt:10` | V MU3 MU4 MU5 MU6 |
+| G3 reload==live; G4 continue 33e0d9c0c51a0d90 | `evidence/b80_savemid.txt:13-16` | V MU7 MU8 |
+| G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:19-25` | V MU9 MU10 MU11 |
+| OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:4` | OPEN |
 
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |

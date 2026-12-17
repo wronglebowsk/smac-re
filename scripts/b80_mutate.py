@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SM = os.path.join(ROOT, "sim", "savemid.py")
 SC = os.path.join(ROOT, "sim", "savemidcore.py")
 GATE_RE = re.compile(r"^\s*(ok|BAD)\s+(G\d+)\b", re.M)
+SRC_SHA16 = {SM: "4649beaee6aa821e", SC: "96d758833289eff9"}
 
 MUTANTS = [
     ("MU1", SM, "PINS = dict(soplay.PINS)",
@@ -107,6 +108,12 @@ def main(argv):
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--out", default=os.path.join(ROOT, "evidence", "b80_mutate.txt"))
     args = ap.parse_args(argv)
+    for p, want in SRC_SHA16.items():
+        got = hashlib.sha256(open(p, "rb").read()).hexdigest()[:16]
+        if got != want:
+            print("HARNESS ERROR %s sha256[:16] %s != pinned %s (dirty tree?)"
+                  % (os.path.basename(p), got, want))
+            return 2
     srcs = {p: open(p, encoding="utf-8").read() for p in (SM, SC)}
     for mid, path, anchor, _repl, _want, _why in MUTANTS:
         n = srcs[path].count(anchor)

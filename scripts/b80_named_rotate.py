@@ -109,7 +109,7 @@ def main(argv):
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
-            ok = ok and got == want and not lost and not invented
+            ok = ok and got == want and not lost and not invented and nbul >= nclaims
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 

@@ -16,6 +16,7 @@ import tempfile
 from collections import Counter
 
 from . import ai as soai
+from . import base as sobase
 from . import checkpoint as socp
 from . import foundparity as sofp
 from . import humanparity as sohp
@@ -62,7 +63,8 @@ def run_mode(mode, tmpd):
             fh.write(sonew.start_image(sonew.DEFAULTS))
     else:
         start_path = soplay.DEFAULT_SAV
-    tech0 = core.block_arrays(sosave.parse(start_path).data)["tech"]
+    sv0 = sosave.parse(start_path)
+    tech0 = core.block_arrays(sv0.data)["tech"]
     snaps = []
     cap = {}
     exp = sofp.recorded_expansion(start_path)
@@ -97,7 +99,8 @@ def run_mode(mode, tmpd):
                                   MAP, RULES, exp, cap)
     cbody = core.body_of(cont["snaps"], cont["res"])
     cdig, cblob = core.body_digest(cbody)
-    return {"mode": mode, "start_path": start_path, "tech0": tech0, "snaps": snaps,
+    return {"mode": mode, "start_path": start_path, "sv0": sv0, "tech0": tech0,
+            "snaps": snaps,
             "res": res, "body": body, "dig": dig, "blob": blob, "cap": cap,
             "mid_path": mid_path, "mid": mid, "mid_sha": cap["mid_sha"],
             "mid_image": cap["mid_image"], "cont": cont, "cbody": cbody,
@@ -130,19 +133,29 @@ def compare_parsed(r, bad):
     techs = [mid["arr"]["tech"][f] - t0[f] for f in range(8)]
     if techs != list(W["techs"]):
         bad.append("techs %r!=%r" % (techs, W["techs"]))
+    sv0 = r["sv0"]
+    pt_nz = {k: 0 for k in ("c4", "d4", "e4", "f4", "b100", "b108")}
     for i, (pb, lb) in enumerate(zip(mid["bases"], W["bases"])):
         dec = pb["dec"]
         lq = W["queues"][i]
         exp = {"owner": lb["owner"], "pop": lb["pop"], "growth": lb.get("growth", 0),
                "name": lb["name"], "storage": lb["storage"], "queue": lq["slots"][0],
                "facilities": sorted(lb["facilities"]),
-               "c4": lb.get("c4", 0), "d4": lb.get("d4", 0), "e4": lb.get("e4", 0),
-               "f4": lb.get("f4", 0), "gross": lb.get("gross", 0),
-               "b100": lb.get("b100", 0), "b104": lb.get("b104", 0),
-               "b108": lb.get("b108", 0)}
+               "gross": lb.get("gross", 0), "b104": lb.get("b104", 0)}
         for k, v in exp.items():
             if dec[k] != v:
                 bad.append("base%d.%s %r!=%r" % (i, k, dec[k], v))
+        orig = lb.get("off", -1) >= 0
+        sdec = sobase.decode(sv0.data, sv0.bases_off + sosave.BASE_LEN * i, i) if orig else None
+        for k in pt_nz:
+            if orig:
+                want = sdec[k]
+                if want:
+                    pt_nz[k] += 1
+            else:
+                want = 0
+            if dec[k] != want:
+                bad.append("base%d.pt.%s %r!=%r" % (i, k, dec[k], want))
         if pb["q"].slots != lq["slots"] or pb["q"].pending != lq["pending"]:
             bad.append("base%d.queue" % i)
         if pb["d0"] != lb["d0"]:
@@ -155,6 +168,12 @@ def compare_parsed(r, bad):
         if (pu["x"], pu["y"], pu["flag"], pu["type"], pu["owner"]) != \
                 (lu["x"], lu["y"], lu["flag"], lu["type"], lu["owner"]):
             bad.append("unit%d" % k)
+        if "off" in lu:
+            want_home = struct.unpack_from("<h", sv0.data, lu["off"] + core.HOME_OFF)[0]
+        else:
+            want_home = lu.get("home", -1)
+        if pu["home"] != want_home:
+            bad.append("unit%d.home %r!=%r" % (k, pu["home"], want_home))
     human = eng["human"]
     cs = cap["slot"]
     hb = next(i for i, b in enumerate(W["bases"]) if b["owner"] == human)
@@ -168,6 +187,16 @@ def compare_parsed(r, bad):
         bad.append("home.homed %r!=%r" % (ph, lh))
     if pu_ != lu_:
         bad.append("home.unhomed %r!=%r" % (pu_, lu_))
+    if pt_nz != {"c4": 18, "d4": 18, "e4": 7, "f4": 0, "b100": 3, "b108": 17}:
+        bad.append("pass-through nonzero counts %r" % (pt_nz,))
+    n_orig = sum(1 for u in W["units"] if "off" in u)
+    n_grow = len(W["units"]) - n_orig
+    exp_size = (sv0.size + 52 * (len(W["units"]) - sv0.n_units)
+                + 304 * (len(W["bases"]) - sv0.n_bases))
+    if n_orig != 64 or n_grow != 52:
+        bad.append("array orig %d grown %d" % (n_orig, n_grow))
+    if len(r["mid_image"]) != exp_size:
+        bad.append("size %d!=%d" % (len(r["mid_image"]), exp_size))
 
 
 def compare_reload(r, w_r, eng_r, slot_r, bad):
@@ -184,13 +213,25 @@ def compare_reload(r, w_r, eng_r, slot_r, bad):
         bad.append("bases %d!=%d" % (len(w_r.bases), len(W["bases"])))
     if len(w_r.units) != len(W["units"]):
         bad.append("units %d!=%d" % (len(w_r.units), len(W["units"])))
+    sv0 = r["sv0"]
+    pt_nz = {k: 0 for k in ("c4", "d4", "e4", "f4", "b100", "b108")}
     for i, (rb, lb) in enumerate(zip(w_r.bases, W["bases"])):
         lq = W["queues"][i]
-        for k in ("owner", "pop", "growth", "name", "storage", "c4", "d4", "e4",
-                  "f4", "gross", "b100", "b104", "b108"):
+        for k in ("owner", "pop", "growth", "name", "storage", "gross", "b104"):
             lv = lb.get(k, 0) if k not in ("owner", "pop", "name", "storage") else lb[k]
             if rb.get(k, 0) != lv:
                 bad.append("base%d.%s %r!=%r" % (i, k, rb.get(k), lv))
+        orig = lb.get("off", -1) >= 0
+        sdec = sobase.decode(sv0.data, sv0.bases_off + sosave.BASE_LEN * i, i) if orig else None
+        for k in pt_nz:
+            if orig:
+                want = sdec[k]
+                if want:
+                    pt_nz[k] += 1
+            else:
+                want = 0
+            if rb.get(k, 0) != want:
+                bad.append("base%d.pt.%s %r!=%r" % (i, k, rb.get(k), want))
         if sorted(rb["facilities"]) != sorted(lb["facilities"]):
             bad.append("base%d.facilities" % i)
         if rb["queue"] != lq["slots"][0]:
@@ -203,6 +244,8 @@ def compare_reload(r, w_r, eng_r, slot_r, bad):
             bad.append("base%d.xy" % i)
         if rb.get("fac", rb["owner"]) != lb.get("fac", lb["owner"]):
             bad.append("base%d.fac" % i)
+    if pt_nz != {"c4": 18, "d4": 18, "e4": 7, "f4": 0, "b100": 3, "b108": 17}:
+        bad.append("pass-through nonzero counts %r" % (pt_nz,))
     for k, (ru, lu) in enumerate(zip(w_r.units, W["units"])):
         if (ru["x"], ru["y"], ru["flag"], ru["type"], ru["owner"]) != \
                 (lu["x"], lu["y"], lu["flag"], lu["type"], lu["owner"]):
@@ -249,6 +292,8 @@ def accept(out_path=EVID):
          and MID_SHA_PIN != "MEASURE_MID",
          "6 B45 inputs sha256[:16]-pinned; N=%d of %d turns, modes new/sav, seed %d"
          % (N_AT, TURNS, SEED))
+    say("UNMODELED: container carries loop-read fields only; expansion stream re-installed; "
+        "trace history re-attached; techs = tech - tech0; unit ids renumbered; no RNG.")
 
     with tempfile.TemporaryDirectory(prefix="b80_") as tmpd:
         runs = {m: run_mode(m, tmpd) for m in MODES}
@@ -307,11 +352,14 @@ def accept(out_path=EVID):
         say("G2  re-parse field-for-field: %s" % "; ".join(g2_d))
         gate("G2 sim.save re-parses field-for-field", g2_ok,
              "both modes: header year/counts/own/dims + engine from header bytes, six "
-             "block-A arrays and derived techs = tech - tech0, 22 base records (decoded "
-             "owner/pop/growth/name/storage/queue/facilities/c4..b108/gross/b104 + queue "
-             "slots/pending + d0 + x/y/fac), 116 unit records (x/y/flag/type/owner), human "
-             "home +0x2e fields reconstruct the slot's homed/unhomed ordered descriptors; "
-             "image closes; %s" % "; ".join(g2_d))
+             "block-A arrays and derived techs = tech - tech0, 22 base records (modeled "
+             "owner/pop/growth/name/storage/queue/facilities/gross/b104 + queue slots/"
+             "pending + d0 + x/y/fac; pass-through c4/d4/e4/f4/b100/b108 lifted from the "
+             "start record for originals, zero for grown; nonzero original counts "
+             "18/18/7/0/3/17 pinned), 116 unit records (64 lifted originals incl. 3 lost "
+             "+ 52 grown; x/y/flag/type/owner + home +0x2e equal the live/start home "
+             "index and reconstruct the slot's homed/unhomed ordered descriptors), image "
+             "size 246303 == start + 52*49 + 304*4, closes; %s" % "; ".join(g2_d))
 
         # ---------------- G3: reload from the container alone == live ----------
         g3_ok, g3_d = True, []
@@ -329,8 +377,10 @@ def accept(out_path=EVID):
         gate("G3 reload decoded from mid container", g3_ok,
              "both modes: World(mid) bases/queues/arrays/techs, Engine from header bytes, "
              "and HumanSlot rebuilt via humanparity.save_state(mid) equal the live boundary "
-             "state field-for-field (storage/pop/box/cc/c0/e0/head/facs, homed/unhomed unit "
-             "descriptors in order); %s" % "; ".join(g3_d))
+             "state field-for-field (modeled owner/pop/growth/name/storage/gross/b104 + "
+             "pass-through c4/d4/e4/f4/b100/b108 non-vacuous on 18 originals; storage/pop/"
+             "box/cc/c0/e0/head/facs, homed/unhomed unit descriptors in order); %s"
+             % "; ".join(g3_d))
 
         # ---------------- G4: reload-continue == uninterrupted ----------------
         g4_ok, g4_d = True, []
@@ -390,8 +440,10 @@ def accept(out_path=EVID):
         en_p, _c, en_dig = _cont_with("energy", core.tamper(mid, img, "energy"))
         ai_i = next(i for i, b in enumerate(cap["world"]["bases"])
                     if b["owner"] != cap["engine"]["human"])
+        hu_i = next(i for i, b in enumerate(cap["world"]["bases"])
+                    if b["owner"] == cap["engine"]["human"])
         ai_p, _c, ai_dig = _cont_with("ai_st", core.tamper(mid, img, "storage", ai_i))
-        hu_p, _c, hu_dig = _cont_with("hu_st", core.tamper(mid, img, "storage", 0))
+        hu_p, _c, hu_dig = _cont_with("hu_st", core.tamper(mid, img, "storage", hu_i))
         g5_ok = (noop_dig == r["cdig"] and core.sha16_file(noop_p) == r["mid_sha"]
                  and yr_c["eng"].year == r["mid"]["eng"].year + 1
                  and yr_dig != r["cdig"]
@@ -405,11 +457,11 @@ def accept(out_path=EVID):
         gate("G5 tamper controls", g5_ok,
              "mid image rewritten unchanged (no-op) continues to the same digest %s with "
              "the same file sha; year+1 reloads engine year %d and continues to %s != %s; "
-             "block-A energy+1 -> %s; AI base %d storage+100 -> %s; human base storage+100 "
+             "block-A energy+1 -> %s; AI base %d storage+100 -> %s; human base %d storage+100 "
              "-> %s - each tamper changes the continued digest, so the continuation reads "
              "the reloaded container and rebuilt slot, not live objects"
              % (r["cdig"], yr_c["eng"].year, yr_dig, r["cdig"], en_dig, ai_i, ai_dig,
-                hu_dig))
+                hu_i, hu_dig))
 
         # ---------------- G6: determinism ----------------
         d2 = os.path.join(tmpd, "d2")
@@ -459,6 +511,7 @@ def accept(out_path=EVID):
              "sim.play SCORE_SAV/SCORE_NEW, div None, all 30 recorded turns equal on all "
              "four fields, n_bases == GOLDEN_NB and units_ours == GOLDEN_UO 30/30, years "
              "2151..2180, final year 2200; %s" % "; ".join(g7_d))
+        digest_meas = runs["sav"]["cdig"]
 
     n_ok = sum(1 for _n, ok in gates if ok)
     n_all = len(gates)
@@ -467,7 +520,7 @@ def accept(out_path=EVID):
         say("FAIL B80: %d/%d gates  red: %s" % (n_ok, n_all, bad))
         rc = 1
     else:
-        say("PASS B80: %d/%d gates  digest %s" % (n_ok, n_all, BODY_PIN))
+        say("PASS B80: %d/%d gates  digest %s" % (n_ok, n_all, digest_meas))
         rc = 0
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:

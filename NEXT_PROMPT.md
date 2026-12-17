@@ -136,4 +136,4 @@ audit the NAMED registry by heading identity after the merge).
 - B72 (P31): `python3 -u -m sim.orders2` PASS 6/6 `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 NO-OP MU12 (`evidence/b71_mutate.txt:13`).
 - B70 (P29) BLOCKED: fresh 50-turn trace misses m289 prefix (10/30, k6 2156 nb 19 vs 18); retry diverges k7/k6; probe 4/4 `d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`)
-- B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:25); 12mut NO-OP MU12.
+- B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:26); 12mut NO-OP MU12.
