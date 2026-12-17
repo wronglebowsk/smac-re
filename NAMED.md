@@ -1,3 +1,9 @@
+## B122 (s358-b46, P78, 7/7, 8mut NE MU9) — `sim.uiwalk2` input walk on B115 stack base>report>map via B74 clicks on rendered geom; `python3 -u -m sim.uiwalk2` -> **`PASS B122: 7/7 gates  digest 34440123d7078470`** (`evidence/b122_uiwalk2.txt:26`; `evidence/b122_mutate.txt:10`); rot B101+B113+B112.
+- G0 pins+B74 26 [V MU1]; G1 regions 20/22/3 sha 32ae8996/a9a548c0/c0a7afb9 [V MU2]
+- G2 stacks 1/2/3 clicks (511,569)->base/cancel GOTO:report, (511,549)->report/cancel GOTO:map [V MU3]
+- G3 frames fa069aac/54c9e898/ae6fa2ce back==step [V MU3 MU4]; G4 OFF_PANE/GAP reject, NONE no-op, cross gap [V MU5 MU6]
+- G5 strip c01ebe0470e0bbc7 76047B ==B115 x2 [V MU7]; G6 sha 34440123d7078470 smac-uiwalk2/1 [V MU8]; OPEN timing, B93/105/110 inherited
+
 ## B120 (s358-p0, P76, 7/7, 10mut NO-OP MU10) — `sim.labels` trace label audit (6 capture-oracled + 2 self-ref invariant traces); `python3 -u -m sim.labels` -> `PASS B120: 7/7 gates  digest e0d8872a6735d759` (blob sha16, `evidence/b120_labels.txt:60`; `evidence/b120_mutate.txt:14`); rot 17 blocks.
 - G0 `:6` 8 trace + 2 capture sha16 pins, 30/50 rows [V MU1]
 - G1 `:9` per-row years/turns; 2 delta sources; anomalies a [30,32], b [30] [V MU2 MU3]
@@ -13,14 +19,9 @@
 - G4 `:6` live 12,16,19,25,29 + destroy 15; map 010268e08e132711 [V MU21-MU24]
 - G5 `:7` blob dcab7782a95a9306 2824B [V MU25]
 
-## B112 (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25`; `evidence/b112_mutate.txt:12`) `PASS B112: 8/8 gates  digest 84cba8762bdc1283`.
-|claim|ev|conf|
-|---|---|---|
-|G0 pins+7 calls; G1 216 QUEUE item0 21/switch 14 base 121/216|`evidence/b112_govchoice.txt:3,7`|V MU1 MU2 MU9|
-|G2 entry; G3 enc [-38,99999] fac -1..-71|`:10`,`:12`|V MU3 MU4|
-|G4 formula 0x400/8/8; G5 0 RNG|`:14`,`:16`|V MU5 MU6|
-|G6 16 missing, 0/216 evaluable -> BLOCKED; G7 216 rows digest x2 84cba8762bdc1283|`:19`,`:23`|V MU7 MU8 MU11|
-|OPEN missing inputs|§B112|OPEN|
+## B112 - ROTATED VERBATIM to `docs/named-archive-b122-rows.md` (sha1 `f7bccd1c771e54220e1286ef8d90d5c1bf9f9de9`, 597 B): (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25. One line per archived claim:
+- path tokens: `evidence/b112_mutate.txt:12` `evidence/b112_govchoice.txt:3,7`
+
 ## B114 (s357-b41, P71, 7/7, 14mut NO-OP MU16) — sim.destroy PASS 7/7 fd8ae4a37bb8affe (`evidence/b114_destroy.txt:32`; `evidence/b114_mutate.txt:16`).
 - G1 `evidence/b114_destroy.txt:7` guard pop--/0->FUN_004e4e10 else owner,g18:=0,prev,g7=0x32 [V MU2 MU3 MU13]
 - G2 `evidence/b114_destroy.txt:10` FUN_004e4e10 shift-left; RETRACTS B10 [V MU4]

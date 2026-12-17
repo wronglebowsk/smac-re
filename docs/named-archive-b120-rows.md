@@ -1,19 +1,5 @@
 # NAMED.md settled blocks - ROTATED VERBATIM (byte-exact) by scripts/b120_named_rotate.py (s358 B120 merge headroom)
 
-~~~B113
-## B113 (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`evidence/b113_calendar.txt:27`); `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins 3 sha16; 30y, 574 sum, 153 rows, 212 ev|`evidence/b113_calendar.txt:2`|V MU1|
-|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:5`|V MU2|
-|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 cont|`:8`|V MU3|
-|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:11`|V MU4 MU9|
-|G4 dg 51d086960e067434; series dg d301c514c4a1ab59|`:14,16`|V MU5|
-|G5 trace 28/30; t14/t28 early (2165,2179)|`:20-21`|V MU6|
-|G6 x2 88f4713ae2b865af 3323B|`:24`|V MU7|
-rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
-
-~~~B113
 ~~~B115
 ## B115 (s357-b46, P72, 6/6, 7mut NO-OP MU8) — `sim.screens` walk ONE shared World base(B93)->report(B105)->map(B110), enter/back; `python3 -u -m sim.screens` -> **`PASS B115: 6/6 gates  digest 524938965f524c18`** (`evidence/b115_screens.txt:29`; `evidence/b115_mutate.txt:9`; strip `:20,:22`).
 - G0 pins + B93/105/110 pins [V MU1]; G1 1 live_state call shared world rebuild== [V MU2]
@@ -154,15 +140,3 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 ~~~M364
 ## M364 (s334-chain2, STATIC 24/24) — the faction-relations bits have NOUNS: 0x1 = PACT, 0x8 = AT WAR (V, string-keyed); the other 11 are standing flags (INF). ev `evidence/m364_bitnouns.txt:131` - FULL rows VERBATIM at `docs/named-archive-m385-m364-rows.md` (sha1 `09e3ab976eac1c1e47bfca55e930439b54501bb2`, 1967 B); this stub governs.
 ~~~M364
-~~~B101
-## B101 (s355-b43, P59, 6/6, 8mut NO-OP MU10) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls` -> **`PASS B101: 6/6 gates  digest c57ca2bad13f76be`** (`evidence/b101_drawcalls.txt:51`; mut `evidence/b101_mutate.txt:10`).
-| claim | ev | conf |
-|---|---|---|
-| G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pins; 13 bounds | `:45` | V MU1 MU2 |
-| G1 129 events + 9 seeds + bounds equal A==B; probes | `:46` | V MU3 |
-| G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 | `:47` | V MU4 |
-| G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5cf hist 3ceab871; wrapper probe | `:15-37,40,48` | V MU4 MU5 MU9 |
-| G4 chain 12/12 one step each, walked 107+7 | `:41,49` | V MU6 |
-| G5 digest x2, blob 51017 B | `:50` | V MU7 |
-| UNMODELED: pre/post draws 18/4, CRT, 2-level stack | `:11` | OPEN |
-~~~B101

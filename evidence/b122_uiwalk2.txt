@@ -1,0 +1,27 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+G6 PASS
+TEXT DIGEST
+UI WALK2 path=base>report>map steps=3
+STEP 0 op=start screen=base   stack=base depth=1 frame=fa069aac01a92f57 model=4057d1dc377af633 png=876aab3935fa5453
+STEP 1 op=click screen=report stack=base>report depth=2 click=OK@511,569 region=base/cancel action=GOTO:report out=goto frame=54c9e8986fdc7556 model=7833abaa032e0863 png=9d6048fdec54048f
+STEP 2 op=click screen=map    stack=base>report>map depth=3 click=OK@511,549 region=report/cancel action=GOTO:map out=goto frame=ae6fa2ce5f2f8f78 model=e9809e13361fa58f png=d8817ae009439c37
+PATH 0 screen=base   stack=base depth=1 region= action= frame=fa069aac01a92f57
+PATH 1 screen=report stack=base>report depth=2 region=base/cancel action=GOTO:report frame=54c9e8986fdc7556
+PATH 2 screen=map    stack=base>report>map depth=3 region=report/cancel action=GOTO:map frame=ae6fa2ce5f2f8f78
+STRIP 2400x600 sha16=c01ebe0470e0bbc7 len=76047
+MODEL DIGEST 34440123d7078470
+STRIP SHA16 c01ebe0470e0bbc7
+g0 pins=True same_sources=True diff_pins=True b74_path=26/26 ok=True shas={'script': '3bd5acf76a8bbfe8', 'alpha': 'bac04f33eb692085', 'fixture': 'f9d1a85e04ee71bc', 'icons': 'e1e7e213717bb350', 'sav': '74d0f44ab9b9290b'}
+g1 counts={'base': 20, 'report': 22, 'map': 3}/{'base': 20, 'report': 22, 'map': 3} sha=True bounds_bad=0 disjoint_bad=0 centre_bad=0 sweep_bad=0 ok=True
+g2 screens=['base', 'report', 'map'] stacks=[1, 2, 3] depths=[1, 2, 3] c1=(511, 569)/True c2=(511, 549)/True history=['enter', 'enter'] final=map ok=True
+g3 pins=True back_report=True(report/54c9e8986fdc7556) back_base=True(base/fa069aac01a92f57) root_refused=True ok=True
+g4 checks={'off': True, 'gap': True, 'nonrouted': True, 'cross': True, 'report_row': True} gap_pts=[('base', 400, 459), ('report', 400, 459)] cross=(511,569)->REJECT/GAP ok=True
+g5 size=(2400, 600) pin=c01ebe0470e0bbc7/c01ebe0470e0bbc7 b115=True cols=True det=True ok=True
+g6 det=True calls=2 sha=True/34440123d7078470 shape=True lines=8 txt=True ok=True
+digest 34440123d7078470
+DISK strip_readback=True sha=c01ebe0470e0bbc7 len=76047 ok=True
