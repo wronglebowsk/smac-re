@@ -280,8 +280,8 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
   timeGetTime() (docs/golden-policy.md), trace-header seed is harness-only; B81 golden50 (#480)
   PASS 5/5 37f295086f36d554 (50-turn secondary golden trace_b70_50t 7e9a0c60b2b30c43; sim 5/50 both
   modes, div turn 6 n_bases 18 vs 19; primary m289 30/30 untouched). B76 combat2 PASS 9/9
-  e7b2e22816a2750a, B77 orders3 PASS 6/6 603e23280967a1e3, B78 session DONE, B79 goldenband PASS 7/7
-  858fc50b0870dd2b, B80 savemid PASS 8/8 33e0d9c0c51a0d90. P0-P39 all DONE.
+  e7b2e22816a2750a, B77 orders3 PASS 6/6 603e23280967a1e3, B78 session PASS `1638da348cc1b66e` (evidence/b78_session.txt:15), B79 goldenband PASS 7/7
+  858fc50b0870dd2b, B80 savemid PASS 8/8 33e0d9c0c51a0d90. P0-P39 all DONE; round-7 queue P40-P45 added READY.
 - s352 prep queue (rungs B82-B87): P40/B82 seed-controlled recording harness (pin timeGetTime at
   FUN_005804a0 shard_014.c:25938-25941 + shard_015 sites, two equal traces, sim.seedpin); P41/B83
   sim.rng LCG law + live-probe parity; P42/B84 sim.bandwork in-band vs out-of-band worklist;
