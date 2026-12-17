@@ -4,4 +4,5 @@ ok   MU3 reddens ['G2', 'G3', 'G4', 'G5']   PRODQUEUE $BASENAME0 caption left un
 ok   MU4 reddens ['G1', 'G3', 'G4', 'G5']   parsed facility labels reversed: G1 labels, G3 facpanel, G4/G5 pins fail
 ok   MU5 reddens ['G4', 'G5']   digest salted: G4 digest pin/hash check, G5 digest pin fail
 ok NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 5 mutants, NO-OP MU6
+ok   MU7 reddens ['G3', 'G4', 'G5']   layout MENU constant corrupted: G3 pin, G4/G5 pins fail
+RUN PASS 6 mutants, NO-OP MU6

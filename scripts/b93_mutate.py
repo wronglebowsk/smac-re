@@ -88,6 +88,10 @@ def m6():
     pass
 
 
+def m7():
+    BC.MENU[0] = ("WRONG", BC.MENU[0][1])
+
+
 MUTANTS = [
     ("MU1", m1, ["G0"], "PINS icons pin corrupted: G0 pin check fails"),
     ("MU2", m2, ["G1", "G2", "G3", "G4", "G5"],
@@ -99,6 +103,8 @@ MUTANTS = [
     ("MU5", m5, ["G4", "G5"],
      "digest salted: G4 digest pin/hash check, G5 digest pin fail"),
     ("MU6", m6, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU7", m7, ["G3", "G4", "G5"],
+     "layout MENU constant corrupted: G3 pin, G4/G5 pins fail"),
 ]
 
 

@@ -101,8 +101,7 @@ def item_name(world, alpha, q):
         return "(none)"
     if 0 <= q < 64:
         nm = world.type_name(q)
-        if nm:
-            return nm
+        return nm if nm else "TYPE %d" % q
     rows = alpha.get("FACILITIES") or []
     j = q - 1                      # ALPHA_SHIFT = 1 (sim.economy.item_name)
     if 0 <= j < len(rows):

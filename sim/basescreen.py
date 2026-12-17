@@ -36,6 +36,10 @@ PNG_PIN = "876aab3935fa5453"
 OCR_LABELS = ("explore", "discover", "governor", "build", "conquer",
               "resource", "support", "psych", "nutrients", "minerals",
               "energy", "base", "facilities")
+# independent pinned label expectations (NOT read from BC.MENU/BC.TABS, so a
+# mutation of the layout constants cannot move both sides of the G3 compare)
+EXPECT_MENU = ("EXPLORE", "DISCOVER", "GOVERNOR", "BUILD", "CONQUER")
+EXPECT_TABS = ("RESOURCE", "SUPPORT", "PSYCH")
 
 
 def _in_screen(r):
@@ -145,8 +149,8 @@ def gate_g2(alpha, model0):
 
 def gate_g3(alpha, model0, digest0):
     b = model0["base"]
-    menu_ok = [x["text"] for x in model0["menu"]] == [t for t, _r in BC.MENU]
-    tabs_ok = [x["text"] for x in model0["tabs"]] == [t for t, _r in BC.TABS]
+    menu_ok = tuple(x["text"] for x in model0["menu"]) == EXPECT_MENU
+    tabs_ok = tuple(x["text"] for x in model0["tabs"]) == EXPECT_TABS
     st = {s["label"]: s["value"] for s in model0["stats"]}
     stats_ok = st == {"NUTRIENTS": "-", "MINERALS": str(b["storage"]),
                       "ENERGY": str(b["gross"])} == {"NUTRIENTS": "-", "MINERALS": "0", "ENERGY": "2"}
