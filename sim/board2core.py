@@ -61,7 +61,7 @@ WORK_PIN = [
     {"rank": 2, "field": "units_ours", "first_turn": 31, "last_turn": 50, "cells": 20,
      "direction": "above", "max_gap": 4, "total_gap": 57},
 ]
-DIGEST_PIN = "2756ebde58659932"
+DIGEST_PIN = "4bf04dc2a609cf41"
 
 
 def load_traces():
@@ -162,5 +162,6 @@ def blob_of(board):
     return json.dumps(board, sort_keys=True, separators=(",", ":"))
 
 
-def digest_of(board):
-    return hashlib.sha256(blob_of(board).encode()).hexdigest()[:16]
+def text_digest(lines):
+    """sha256[:16] of the rendered board block (the bytes persisted in the evidence file)."""
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]

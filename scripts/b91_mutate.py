@@ -116,8 +116,8 @@ MUTANTS = [
                         "being rejected; real scores unchanged (bases_ours constant 1) so G1 stays green"),
     ("MU4", m4, ["G3", "G5"], "band_summary agreement count -1: G3 B84 count pins redden; "
                               "changed band summary moves artifact digest off pin -> G5 reddens"),
-    ("MU5", m5, ["G4", "G5"], "policy_of ratchet adds b70_50t: G4 scoreboard policy reddens; "
-                              "changed policy moves artifact digest off pin -> G5 reddens"),
+    ("MU5", m5, ["G4"], "policy_of ratchet adds b70_50t: G4 scoreboard policy reddens "
+                        "(policy is not part of the rendered board block, so the block digest stays green)"),
     ("MU6", m6, ["G5"], "second build_board perturbs golden 0 new score +1: G5 two-build "
                         "blob/digest disagree"),
     ("MU7", m7, [], "NO-OP: no defect applied, every gate must stay green"),

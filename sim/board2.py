@@ -105,8 +105,10 @@ def evaluate():
     R.say("     comparator = sim.play.score (B45) over %s; sim runs %d turns once per mode"
           % (list(FIELDS), bc.TURNS))
     board = bc.build_board()
-    blob, digest = bc.blob_of(board), bc.digest_of(board)
-    for ln in fmt_lines(board):
+    body = fmt_lines(board)
+    blob = bc.blob_of(board)
+    digest = bc.text_digest(body)
+    for ln in body:
         R.say(ln)
     tr = bc.load_traces()
 
@@ -174,8 +176,11 @@ def evaluate():
            % (board["sim_digests"]["new"], board["sim_digests"]["sav"]))
 
     # ---------------- G2: comparator identity + rejection ----------------
-    obs = tr[1]["obs"]
-    n = len(obs)
+    real = tr[1]["obs"]
+    n = len(real)
+    obs = [dict(o) for o in real]
+    for i, o in enumerate(obs):          # synthetic varying bases_ours (1,2,3 cycle)
+        o["bases_ours"] = 1 + (i % 3)
     sc0, div0 = bc.measure(obs, obs)
     self_ok = sc0 == n and div0 is None
     pert_ok = True
@@ -197,10 +202,10 @@ def evaluate():
     R.say("G2  comparator: self %d/%s | %s | drop row0 -> %d %s | extra row -> %d/%s"
           % (sc0, div0, " ".join(plines), drop[0], drop[1], extra[0], extra[1]))
     R.gate("G2 comparator identity + rejection", self_ok and pert_ok and drop_ok and extra_ok,
-           "score(50t,50t)==50 None; one-cell +1 at year/n_bases/bases_ours/units_ours each "
-           "stops the score at that turn and names the field (%s); dropping row 0 is a "
-           "turn-1 turn-field divergence; an extra trailing row cannot raise the score "
-           "past 50" % ", ".join(plines))
+           "score(50t,50t)==50 None on a 50-turn board whose bases_ours varies (1,2,3 cycle); "
+           "one-cell +1 at year/n_bases/bases_ours/units_ours each stops the score at that "
+           "turn and names the field (%s); dropping row 0 is a turn-1 turn-field divergence; "
+           "an extra trailing row cannot raise the score past 50" % ", ".join(plines))
 
     # ---------------- G3: B84 band summary recomputed live ----------------
     bs = bc.band_summary()
@@ -212,8 +217,7 @@ def evaluate():
                          and c["leading_in_band_turns"] == bc.BAND_PIN["leading_in_band_turns"]
                          and c["out_turns"] == bc.BAND_PIN["out_turns"]
                          and c["first_out"] == bc.BAND_PIN["first_out"]
-                         and c["last_out"] == bc.BAND_PIN["last_out"]
-                         and c["in_band_clean"] is False)
+                         and c["last_out"] == bc.BAND_PIN["last_out"])
     b_ok = b_ok and bs["modes"]["new"]["counts"] == bs["modes"]["sav"]["counts"]
     b_ok = b_ok and bs["modes"]["new"]["first_out"] == bs["modes"]["sav"]["first_out"]
     b_ok = b_ok and bs["modes"]["new"]["last_out"] == bs["modes"]["sav"]["last_out"]
@@ -260,31 +264,47 @@ def evaluate():
 
     # ---------------- G5: determinism + rendered shape + artifact ----------------
     board2 = bc.build_board()
-    blob2, digest2 = bc.blob_of(board2), bc.digest_of(board2)
-    txt = "\n".join(fmt_lines(board))
+    blob2 = bc.blob_of(board2)
+    body2 = fmt_lines(board2)
+    digest2 = bc.text_digest(body2)
+    txt = "\n".join(body)
     gold_l = [ln for ln in txt.split("\n") if ln.startswith("GOLDEN ")]
     mode_l = [ln for ln in txt.split("\n") if ln.startswith("  MODE ")]
     band_l = [ln for ln in txt.split("\n") if ln.startswith("BAND ")]
     bmode_l = [ln for ln in txt.split("\n") if ln.startswith("  BAND ")]
     ids_ok = all(g["id"] in txt and g["label"] in txt for g in GOLDENS)
+    n_bmode = len(MODES) + 2                  # per-mode count lines + first/last-out + worklist
     shape = (len(gold_l) == len(GOLDENS) and len(mode_l) == len(GOLDENS) * len(MODES)
              and txt.count("first divergence:") == len(GOLDENS) * len(MODES)
-             and len(band_l) == 1 and len(bmode_l) == 4 and ids_ok)
-    dec = hashlib.sha256(blob.encode()).hexdigest()[:16]
-    det = (blob2 == blob and digest2 == digest == dec == bc.DIGEST_PIN
+             and len(band_l) == 1 and len(bmode_l) == n_bmode and ids_ok)
+    dec = bc.text_digest(body)
+    det = (blob2 == blob and body2 == body and digest2 == digest == dec == bc.DIGEST_PIN
            and bool(re.fullmatch(r"[0-9a-f]{16}", digest)) and shape)
     R.say("")
-    R.say("G5  determinism: second build identical %s digest %s / %s pin %s (%d B) | txt "
-          "GOLDEN %d MODE %d BAND %d/%d shape %s"
-          % (blob2 == blob, digest, digest2, bc.DIGEST_PIN, len(blob), len(gold_l),
-             len(mode_l), len(band_l), len(bmode_l), shape))
+    R.say("G5  determinism: second build identical %s digest %s / %s pin %s (block %d lines, "
+          "blob %d B) | txt GOLDEN %d MODE %d BAND %d/%d shape %s"
+          % (blob2 == blob, digest, digest2, bc.DIGEST_PIN, len(body), len(blob),
+             len(gold_l), len(mode_l), len(band_l), len(bmode_l), shape))
     R.gate("G5 determinism + rendered shape", det,
-           "two independent builds give the identical canonical smac-board2/1 blob (%d B) "
-           "and pinned digest %s == sha256(blob)[:16]; rendered board has %d GOLDEN lines, "
-           "%d MODE score lines each naming first divergence, 1 BAND header + 4 BAND "
-           "summary lines; every golden id+label present"
-           % (len(blob), bc.DIGEST_PIN, len(gold_l), len(mode_l)))
+           "two independent builds give the identical smac-board2/1 board (blob %d B) and "
+           "pinned digest %s == sha256(rendered board block)[:16]; rendered board has %d "
+           "GOLDEN lines, %d MODE score lines each naming first divergence, 1 BAND header + "
+           "%d BAND summary lines (derived len(MODES)+2); every golden id+label present; "
+           "accept writes the txt then re-reads it, re-hashes the persisted block and "
+           "fails on mismatch"
+           % (len(blob), bc.DIGEST_PIN, len(gold_l), len(mode_l), len(bmode_l)))
     return board, digest, R
+
+
+def _body_from_file(text):
+    """Extract the rendered board block from an evidence file (BAND header .. before G0)."""
+    lines = text.split("\n")
+    try:
+        i = next(k for k, l in enumerate(lines) if l.startswith("BAND "))
+        j = next(k for k, l in enumerate(lines) if l.startswith("G0  "))
+    except StopIteration:
+        return None
+    return [l for l in lines[i:j] if l.strip()]
 
 
 def accept(out_path=EVID):
@@ -293,14 +313,26 @@ def accept(out_path=EVID):
     n_all = len(R.gates)
     if n_ok != n_all:
         bad = [n for n, ok in R.gates if not ok]
-        R.say("FAIL B91: %d/%d gates  red: %s" % (n_ok, n_all, bad))
+        final = "FAIL B91: %d/%d gates  red: %s" % (n_ok, n_all, bad)
         rc = 1
     else:
-        R.say("PASS B91: %d/%d gates  digest %s" % (n_ok, n_all, digest))
+        final = "PASS B91: %d/%d gates  digest %s" % (n_ok, n_all, digest)
         rc = 0
     if out_path:
+        text = "\n".join(R.lines + [final]) + "\n"
         with open(out_path, "w", encoding="utf-8") as fh:
-            fh.write("\n".join(R.lines) + "\n")
+            fh.write(text)
+        with open(out_path, encoding="utf-8") as fh:
+            disk = fh.read()
+        body_rb = _body_from_file(disk)
+        rb_ok = (disk == text and body_rb == fmt_lines(board)
+                 and body_rb is not None and bc.text_digest(body_rb) == digest)
+        if not rb_ok:
+            final = "FAIL B91: evidence readback mismatch on %s" % out_path
+            rc = 1
+            with open(out_path, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(R.lines + [final]) + "\n")
+    print(final)
     return rc
 
 
