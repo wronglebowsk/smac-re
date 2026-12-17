@@ -1,3 +1,14 @@
+## B103 (s355-p0, P61, 6/6, 25mut NO-OP MU14) — `sim.regress` drift triage: 11/11 dispositions from the frozen B97 state. `python3 -u -m sim.regress` -> **`PASS B103: 6/6 gates  digest 195261c7dac6917b`** (`evidence/b103_drift.txt:80`); mut `evidence/b103_mutate.txt:27`. `:N` = b103_drift.txt line.
+| claim | ev | conf |
+|---|---|---|
+| G0 frozen man be03a096fc89607f + table a835aa5053ac93db; 9 pins applied | `evidence/b103_drift.txt:7-8` | V MU1-3 MU9 MU10 |
+| G1 classifier 8 cases + selfchecks 3 green | `evidence/b103_drift.txt:74` | V MU15 |
+| G2 11 rows: stale 6, superseded 3, env 2, unexplained 0; digest fbaa5038a83e276e | `evidence/b103_drift.txt:9-21,:75` | V MU4-7 DR* |
+| G3 live 43/3/2, live digest 6d6346881f2e6c02 | `evidence/b103_drift.txt:71,:76` | V MU3 MU8-10 |
+| G4 autosaves 5..1 2168..2172 != 2208..2212, sig 0/17, SE 9a574116c6fb750d | `evidence/b103_drift.txt:77` | V MU11 |
+| G5 digest 195261c7dac6917b x2, smac-drift-triage/1 | `evidence/b103_drift.txt:78-79` | V MU12 MU13 |
+| OPEN: autosave corpus NOT restored; 3 superseded stay CHANGED | `evidence/b103_drift.txt:12,14,16-18` | OPEN |
+
 ## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 2f7904f935ffe721`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot Method (`b98_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|

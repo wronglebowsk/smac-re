@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B99 `e97a6b4caf4dd977`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B99 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B103 `195261c7dac6917b`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B103 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -67,10 +67,6 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
-14-23. VERBATIM `§trim-s262` / `§trim-s245`: queue-tail STALE ids + id-0 sentinel + negatives-belong-to-
-   TYPE; PRODFLAG 0x4efe60 attribute the sweep by its predecessor; list cursor read BEFORE seek =
-   PREVIOUS cursor; dirty-tree start = stash/start/pop; objdump UPPERCASE; byte-field BIT OPS vs dword
-   scans; a VALUE SAMPLER is NOT a STORE CENSUS.
 24. **A PASSING ASSERTION IS NOT A GATE** — an assert that can pass on an UNMEASURED state is a defect;
    every Tier-A gate needs a NAMED mutant that reddens it; the harness must have a NO-OP control and
    declare exact gate sets (`m308_mutate.py` 8/8 reference; `docs/pick-archive.md` §trim-s296).
@@ -149,4 +145,5 @@ audit the NAMED registry by heading identity after the merge).
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
+- B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14; drift 11/11 0 unexplained.
 - **s355 round 10 (lane-<lane>.md)**: b42 P58/B100 foundtime; b43 P59/B101 drawcalls (box); b44 P60/B102 rngreplay; p0 P61/B103 drift; b41 P62/B104 combat6; b46 P63/B105 reportscreen.

@@ -1,0 +1,80 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+FROZEN MANIFEST be03a096fc89607f pin be03a096fc89607f rungs=48 drift=11
+FROZEN TABLE a835aa5053ac93db pin a835aa5053ac93db summary_line=57
+DISPOSITION COUNTS stale-pin=6 stale-pin-superseded=3 environment-clobbered=2 unexplained=0
+DISPOSITION TABLE DIGEST fbaa5038a83e276e
+DISP B45 frozen_line=11 CHANGED pin=c3d0bb8416f0f16f got=953df090e2ab3b41 printed=B45 gates=9/9 rc=0 -> stale-pin updated_pin=953df090e2ab3b41 | pin updated c3d0bb8416f0f16f -> 953df090e2ab3b41: frozen row line 11 CHANGED printed=B45 got=953df090e2ab3b41 gates=9/9 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:11 evidence/b45_play.txt:48) | cite evidence/b97_regress.txt:11 evidence/b45_play.txt:48
+DISP B49 frozen_line=15 FAIL pin=edd7dba239cd5db7 got=c50bfc1b078fd6a3 printed=B49 gates=3/7 rc=1 -> environment-clobbered updated_pin=edd7dba239cd5db7 | pin unchanged edd7dba239cd5db7: frozen row line 15 FAIL gates=3/7 rc=1; corpus cause verified: autosave slots 5..1 rewritten 2026-12-16 22:22-22:23 years 2168,2169,2170,2171,2172 != 2208,2209,2210,2211,2212, expected chain signature 0/17 saves, SE rows digest 9a574116c6fb750d != 68fd5fcc19aa09ee across 17 saves/136 rows -> environment-dependent | cite evidence/b97_regress.txt:15
+DISP B53 frozen_line=19 CHANGED pin=1bc8ac41eb2bdf7c got=e29afba1c1377442 printed=B53 gates=8/8 rc=0 -> stale-pin updated_pin=e29afba1c1377442 | pin updated 1bc8ac41eb2bdf7c -> e29afba1c1377442: frozen row line 19 CHANGED printed=B53 got=e29afba1c1377442 gates=8/8 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:19 evidence/b53_pipeline.txt:77) | cite evidence/b97_regress.txt:19 evidence/b53_pipeline.txt:77
+DISP B56 frozen_line=22 FAIL pin=484499232196af3f got=6a26d32e508dd282 printed=B56 gates=7/8 rc=1 -> environment-clobbered updated_pin=484499232196af3f | pin unchanged 484499232196af3f: frozen row line 22 FAIL gates=7/8 rc=1; corpus cause verified: autosave slots 5..1 rewritten 2026-12-16 22:22-22:23 years 2168,2169,2170,2171,2172 != 2208,2209,2210,2211,2212, expected chain signature 0/17 saves, SE rows digest 9a574116c6fb750d != 68fd5fcc19aa09ee across 17 saves/136 rows -> environment-dependent | cite evidence/b97_regress.txt:22
+DISP B58 frozen_line=23 CHANGED pin=c3d0bb8416f0f16f got=953df090e2ab3b41 printed=B58 gates=7/7 rc=0 -> stale-pin updated_pin=953df090e2ab3b41 | pin updated c3d0bb8416f0f16f -> 953df090e2ab3b41: frozen row line 23 CHANGED printed=B58 got=953df090e2ab3b41 gates=7/7 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:23 evidence/b58_startparity.txt:26) | cite evidence/b97_regress.txt:23 evidence/b58_startparity.txt:26
+DISP B60 frozen_line=25 CHANGED pin=0a9c8cbc069474af got=f6d3159e570d500d printed=B66 gates=8/8 rc=0 -> stale-pin-superseded updated_pin=f6d3159e570d500d | pin updated 0a9c8cbc069474af -> f6d3159e570d500d: frozen row line 25 CHANGED printed=B66 got=f6d3159e570d500d gates=8/8; module superseded by B66 -> row remains CHANGED (explained-but-unfixed) | cite evidence/b97_regress.txt:25 evidence/b66_humanparity.txt:36
+DISP B62 frozen_line=27 CHANGED pin=a9f7770701159c28 got=ddc72b9598435a01 printed=B68 gates=7/7 rc=0 -> stale-pin-superseded updated_pin=ddc72b9598435a01 | pin updated a9f7770701159c28 -> ddc72b9598435a01: frozen row line 27 CHANGED printed=B68 got=ddc72b9598435a01 gates=7/7; module superseded by B68 -> row remains CHANGED (explained-but-unfixed) | cite evidence/b97_regress.txt:27 evidence/b68_uiwalk.txt:15
+DISP B63 frozen_line=28 CHANGED pin=0f45f952cd24ddef got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0 -> stale-pin-superseded updated_pin=8fb8e0cc36e7c2c7 | pin updated 0f45f952cd24ddef -> 8fb8e0cc36e7c2c7: frozen row line 28 CHANGED printed=B64 got=8fb8e0cc36e7c2c7 gates=7/7; module superseded by B64 -> row remains CHANGED (explained-but-unfixed) | cite evidence/b97_regress.txt:28
+DISP B64 frozen_line=29 CHANGED pin=1069dfa3c5a25bd6 got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0 -> stale-pin updated_pin=8fb8e0cc36e7c2c7 | pin updated 1069dfa3c5a25bd6 -> 8fb8e0cc36e7c2c7: frozen row line 29 CHANGED printed=B64 got=8fb8e0cc36e7c2c7 gates=7/7 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:29) | cite evidence/b97_regress.txt:29
+DISP B65 frozen_line=30 CHANGED pin=05d26b780c6ecb14 got=7d8e2f6c7f85c3d9 printed=B65 gates=7/7 rc=0 -> stale-pin updated_pin=7d8e2f6c7f85c3d9 | pin updated 05d26b780c6ecb14 -> 7d8e2f6c7f85c3d9: frozen row line 30 CHANGED printed=B65 got=7d8e2f6c7f85c3d9 gates=7/7 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:30 evidence/b65_newfound.txt:27) | cite evidence/b97_regress.txt:30 evidence/b65_newfound.txt:27
+DISP B67 frozen_line=32 CHANGED pin=ef48ba6df93b94a8 got=e7b1f713f964c02d printed=B67 gates=7/7 rc=0 -> stale-pin updated_pin=e7b1f713f964c02d | pin updated ef48ba6df93b94a8 -> e7b1f713f964c02d: frozen row line 32 CHANGED printed=B67 got=e7b1f713f964c02d gates=7/7 rc=0; live digest equals the updated pin (evidence/b97_regress.txt:32 evidence/b67_orderplay.txt:25) | cite evidence/b97_regress.txt:32 evidence/b67_orderplay.txt:25
+
+OK      B42 pin=d53e4aa1f5cb07a0 got=d53e4aa1f5cb07a0 printed=B42 gates=7/7 rc=0
+OK      B44 pin=4c5edb1a92011258 got=4c5edb1a92011258 printed=B44 gates=9/9 rc=0
+OK      B45 pin=953df090e2ab3b41 got=953df090e2ab3b41 printed=B45 gates=9/9 rc=0
+OK      B46 pin=2aadba087d2ed01d got=2aadba087d2ed01d printed=B46 gates=8/8 rc=0
+OK      B47 pin=35b4451418c28f5f got=35b4451418c28f5f printed=B47 gates=9/9 rc=0
+OK      B48 pin=71c8184032c26df1 got=71c8184032c26df1 printed=B48 gates=10/10 rc=0
+FAIL    B49 pin=edd7dba239cd5db7 got=c50bfc1b078fd6a3 printed=B49 gates=3/7 rc=1  DRIFT ENVIRONMENT-CLOBBERED
+OK      B50 pin=a030db9cfbe73b9b got=a030db9cfbe73b9b printed=B50 gates=7/7 rc=0
+OK      B51 pin=5ead80dcdc5f76f7 got=5ead80dcdc5f76f7 printed=B51 gates=7/7 rc=0
+OK      B52 pin=2269ba678d88a622 got=2269ba678d88a622 printed=B52 gates=6/6 rc=0
+OK      B53 pin=e29afba1c1377442 got=e29afba1c1377442 printed=B53 gates=8/8 rc=0
+OK      B54 pin=275acfd0f4fd3856 got=275acfd0f4fd3856 printed=B54 gates=6/6 rc=0
+OK      B55 pin=9693c58b6cc92f6a got=9693c58b6cc92f6a printed=B55 gates=7/7 rc=0
+FAIL    B56 pin=484499232196af3f got=6a26d32e508dd282 printed=B56 gates=7/8 rc=1  DRIFT ENVIRONMENT-CLOBBERED
+OK      B58 pin=953df090e2ab3b41 got=953df090e2ab3b41 printed=B58 gates=7/7 rc=0
+OK      B59 pin=4b67bf7f27584b61 got=4b67bf7f27584b61 printed=B59 gates=7/7 rc=0
+CHANGED B60 pin=f6d3159e570d500d got=f6d3159e570d500d printed=B66 gates=8/8 rc=0  DRIFT STALE-PIN (superseded by B66)
+OK      B61 pin=849cb36490d8aa38 got=849cb36490d8aa38 printed=B61 gates=7/7 rc=0
+CHANGED B62 pin=ddc72b9598435a01 got=ddc72b9598435a01 printed=B68 gates=7/7 rc=0  DRIFT STALE-PIN (superseded by B68)
+CHANGED B63 pin=8fb8e0cc36e7c2c7 got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0  DRIFT STALE-PIN (superseded by B64)
+OK      B64 pin=8fb8e0cc36e7c2c7 got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0
+OK      B65 pin=7d8e2f6c7f85c3d9 got=7d8e2f6c7f85c3d9 printed=B65 gates=7/7 rc=0
+OK      B66 pin=f6d3159e570d500d got=f6d3159e570d500d printed=B66 gates=8/8 rc=0
+OK      B67 pin=e7b1f713f964c02d got=e7b1f713f964c02d printed=B67 gates=7/7 rc=0
+OK      B68 pin=ddc72b9598435a01 got=ddc72b9598435a01 printed=B68 gates=7/7 rc=0
+OK      B69 pin=5867277359c94474 got=5867277359c94474 printed=B69 gates=5/5 rc=0
+OK      B71 pin=b69d138026a14a02 got=b69d138026a14a02 printed=B71 gates=7/7 rc=0
+OK      B72 pin=e3c5f704d867e175 got=e3c5f704d867e175 printed=B72 gates=6/6 rc=0
+OK      B73 pin=73128ed88c67f8ad got=73128ed88c67f8ad printed=B73 gates=6/6 rc=0
+OK      B74 pin=c3443ba32d057216 got=c3443ba32d057216 printed=B74 gates=6/6 rc=0
+OK      B75 pin=953df090e2ab3b41 got=953df090e2ab3b41 printed=B75 gates=7/7 rc=0
+OK      B76 pin=e7b2e22816a2750a got=e7b2e22816a2750a printed=B76 gates=9/9 rc=0
+OK      B77 pin=603e23280967a1e3 got=603e23280967a1e3 printed=B77 gates=6/6 rc=0
+OK      B79 pin=858fc50b0870dd2b got=858fc50b0870dd2b printed=B79 gates=7/7 rc=0
+OK      B80 pin=33e0d9c0c51a0d90 got=33e0d9c0c51a0d90 printed=B80 gates=8/8 rc=0
+OK      B81 pin=37f295086f36d554 got=37f295086f36d554 printed=B81 gates=5/5 rc=0
+OK      B82 pin=24aa5a033cd060ac got=24aa5a033cd060ac printed=B82 gates=5/5 rc=0
+OK      B83 pin=3d66ad0dffa70970 got=3d66ad0dffa70970 printed=B83 gates=7/7 rc=0
+OK      B84 pin=34c1de2152ea57ee got=34c1de2152ea57ee printed=B84 gates=7/7 rc=0
+OK      B85 pin=6bf7ba511743b5ee got=6bf7ba511743b5ee printed=B85 gates=9/9 rc=0
+OK      B86 pin=a5b065dbbf679437 got=a5b065dbbf679437 printed=B86 gates=7/7 rc=0
+OK      B87 pin=04caca13fdfbe27c got=04caca13fdfbe27c printed=B87 gates=6/6 rc=0
+OK      B88 pin=86125120165cd9c7 got=86125120165cd9c7 printed=B88 gates=5/5 rc=0
+OK      B89 pin=ae0194d0912143e7 got=ae0194d0912143e7 printed=B89 gates=6/6 rc=0
+OK      B90 pin=ac9f2ef69a4b6e72 got=ac9f2ef69a4b6e72 printed=B90 gates=6/6 rc=0
+OK      B91 pin=4bf04dc2a609cf41 got=4bf04dc2a609cf41 printed=B91 gates=6/6 rc=0
+OK      B92 pin=ca850e1e579de04b got=ca850e1e579de04b printed=B92 gates=8/8 rc=0
+OK      B93 pin=4057d1dc377af633 got=4057d1dc377af633 printed=B93 gates=6/6 rc=0
+SUMMARY rungs=48 ok=43 changed=3 fail=2
+
+g0 frozen_sha=be03a096fc89607f frozen_table=a835aa5053ac93db rungs=48 span=True nextprompt=55 outside=7 self=True frozen_ok=True table_ok=True lines_ok=True np_pins=True gates_stated=46/48 same_meta=True pins_applied=True drift=5/5 drift_ok=True ok=True
+g1 cases=8 mism=0 all-ok selfchecks=3 control_ok=OK corrupt_pin_changed=CHANGED exit_nonzero_fail=FAIL self_ok=True ok=True
+g2 rows=11 counts=environment-clobbered=2,stale-pin=6,stale-pin-superseded=3,unexplained=0 table_digest=fbaa5038a83e276e pin=fbaa5038a83e276e pin_ok=True lines_ok=True cites_ok=True applied=True frozen_probe=True weird_caught=True ok=True
+g3 rungs=48 ok=43 changed=3 fail=2 derived_mism=0 dispos_ok=True bad=none counts=True ledger=True ledger_eq=True new_red=caught revert_probe=caught x2=True live=6d6346881f2e6c02 live_pin=6d6346881f2e6c02 ok=True
+g4 slots=5,4,3,2,1 after_20261216=True years=2168,2169,2170,2171,2172 expected=2208,2209,2210,2211,2212 sig_hits=0 corpus=17/136 se_digest=9a574116c6fb750d expected=68fd5fcc19aa09ee clobbered=True ok=True
+g5 digest1=195261c7dac6917b digest2=195261c7dac6917b pin=195261c7dac6917b x2=True shape=True ok=True
+digest 195261c7dac6917b
+PASS B103: 6/6 gates  digest 195261c7dac6917b
