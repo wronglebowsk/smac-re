@@ -1,4 +1,4 @@
-## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor 2/3/4 + cf4c0 8-ring drop tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 1f0cee1c7dffccad`** (`b98_combat5:20`); `b98_mutate.txt:15`; rot B64+M334 (`b98_named_rotate.txt:3`).
+## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 1f0cee1c7dffccad`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot B64+M334 (`b98_named_rotate.txt:3`).
 | claim | ev | conf |
 |---|---|---|
 | G0 pins spans/anchors/ring/alpha | `:3` | V MU1 |
