@@ -1,0 +1,3 @@
+B55: archived 1655 B  sha1 computed 6c9d55a51e20984d53de87c9d0ee567edb7a76cb stub 6c9d55a51e20984d53de87c9d0ee567edb7a76cb match=True  tokens body 11 stub 11 lost 0 invented 0  claims archived 8 stub-bullets 9  mutant-tokens body 13 stub 13 lost []
+B59: archived 1193 B  sha1 computed 1b02690a9a43815bb8568fe496df5c53ce22074a stub 1b02690a9a43815bb8568fe496df5c53ce22074a match=True  tokens body 5 stub 5 lost 0 invented 0  claims archived 7 stub-bullets 8  mutant-tokens body 8 stub 8 lost []
+VERIFY PASS

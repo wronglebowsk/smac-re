@@ -1,0 +1,71 @@
+B109  diplomacy state machine - executable transition table from the diplo law bytes + B57 AI choice
+    window FUN_00551a20 161 insns stores 8 digest b20f5818dee2d861 (2nd b20f5818dee2d861) preds [7, 1, 16, 23, 31, None] ops 10
+ok   G0 pins: law-byte window 161 insns / 8 stores / digest b20f5818dee2d861 / blocks 0x7,1,0x10,0x17,0x1f,ANY / 10-op table == OPS_PINNED; A/B/cell offsets, ACTIONS, WAR_SET 0x80000108, UPGRADE 2, lease cell 0x32; 6 states / 5 actions / representative words pinned
+    transition table (6 states x 5 actions):
+    NONE contact pre=0x0 mask=0x8 post=0x8/0x8 model=0x8/0x8 -> CONTACT
+    NONE truce pre=0x0 mask=0x4 post=0x4/0x4 model=0x4/0x4 -> TRUCE
+    NONE treaty pre=0x0 mask=0x2 post=0x2/0x2 model=0x2/0x2 -> TREATY
+    NONE pact pre=0x0 mask=0x1 post=0x3/0x3 model=0x3/0x3 -> PACT
+    NONE vendetta pre=0x0 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    CONTACT contact pre=0x8 mask=0x8 post=0x8/0x8 model=0x8/0x8 -> CONTACT
+    CONTACT truce pre=0x8 mask=0x4 post=0xc/0xc model=0xc/0xc -> TRUCE
+    CONTACT treaty pre=0x8 mask=0x2 post=0xa/0xa model=0xa/0xa -> TREATY
+    CONTACT pact pre=0x8 mask=0x1 post=0xb/0xb model=0xb/0xb -> PACT
+    CONTACT vendetta pre=0x8 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    TRUCE contact pre=0x4 mask=0x8 post=0xc/0xc model=0xc/0xc -> TRUCE
+    TRUCE truce pre=0x4 mask=0x4 post=0x4/0x4 model=0x4/0x4 -> TRUCE
+    TRUCE treaty pre=0x4 mask=0x2 post=0x6/0x6 model=0x6/0x6 -> TREATY
+    TRUCE pact pre=0x4 mask=0x1 post=0x7/0x7 model=0x7/0x7 -> PACT
+    TRUCE vendetta pre=0x4 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    TREATY contact pre=0x2 mask=0x8 post=0xa/0xa model=0xa/0xa -> TREATY
+    TREATY truce pre=0x2 mask=0x4 post=0x6/0x6 model=0x6/0x6 -> TREATY
+    TREATY treaty pre=0x2 mask=0x2 post=0x2/0x2 model=0x2/0x2 -> TREATY
+    TREATY pact pre=0x2 mask=0x1 post=0x3/0x3 model=0x3/0x3 -> PACT
+    TREATY vendetta pre=0x2 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    PACT contact pre=0x3 mask=0x8 post=0xb/0xb model=0xb/0xb -> PACT
+    PACT truce pre=0x3 mask=0x4 post=0x7/0x7 model=0x7/0x7 -> PACT
+    PACT treaty pre=0x3 mask=0x2 post=0x3/0x3 model=0x3/0x3 -> PACT
+    PACT pact pre=0x3 mask=0x1 post=0x3/0x3 model=0x3/0x3 -> PACT
+    PACT vendetta pre=0x3 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    WAR contact pre=0x80000118 mask=0x8 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    WAR truce pre=0x80000118 mask=0x4 post=0x8000010c/0x8000010c model=0x8000010c/0x8000010c -> TRUCE
+    WAR treaty pre=0x80000118 mask=0x2 post=0x8000010a/0x8000010a model=0x8000010a/0x8000010a -> TREATY
+    WAR pact pre=0x80000118 mask=0x1 post=0x8000010b/0x8000010b model=0x8000010b/0x8000010b -> PACT
+    WAR vendetta pre=0x80000118 mask=0x10 post=0x80000118/0x80000118 model=0x80000118/0x80000118 -> WAR
+    table digest dfa17ce451cf8b29 pinned dfa17ce451cf8b29; disagreements 0; recorded 16-event re-execution 16/16
+ok   G1 30/30 table rows agree between the dump-extracted writer program and Relations.set (symmetric both ways), digest dfa17ce451cf8b29; every row obeys ACTIONS / WAR_SET / pact=>treaty / peace clears AT_WAR; all 16 recorded B36 transcript events re-execute to the recorded post word
+    classifier 2560 words 0 mismatches=True; classify 768 (cur,want) pairs 0 disagreements=True; table keys total True; PACT-without-treaty rows 0; peace-action rows ending WAR 0; deterministic True
+ok   G2 state_of agrees with B36's ordered classifier (WAR > PACT > TREATY > TRUCE > CONTACT > NONE) on 2560 words and 768 classify pairs; table is total/deterministic; PACT rows always carry the treaty bit; no peace action ever ends in WAR
+    B36 transcript through Diplomacy2:
+     0 (1,2) contact  NONE -> CONTACT word 0x8
+     1 (1,2) truce    CONTACT -> TRUCE word 0xc
+     2 (1,2) treaty   TRUCE -> TREATY word 0xe
+     3 (1,2) pact     TREATY -> PACT word 0xf
+     4 (1,3) contact  NONE -> CONTACT word 0x8
+     5 (1,3) pact     CONTACT -> PACT word 0xb
+     6 (2,3) contact  NONE -> CONTACT word 0x8
+     7 (2,3) truce    CONTACT -> TRUCE word 0xc
+     8 (1,2) vendetta PACT -> WAR word 0x80000118
+     9 (1,2) vendetta WAR -> WAR word 0x80000118
+    10 (1,2) truce    WAR -> TRUCE word 0x8000010c
+    11 (1,2) treaty   TRUCE -> TREATY word 0x8000010e
+    12 (1,3) vendetta PACT -> WAR word 0x80000118
+    13 (1,3) contact  WAR -> WAR word 0x80000118
+    14 (2,3) pact     TRUCE -> PACT word 0xf
+    15 (1,2) pact     TREATY -> PACT word 0x8000010f
+ok   G3 all 16 recorded B36 events replay through Diplomacy2.apply: recorded pre word, recorded post word both directions, (pre_state, post_state) equals the table row, low status bits symmetric every step, untouched pair (5,6) zero
+    lease: arm word 0x43 cell 50 state PACT; t49 word 0x43 cell 1; t50 word 0x3 cell 0 state PACT
+    peace host: pair B=0x2000/0x2000 A=0x3/0x3 | self (0, 0) | no-bit0 B=0x2000 | 0x2000001 B=0x0 | host_ok=True
+    expel S1: got ('S1', 1, 11, 10, 2, 1048576, 0) recorded ('S1', 1, 11, 10, 2, 1048576, 0) state(2,1)=NONE ok=True
+ok   G4 pact+lease: 0x40 arm -> cell 50 word 0x43 state PACT, 49 ticks keep 0x40, tick 50 clears it to word 0x3 cell 0 (state PACT); peace-host pair/self/no-bit0/0x2000001/0x2000000 equals the B39 recorded vectors; B40 expel S1 equals the recorded line, A[2][1] state NONE
+    B57 reused run: digest e309f628c0c0e92a (pin e309f628c0c0e92a) base 4c5edb1a92011258; trace rows 270 match ai_rows formula=True; Diplomacy2 replay matrices equal=True
+    final state histogram: NONE=40 TRUCE=12 WAR=12 (pinned NONE=40 TRUCE=12 WAR=12); per-actor counts equal expected=True
+ok   G5 reused B57 AI choice: run digest e309f628c0c0e92a and base digest 4c5edb1a92011258 pinned; ai_rows re-derives all 270 trace rows; replaying the trace from a fresh Diplomacy2 with per-round ticks reproduces the B57 final A/B/C matrices; final state histogram NONE=40 TRUCE=12 WAR=12; action counts equal
+    regress: B36 b20f5818dee2d861 B51 5ead80dcdc5f76f7 B57 e309f628c0c0e92a
+ok   G7 B36/B51/B57 live re-measure unchanged after the state machine layer (b20f5818dee2d861 / 5ead80dcdc5f76f7 / e309f628c0c0e92a)
+    determinism: two in-process measurements rows equal=True digest 646c354ee6c2a34b == 646c354ee6c2a34b
+ok   G6 determinism: two in-process runs equal rows and digest
+DIGEST 5243883b33d00232
+SECOND PASS DIGEST 5243883b33d00232
+PASS B109: 8/8 gates  digest 5243883b33d00232
+DECLARED UNMODELED: the live AI attitude/choice is B57's declared policy fixture; word-B bit semantics beyond the B39 API vectors; the B36 ladder body beyond the byte program; which live event fires an expel; save/UI persistence of A/B/cell; B36's CRC/redraw globals; no box, /proc, gdb, game-binary load
