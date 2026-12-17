@@ -296,7 +296,64 @@ reseed events.
 - **RE-MEASURE**: `python3 -u -m sim.playlaw` -> `PASS B118: 6/6 gates  digest cf5dea41c46b64a5` (`evidence/b118_playlaw.txt:29`, 2427 B pin; `evidence/b118_playlaw.txt:8` G0 roster, `:12` G1 real slices, `:17` G2 roster diff, `:24` G4 indep div); `python3 -u scripts/b118_mutate.py` -> `RUN PASS 13 mutants, NO-OP MU14` (`evidence/b118_mutate.txt:16`). Score unchanged 9/30 9/50 both modes, div t10 uo 6v7, delta +6/+6 vs B94; schedule digest unchanged 0089f51b505692a3.
 - **DISMISSED/CLARIFIED**: #5 digest is explicitly the canonical `smac-playlaw/1` result-table digest, not the evidence file (docs + gate text say so); #10 docs overpromise fixed (mutant summary now lists 13 + NO-OP, per-row NAMED mapping, `foundtime` token gate).
 - **MERGE WITH B122 (origin/main b837c4f)**: conflicts resolved keeping both sides (B118 + B122 blocks/notes/sections; B122's B113 stub to `docs/named-archive-b122-rows.md` kept, duplicate b118-b113 archive removed). NAMED was 250,413 B after the merge; rotated B115 (704 B, sha1 d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7) + B61 (1022 B, sha1 5d3e471861370702c22e4f8de2682977f27bc191) VERBATIM to `docs/named-archive-b118-b115-b61-rows.md` (`scripts/b118_named_rotate.py --verify` PASS) -> NAMED 249,933 B.
+- **MERGE WITH B120+B121 (origin/main 047a17b)**: second merge, conflicts in BUILD_SPINE/NAMED/NEXT_PROMPT/SESSION_CURSOR/SESSION_NOTES resolved keeping both sides; took B120's B115 stub (`docs/named-archive-b120-rows.md`, sha1 d88730c0) and B121's B61 stub (`docs/named-archive-b121-rows.md`, sha1 5d3e4718) as upstream canonical (b118 archive remains as history); merged NAMED 249,851 B (after B121's 15-block rotation) — under 250,000, no extra rotation; NEXT_PROMPT 11,991 B (-13: dropped stale `- B100-B105.` rollup line); SESSION_CURSOR rewritten 326 B.
 
+## Session 358-b41 — B121: pact execution (`sim.pacts`)
+
+- **PICK/ACCEPT**: P77/B121 READY; branch `milestone/b121`; spine §B121 authored first.
+  `python3 -u -m sim.pacts` -> `PASS B121: 8/8 gates  digest f6914ed272891e1b`
+  (`evidence/b121_pacts.txt:104`, 13025 B), x2 identical; `python3 -u scripts/b121_mutate.py`
+  -> `RUN PASS 20 mutants, NO-OP MU20` (`evidence/b121_mutate.txt:23`). Review #527: all 10
+  findings fixed (G2 evidence schedule/head literal; G3 full-stream + gate-local tag list + slot
+  biconditional; G4 raw-matrix final snapshot; G5 arm cell_post 50 + diff -1; G6 parsed guard;
+  G7 evidence-parsed B57 digests; rotate stubs keep claims; MU21 breaks the PASS contract).
+- **MODEL**: `sim/pactscore.py` + `sim/pacts.py`: synthetic 3-faction world (0,1,2; human -1)
+  50 turns from B109 table + B57 SCHEDULE -> 134 events (45/45/44 per actor; lease 2; contact
+  39, truce 21, treaty 18, pact 18, vendetta 18, expel 18); `plan_for` == `ai_rows` 100/100,
+  actor 2 KeyError declared; 114 scheduled actions replay through the dump byte program, 2
+  leases 0x40/cell 50, 18 expels B|2/A|0x100000; 18 vendettes end 0x80000118 (12 new, 12 ladder,
+  2 slot); 12 ends_war; lease cells 49..0 expire t49; 150 snapshots tally N250 C4 TR28 TY24 P24
+  W120; stream digest 02654765573e6134, snap eec617e3b827daf6, matrix 3ea13cfcaeb15089. G6
+  FUN_004cca50 guard parsed from `ghidra_out/shard_012.c:595-605`: 0x11 / 2 / 0x10, human mask,
+  contact flag; 12/12 cases.
+- **ROTATION**: NAMED 249,984 -> 249,420 B; rotated 15 settled blocks VERBATIM (B61 B88 B99
+  B75 B97 B91 P3-ANS M272 M273 B101 B81 B79 B72 M372 B94) to
+  `docs/named-archive-b121-rows.md`; `scripts/b121_named_rotate.py --verify` PASS (claims kept:
+  40-char table claim prefixes + bullet lines); B121 block 754 B.
+- **UNMODELED**: live AI attitude; slot content seeded 1; no bases/units/pop/energy; B39/B40
+  word-B beyond vectors; query branch named not executed.
+- **NEXT**: P77 DONE; READY P74/B118, P75/B119, P76/B120, P78/B122.
+## Session 358-p0 — B120: trace label-consistency audit (`sim.labels`)
+
+- **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
+- **ACCEPT**: `python3 -u -m sim.labels` -> `PASS B120: 7/7 gates  digest e0d8872a6735d759`
+  (`evidence/b120_labels.txt:60`; file sha16 computed in review), x2 identical; `python3 -u
+  scripts/b120_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b120_mutate.txt:14`): MU1 G0,
+  MU2 G1+G5, MU3 G1, MU4 G2, MU5+MU6 G3, MU7 G4, MU8 G5, MU9 G5 disk readback, MU10 NO-OP.
+- **CRITERION** (year-advance-at-start, BUILD_SPINE §B120): row i boundary year `state_after.year` =
+  2151+i, live turn = year-2151; delta row flagged when capture boundary series `L[state_after.year]
+  != state_after.n_bases`; corrected live turn = first `Y>=label` with `L[Y]==new count`, `Y-2151`.
+  `L` from `evidence/p58_gdb_a.log` (30t, series sha16 1dea96bacbd13203) and `evidence/p58_50t_a.log`
+  (50t, 7438fa64a98d4f98; first 30 == 30t; 31/51 BOUNDARY = header + 30/50 snapshots).
+- **FLAGGED LISTS** (`evidence/b120_labels.txt:15`): 6 capture-oracled traces + 2 self-referential
+  invariant traces (m289, b70_50t -> []). b82a/b/p58a/b `[14,28]`, corrected 14->2166/15,
+  28->2180/29; p58_50t_a/b `[14,28,36,38,40]`, + 36->2188/37, 38->2192/41, 40->2192/41. Continuity
+  anomalies (`:9`): p58_50t_a `[30,32]`, p58_50t_b `[30]`; G4 re-labelled 30t deltas
+  `[12,15,16,19,25,29]` == B111 live set (`:18`).
+- **ROTATION**: 15 settled blocks rotated VERBATIM to `docs/named-archive-b120-rows.md`
+  (`scripts/b120_named_rotate.py --verify` PASS; B115, B111, B61, B75, B88, B79, B99, B73, M287,
+  M286, B72, B97, B81, M309, M364; path + anchor coverage); B113/B101 had already been rotated by
+  merged B122 to `docs/named-archive-b122-rows.md` so that approved stub was kept; B120 block
+  808 B -> NAMED 249,493 B; merge with origin/main (+B122 block 748 B) -> NAMED 249,976 B.
+- **REVIEW #528** (10 findings fixed): per-row year gate independent of anomaly pins (G1, MU2
+  corrupts a year on anomalous row 30); delta recomputed two ways (state chain vs delta dict);
+  G2 asserts 31/51 BOUNDARY events + L window 2151..; digest documented as blob sha16 not evidence
+  text; DISK line now reports body bytes/sha16 with a real readback gate (MU9 truncates the
+  write); rotation stub keeps claims (table rows without space, bullets), anchors (`:5` etc.) and
+  paths, verify checks anchors, `find_block()` returns None when absent; prose 6+2 scope fixed.
+- **UNMODELED**: only `n_bases` audited; m289/b70_50t have no capture so label test
+  self-referential; no box/proc/gdb/binary.
+- **NEXT**: P76 DONE.
 ## Session 358-b46 — B122: scripted input walk over rendered screens (`sim.uiwalk2`)
 
 - Slice P78/B122 DONE. Authored `**B122**` in BUILD_SPINE.md first (definition, accept, oracle, gates, mutants, DECLARED UNMODELED).

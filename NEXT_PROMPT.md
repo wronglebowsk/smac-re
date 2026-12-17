@@ -136,7 +136,6 @@ audit the NAMED registry by heading identity after the merge).
 - B97: regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
-- B100-B105.
 - B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
 
 - B103: regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
@@ -145,18 +144,20 @@ audit the NAMED registry by heading identity after the merge).
 - B102: rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B106: lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
+- B110: mapscreen 5/5 e9809e13361fa58f; 8mut NO-OP MU8.
 - P64-P68+P58-ANS.
 - B109: diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
 - B107: prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
 - B108: rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
-- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
+- P58-ANS: 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11).
 - r12: P58 P69-P73
 - B111: foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
-- B115: screens 6/6 524938965f524c18 (evidence/b115_screens.txt:29); 7mut NO-OP MU8 (evidence/b115_mutate.txt:9).
-- B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
-- B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
+- B115: 6/6 524938965f524c18 (evidence/b115_screens.txt:29); 7mut MU8 (evidence/b115_mutate.txt:9).
+- B113: 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut MU8 (evidence/b113_mutate.txt:10).
+- B114: 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
 - B118: playlaw 6/6 cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29); 13mut MU14; 9/30 9/50 +6.
+- B121: pacts 8/8 f6914ed272891e1b (evidence/b121_pacts.txt:104); 20mut+PASS NO-OP MU20 (evidence/b121_mutate.txt:23).
 - B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - **r13**: P69-ANS P74-P78
+- B120: labels e0d8872a6735d759 (b120_labels.txt:60); 10mut MU10.
