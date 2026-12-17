@@ -154,6 +154,6 @@ audit the NAMED registry by heading identity after the merge).
 - **r11**: P58-ANS,P64/B106,P65/B107,P66/B108,P67/B109,P68/B110
 - B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2.txt:70); 9mut MU10 (b109_mutate.txt:12).
 - B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33); 9mut MU10.
-- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); R-ORD1 recon; 7mut NO-OP MU8 (b108_mutate:9).
-- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee; founder turns 12,16,19,25,29, destroy 15 (p58_prod.txt).
+- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
+- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee; founders 12,16,19,25,29, destroy 15 (p58_prod.txt).
 - **r12**: P58/B111, P69/B112, P70/B113, P71/B114, P72/B115, P73/B116
