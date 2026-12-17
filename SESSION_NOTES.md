@@ -306,3 +306,13 @@ reseed events.
 - **REVIEW #518**: NAMED cites fixed; mapping anchored parsed years; POLICY_ITEMS read from sim/ai.py; MU7 counter; MU9 destroy anchor; intra-year claim reworded.
 - **UNMODELED**: full 574 roster (text: 153 event tile-years only); 4 y2150 events footer-only; governor choice (B112), destroy rules (B114), trace generation.
 - **NEXT**: P70 DONE.
+
+## Session 357-b42 — B111: founding timing law (sim.foundtime)
+
+- **ACCEPT**: `python3 -u -m sim.foundtime` -> `PASS B111: 7/7 gates  digest 123bf955e3225459` (`evidence/b111_foundtime.txt:28`, 1805 B pin); `python3 -u scripts/b111_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b111_mutate.txt:10`).
+- **LAW** `sim/foundtimecore.py::timing_law` reads ONLY the 574 BASESNAP rows (`evidence/p58_gdb_a.log` fcbec079caa07052): boundary Y = state after live turn Y-2151 (round Y-2101); added tile -> founder (result = snapshot index), dropped -> destroy, owner change -> transfer. Predicted founders live 12,16,19,25,29 (rounds 62,66,69,75,79; owners 6,1,1,5,1; tiles (20,48),(48,26),(43,25),(27,25),(46,30); results 18,18,19,20,21), destroy live 15 (r65 (16,4) o5), 4 transfers; series == 18+adds-drops at 30 turns (`evidence/b111_foundtime.txt:13-16`).
+- **QUEUE/CHAIN**: 216 QUEUE events in 155 chains, 61 links bad 0, 21 item0, 14 switches (`evidence/b111_foundtime.txt:11`); AIPOD 149 -> PODCALL 128 -> FOUNDCALL 5 (0x563d8b) -> FOUNDRES 5 == chain; shard_014 FUN_0056cdf0->FUN_0055f650->FUN_004cca50 plan 8 zero RNG (`evidence/b111_foundtime.txt:8`).
+- **TRACE TARGET**: trace_b82a/b 30 rows equal; raw deltas [12,14,16,19,25,28]; rows 14/28 state_after.year == event year (2165, 2179) -> live map 14->15 destroy, 28->29 founder; live founders [12,16,19,25,29] + destroy [15], 0 missing/extra, not prefix (`evidence/b111_foundtime.txt:19`).
+- **ANTI-COPY (G5)**: no trace/FOUND*/founder tokens in timing_law; synthetic 4-boundary rows yield expected add/drop series [1,2,1,2]; removing (20,48) from snapshot 2163 moves that founder 12->13 (`evidence/b111_foundtime.txt:22`).
+- **UNMODELED**: governor choice (P69/B112), destroy rules (P71/B114), FUN_0055f650 site gates + movement/MP; no box//proc/gdb/binary.
+- **REGISTRY**: P58 DONE (B111). NAMED rotated B67+B52+P29-ANS+B106 VERBATIM (`evidence/b111_named_rotate.txt:9`, VERIFY PASS): 249,939 -> 248,971 -> +789 = 249,760 B. B100 probe = sim/foundtime_b100.py. Next: P69/B112.
