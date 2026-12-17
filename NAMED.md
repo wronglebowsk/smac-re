@@ -1,7 +1,7 @@
 ## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
 |claim|ev|conf|
 |---|---|---|
-|G0 pins+oracle founds 12,16,19,25,28 destroy 14; agg only|`evidence/b100_foundtime.txt:4-6`|V MU1|
+|G0 pins+oracle founds 12,16,19,25,28 destroy 14|`evidence/b100_foundtime.txt:4-6`|V MU1|
 |G1 42sh; 0055f650 callers 0050d140:2170, 0056cdf0:13716|`evidence/b100_foundtime.txt:8-9`|V MU2|
 |G2 005aa030 callers 48b9a0/59ce10/59ec90; caps 3/4/5|`evidence/b100_foundtime.txt:11-12`|V MU3|
 |G3 visit 00520540<00556690; 005208f0<0056d0c0|`evidence/b100_foundtime.txt:14-15`|V MU4|
@@ -19,6 +19,28 @@
 | G3 menu/tabs, stats, CITY REPORT panel+5 rects, ROW UNIVERSITY BASE size 3 prod | `:21` | V MU4 MU7 MU8 MU9 |
 | G4 PNG 800x600 x2!=Icons, 5 regions painted, png sensitive, png 9d6048fdec54048f; G5 x2 | `:22-24` | V MU5 |
 | OPEN no Script.txt report pane (PRODQUEUE geometry, declared header); CPane not copied | §B105 | OPEN |
+
+## B103 (s355-p0, P61, 6/6, 25mut NO-OP MU14) — `sim.regress` drift triage: 11/11 dispositions from frozen B97; rot B65 (`evidence/b103_named_rotate.txt:1`). `python3 -u -m sim.regress` -> **`PASS B103: 6/6 gates  digest 195261c7dac6917b`** (`evidence/b103_drift.txt:80`); mut `evidence/b103_mutate.txt:27`.
+| claim | ev | conf |
+|---|---|---|
+| G0 frozen man+table pins; 9 applied | `evidence/b103_drift.txt:7-8,:73` | V MU1-3 MU9 MU10 |
+| G1 classifier 8 + selfchecks 3 green | `evidence/b103_drift.txt:74` | V MU15 |
+| G2 11 rows stale6/superseded3/env2/unexp0; digest fbaa5038a83e276e | `evidence/b103_drift.txt:9-21,:75` | V MU4-7 DR* |
+| G3 live 43/3/2, digest 6d6346881f2e6c02 | `evidence/b103_drift.txt:71,:76` | V MU3 MU8-10 |
+| G4 autosaves 2168..2172!=2208..2212, sig0/17, SE 9a574116c6fb750d | `evidence/b103_drift.txt:77` | V MU11 |
+| G5 digest 195261c7dac6917b x2 | `evidence/b103_drift.txt:78-79` | V MU12 MU13 |
+| OPEN autosave corpus NOT restored; 3 superseded stay CHANGED | `evidence/b103_drift.txt:12,14,16-18` | OPEN |
+
+## B101 (s355-b43, P59, 6/6, 8mut NO-OP MU10) — `sim.drawcalls`: LCG draw-call attribution on box. `python3 -u -m sim.drawcalls` -> **`PASS B101: 6/6 gates  digest c57ca2bad13f76be`** (`evidence/b101_drawcalls.txt:51`; mut `evidence/b101_mutate.txt:10`).
+| claim | ev | conf |
+|---|---|---|
+| G0 hook 4a3d7aecc1492fac 12 bps ecx guard; logs/traces pins; 13 bounds | `:45` | V MU1 MU2 |
+| G1 129 events + 9 seeds + bounds equal A==B; probes | `:46` | V MU3 |
+| G2 per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg 107 | `:47` | V MU4 |
+| G3 6 sites 4 fns call+5 in census `:42`; site sha 110ab5cf hist 3ceab871; wrapper probe | `:15-37,40,48` | V MU4 MU5 MU9 |
+| G4 chain 12/12 one step each, walked 107+7 | `:41,49` | V MU6 |
+| G5 digest x2, blob 51017 B | `:50` | V MU7 |
+| UNMODELED: pre/post draws 18/4, CRT, 2-level stack | `:11` | OPEN |
 
 ## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 2f7904f935ffe721`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot Method (`b98_named_rotate.txt:2`).
 | claim | ev | conf |
@@ -333,28 +355,26 @@
 | G3 sim score vs fresh trace 5 both modes (k6 2156 nb 18 vs 19); vs m289 30/30 | `evidence/b70_blocked.txt:9` | V MU6 |
 | OPEN: extend golden past t30, keep 30/30 m289 | `evidence/b70_blocked.txt:9` | OPEN |
 
-## B66 (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `slot_hook` + `sim.play` `human_model_fn`). `sim.humanparity` -> **`PASS B66: 8/8 gates`** `f6d3159e570d500d` (`evidence/b66_humanparity.txt:36`), x2; 9 mutants NO-OP MU10 (`evidence/b66_mutate.txt:11`).
-| claim | evidence | conf |
-|---|---|---|
-| G0-G2 start 2150/18/human3 base (28,42) pop3 head2 box5 cc0 c0 3 f0 3 d0 0, 6 units 5 homed; growth inert | `evidence/b66_humanparity.txt:7`, `:10`, `:13` | V MU1 MU2 MU3 |
-| G3 --sav SCORE 30 == SCORE_SAV div None; uo/nb series 30/30 (`:16-17`) and ok at `:18`; G4 --new uo/nb 30/30 (`:21-22`) score 30 == SCORE_NEW div None ok `:23` | `evidence/b66_humanparity.txt:18`, `:23`, `:17`, `:22` | V MU4 MU5 MU6 MU7 |
-| G5 50t: 6 complete r23,28,32,37,41,46 + 3 loss r17-19; == B60 standalone; final 9 | `evidence/b66_humanparity.txt:29` | V MU4 MU5 MU6 |
-| G6 rivals no-slot 17 / price+1 23 / produced-homed 28 / pod-scan 3 / idle 6; G7 digest | `evidence/b66_humanparity.txt:32`, `:35` | V MU8 MU9 |
-| sim.play pins SCORE_SAV 17->30; --sav 30 div None; --new 30 div None (B65 nb closed) | `evidence/b45_play.txt:18`, `:31` | V MU4 MU5 MU6 MU7 |
-| B59 still 17 (FOUND_SCORE); regress b45m 15/15, b66m 9/9, b59m 8/8, b53m 10/10, b58m 9/9, b65m 9/9, b67m 11/11, 5 accepts PASS | `evidence/b66_regress.txt:3`, `:4`, `:6`, `:8`, `:10`, `:12`, `:14`, `:16`, `:18`, `:20`, `:22`, `:24`, `:26` | V MU4 MU8 |
-| OPEN: loss target; produced +0x2e exempt; SE 0; price 9 parsed | `:29` | OPEN |
+## B66 - ROTATED VERBATIM to `docs/named-archive-b101-b66-rows.md` (sha1 `705878dd1fee0729c28e67f529082e0f644f133c`, 1576 B): (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `s. One line per archived claim:
+- G0-G2 start 2150/18/human3 base (28,42) pop3 head2 box5 cc0 c0 3 f0 3 d0 0, 6 units 5 homed; growth inert [V MU1 MU2 MU3]
+- G3 --sav SCORE 30 == SCORE_SAV div None; uo/nb series 30/30 (`:16-17`) and ok at `:18`; G4 --new uo/nb 30/30 (`:21-22`) score 30 = [V MU4 MU5 MU6 MU]
+- G5 50t: 6 complete r23,28,32,37,41,46 + 3 loss r17-19; == B60 standalone; final 9 [V MU4 MU5 MU6]
+- G6 rivals no-slot 17 / price+1 23 / produced-homed 28 / pod-scan 3 / idle 6; G7 digest [V MU8 MU9]
+- sim.play pins SCORE_SAV 17->30; --sav 30 div None; --new 30 div None (B65 nb closed) [V MU4 MU5 MU6 MU]
+- B59 still 17 (FOUND_SCORE); regress b45m 15/15, b66m 9/9, b59m 8/8, b53m 10/10, b58m 9/9, b65m 9/9, b67m 11/11, 5 accepts PASS [V MU4 MU8]
+- OPEN: loss target; produced +0x2e exempt; SE 0; price 9 parsed [OPEN]
+- path tokens: `evidence/b66_humanparity.txt:36` `evidence/b66_mutate.txt:11` `evidence/b66_humanparity.txt:7` `evidence/b66_humanparity.txt:18` `evidence/b66_humanparity.txt:29` `evidence/b66_humanparity.txt:32` `evidence/b45_play.txt:18` `evidence/b66_regress.txt:3`
 
-## B65 (s349-b44, P24, 7/7, 9mut NO-OP MU9) — `--new` n_bases timeline: B58 start + B59 recorded expansion (`sim/play.py`, `sim/newfound.py`). `python3 -u -m sim.newfound` -> **`PASS B65: 7/7 gates`** `digest 05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`), x2 (`evidence/b65_shell_twice.txt:1-2`); `scripts/b65_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU9` (`evidence/b65_mutate.txt:11`).
-| claim | ev | conf |
-|---|---|---|
-| G0 6 input shas; golden 30 rows 2150->2180 18->23; log 7 FOUND cnt [18..23] + 2 DESTROY cnt [21,24]; POST 23 | `evidence/b65_newfound.txt:5` | V MU1 |
-| G1 --new expansion wiring: start 2150/18/pl3/1/6, image 74d0f44ab9b9290b, POST 1be1d97caa11e29d, expansion True; 7 found == recorded at rounds [6,9,18,19,19,22,23] esi 0; 2 destroy cnt [21,24] sites (6,12,48),(6,1,43) rounds [19,29]; final 23, 5 survivors | `evidence/b65_newfound.txt:10` | V MU8 MU2 |
-| G2 trace_m289:2-31 n_bases == GOLDEN_NB30 == play.GOLDEN_NB 30/30; --new 30/30 (18 t1-6, t4 18, 23@30); rounds 30-49 23 | `evidence/b65_newfound.txt:14` | V MU3 MU2 |
-| G3 SLICE SCORE --new 17 == SCORE_NEW == lead; div turn 18 units_ours 6 vs 5; year/bo/nb 30/30 | `evidence/b65_newfound.txt:17` | V MU4 MU2 MU3 |
-| G4 rivals: pod-scan 3 div turn 4 nb 20/18 first found r3; idle 6; dropped 17/30/30; 4 distinct scores | `evidence/b65_newfound.txt:20` | V MU5 MU2 |
-| G5 determinism x2 digest 05d26b780c6ecb14 (trace 4549ce44f7dbe3a7); G6 --new == --sav 30-turn obs + streams + start bytes==seed | `evidence/b65_newfound.txt:23`, `:26` | V MU6 MU7 |
-| ACCEPT: play --new SLICE SCORE 17 == SCORE_NEW 3->17, n_bases 30/30, B45 9/9 4549ce44f7dbe3a7 | `evidence/b65_play.txt:43`, `:45` | V MU2 |
-| OPEN: units_ours t18 = P25/B66 (`evidence/b65_newfound.txt:17`); expansion law/destroy-last = B59 UNMODELED; board pins = P23/B64 | `evidence/b65_newfound.txt:17` | OPEN |
+## B65 - ROTATED VERBATIM to `docs/named-archive-b103-b65-rows.md` (sha1 `c6b98574aa7b3b1d5c23bb99214138a411aecc01`): (s349-b44, P24, 7/7, 9mut NO-OP MU9) — `--new` n_bases timeline (`sim/play.py`, `sim/newfound.py`). Claims:
+- G0 6 input shas; golden 30 rows 2150->2180 18->23; log 7 FOUND cnt [18..23] + 2 DESTROY cnt [21,24]; POST 23 [V MU1]
+- G1 --new expansion wiring: start 2150/18/pl3/1/6, image 74d0f44ab9b9290b, POST 1be1d97caa11e29d, expansion True; 7 found == record [V MU8 MU2]
+- G2 trace_m289:2-31 n_bases == GOLDEN_NB30 == play.GOLDEN_NB 30/30; --new 30/30 (18 t1-6, t4 18, 23@30); rounds 30-49 23 [V MU3 MU2]
+- G3 SLICE SCORE --new 17 == SCORE_NEW == lead; div turn 18 units_ours 6 vs 5; year/bo/nb 30/30 [V MU4 MU2 MU3]
+- G4 rivals: pod-scan 3 div turn 4 nb 20/18 first found r3; idle 6; dropped 17/30/30; 4 distinct scores [V MU5 MU2]
+- G5 determinism x2 digest 05d26b780c6ecb14 (trace 4549ce44f7dbe3a7); G6 --new == --sav 30-turn obs + streams + start bytes==seed [V MU6 MU7]
+- ACCEPT: play --new SLICE SCORE 17 == SCORE_NEW 3->17, n_bases 30/30, B45 9/9 4549ce44f7dbe3a7 [V MU2]
+- OPEN: units_ours t18 = P25/B66 (`evidence/b65_newfound.txt:17`); expansion law/destroy-last = B59 UNMODELED; board pins = P23/B64 [OPEN]
+- path tokens: `evidence/b65_newfound.txt:27` `evidence/b65_shell_twice.txt:1-2` `scripts/b65_mutate.py` `evidence/b65_mutate.txt:11` `evidence/b65_newfound.txt:5` `evidence/b65_newfound.txt:10` `evidence/b65_newfound.txt:14` `evidence/b65_newfound.txt:20` `evidence/b65_newfound.txt:23` `evidence/b65_play.txt:43`
 
 ## B67 (s349-b41, P26, 7/7, 11mut NO-OP MU8) — human order injection in sim.play: `--orders-file` plan via sim.orders. `python3 -u -m sim.orderplay` -> **`PASS B67: 7/7`** `digest ef48ba6df93b94a8` (`evidence/b67_orderplay.txt:25`); 11/11 (`evidence/b67_mutate.txt:11`).
 | claim | ev | conf |
@@ -1286,13 +1306,9 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - readers (3-instruction load window, 6-instruction cross-check disclosed): **5 byte-form** `test ah,0x20` (0x54820d 0x5555a0 0x55563b 0x55572d [`:131-134`] [V MU7 MU10 MU19]
 - path tokens: `evidence/m381_bit13_noun.txt:149` `evidence/m381_mutate.txt:22`
 
-## M380 (s340-c3, 7/7) — 0x94e48c = MIGHTY/MEEK strength scalar; hub mode-3 refusal; 2/27 rel rewrites DO drop a stamp. **`PASS M380: 7/7`** `5dfd436fe4093015` (`evidence/m380_diplo_power.txt:135`), re-run same; harness 19/19 (`evidence/m380_mutate.txt:23`).
-- block+0x105c: 70 operands (67R/3W); stride 2095 dwords measured 19/19 — V MU1 MU2 MU18 (`:9`)
-- 3 writers; create/reset zero +0x1054..+0x1068/+0x1070, zeroing proved; accumulator @0x5579ea shape 7/7 — V MU3 MU15 MU16 (`:14-26`)
-- **noun**: `cmp field[a],field[b]`@0x54dcf0 `jle`->'MEEK' 0x690f20, else 'MIGHTY' 0x690f18 — V MU4 MU5 MU19 (`:38`)
-- hub on 0x920700: 2->0x53a9c0 (REJPACTMEEK), 3->0x53bb90 (REJTREATYMEEK) — V MU6-8 (`:53`)
-- mode-3 @0x545d4a: validator -> `test eax` -> `test edi` -> call 0x540390; edi = sete(77c==3); 77c!=3 refusal = NO action — V MU9 MU10 MU17 (`:80`)
-- **erasure**: 0x551b1d clears 0x10000, 0x555430 clears 0x8000, both RMW one dword; 11 PRESERVE/14 unknown; M377's "0 provable" RETRACTED — V MU11-14 (`:88-116`)
+## M380 - ROTATED VERBATIM to `docs/named-archive-b101-m380-rows.md` (sha1 `a5aa9c60f6c927128dedc93d10d92809512f8874`, 1023 B): (s340-c3, 7/7) — 0x94e48c = MIGHTY/MEEK strength scalar; hub mode-3 refusal; 2/27 rel rewrites DO drop a stamp. **`PASS M380: 7/7`** `5dfd43. One line per archived claim:
+- path tokens: `evidence/m380_diplo_power.txt:135` `evidence/m380_mutate.txt:23`
+
 ## M377 - ROTATED VERBATIM to `docs/named-archive-b105-m377-m340-rows.md` (sha1 `435c63dad138b94b2686a5cc6419387e057dc7e9`, 1339 B): (s339-c3, 8/8) — 0x8000/0x10000 are DEAL STAMPS: 0x8000 rides WAR (0x8010), 0x10000 the first-contact TRUCE (0x10004). **`PASS M377: 8/8`**. One line per archived claim:
 - carriers: 0x8000 <- 0x8010 only @0x507d1a (host FUN_00507ce0, 80 B); 0x10000 <- 0x10004 @0x54d2e5/0x552680 (0x530640) + @0x5526b3 (FUN_005525d0 x2,
 - 0x8000 UNCONDITIONAL: `test BYTE [pair],0x7` @0x507cff -> FUN_005076d0(a,b,-1) @0x507d0d -> 0x8010 @0x507d1a; 0 edges AND no entry->ret path skips
@@ -1302,16 +1318,17 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - NOUNS INF: 0x8000 'war declared'; 0x10000 'truce never negotiated'.
 - path tokens: `evidence/m377_companion_bits.txt:98` `evidence/m377_mutate.txt:20`
 
-## M375 (s338-c3, STATIC 8/8) — the five bits B36 left unnamed are DEAL-PROTOCOL terms; 0x40 owns a 50-tick cell. ACCEPT `scripts/m375_relation_bits.py` -> **`PASS M375: 8/8`** `34bcef7ab64b9272` (`evidence/m375_relation_bits.txt:88`), re-run identical (`evidence/m375_twice.txt:4`); harness **13/13** (`evidence/m375_mutate.txt:16`). `:N` = a line of the acceptance file.
-| +0 dword: 658 refs = 378 test/253 load/**27 stores**; byte literals only +0/+1; 45 DWORD tests carry bits 16-31 | `:4-6` | V MU1 A2 |
-| readers: 0x800000 -> 0x53f863 only; 0x8000 -> **byte +1** `[..+0x94d449],0x80` @0x53bbed (a `94d448` grep misses it); 0x40 -> 0x508ebd/0x508ef9/0x547fd0 | `:10-19` | V MU2 MU3 A2 |
-| set vocab (94 calls, 76 push-run + 18 via-jcc): 0x800000 only as the bare mask (3x); 0x8000 only 0x8010; 0x10000 only 0x10004; 0x100000 once | `:23-30` | V MU4 MU9 |
-| **0x40 = the only armed bit**: 4/4 stores that leave it set write `0x94d4c8=0x32` (50); upkeep 0x5552b6 decrements and clears 0x40 at 0; peace never touches the cell | `:34-43` | V MU5 MU6 A3 |
-| **0x800000 = 'TREATY ON'**: a request with no 0x17 bit survives, any status write clears bit 23 @0x551b98/0x551bbf, tail OR cannot restore; `0x80000018` is bit **31**+war, NOT bit 23 | `:46-53` | V MU7 A1 |
-| anchors: 9 mask+string pairs — 0x800000 TREATY ON, 0x1000000 TREATY OFF, 0x40 SET TREATY | `:56-64` | V MU8 |
-| 0x100000 set once at the tail of FUN_0053f9f0, the unit sweep (stride 0x34) that expels b's units | `:66-67` | V MU9 |
-| 13 diplomacy ids contain NONE of the five (M367 anchors re-checked by delta) | `:70-74` | V MU13 |
-| NOUNS (the words themselves, not the bytes): 0x800000 'TREATY ON'; 0x40 'SET TREATY'+50-tick window; 0x100000 eviction grievance; 0x8000/0x10000 war/truce companions - every one INF/OPEN, the mechanism rows above carry the V | `:78-83` | INF |
+## M375 - ROTATED VERBATIM to `docs/named-archive-b100-m375-m359-m356-rows.md` (sha1 `83b8b2cbd005f77106a93049e318ddbe1e75fc4a`, 1850 B): (s338-c3, STATIC 8/8) — the five bits B36 left unnamed are DEAL-PROTOCOL terms; 0x40 owns a 50-tick cell. One line per archived claim:
+- +0 dword: 658 refs = 378 test/253 load/**27 stores**; byte literals only +0/+1; 45 DWORD tests carry bits 16-31 [V MU1 A2]
+- readers: 0x800000 -> 0x53f863 only; 0x8000 -> **byte +1** `[..+0x94d449],0x80` @0x53bbed (a `94d448` grep misses it); 0x40 -> 0x50 [V MU2 MU3 A2]
+- set vocab (94 calls, 76 push-run + 18 via-jcc): 0x800000 only as the bare mask (3x); 0x8000 only 0x8010; 0x10000 only 0x10004; 0x1 [V MU4 MU9]
+- **0x40 = the only armed bit**: 4/4 stores that leave it set write `0x94d4c8=0x32` (50); upkeep 0x5552b6 decrements and clears 0x40 [V MU5 MU6 A3]
+- **0x800000 = 'TREATY ON'**: a request with no 0x17 bit survives, any status write clears bit 23 @0x551b98/0x551bbf, tail OR cannot [V MU7 A1]
+- anchors: 9 mask+string pairs — 0x800000 TREATY ON, 0x1000000 TREATY OFF, 0x40 SET TREATY [V MU8]
+- 0x100000 set once at the tail of FUN_0053f9f0, the unit sweep (stride 0x34) that expels b's units [V MU9]
+- 13 diplomacy ids contain NONE of the five (M367 anchors re-checked by delta) [V MU13]
+- NOUNS (the words themselves, not the bytes): 0x800000 'TREATY ON'; 0x40 'SET TREATY'+50-tick window; 0x100000 eviction grievance;  [INF]
+- path tokens: `scripts/m375_relation_bits.py` `evidence/m375_relation_bits.txt:88` `evidence/m375_twice.txt:4` `evidence/m375_mutate.txt:16`
 
 ## M372 (s337-c3 SEMAPHORE 8/8). ACCEPT `scripts/m372_semaphore_cell.py` -> **`PASS M372: 8/8`** `b699a30c05573575` (`evidence/m372_semaphore_cell.txt:89`); harness **20/20, cov 8/8** (`evidence/m372_mutate.txt:34`).
 | 8 refs text==byte; 5 STORE/3 READ; 4 stores `x&0x1800000`, 0 shifts | `:19,:55` | V MU7 A1 A2 |
@@ -1735,30 +1752,28 @@ ROTATED VERBATIM to `docs/named-archive-m343-a40-rows.md` (sha1 `a7f9573ef60c531
 - OPEN: facility stamp elsewhere (`0x4e4528`/`0x4f3ebc`/`0x4f3f4c`); the 0x98adb8 row [lead]
 - path tokens: `sim/facilityleg.py` `evidence/b33_facilityleg.txt:65` `scripts/b33_mutate.py` `evidence/b33_mutate.txt:13` `evidence/b33_facilityleg.txt:53`
 
-## M356 (s330-chain2, STATIC 17/17) — +0x30 bit 2: 11 setters, 0 AND-clears, ONE XOR-toggler (0x4396f6) -> a STATE BIT, not a latch; +0x24 -> chassis 0x92ae80 (0x90), +0x25 -> offense 0x92b950 (21x0x10), +0x26 -> armor 0x92fd18 (10x0x10); +0x27/+0x28 index none. `:N` = line of `evidence/m356_stamp.txt:1-103`
-| claim | ev | conf/mutant |
-|---|---|---|
-| flags census by SHAPE (last write to the stored register + flags-word load provenance): 46 writes, 11 bit-2 setters, 0 AND-clears, 1 XOR-toggler, 0 unresolved register masks, 16 ANDs all immediate | `:3-50` | V MU1,2,6,14,15,16,25,26 |
-| two 0->1 guards: 0x4d2ff9 load->test->jne-skips-store->OR->store->`call 0x584520`; 0x4efe60 stores `al\|4` then tests the OLD bit, `call 0x572800` only on 0->1; band guard `cmp idx,0x40` | `:56-62` | V MU3-5,21,27 |
-| finalizer 0x595e80: flags 1/0x105/0x115 (`:41-43`); +0x2b mode from `cmp al,bl` (weapon vs armor) | `:90` | V MU7,8,12,18-20 |
-| feeds: +0x24->0x92ae80 (188 chains), +0x25->0x92b950 21 recs (181), +0x26->0x92fd18 10 recs (47), exclusive; reference census 238/227/11, 94/88/6 (0 non-load refs name a table) | `:66-78,87-88` | V MU9-11,22,23,28 |
-| rival refuted: +0x27/+0x28 reach no 0x10-stride table; +0x28 writer 0x595d1c only | `:93,96` | V MU13 |
-| **RETRACTIONS:** (M354) +0x24 is the CHASSIS ORDINAL, not "domain", and (this draft) "one-way latch" is FALSE — 0x4396e6 `xor dx,0x4` toggles bit 2 | `:50,66` | V MU11,22,25 |
-| ACCEPT `python3 -u scripts/m356_prototype_stamp.py` -> 17/17 `c1a2beb794cec9f8`; harness 27/27, NO-OP MU29, all 17 gates covered | `:103`, `evidence/m356_mutate.txt:32` | V MU0 |
-| OPEN: nouns of +0x27/+0x28; bit2's UI reading (prototype) INFERRED; alpha.txt 21/10/9 corroboration printed only | `:99` | lead |
+## M356 - ROTATED VERBATIM to `docs/named-archive-b100-m375-m359-m356-rows.md` (sha1 `b97401d9097fef5873373fa0c966c5d00289c13d`, 1758 B): (s330-chain2, STATIC 17/17) — +0x30 bit 2: 11 setters, 0 AND-clears, ONE XOR-toggler (0x4396f6) -> a STATE BIT, not a latch; +0x24 -> chassi. One line per archived claim:
+- flags census by SHAPE (last write to the stored register + flags-word load provenance): 46 writes, 11 bit-2 setters, 0 AND-clears, [V MU1,2,6,14,15,]
+- two 0->1 guards: 0x4d2ff9 load->test->jne-skips-store->OR->store->`call 0x584520`; 0x4efe60 stores `al\ [V MU3-5,21,27]
+- finalizer 0x595e80: flags 1/0x105/0x115 (`:41-43`); +0x2b mode from `cmp al,bl` (weapon vs armor) [V MU7,8,12,18-20]
+- feeds: +0x24->0x92ae80 (188 chains), +0x25->0x92b950 21 recs (181), +0x26->0x92fd18 10 recs (47), exclusive; reference census 238/ [V MU9-11,22,23,2]
+- rival refuted: +0x27/+0x28 reach no 0x10-stride table; +0x28 writer 0x595d1c only [V MU13]
+- **RETRACTIONS:** (M354) +0x24 is the CHASSIS ORDINAL, not "domain", and (this draft) "one-way latch" is FALSE — 0x4396e6 `xor dx,0 [V MU11,22,25]
+- ACCEPT `python3 -u scripts/m356_prototype_stamp.py` -> 17/17 `c1a2beb794cec9f8`; harness 27/27, NO-OP MU29, all 17 gates covered [V MU0]
+- OPEN: nouns of +0x27/+0x28; bit2's UI reading (prototype) INFERRED; alpha.txt 21/10/9 corroboration printed only [lead]
+- path tokens: `evidence/m356_stamp.txt:1-103` `evidence/m356_mutate.txt:32`
 
-## M359 (s332-chain2, STATIC 14/14) — +0x28 = CARRY CAPACITY (V), +0x27 = REACTOR LEVEL (INFERRED); M356's "+0x28 single writer" RETRACTED (anchored census: 2 writers). `:N` = line of `evidence/m359_x1.txt:1-114`
+## M359 - ROTATED VERBATIM to `docs/named-archive-b100-m375-m359-m356-rows.md` (sha1 `c3baf16df36fe58f7faa26586bf942614e64b8c2`, 1809 B): (s332-chain2, STATIC 14/14) — +0x28 = CARRY CAPACITY (V), +0x27 = REACTOR LEVEL (INFERRED); M356's "+0x28 single writer" RETRACTED (anchored. One line per archived claim:
+- builder 0x595b10 arg->field map: +0x24<-arg0xc, +0x25<-arg0x10, +0x26<-arg0x14, +0x27<-arg0x1c, +0x20<-arg0x18; +0x29<-ret(0x59582 [V MU2,13,19]
+- #UNITS loader 0x579f40 pushes 6 args to 0x595b10 and its 5th design field is the CONSTANT 1; Plan/Cost/Carry/Icon land at +0x2a/+0 [V MU3,4,14]
+- +0x28 = CARRY CAPACITY: auto-value gated `cmp byte [wep+0x02],0x7` (weapon index<<4; alpha Mode 7 = Transport; same base +0x00==99 [V MU6,7,15,17]
+- +0x28 has TWO writers (anchored-register census: absolute-displacement form + literal base advanced by 0x34): 0x595d1c + 0x57a041  [V MU5,12]
+- +0x27 = reactor level INFERRED: constant 1 for basic units; 127 loads, compare band {1:53,3:54} over 52 clamp sites; UI health `cl [I (MU8,9,18 pin ]
+- +0x2a = PLAN (M354 called it "class"): loader Plan token -> +0x2a; Planet-Buster branch hard-sets +0x2a=5 (alpha Plan 5); 49 sites [V MU10,11]
+- RIVALS: "+0x27 is the Plan column" FAILS (plan is +0x2a, +0x27 gets a literal); "+0x28 one writer" FAILS [V MU3,5]
+- OPEN: #REACTORS has 4 rows but the health readers clamp 1..3; +0x27's noun rests on elimination + the constant 1 [lead]
+- path tokens: `evidence/m359_x1.txt:1-114`
 
-| claim | ev | conf/mutant |
-|---|---|---|
-| builder 0x595b10 arg->field map: +0x24<-arg0xc, +0x25<-arg0x10, +0x26<-arg0x14, +0x27<-arg0x1c, +0x20<-arg0x18; +0x29<-ret(0x595820) | `:26-35` | V MU2,13,19 |
-| #UNITS loader 0x579f40 pushes 6 args to 0x595b10 and its 5th design field is the CONSTANT 1; Plan/Cost/Carry/Icon land at +0x2a/+0x29/+0x28/+0x2e, guarded `test`+`jl` (plan<0) / `test`+`je` (cost,carr==0) with the jump after the store | `:38-55` | V MU3,4,14 |
-| +0x28 = CARRY CAPACITY: auto-value gated `cmp byte [wep+0x02],0x7` (weapon index<<4; alpha Mode 7 = Transport; same base +0x00==99 Planet Buster); 0x570860 = chassis+0x03 x reactor, /2 on 0x800000, (3v+1)/2 on 0x80000 | `:61-90` | V MU6,7,15,17 |
-| +0x28 has TWO writers (anchored-register census: absolute-displacement form + literal base advanced by 0x34): 0x595d1c + 0x57a041 — M356 G14 row RETRACTED | `:57-59,105` | V MU5,12 |
-| +0x27 = reactor level INFERRED: constant 1 for basic units; 127 loads, compare band {1:53,3:54} over 52 clamp sites; UI health `clamp(v,1,3)*10/3` with the input written only by the clamp | `:92-96` | I (MU8,9,18 pin band+chain) |
-| +0x2a = PLAN (M354 called it "class"): loader Plan token -> +0x2a; Planet-Buster branch hard-sets +0x2a=5 (alpha Plan 5); 49 sites (4 base regs) compare it with 12 | `:98-101` | V MU10,11 |
-| RIVALS: "+0x27 is the Plan column" FAILS (plan is +0x2a, +0x27 gets a literal); "+0x28 one writer" FAILS | `:103-106` | V MU3,5 |
-| OPEN: #REACTORS has 4 rows but the health readers clamp 1..3; +0x27's noun rests on elimination + the constant 1 | `:95` | lead |
 ## M358 (s332, STATIC 10/10) — the 52-byte `0x98ad88` row atlas + row-63 prototype; `0x9267e4` = 128 dwords, NOT 64-byte rows. `:N` = `evidence/m358_row_layout.txt:1-77`
 | claim | ev | conf/mutant |
 |---|---|---|

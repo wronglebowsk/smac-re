@@ -1,0 +1,4 @@
+M375: archived 1850 B  sha1 83b8b2cbd005f77106a93049e318ddbe1e75fc4a stub 83b8b2cbd005f77106a93049e318ddbe1e75fc4a match=True tokens 4/4 lost 0 invented 0
+M359: archived 1809 B  sha1 c3baf16df36fe58f7faa26586bf942614e64b8c2 stub c3baf16df36fe58f7faa26586bf942614e64b8c2 match=True tokens 1/1 lost 0 invented 0
+M356: archived 1758 B  sha1 b97401d9097fef5873373fa0c966c5d00289c13d stub b97401d9097fef5873373fa0c966c5d00289c13d match=True tokens 3/3 lost 0 invented 0
+VERIFY PASS

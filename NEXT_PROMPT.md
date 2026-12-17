@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B99 `e97a6b4caf4dd977`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B99 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B103 `195261c7dac6917b`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B103 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -67,10 +67,6 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
-14-23. VERBATIM `§trim-s262` / `§trim-s245`: queue-tail STALE ids + id-0 sentinel + negatives-belong-to-
-   TYPE; PRODFLAG 0x4efe60 attribute the sweep by its predecessor; list cursor read BEFORE seek =
-   PREVIOUS cursor; dirty-tree start = stash/start/pop; objdump UPPERCASE; byte-field BIT OPS vs dword
-   scans; a VALUE SAMPLER is NOT a STORE CENSUS.
 24. **A PASSING ASSERTION IS NOT A GATE** — an assert that can pass on an UNMEASURED state is a defect;
    every Tier-A gate needs a NAMED mutant that reddens it; the harness must have a NO-OP control and
    declare exact gate sets (`m308_mutate.py` 8/8 reference; `docs/pick-archive.md` §trim-s296).
@@ -130,7 +126,7 @@ audit the NAMED registry by heading identity after the merge).
 - B80(P39): sim.savemid 8/8 33e0d9c0c51a0d90 (b80_savemid:26); 12mut MU12 (b80_mutate:14).
 - B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut MU20 (b77_mutate:21).
 - P29-ANS: RNG clock-seeded CRT+LCG, not .SAV (p29_rng.txt).
-- B81: sim.golden50 5/5 37f295086f36d554 (b81_golden50:72); 50t secondary, sim 5, m289 30/30; 5mut MU6 (b81_mutate:7).
+- B81: sim.golden50 5/5 37f295086f36d554 (b81_golden50:72); 5mut MU6 (b81_mutate:7).
 - B84: sim.bandwork 7/7 34c1de2152ea57ee (b84_bandwork:47); 7mut MU8 (b84_mutate:9).
 - B85: sim.combat3 9/9 6bf7ba511743b5ee (b85_combat3:22); 9mut MU10 (b85_mutate:12).
 - B83: sim.rng 7/7 3d66ad0dffa70970 (b83_rng:12); 9mut MU10 (b83_mutate:11).
@@ -146,9 +142,12 @@ audit the NAMED registry by heading identity after the merge).
 - B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
 - B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
-- B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
+- B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
 - **s355 round 10**: b42 B100; b43 B101; b44 B102; p0 B103; b41 B104; b46 B105.
 - B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut NO-OP MU6 (b105_mutate:11).
+
+- B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14; drift 11/11 0 unexplained.
+- B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
 - B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED (governor FUN_004f6030); 7mut MU8.
