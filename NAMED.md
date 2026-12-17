@@ -7,6 +7,19 @@
 | G5 blob digest 858fc50b0870dd2b pinned; G6 determinism | `evidence/b79_goldenband.txt:92` | V MU6 MU7 MU8 |
 | OPEN band only, no RNG; t30+ n=1 | `evidence/b79_goldenband.txt:1` | OPEN |
 
+## B76 (s351, P35, 9/9, 8mut NO-OP MU9) — combat depth (`sim/combat2.py`, arms `sim/combat.py`). `python3 -u -m sim.combat2` -> **`PASS B76: 9/9 gates  digest e7b2e22816a2750a`** (`evidence/b76_combat2.txt:23`); `b76_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b76_mutate.txt:11`).
+| claim | ev | conf |
+|---|---|---|
+| G0 alpha probe mode11/PLANS[11]/RULES[2]=3,2/missile ch8/PB99, B69 sha, body anchors | `evidence/b76_combat2.txt:4` | V MU1 |
+| G1 missile W12 144 vs 96, no-opp 18/12, PB 792; probe-probe 16/16; dir checks 0/8, 8, 8; psi no-opp 3/2 | `evidence/b76_combat2.txt:6` | V MU2 |
+| G2 se_spread map; socio MORALE 2->+1 4->0; clamp 1..6; psi raw | `evidence/b76_combat2.txt:8` | V MU3 |
+| G3 stack list order/size, reversed tie picks other, probe->0x0b, dead removed | `evidence/b76_combat2.txt:10` | V MU4 |
+| G4 bombard n 2/7/999; floor cap 5/0/5; air skip/0x20; no att dmg | `evidence/b76_combat2.txt:12` | V MU5 |
+| G5 COMBATRETREATED netplay human alive only | `evidence/b76_combat2.txt:14` | V MU6 |
+| G6 B69 parity 47/47; A 8/47 D 17/47; 0 probe/missile fights | `evidence/b76_combat2.txt:16` | V MU7 |
+| G7 determinism x2; G8 live re-measure B52 2269ba678d88a622, B69 5867277359c94474 | `evidence/b76_combat2.txt:18`, `:20` | V MU8 |
+| OPEN: modifier triggers, dialog flow, facility morale, stack cleanup, PRNG, messages | `evidence/b76_combat2.txt:24` | OPEN |
+
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |
 |---|---|---|
@@ -1695,15 +1708,14 @@ ROTATED VERBATIM to `docs/named-archive-m344-rows.md` (sha1 `e7b59fa35e2635c8`);
 | ACTION LAYER (4,0x691144)=(ENEMYTRUCE), (2,0x691150)=(ENEMYTREATY), (1,none) — the BYTES read through the PE table at image base 0x400000; 5 rivals differ, min 2,424 | `evidence/b36_relations.txt:69-78` | V MU8,9 |
 | UNMODELED: the nouns of 0x800000 / 0x40 / 0x8000 / 0x10000 / 0x100000; which site fires each transition in a live game | - | lead |
 
-## B37 (s339-chain1, BUILD 8/8, zero box; 14 mutants, review #408 hardened) - the TREATY LIFECYCLE: `0x40` arms a 50-tick cell; the countdown is its only expirer
-| claim | evidence | conf |
-|---|---|---|
-| countdown = 10 insns 0x5552b6..0x5552d4 (`and al,0xbf`@0x5552d1) with ONE exit 0x5552d9, so a zero cell stores NOTHING; 4 arms of 0x32 (0x551d22 caller-mask whose `je 0x551d64` skips the arm; 0x552ce6 `or al,0x40`; 0x5553f3/0x5556eb `and 0xfffdfbff`+`or 0x840`); byte source pinned by size+sha256 | `evidence/b37_treaty.txt:14,:33` | V MU1-4 MU13 |
-| parity 2048 pairs, 0 disagreements, expiry at tick 50; replay: re-arm t30, status t40, expires ONCE at t79 | `evidence/b37_treaty.txt:39,:49` | V MU5-7 MU12 |
-| PEACE 0xffee7faf clears 0x40 -> NULL expiry (50/50); WAR 0xfaeef378 KEEPS it (0x78) -> real clear (0/49); 0 of 11 cell refs inside FUN_00551a20; corrects M375's list presentation only | `evidence/b37_treaty.txt:55` | V MU8 |
-| 0x800000 TREATY ON: an exhaustive 256-mask sweep - 240/240 masks with a 0x17 bit clear it, the 16 without keep it; expiry cannot (`0xbf & 0x800000 = 0`) | `evidence/b37_treaty.txt:61` | V MU9 |
-| six rivals differ (min 1 config); ACCEPTANCE `python3 -u -m sim.treaty` PASS 8/8 `5dd4119bd1882d1d`, twice identical | `evidence/b37_treaty.txt:76`, `evidence/b37_twice.txt:2-3` | V MU10-11 |
-| UNMODELED: nouns of 0x800/0x20000/0x400; FUN_00552970's role; one upkeep pass == one turn | docstring | lead |
+## B37 - ROTATED VERBATIM to `docs/named-archive-s351-b76-rows.md` (sha1 `5a3ca8921f24935da004e97b54b64c8c446ad8a0`, 1447 B): (s339-chain1, BUILD 8/8, zero box; 14 mutants, review #408 hardened) - the TREATY LIFECYCLE: `0x40` arms a 50-tick cell; the countdown is it. One line per archived claim:
+- countdown = 10 insns 0x5552b6..0x5552d4 (`and al,0xbf`@0x5552d1) with ONE exit 0x5552d9, so a zero cell stores NOTHING; 4 arms of  [V MU1-4 MU13]
+- parity 2048 pairs, 0 disagreements, expiry at tick 50; replay: re-arm t30, status t40, expires ONCE at t79 [V MU5-7 MU12]
+- PEACE 0xffee7faf clears 0x40 -> NULL expiry (50/50); WAR 0xfaeef378 KEEPS it (0x78) -> real clear (0/49); 0 of 11 cell refs inside [V MU8]
+- 0x800000 TREATY ON: an exhaustive 256-mask sweep - 240/240 masks with a 0x17 bit clear it, the 16 without keep it; expiry cannot ( [V MU9]
+- six rivals differ (min 1 config); ACCEPTANCE `python3 -u -m sim.treaty` PASS 8/8 `5dd4119bd1882d1d`, twice identical [V MU10-11]
+- UNMODELED: nouns of 0x800/0x20000/0x400; FUN_00552970's role; one upkeep pass == one turn [lead]
+- path tokens: `evidence/b37_treaty.txt:14,:33` `evidence/b37_treaty.txt:39,:49` `evidence/b37_treaty.txt:55` `evidence/b37_treaty.txt:61` `evidence/b37_treaty.txt:76` `evidence/b37_twice.txt:2-3`
 
 ## B38 (s342, BUILD 9/9, zero box; 12 mutants) — the `#SOCIO` SE-effect matrix is EXECUTABLE: `sim/socio.py` builds the 4x4x11 grid off `data/alpha.json`, applies a faction's four settings, and runs the bit-24 agenda consumer. **`PASS B38: 9/9`** `e0bb2deb53ecb96c` (`evidence/b38_socio.txt:78`), re-run identical; harness 12/12 (`evidence/b38_mutate.txt:14`). `:N` = acceptance line.
 | claim | ev | conf/mutant |
@@ -1843,17 +1855,16 @@ ACCEPT `scripts/m379_field594.py` -> **`PASS M379: 31/31`** `256603d5fb70d2ad` (
 | OPEN: the noun of the `0x1` write on A (M364's PACT candidate), every noun on B, and which readers read B | `:38` | OPEN |
 | CORRECTION (M391): NOT "one arm" — the pair dword takes **3 masks x 2 rows** = 6 ANDs (0x551a88/af 0xffee7faf, 0x551b17/42 0xfaeef378, 0x551b98/bf 0xff7fffff), each gated on a different mask-arg bit (0x7 / 0x10 / 0x17); only the 0x10 arm clears 0xc00 | M391 `:12-40` | V MU1 MU8 MU11 MU12 |
 
-## M391 (s343-c4, STATIC 53/53) — `and 0xfaeef378` is not a blanket and not the 0xc00 clear: 3 gated masks x 2 rows, and the explicit clears use the other API half. `scripts/m391_blanket_clear.py` -> **`PASS M391: 53/53`** `76148839fd85b66e` (`evidence/m391_blanket_clear.txt:139`, `cmp`-identical `evidence/m391_twice.txt:139`), 14 mutants MU1-MU14 (`evidence/m391_mutate.txt:20`). `:N` = acceptance line.
+## M391 - ROTATED VERBATIM to `docs/named-archive-s351-b76-m391-rows.md` (sha1 `e1275f249ee8305093dc197c04c640d3a88642d9`, 1975 B): (s343-c4, STATIC 53/53) — `and 0xfaeef378` is not a blanket and not the 0xc00 clear: 3 gated masks x 2 rows, and the explicit clears use the. One line per archived claim:
+- FUN_00551a20 holds 6 pair-dword ANDs = 3 masks x 2 rows (owner/partner); the +0x94d468 sibling's 2 ANDs are in FUN_00551c40, not h [V MU1 MU12]
+- arms gated on the MASK ARG: 0x7 -> 0xffee7faf (clears 4,6,15,16,20), 0x10 -> 0xfaeef378 (clears 0,1,2,7,10,11,16,20,24,26), 0x17 - [V MU8 MU11]
+- 0xc00 clear population on the pair = **5 instructions / 2 functions**: 0x551b17 0x551b42 (0xfaeef378) + 0x55538c (0xfffdf3ff, both [V MU2 MU9 MU10]
+- explicit 0xc00 clears are **not** the blanket: both are `FUN_00551cf0(...,set=0)` calls — 0x4db11b mask 0xc20, 0x519bb5 mask 0xc00 [V MU5]
+- 0 of 65 resolved masks to FUN_00551a20 carry 0xc00, so all 24 WAR-arm callers drop 0xc00; the 5 setters pass 0xc00 through FUN_005 [V MU5]
+- survival (masks read off the stream, G5.0): all-arms net `0xfa6e7328`; a TRUCE write preserves 0xc00 (`0xff6e7faf`); vectors (0x80 [V MU3 MU6 MU7]
+- OPEN: 3 opaque set=0 masks to FUN_00551cf0 -- 0x4dad30 is FUN_004dacc0's clear leg and CAN carry 0x400 (M389: masks {0x20,0x200000 [OPEN]
+- path tokens: `scripts/m391_blanket_clear.py` `evidence/m391_blanket_clear.txt:139` `evidence/m391_twice.txt:139` `evidence/m391_mutate.txt:20`
 
-| claim | ev | conf/mutant |
-|---|---|---|
-| FUN_00551a20 holds 6 pair-dword ANDs = 3 masks x 2 rows (owner/partner); the +0x94d468 sibling's 2 ANDs are in FUN_00551c40, not here | `:12-28` | V MU1 MU12 |
-| arms gated on the MASK ARG: 0x7 -> 0xffee7faf (clears 4,6,15,16,20), 0x10 -> 0xfaeef378 (clears 0,1,2,7,10,11,16,20,24,26), 0x17 -> 0xff7fffff (bit23) | `:29-40` | V MU8 MU11 |
-| 0xc00 clear population on the pair = **5 instructions / 2 functions**: 0x551b17 0x551b42 (0xfaeef378) + 0x55538c (0xfffdf3ff, both bits) + 0x5553e7 0x5556e1 (0xfffdfbff, bit10 only) in FUN_005551e0; bit11 = 3 | `:41-58` | V MU2 MU9 MU10 |
-| explicit 0xc00 clears are **not** the blanket: both are `FUN_00551cf0(...,set=0)` calls — 0x4db11b mask 0xc20, 0x519bb5 mask 0xc00 — a `not`+`and reg,reg` (zero immediates) | `:59-73` | V MU5 |
-| 0 of 65 resolved masks to FUN_00551a20 carry 0xc00, so all 24 WAR-arm callers drop 0xc00; the 5 setters pass 0xc00 through FUN_00551cf0 | `:59-73` | V MU5 |
-| survival (masks read off the stream, G5.0): all-arms net `0xfa6e7328`; a TRUCE write preserves 0xc00 (`0xff6e7faf`); vectors (0x80000f18,0x10)->0x80000318, (,0x4)->0x80000f0c, (,0x11)->0x80000319; final `or edx,ebx` restores every mask bit and 0x80000108 survives its own AND | `:74-119` | V MU3 MU6 MU7 |
-| OPEN: 3 opaque set=0 masks to FUN_00551cf0 -- 0x4dad30 is FUN_004dacc0's clear leg and CAN carry 0x400 (M389: masks {0x20,0x2000000,0x400,0x40000}), so bit10 has a 6th, dynamic clear; 0x4db02d/0x4db08d unresolved; 0x800 reachable nowhere; nouns stay INF | `:64` | OPEN |
 ## M392 (s343-c5 10/10) — UNINIT leg LIVE: 1/65 pass the zero guard. **`PASS M392: 10/10`** `3b27a4bd7c31181b` (`evidence/m392_caller_census.txt:146`; 22/22 `m392_mutate.txt:26`). `:N` = its lines.
 
 | claim | ev | conf |

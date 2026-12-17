@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s351 round 6 (kickoff lane-<lane>.md IS the round)**: head P29 BLOCKED = ANALYSIS fire (b43, box): answer the queue's blocked_on (golden policy under the original's run-to-run non-determinism; RNG seeding), set P29 READY, then build P29/B81. p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV.
+- **s351 round 6**: head P29 BLOCKED = ANALYSIS fire (b43, box): answer blocked_on, set P29 READY, then build P29/B81. p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -135,5 +135,6 @@ audit the NAMED registry by heading identity after the merge).
 
 - B72 (P31): `python3 -u -m sim.orders2` PASS 6/6 `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 MU12 (`evidence/b71_mutate.txt:13`).
+- B76 (P35): `sim.combat2` PASS 9/9 `e7b2e22816a2750a` (evidence/b76_combat2.txt:23); 8mut MU9 (evidence/b76_mutate.txt:11).
 - B70 (P29) BLOCKED: 50t trace misses m289 prefix (10/30, k6 2156 nb 19 vs 18); retry diverges k7/k6; probe 4/4 `d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`)
 - B79 (P38): `sim.goldenband` PASS 7/7 `858fc50b0870dd2b` (`evidence/b79_goldenband.txt:96`); 8mut MU9 (`evidence/b79_mutate.txt:10`).
