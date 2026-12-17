@@ -3,7 +3,7 @@
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
-## BUDGET — read before anything else (compression CANNOT be relied on)
+## BUDGET — read first (compression CANNOT be relied on)
 
 TOOL CALLS:
 **0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s353 round 8 (kickoff lane-<lane>.md)**: b43 P46/B88 seed50 (box); b44 P47/B89 `sim.rngcensus`; b42 P48/B90 `sim.aifound`; p0 P49/B91 `sim.board2`; b41 P50/B92 combat4; b46 P51/B93 `sim.basescreen`. NAMED: rotate a FULL block first.
+- **s353 round 8**: b43 B88 seed50 (box); b44 B89 `sim.rngcensus`; b42 B90 `sim.aifound`; p0 B91 `sim.board2`; b41 B92 combat4; b46 B93 `sim.basescreen`. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -43,7 +43,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 ## THE INSTRUMENTS (run FIRST)
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
-2. `scripts/sim_preflight`-free sim work needs no box. **Box runs only** (parity recordings): 
+2. sim needs no box. **Box only** (parity recordings): 
    `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE, uid 1000; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
@@ -145,4 +145,5 @@ audit the NAMED registry by heading identity after the merge).
 - B91: `sim.board2` 6/6 `4bf04dc2a609cf41` (b91_board2:38); m289 30 b70 5 b82a/b 6; band 129/31/40; 6mut (b91_mutate:8).
 - B89: `sim.rngcensus` 6/6 `ae0194d0912143e7` (`b89_rngcensus:283`); 6mut MU7; 272 sites.
 - B93: `sim.basescreen` `4057d1dc377af633` (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
+- B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).

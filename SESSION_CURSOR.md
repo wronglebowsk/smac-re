@@ -1,2 +1,1 @@
-B93 | `python3 -u -m sim.basescreen` -> `PASS B93: 6/6 gates  digest 4057d1dc377af633` (`evidence/b93_basescreen.txt:25`) | base screen from live World base 0 (University Base): Icons.pcx + measured chrome + Script.txt PRODQUEUE pane + alpha labels -> PNG + text digest | next: see queue
 B92 | `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest ca850e1e579de04b` (`evidence/b92_combat4.txt:20`); `scripts/b92_mutate.py` 10mut NO-OP MU11 (`evidence/b92_mutate.txt:13`) | FUN_004febe0 modifier truth table + air-drop + native + secondary rating | next: see queue
