@@ -34,7 +34,16 @@ SHA_TOKENS = ("shard_012.c", "shard_013.c", "shard_014.c", "shard_015.c")
 PINS = {"shard_012.c": "d24d8a7353bbfb21", "shard_013.c": "96c24279b0fe7a31",
         "shard_014.c": "f2d37c1231a38f1b", "shard_015.c": "fcfcc641560d1d64"}
 PAY_SENTINEL = -0x26
-QUEUE_SENTINEL = -0x27
+GOVERNOR_GATE_TOKENS = (
+    "uVar12 = 1 << (bVar8 & 0x1f);",
+    "uVar10 = _DAT_00985b10 & 0xff & uVar12;",
+    "((*(uint *)(psVar22 + 0x1c) & 1) != 0",
+    "((*(uint *)(psVar22 + 0x1c) & 0x80000000) != 0)",
+    "((*(uint *)(psVar22 + 0x18) & 0x80000000) == 0)",
+    "((*(byte *)(psVar22 + 0x18) & 8) != 0",
+    "(*(byte *)(iVar3 + 8) & 2) == 0 || (7 < (*(byte *)(iVar3 + 2) & 0xf))",
+    "(uVar10 == 0)",
+)
 
 ANCHORS = (
     ("income_add", "shard_012.c", "FUN_004ef6d0",
@@ -150,9 +159,19 @@ def order_facts():
     b21070 = body_of("shard_013.c", "FUN_00521070")
     b6d0c0 = body_of("shard_014.c", "FUN_0056d0c0")
     b0ef60 = body_of("shard_013.c", "FUN_0050ef60")
-    a = b8f0.find("FUN_00520540(param_1);")
-    b = b8f0.find("FUN_00556690(param_1);")
-    c = b8f0.find("FUN_005a1ad0(param_1,")
+    o1, o2, o3 = ("FUN_00520540(param_1);", "FUN_00556690(param_1);",
+                  "FUN_005a1ad0(param_1,")
+    a = b8f0.find(o1)
+    b = b8f0.find(o2)
+    c = b8f0.find(o3)
+    counts_ok = (b8f0.count(o1) == 1 and b8f0.count(o2) == 1
+                 and b8f0.count(o3) == 1 and b540.count("FUN_004f5a70(iVar1);") == 1
+                 and b0c10.count("FUN_005208f0(uVar6);") == 1
+                 and b0c10.count("FUN_0056d0c0(uVar6);") == 1
+                 and b21070.count("FUN_005208f0(uVar7);") == 1
+                 and b21070.count("FUN_0056d0c0(iVar9);") == 1
+                 and b0ef60.count("FUN_0050d140();") == 1
+                 and b0ef60.count("FUN_0056cdf0(*piVar1)") == 1)
     phases = []
     for pos, name in sorted((p, n) for p, n in ((a, "FUN_00520540"),
                                                 (b, "FUN_00556690"),
@@ -167,7 +186,7 @@ def order_facts():
     g1, g2 = b0ef60.find("FUN_0050d140();"), b0ef60.find("FUN_0056cdf0(*piVar1)")
     return {
         "phase_order": phases,
-        "visit_before_strategy": 0 <= a < b < c,
+        "visit_before_strategy": counts_ok and 0 <= a < b < c,
         "strategy_before_unit": 0 <= b < c,
         "production_loop_calls_visit": vis_loop,
         "visit_fn_calls_4ef6d0": visit_call,
@@ -192,6 +211,7 @@ def chain_facts():
                           and "((*(byte *)(psVar22 + 0x18) & 2) == 0)" in vis),
         "governor_gate": ("_DAT_00985b10 & 0xff & uVar12" in vis
                           and "(*(byte *)(psVar22 + 0x18) & 8) != 0" in vis),
+        "governor_gate_full": all(t in vis for t in GOVERNOR_GATE_TOKENS),
         "governor_call": "FUN_004e5ae0();" in vis,
         "pay_loop": "while (iVar3 != -0x26) {" in vis,
         "price_calls": "iVar3 = FUN_004e40a0();" in vis and "iVar4 = FUN_005ac950();" in vis,
@@ -285,6 +305,11 @@ SYNTH_BASES = [
 ]
 
 
+def colony_branch_for(plan, world_byte, capacity):
+    """Decoded colony-pod branch predicate, shard_012.c:20737-20738."""
+    return bool(plan == 8 and world_byte == 1 and capacity > 1)
+
+
 def visit_base(base):
     """Execute the statically decoded parts of FUN_004ef6d0 for one synthetic base."""
     owner = base["owner"]
@@ -326,6 +351,9 @@ def visit_base(base):
     while head != PAY_SENTINEL and iters < 8:
         iters += 1
         if head < 0:
+            steps.append({"op": "skip_negative_head", "site": "shard_012.c:20712",
+                          "item": head})
+            outcome = "negative_head_unmodeled"
             break
         price = base["price_a"] * base["price_b"]
         if storage < price:
@@ -340,8 +368,8 @@ def visit_base(base):
         sb = storage
         storage -= price
         plan = base.get("plans", {}).get(head, 0)
-        colony_branch = bool(plan == 8 and base.get("world_byte") == 1
-                             and base.get("capacity", 0) > 1)
+        colony_branch = colony_branch_for(plan, base.get("world_byte"),
+                                          base.get("capacity", 0))
         pay.append({"item": head, "price": price, "storage_before": sb,
                     "storage_after": storage, "affordable": True,
                     "colony_branch": colony_branch})

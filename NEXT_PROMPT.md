@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B107 `e73d6721bdbdfbf5`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B107 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B107 `c58c2c752b8271fe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B107 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -154,4 +154,4 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
-- B107: sim.prodvisit 8/8 e73d6721bdbdfbf5 (b107_prodvisit:33); 8mut MU9.
+- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33); 9mut MU10.

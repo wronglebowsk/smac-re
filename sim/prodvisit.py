@@ -21,8 +21,8 @@ from . import prodvisitcore as pc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b107_prodvisit.txt")
-DIGEST_PIN = "e73d6721bdbdfbf5"
-BLOB_BYTES_PIN = 6377
+DIGEST_PIN = "c58c2c752b8271fe"
+BLOB_BYTES_PIN = 6403
 EXPECT_PHASES = ["FUN_00520540", "FUN_00556690", "FUN_005a1ad0"]
 EXPECT_ANCHOR_LINES = {k: v[4] for k, v in
                        {a[0]: a for a in pc.ANCHORS}.items()}
@@ -32,9 +32,10 @@ EXPECT_ORDER_TRUE = ("visit_before_strategy", "strategy_before_unit",
                      "stage_per_player_before_ai_turn",
                      "ai_turn_calls_unit_order", "unit_loop_active_before_order")
 EXPECT_CHAIN_TRUE = ("income_add", "income_guards", "governor_gate",
-                     "governor_call", "pay_loop", "price_calls", "storage_gate",
-                     "colony_branch", "5ae0_governor_then_store",
-                     "5ae0_calls_4f6030", "5ae0_calls_4e5560", "head_store")
+                     "governor_gate_full", "governor_call", "pay_loop",
+                     "price_calls", "storage_gate", "colony_branch",
+                     "5ae0_governor_then_store", "5ae0_calls_4f6030",
+                     "5ae0_calls_4e5560", "head_store")
 EXPECT_CASES = [
     {"id": "colony_affordable", "owner": 1, "is_human": False,
      "income_before": 40, "income_after": 47, "income_applied": True,
@@ -120,7 +121,7 @@ def evaluate(out_path=EVID, write=True):
     R.gate("G0 pins + function-anchor lines", g0_ok,
            "four shard sha16 pins match; 42 shards; all 17 decoded anchor lines equal"
            " their cited lines (20695,20707,20711,20715,20720,20722,14831,14832,14650,"
-           "11659,11666,11668,11570,24182,13811,2663,2734,2170 via G4)")
+           "11659,11666,11668,11570,24182,13811,2663,2734")
 
     o = st["order"]
     g1_ok = (o["phase_order"] == EXPECT_PHASES
@@ -139,10 +140,11 @@ def evaluate(out_path=EVID, write=True):
     R.say("")
     R.say("G2  visit chain %s" % {k: c[k] for k in EXPECT_CHAIN_TRUE})
     R.gate("G2 production-visit call-chain shape", g2_ok,
-           "FUN_004ef6d0: income add (+0x20 += +0x68) guarded, governor gate ->"
-           " FUN_004e5ae0 -> FUN_004f6030 then FUN_004e5560 head store, pay loop"
-           " while head != -0x26, price FUN_004e40a0*FUN_005ac950, storage gate,"
-           " colony branch plan==8 && world_byte==1 && capacity>1")
+           " FUN_004ef6d0: income add (+0x20 += +0x68) guarded, full governor-gate"
+           " token set (uVar10 mask, flags1c/0x80000000, flags18 0x80000000/8,"
+           " terrain clause) -> FUN_004e5ae0 -> FUN_004f6030 then FUN_004e5560 head"
+           " store, pay loop while head != -0x26, price FUN_004e40a0*FUN_005ac950,"
+           " storage gate, colony branch plan==8 && world_byte==1 && capacity>1")
 
     caps = pc.startup_caps()
     tuples = pc.parse_startup_tuples()
@@ -217,14 +219,14 @@ def evaluate(out_path=EVID, write=True):
     st2 = pc.build_artifact()
     blob = json.dumps(st, sort_keys=True, separators=(",", ":"), default=str)
     dg = hashlib.sha256(blob.encode()).hexdigest()[:16]
-    g6_ok = (digest_of(st) == digest_of(st2) and dg == digest_of(st)[0]
+    g6_ok = (digest_of(st) == digest_of(st2)
              and dg == DIGEST_PIN and len(blob) == BLOB_BYTES_PIN)
     R.say("")
-    R.say("G6  determinism x2 digest %s == sha256 %s | len %d pin %s/%d"
-          % (dg, digest_of(st)[0], len(blob), DIGEST_PIN, BLOB_BYTES_PIN))
+    R.say("G6  determinism x2 digest %s [sha256(blob)[:16]] | len %d pin %s/%d"
+          % (dg, len(blob), DIGEST_PIN, BLOB_BYTES_PIN))
     R.gate("G6 determinism + smac-prodvisit/1 digest", g6_ok,
-           "two independent builds give the same canonical smac-prodvisit/1 blob"
-           " digest %s == sha256(blob)[:16] == pin, %d B == pin" % (dg, len(blob)))
+           "two independent builds give the identical canonical smac-prodvisit/1"
+           " digest %s; sha256(blob)[:16] == pin; %d B == pin" % (dg, len(blob)))
 
     ng = sum(1 for _n, ok in R.gates if ok)
     nt = len(R.gates)

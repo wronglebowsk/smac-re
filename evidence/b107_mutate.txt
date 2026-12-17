@@ -1,10 +1,11 @@
 ok   MU1 reddens ['G0', 'G6']   PINS shard_012.c zeroed -> G0 red; artifact moves G6
 ok   MU2 reddens ['G1', 'G5', 'G6']   phase_order reversed -> G1+G5 red (trace phase order); artifact moves G6
-ok   MU3 reddens ['G2', 'G6']   income_add anchor false -> G2 red; artifact moves G6
+ok   MU3 reddens ['G2', 'G6']   governor_gate_full token check false -> G2 red; artifact moves G6
 ok   MU4 reddens ['G3', 'G6']   startup caps third value 6 -> G3 red; artifact moves G6
 ok   MU5 reddens ['G4', 'G6']   bogus FUN_0055f650 call site -> G4 red; artifact moves G6
 ok   MU6 reddens ['G5', 'G6']   colony case storage arithmetic off by one -> G5 red; G6
 ok   MU7 reddens ['G6', 'G7']   governor choice invented / scope modeled -> G7 red; G6
 ok   MU8 reddens ['G6']   digest salted with id(table) -> G6 red
+ok   MU9 reddens ['G5', 'G6']   colony branch predicate forced False -> G5 red; G6
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 8 mutants, NO-OP MU9
+RUN PASS 9 mutants, NO-OP MU10

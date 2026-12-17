@@ -1,10 +1,10 @@
-## B107 (s356-b42, P65, 8/8, 8mut NO-OP MU9) — sim.prodvisit: static visit phase, digest e73d6721bdbdfbf5 (`evidence/b107_prodvisit.txt:33`).
+## B107 (s356-b42, P65, 8/8, 9mut NO-OP MU10) — sim.prodvisit: static visit phase, digest c58c2c752b8271fe (`evidence/b107_prodvisit.txt:33`).
 |claim|ev|conf|
 |---|---|---|
 |G0 pins+17 anchors; G1 order 520540<556690<5a1ad0|`:4-8`|V MU1 MU2|
 |G2 4ef6d0->4e5ae0->4f6030+4e5560; G3 caps 3/4/5|`:10-14`|V MU3 MU4|
-|G4 2 callers 0050d140/0056cdf0; G5 5 trace cases|`:16-25`|V MU5 MU6|
-|G6 x2 digest e73d6721bdbdfbf5 6377B; G7 gov UNMODELED|`:27-31`|V MU7 MU8|
+|G4 2 callers 0050d140/0056cdf0; G5 5 trace cases|`:16-25`|V MU5 MU6 MU9|
+|G6 x2 digest c58c2c752b8271fe 6403B; G7 gov UNMODELED|`:27-31`|V MU7 MU8|
 |OPEN governor choice/founder capture (P58-ANS/B111)|§B107|OPEN|
 ## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
 |claim|ev|conf|
