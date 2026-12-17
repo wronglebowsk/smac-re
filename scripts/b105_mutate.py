@@ -27,6 +27,11 @@ from sim import reportscreencore as RC  # noqa: E402
 EVID = os.path.join(ROOT, "evidence")
 BASE = {
     "PINS": copy.deepcopy(B.PINS),
+    "EXPECT_MENU": B.EXPECT_MENU,
+    "EXPECT_TABS": B.EXPECT_TABS,
+    "EXPECT_CAPTION": B.EXPECT_CAPTION,
+    "EXPECT_ROW": list(B.EXPECT_ROW),
+    "EXPECT_PANEL": list(B.EXPECT_PANEL),
     "live_state": RC.live_state,
     "caption_for": RC.caption_for,
     "row_text": RC.row_text,
@@ -44,6 +49,11 @@ BASE = {
 def reset():
     B.PINS.clear()
     B.PINS.update(copy.deepcopy(BASE["PINS"]))
+    B.EXPECT_MENU = BASE["EXPECT_MENU"]
+    B.EXPECT_TABS = BASE["EXPECT_TABS"]
+    B.EXPECT_CAPTION = BASE["EXPECT_CAPTION"]
+    B.EXPECT_ROW = list(BASE["EXPECT_ROW"])
+    B.EXPECT_PANEL = list(BASE["EXPECT_PANEL"])
     RC.live_state = BASE["live_state"]
     RC.caption_for = BASE["caption_for"]
     RC.row_text = BASE["row_text"]

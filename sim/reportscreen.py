@@ -118,7 +118,18 @@ def gate_g1(alpha, model0, digest0):
                 and own[0]["gross"] == dec["gross"]
                 and (own[0]["x"], own[0]["y"]) == (28, 42) == (b0["x"], b0["y"]))
     prod_ok = (b0.get("production") == "Scout Patrol"
-               and b0["production"] == world.type_name(2))
+               and b0["production"] == world.type_name(2)
+               and b0.get("queue") == own[0]["queue"] == 2
+               and b0["production"] == BC.item_name(world, alpha, own[0]["queue"]))
+    # item decoder semantics: sentinel ids -> (none); alpha FACILITIES ids (>=64, shift 1)
+    # -> the facility row; unknown ids -> ITEM <q>
+    q_ok = (BC.item_name(world, alpha, -39) == BC.item_name(world, alpha, -38)
+            == BC.item_name(world, alpha, 0xFFFFFFDA) == "(none)"
+            and BC.item_name(world, alpha, 65) == alpha["FACILITIES"][64]["fields"][0]
+            and BC.item_name(world, alpha, -1) == "ITEM -1")
+    # save baseline: the live World keeps the save's year 2150 and own_player 3
+    base_ok = (sv.year == 2150 and world.sv.year == sv.year
+               and sv.own_player == world.sv.own_player == 3)
     rows2 = RC.owner_rows(world, alpha, RC.ALT_OWNER)
     alt_ok = (tuple(r["i"] for r in rows2) == RC.ALT_OWNER_IDS
               and [r["name"] for r in rows2] ==
@@ -134,15 +145,15 @@ def gate_g1(alpha, model0, digest0):
     alt_diff = (len(model0["bases"]) == 1 and len(model_alt["bases"]) == 4
                 and model_alt["owner"]["faction"] == RC.faction_label(alpha, 2)
                 and dig_alt != digest0)
-    ok = field_ok and prod_ok and alt_ok and alt_diff
+    ok = field_ok and prod_ok and q_ok and base_ok and alt_ok and alt_diff
     row = ("g1 bases=%d units=%d year=%d owner=%d own_bases=%s base0=%s "
-           "size=%d queue=%d prod=%s xy=%d,%d faction=%s alt2=%d alt5=%s "
-           "alt_diff=%s ok=%s"
+           "size=%d queue=%d prod=%s xy=%d,%d faction=%s qsem=%s base=%s "
+           "alt2=%d alt5=%s alt_diff=%s ok=%s"
            % (len(world.bases), len(world.units), world.sv.year,
               world.sv.own_player, tuple(b["i"] for b in own), b0.get("name"),
               b0.get("size", -1), b0.get("queue", -1), b0.get("production"),
               b0.get("x", -1), b0.get("y", -1),
-              RC.faction_label(alpha, 3), len(rows2),
+              RC.faction_label(alpha, 3), q_ok, base_ok, len(rows2),
               tuple(b["i"] for b in RC.owner_bases(world, 5)), alt_diff, ok))
     return ok, row
 
@@ -166,12 +177,21 @@ def gate_g2(alpha, model0):
                 != pn["rect"][3])
     alt_cap2 = (RC.caption_for(alpha, 3, 4) == "City Report UNIV - 4 bases"
                 and RC.caption_for(alpha, 3, 1) != RC.caption_for(alpha, 3, 2))
+    # the geometry must READ the parsed pane props/widgets (not hardcoded 500/3 buttons)
+    wide = RC.pane_geometry(dict(pq, props={"xs": 600}), pn["caption"], pn["rows"])
+    wide_ok = (wide["rect"][2] - wide["rect"][0] == 600
+               and wide["rect"][2] == x0 + 600 and wide["rect"][3] == pn["rect"][3])
+    pqb = dict(pq, widgets=list(pq["widgets"]) + [{"kind": "button", "text": "Extra"}])
+    ext = RC.pane_geometry(pqb, pn["caption"], pn["rows"])
+    btn_read_ok = (ext["rect"][3] == pn["rect"][3] + 20
+                   and ext["buttons"][-1] == "Extra" and len(ext["btn_r"]) == 4)
     ok = (cap_ok and rect_ok and btn_ok and chrome_ok and inside and alt_cap
-          and alt_rect and alt_cap2)
+          and alt_rect and alt_cap2 and wide_ok and btn_read_ok)
     row = ("g2 caption=%r xs=%d rect=%s buttons=%s okcancel=%s children_in=%s "
-           "alt_caption=%s alt_rows_changes_height=%s alt_plural=%s ok=%s"
+           "alt_caption=%s alt_rows_changes_height=%s alt_plural=%s xs600=%s "
+           "btn_read=%s ok=%s"
            % (pn["caption"], pn["xs"], pn["rect"], pn["buttons"], chrome_ok,
-              inside, alt_cap, alt_rect, alt_cap2, ok))
+              inside, alt_cap, alt_rect, alt_cap2, wide_ok, btn_read_ok, ok))
     return ok, row
 
 
@@ -188,6 +208,19 @@ def gate_g3(alpha, model0, digest0):
                 and rects_ok)
     pane = model0["pane"]
     rows_ok = (pane["rows"] == EXPECT_ROW and pane["caption"] == EXPECT_CAPTION)
+    # panel rows are DERIVED from the live list: a perturbed size moves POPULATION,
+    # a 2-row list moves BASES/POPULATION, and PRODUCTION = the FIRST (selected) base
+    fx = [{"gross": 2}]
+    prow4 = RC.panel_rows(alpha, 3, fx, [dict(model0["bases"][0], size=4)])
+    prowt = RC.panel_rows(alpha, 3, fx, [model0["bases"][0],
+                                         {"size": 7, "production": "X"}])
+    live_ok = (prow4 == ["OWNER 3 UNIV", "BASES 1", "POPULATION 4",
+                         "PRODUCTION Scout Patrol", "ENERGY 2"]
+               and prowt[1] == "BASES 2" and prowt[2] == "POPULATION 10"
+               and prowt[3] == "PRODUCTION Scout Patrol"
+               and RC.panel_rows(alpha, 2, [{"gross": 0}], []) ==
+               ["OWNER 2 HIVE", "BASES 0", "POPULATION 0",
+                "PRODUCTION (none)", "ENERGY 0"])
     all_r = ([*(x["rect"] for x in model0["menu"]), *(x["rect"] for x in model0["tabs"]),
               *(s["rect"] for s in model0["stats"]), pnl["rect"],
               *(r["rect"] for r in pnl["rows"]), pane["rect"]]
@@ -198,10 +231,10 @@ def gate_g3(alpha, model0, digest0):
     d_alt, _ = RC.digest_of(model_alt)
     alt_diff = d_alt != digest0
     ok = (menu_ok and tabs_ok and stats_ok and panel_ok and rows_ok
-          and bounds_ok and alt_diff)
-    row = ("g3 menu=%s tabs=%s stats=%s panel=%s rows=%s rects_in=%d "
-           "alt_digest_differs=%s ok=%s"
-           % (menu_ok, tabs_ok, stats_ok, panel_ok, rows_ok, len(all_r),
+          and live_ok and bounds_ok and alt_diff)
+    row = ("g3 menu=%s tabs=%s stats=%s panel=%s rows=%s live_panel=%s "
+           "rects_in=%d alt_digest_differs=%s ok=%s"
+           % (menu_ok, tabs_ok, stats_ok, panel_ok, rows_ok, live_ok, len(all_r),
               alt_diff, ok))
     return ok, row
 
@@ -249,6 +282,20 @@ def gate_g4(model0, digest0, alpha):
     from sim import hud as sohud
     base_img, _ = sohud.load_icons()
     bbox = ImageChops.difference(img, base_img).getbbox()
+    # the render actually paints every declared region (menu/tabs/stats/panel/pane):
+    # each region's pixels must differ from the bare Icons.pcx background
+    regs = [model0["menu"][0]["rect"], model0["tabs"][0]["rect"],
+            model0["stats"][0]["rect"], model0["panel"]["rect"],
+            model0["pane"]["rect"]]
+    region_ok = all(
+        ImageChops.difference(img.crop(tuple(r)), base_img.crop(tuple(r))).getbbox()
+        is not None for r in regs)
+    # a content change (a different list row / panel row) must change the rendered bytes
+    alt_m = json.loads(json.dumps(model0))
+    alt_m["pane"]["rows"][0] = "UNIVERSITY BASE size 4 production Scout Patrol"
+    alt_m["panel"]["rows"][0]["text"] = "OWNER X"
+    png_alt, _img_alt = render_png(alt_m)
+    png_sensitive = png_alt != png1
     png_sha = BC.sha16_bytes(png1)
     got_dig, blob = RC.digest_of(model0)
     lines = RC.text_lines(model0)
@@ -261,13 +308,14 @@ def gate_g4(model0, digest0, alpha):
               and any("OWNER 3 UNIV | BASES 1 | POPULATION 3 | "
                       "PRODUCTION Scout Patrol | ENERGY 2" in l for l in lines))
     ok = (png1 == png2 and img.size == (800, 600) and img.mode == "RGB"
-          and bbox is not None and png_sha == PNG_PIN
+          and bbox is not None and region_ok and png_sensitive
+          and png_sha == PNG_PIN
           and got_dig == digest0 and got_dig == DIGEST_PIN
           and hashlib.sha256(blob.encode()).hexdigest()[:16] == got_dig and txt_ok)
     row = ("g4 png_bytes=%d png_sha=%s pin=%s size=%s mode=%s differs_from_icons=%s "
-           "digest=%s pin=%s text_lines=%d ok=%s"
+           "regions_painted=%s png_sensitive=%s digest=%s pin=%s text_lines=%d ok=%s"
            % (len(png1), png_sha, PNG_PIN, img.size, img.mode, bbox is not None,
-              got_dig, DIGEST_PIN, len(lines), ok))
+              region_ok, png_sensitive, got_dig, DIGEST_PIN, len(lines), ok))
     return ok, row, png1, lines
 
 

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""b105_named_rotate2.py - rotate the NAMED.md settled `## M377` block VERBATIM to an
-archive to make room for the B105 block under the 250,000 B cap.
+"""b105_named_rotate2.py - rotate NAMED.md settled full blocks VERBATIM to an archive to
+make room for the B105 block under the 250,000 B cap.
 
-The M377 block is a full bullet block (not a stub) and not a footing-cited row
-(B39/B34/B35/M327/M310/M368/M354).  The block is moved BYTE-FOR-BYTE (including
-trailing blank lines) into docs/named-archive-b105-m377-rows.md between ~~~M377
-sentinels; the sha1 is over exactly those bytes.  The stub keeps one line per
-archived claim plus every evidence/ + scripts/ + sim/ + docs/ path token.
+Blocks rotated (full blocks, not stubs, not footing-cited rows B39/B34/B35/M327/M310/M368/M354):
+  * `## M377` (s339-c3, 8/8) - a full BULLET block (1339 B)
+  * `## M340` (s320-chain1, STATIC 7/7) - a full TABLE block (1912 B)
+Each block is moved BYTE-FOR-BYTE (including trailing blank lines) into
+docs/named-archive-b105-m377-m340-rows.md between ~~~<tag> sentinels; the sha1 is
+over exactly those bytes.  The stub keeps one line per archived claim (table rows
+AND bullet lines, truncated to 150 chars) plus every evidence/ + scripts/ + sim/ +
+docs/ path token, and the verify counts both claim shapes (not table rows only).
 
-    python3 scripts/b105_named_rotate2.py            # rotate (idempotent)
-    python3 scripts/b105_named_rotate2.py --verify   # sha1 + bidirectional token coverage
+    python3 scripts/b105_named_rotate2.py            # rotate (idempotent) + restub existing stubs
+    python3 scripts/b105_named_rotate2.py --restub   # rebuild stubs from the archive only
+    python3 scripts/b105_named_rotate2.py --verify   # sha1 + bidirectional token + claim coverage
 """
 import argparse
 import hashlib
@@ -19,10 +23,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b105-m377-rows.md")
-ARCHIVE_REL = "docs/named-archive-b105-m377-rows.md"
-TAGS = ["M377"]
-HEADER = ("# NAMED.md `## M377` - ROTATED VERBATIM (byte-exact) by scripts/b105_named_rotate2.py "
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b105-m377-m340-rows.md")
+ARCHIVE_REL = "docs/named-archive-b105-m377-m340-rows.md"
+TAGS = ["M377", "M340"]
+HEADER = ("# NAMED.md `## M377` / `## M340` - ROTATED VERBATIM (byte-exact) by scripts/b105_named_rotate2.py "
           "(s355 lane b46, B105 merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
@@ -44,6 +48,20 @@ def find_block(text, tag):
     return start, "".join(lines[start:end])
 
 
+def _claims(body):
+    """Every claim line of a block: markdown table rows AND `- ` bullet lines."""
+    out = []
+    for ln in body.splitlines()[1:]:
+        l = ln.rstrip()
+        if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
+            cells = [c.strip() for c in l.strip("|").split("|")]
+            if cells and cells[0]:
+                out.append((cells[0], cells[-1] if len(cells) >= 3 else ""))
+        elif l.startswith("- "):
+            out.append((l[2:].strip(), ""))
+    return out
+
+
 def _balance(head):
     if head.count("`") % 2:
         cut = head.rfind("`")
@@ -60,16 +78,10 @@ def make_stub(tag, body, digest):
     head = _balance(head).rstrip(" ,;:-.>")
     out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s. One line per archived claim:"
            % (tag, ARCHIVE_REL, digest, len(body.encode()), head)]
-    for ln in body.splitlines()[1:]:
-        l = ln.rstrip()
-        if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
-            cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0] if cells else ""
-            if len(claim) > 150:
-                claim = claim[:150].rsplit(" ", 1)[0]
-            conf = cells[-1] if len(cells) >= 3 else ""
-            if claim:
-                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+    for claim, conf in _claims(body):
+        if len(claim) > 150:
+            claim = claim[:150].rsplit(" ", 1)[0]
+        out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):
@@ -85,6 +97,7 @@ def make_stub(tag, body, digest):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--restub", action="store_true")
     a = ap.parse_args(argv[1:])
     named = open(NAMED, encoding="utf-8").read()
 
@@ -110,12 +123,9 @@ def main(argv):
             stok = set(PATH_RE.findall(stub))
             lost = sorted(btok - stok)
             invented = sorted(stok - btok - {ARCHIVE_REL})
-            nclaims = sum(1 for ln in body.splitlines() if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
+            nclaims = len(_claims(body))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
-            confs = [c[-1].strip() for c in
-                     (ln.strip("|").split("|") for ln in body.splitlines()
-                      if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
-                     if len(c) >= 3]
+            confs = [c for _cl, c in _claims(body) if c]
             lost_cites = [c for c in confs if ("[" + c + "]") not in stub]
             bad_ticks = [ln for ln in stub.splitlines() if ln.count("`") % 2]
             print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d citations lost %d unbounded-ticks %d"
@@ -133,28 +143,35 @@ def main(argv):
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
-    if not (os.path.exists(ARCHIVE) and "~~~%s" % TAGS[0] in open(ARCHIVE, encoding="utf-8").read()):
-        arch_parts = [HEADER]
-        new_named = named
-        for tag in TAGS:
-            _s, blk = find_block(new_named, tag)
-            if blk is None:
-                print("skip %s (no block)" % tag)
+    arch = open(ARCHIVE, encoding="utf-8").read() if os.path.exists(ARCHIVE) else HEADER
+    new_named = named
+    for tag in TAGS:
+        m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch, re.S)
+        _s, blk = find_block(new_named, tag)
+        if blk is None:
+            print("skip %s (no block)" % tag)
+            continue
+        already = "ROTATED VERBATIM to `%s`" % ARCHIVE_REL in blk.splitlines()[0]
+        if already:
+            if m is None:
+                print("skip %s (stub but no archive body)" % tag)
                 continue
-            if "ROTATED VERBATIM to `%s`" % ARCHIVE_REL in blk.splitlines()[0]:
-                print("skip %s (already a stub)" % tag)
-                continue
-            body = blk
-            digest = sha1(body)
-            stub = make_stub(tag, body, digest)
-            arch_parts.append("~~~%s\n" % tag + body + "~~~%s\n" % tag)
-            new_named = new_named.replace(blk, stub, 1)
-            print("rotated %s: %d B -> %d B stub, sha1 %s" % (tag, len(body.encode()), len(stub.encode()), digest))
-        open(ARCHIVE, "w", encoding="utf-8").write("".join(arch_parts))
-        open(NAMED, "w", encoding="utf-8").write(new_named)
-        print("NAMED.md %d B (was %d B)" % (len(new_named.encode()), len(named.encode())))
-    else:
-        print("archive exists; nothing to rotate (run --verify)")
+            body = m.group(1)
+            stub = make_stub(tag, body, sha1(body))
+            if stub != blk:
+                new_named = new_named.replace(blk, stub, 1)
+                print("restubbed %s: %d B stub" % (tag, len(stub.encode())))
+            continue
+        body = blk
+        digest = sha1(body)
+        stub = make_stub(tag, body, digest)
+        if m is None:
+            arch = arch + "~~~%s\n" % tag + body + "~~~%s\n" % tag
+        new_named = new_named.replace(blk, stub, 1)
+        print("rotated %s: %d B -> %d B stub, sha1 %s" % (tag, len(body.encode()), len(stub.encode()), digest))
+    open(ARCHIVE, "w", encoding="utf-8").write(arch)
+    open(NAMED, "w", encoding="utf-8").write(new_named)
+    print("NAMED.md %d B (was %d B)" % (len(new_named.encode()), len(named.encode())))
     return 0
 
 
