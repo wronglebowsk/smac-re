@@ -132,11 +132,18 @@ def main(argv):
     # rotate: append to archive if not already, replace NAMED block with stub
     arch = open(ARCHIVE, encoding="utf-8").read() if os.path.exists(ARCHIVE) else HEADER
     for tag in TAGS:
-        if "~~~%s\n" % tag in arch:
-            continue
         start, body = find_block(named, tag)
         if start is None:
             print("FAIL: no %s block" % tag)
+            return 1
+        is_stub = "ROTATED VERBATIM" in body.splitlines()[0]
+        if "~~~%s\n" % tag in arch:
+            if not is_stub:
+                print("FAIL: archive has %s sentinel but NAMED block is still full" % tag)
+                return 1
+            continue
+        if is_stub:
+            print("FAIL: NAMED %s is already a stub but archive %s has no sentinel" % (tag, ARCHIVE_REL))
             return 1
         dg = sha1(body)
         arch += "~~~%s\n%s~~~%s\n" % (tag, body if body.endswith("\n") else body + "\n", tag)

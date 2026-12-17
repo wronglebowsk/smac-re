@@ -18,11 +18,15 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from sim import lcguse as L  # noqa: E402
 from sim import lcgusecore as C  # noqa: E402
+from sim import drawcallscore as DC  # noqa: E402
 
-C_NAMES = ("decode_args", "decode_feature", "hist_and_table", "b102_counts", "build")
+C_NAMES = ("decode_args", "decode_feature", "resolve_hi", "hist_and_table", "b102_counts", "build")
 L_NAMES = ("SITES_SHA16", "DIGEST_PIN", "B102_DIGEST_PIN")
+DC_NAMES = ("HIST_SHA16", "SITE_FN_SHA16", "CALLSITES_SHA16", "B95_LCG_PIN",
+            "B95_LCG_TOTAL", "GDB_A", "GDB_B")
 BASE_C = {n: getattr(C, n) for n in C_NAMES}
 BASE_L = {n: getattr(L, n) for n in L_NAMES}
+BASE_DC = {n: getattr(DC, n) for n in DC_NAMES}
 
 
 def reset():
@@ -30,6 +34,8 @@ def reset():
         setattr(C, n, BASE_C[n])
     for n in L_NAMES:
         setattr(L, n, BASE_L[n])
+    for n in DC_NAMES:
+        setattr(DC, n, BASE_DC[n])
 
 
 def gates():
@@ -106,6 +112,23 @@ def m6():
     C.b102_counts = fake
 
 
+def m7():
+    """Range def-chain defect: 0x5aa212 hi slot -4 re-keyed to -8 at the push."""
+    base = BASE_C["decode_args"]
+
+    def fake(win, call_addr):
+        a = base(win, call_addr)
+        if call_addr == 0x5AA20D:
+            a = dict(a)
+            a["hi"] = ("inc", ("slot", -8))
+        return a
+    C.decode_args = fake
+
+
+def m8():
+    pass
+
+
 MUTANTS = [
     ("MU1", m1, ["G0", "G4"], "SITES_SHA16 zeroed: bytes pin red -> G0; artifact shape "
                               "sites_sha16 != pin -> G4"),
@@ -119,7 +142,9 @@ MUTANTS = [
                         "pin -> G4 only"),
     ("MU6", m6, ["G3", "G4"], "B102 replay counts interval 0 +1: B102 join mismatch -> G3; "
                               "artifact moves -> G4"),
-    ("MU7", None, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU7", m7, ["G1", "G4"], "0x5aa212 raw hi slot -4 re-keyed to -8: def-chain link vs "
+                              "[ebp-4] store mismatch -> G1; artifact moves -> G4"),
+    ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -142,7 +167,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU7":
+        if mid == "MU8":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -152,7 +177,7 @@ def main():
     if bad:
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU7" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU8" % (len(MUTANTS) - 1))
     print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b106_mutate.txt"), "w") as fh:
         fh.write("\n".join(rows) + "\n")

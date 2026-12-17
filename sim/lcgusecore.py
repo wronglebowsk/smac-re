@@ -55,7 +55,7 @@ ANCHORS = (
     ("ghidra_out/shard_013.c", 8420, "local_24 = (undefined *)(iVar18 + 1);"),
     ("ghidra_out/shard_013.c", 8450, "puVar8 = local_24;"),
     ("ghidra_out/shard_013.c", 8451, "} while ((int)param_1 < 9);"),
-    ("ghidra_out/shard_013.c", 8452, "iVar17 = (&DAT_0067850c)[(int)puVar8]"),
+    ("ghidra_out/shard_013.c", 8452, "iVar17 = (&DAT_0067850c)[(int)puVar8] + (int)*(short *)((int)&DAT_0095da10 + local_c);"),
     ("ghidra_out/shard_015.c", 22039, "local_10 = -1;"),
     ("ghidra_out/shard_015.c", 22040, "iVar4 = 0;"),
     ("ghidra_out/shard_015.c", 22041, "do {"),
@@ -340,6 +340,53 @@ def decode_feature(site, wins):
     return {}
 
 
+def resolve_hi(site, wins):
+    """Derive the range bound from the pushed register/slot AND its byte def-chain.
+
+    Returns (raw_hi, hi, link_ok): raw_hi is the push decode; hi is the resolved
+    range descriptor linked to the producer call/global found in the bytes.
+    """
+    win_of = {0x588577: "W1b", 0x5EBB62: "W2", 0x519D54: "W3a",
+              0x519DBE: "W3b", 0x51A6FC: "W3c", 0x5AA212: "W4"}
+    raw = decode_args(wins[win_of[site]], CALL_OF[site])["hi"]
+    if site == 0x588577:
+        w = wins["W1a"]["ins"]
+        idp = find_call(w, 0x584640)
+        if idp is None or raw[0] != "slot":
+            return raw, ("unresolved", raw), False
+        prod = next((x for x in w[idp + 1:idp + 6]
+                     if x["b"][:1] == [0x89] and (x["b"][1] >> 6) == 1
+                     and (x["b"][1] & 7) == 5), None)
+        ok = (prod is not None and call_target(w[idp]) == 0x584640
+              and (prod["b"][1] >> 3) & 7 == 0 and se8(prod["b"][2]) == raw[1])
+        return raw, (("call_slot", 0x584640, raw[1]) if ok else ("unresolved", raw)), ok
+    if site == 0x519D54:
+        w = wins["W3a"]["ins"]
+        i0 = next((i for i, x in enumerate(w) if x["b"][0] == 0xA1), None)
+        if i0 is None or i0 + 3 >= len(w):
+            return raw, ("unresolved", raw), False
+        glob = se32(w[i0]["b"], 1)
+        cmp_i, jg, mov_i = w[i0 + 1], w[i0 + 2], w[i0 + 3]
+        ok = (cmp_i["b"][:2] == [0x83, 0xF8] and mov_i["b"][0] == 0xB8
+              and jg["b"][0] in (0x7F, 0x7E)
+              and jcc_target(jg) == mov_i["a"] + len(mov_i["b"])
+              and raw == ("imm", mov_i["b"][1]))
+        return raw, (("max", ("abs", glob), mov_i["b"][1]) if ok else ("unresolved", raw)), ok
+    if site == 0x5AA212:
+        w = wins["W4"]["ins"]
+        idp = find_call(w, 0x5A90A0)
+        if idp is None or raw[0] != "inc" or raw[1][0] != "slot":
+            return raw, ("unresolved", raw), False
+        slot = raw[1][1]
+        prod = next((x for x in w[idp + 1:idp + 6]
+                     if x["b"][:1] == [0x89] and (x["b"][1] >> 6) == 1
+                     and (x["b"][1] & 7) == 5), None)
+        ok = (prod is not None and call_target(w[idp]) == 0x5A90A0
+              and (prod["b"][1] >> 3) & 7 == 0 and se8(prod["b"][2]) == slot)
+        return raw, (("inc_call", 0x5A90A0, slot) if ok else ("unresolved", raw)), ok
+    return raw, raw, True
+
+
 def body_features():
     """Decode ghidra_out function-body facts (switch arms etc.)."""
     ls = rd("ghidra_out/shard_013.c").splitlines()
@@ -348,17 +395,36 @@ def body_features():
         m = re.match(r"\s*case (0x[0-9a-f]+|\d+):", ls[i])
         if m:
             cases.append(m.group(1))
-    anchors_ok = all(rd(f).splitlines()[ln - 1].find(sub) >= 0 for f, ln, sub in ANCHORS)
+    cache = {}
+
+    def line_of(f):
+        if f not in cache:
+            cache[f] = rd(f).splitlines()
+        return cache[f]
+
+    anchors_ok = all(line_of(f)[ln - 1].strip() == sub.strip() for f, ln, sub in ANCHORS)
     return {"switch_cases": len(set(cases)), "switch_case_lo": 0,
             "anchors_checked": len(ANCHORS), "anchors_ok": anchors_ok}
+
+
+def b101_hist_parse():
+    """Parse the G3 histogram rows straight from evidence/b101_drawcalls.txt."""
+    rows = []
+    for ln in rd("evidence/b101_drawcalls.txt").splitlines():
+        m = re.match(r"^\s*(\d+)\s+0x([0-9a-f]+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\d+)\s*$", ln)
+        if m and m.group(1).isdigit():
+            rows.append(((int(m.group(1)), int(m.group(2), 16), m.group(3),
+                          m.group(4), m.group(5)), int(m.group(6))))
+    return sorted(rows)
 
 
 def hist_and_table():
     la, lb = DC.parse_log(DC.GDB_A), DC.parse_log(DC.GDB_B)
     ranges = DC.func_ranges()
     ha, hb = DC.hist_rows(la, ranges), DC.hist_rows(lb, ranges)
+    b101 = b101_hist_parse()
     cnt = {}
-    for (turn, site, _via, _kind, _fn), n in ha:
+    for (turn, site, _via, _kind, _fn), n in b101:
         cnt[(turn, site)] = n
     table = []
     for k in range(DC.TURNS):
@@ -367,7 +433,9 @@ def hist_and_table():
         row["total"] = sum(row["counts"])
         table.append(row)
     return {"la": la, "lb": lb, "ranges": ranges, "ha": ha, "hb": hb,
+            "b101_rows": b101, "b101_rows_sha16": DC.hist_sha16(b101),
             "hist_sha16": DC.hist_sha16(ha), "hist_equal": ha == hb,
+            "b101_equal": b101 == ha,
             "table": table,
             "site_totals": [sum(r["counts"][j] for r in table) for j in range(len(SITE_ORDER))],
             "turn_totals": [r["total"] for r in table],
@@ -392,15 +460,10 @@ def build():
     for s in SITE_ORDER:
         a = decode_args(wins[win_of[s]], CALL_OF[s])
         feat = decode_feature(s, wins)
-        hi = a["hi"]
-        if s == 0x519D54:
-            hi = ("max", ("abs", 0x985AF4), 100)
-        elif s == 0x588577:
-            hi = ("call", 0x584640)
-        elif s == 0x5AA212:
-            hi = ("inc", ("slot", -4))
+        raw_hi, hi, link_ok = resolve_hi(s, wins)
         sites.append({"site": s, "call": CALL_OF[s], "fn": FN_OF[s],
-                      "callee": a["callee"], "lo": a["lo"], "hi": hi,
+                      "callee": a["callee"], "lo": a["lo"], "raw_hi": raw_hi,
+                      "hi": hi, "bound_link": link_ok,
                       "post": a["post"], "decode": feat})
     h = hist_and_table()
     bf = body_features()

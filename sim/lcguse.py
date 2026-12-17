@@ -40,18 +40,24 @@ B101_DIGEST_PIN = "c57ca2bad13f76be"
 SITE_FN_SHA_PIN = "110ab5cfdb97733a"
 CALLSITES_SHA_PIN = "b26089e9ec5534f9"
 TABLE_SHA16 = "b077ad705c71e392"
-DIGEST_PIN = "14c18d9e62a7b716"
-BLOB_BYTES_PIN = 3506
+DIGEST_PIN = "6be3af3f2bdf58cb"
+BLOB_BYTES_PIN = 3762
 SITE_TOTALS = (85, 6, 7, 1, 1, 7)
 TURN_TOTALS = (9, 6, 12, 11, 7, 11, 5, 14, 7, 5, 16, 4)
 
 ARG_EXPECT = {
-    0x588577: {"lo": ("imm", 0), "hi": ("call", 0x584640), "post": ["add_esp", "mov_r6_r0"]},
-    0x5EBB62: {"lo": ("imm", 0), "hi": ("imm", 0xFFFF), "post": ["add_esp"]},
-    0x519D54: {"lo": ("imm", 0), "hi": ("max", ("abs", 0x985AF4), 100), "post": ["add_esp"]},
-    0x519DBE: {"lo": ("imm", 0), "hi": ("imm", 0x16), "post": ["mov_r6_r0"]},
-    0x51A6FC: {"lo": ("imm", 0), "hi": ("imm", 0x14), "post": ["add_esp"]},
-    0x5AA212: {"lo": ("imm", 0), "hi": ("inc", ("slot", -4)), "post": ["add_esp"]},
+    0x588577: {"lo": ("imm", 0), "raw_hi": ("slot", -0x50),
+               "hi": ("call_slot", 0x584640, -0x50), "post": ["add_esp", "mov_r6_r0"]},
+    0x5EBB62: {"lo": ("imm", 0), "raw_hi": ("imm", 0xFFFF), "hi": ("imm", 0xFFFF),
+               "post": ["add_esp"]},
+    0x519D54: {"lo": ("imm", 0), "raw_hi": ("imm", 100),
+               "hi": ("max", ("abs", 0x985AF4), 100), "post": ["add_esp"]},
+    0x519DBE: {"lo": ("imm", 0), "raw_hi": ("imm", 0x16), "hi": ("imm", 0x16),
+               "post": ["mov_r6_r0"]},
+    0x51A6FC: {"lo": ("imm", 0), "raw_hi": ("imm", 0x14), "hi": ("imm", 0x14),
+               "post": ["add_esp"]},
+    0x5AA212: {"lo": ("imm", 0), "raw_hi": ("inc", ("slot", -4)),
+               "hi": ("inc_call", 0x5A90A0, -4), "post": ["add_esp"]},
 }
 DECODE_EXPECT = {
     0x588577: {"bound_producer": {"call": 0x584640, "slot": -0x50, "slot_store": True},
@@ -161,16 +167,25 @@ def gate_g1(st):
     bad = []
     for s in C.SITE_ORDER:
         r, e = maps[s], ARG_EXPECT[s]
-        if (r["lo"], r["hi"], r["post"]) != (e["lo"], e["hi"], e["post"]):
-            bad.append((hex(s), r["lo"], r["hi"], r["post"]))
+        if ((r["lo"], r["raw_hi"], r["hi"], r["post"], r["bound_link"])
+                != (e["lo"], e["raw_hi"], e["hi"], e["post"], True)):
+            bad.append((hex(s), r["lo"], r["raw_hi"], r["hi"], r["post"], r["bound_link"]))
     dec = {s: maps[s]["decode"] for s in C.SITE_ORDER}
-    prog_ok = (dec[0x588577]["bound_producer"] == {"call": 0x584640, "slot": -0x50, "slot_store": True}
-               and dec[0x588577]["crt_mod_slot"] == -0x50
-               and dec[0x519D54]["bound_is_max"] is True
-               and dec[0x519D54]["index_stride"] == 0x130
-               and dec[0x51A6FC]["fallback_table"] == 0x67850C
-               and dec[0x5AA212]["bound_producer"] == 0x5A90A0
-               and dec[0x5AA212]["bound_slot"] == -4 and dec[0x5AA212]["bound_slot_store"])
+    d1, d2, d3 = dec[0x588577], dec[0x519D54], dec[0x5AA212]
+    link_ok = (
+        (maps[0x588577]["raw_hi"] == ("slot", d1["bound_producer"]["slot"])
+         and maps[0x588577]["hi"] == ("call_slot", d1["bound_producer"]["call"],
+                                      d1["bound_producer"]["slot"])
+         and d1["bound_producer"]["slot_store"] is True)
+        and (maps[0x519D54]["raw_hi"] == ("imm", d2["bound_floor"])
+             and maps[0x519D54]["hi"] == ("max", ("abs", d2["bound_global"]), d2["bound_floor"])
+             and d2["bound_is_max"] is True)
+        and (maps[0x5AA212]["raw_hi"] == ("inc", ("slot", d3["bound_slot"]))
+             and maps[0x5AA212]["hi"] == ("inc_call", d3["bound_producer"], d3["bound_slot"])
+             and d3["bound_slot_store"] is True))
+    prog_ok = (link_ok and d1["crt_mod_slot"] == -0x50
+               and d2["index_stride"] == 0x130
+               and dec[0x51A6FC]["fallback_table"] == 0x67850C)
     # anti-name-anchor probes: decode ignores objdump text; a flipped push byte changes hi;
     # a flipped e8 rel32 byte changes the callee.
     wins = C.parse_windows(C.rd(C.SITES_EVID))
@@ -188,18 +203,19 @@ def gate_g1(st):
     pi = next(i for i, x in enumerate(w3["ins"]) if x["b"][:2] == [0x6A, 0x14])
     w3["ins"][pi]["b"][1] = 0x0A
     a3 = C.decode_args(w3, 0x51A6F7)
-    flip_ok = a3["hi"] == ("imm", 10) and a3["hi"] != ARG_EXPECT[0x51A6FC]["hi"]
+    flip_ok = a3["hi"] == ("imm", 10) and a3["hi"] != ARG_EXPECT[0x51A6FC]["raw_hi"]
     w2 = copy.deepcopy(wins["W2"])
     ci = next(i for i, x in enumerate(w2["ins"]) if C.call_target(x) == 0x625AF1)
     w2["ins"][ci]["b"][1] ^= 1
     a2 = C.decode_args(w2, 0x5EBB5D)
     callee_probe = a2["callee"] != 0x625AF1
     ok = not bad and prog_ok and strip_ok and flip_ok and callee_probe
-    detail = ("sites 6/6 args/range decoded from bytes; bad %d %s; computed bounds: "
-              "0x588577 hi=local_54 <- call 0x584640 -> [ebp-0x50]; 0x519d54 hi=max(DAT_00985af4,100) "
-              "stride *0x130; 0x5aa212 hi=local_8+1 <- call 0x5a90a0 -> [ebp-4]; literal "
-              "0xffff/0x16/0x14; probes text-strip %s push-byte-flip %s -> hi=10 call-rel32-flip %s"
-              % (len(bad), bad, strip_ok, flip_ok, callee_probe))
+    detail = ("sites 6/6 args/range decoded from bytes; bad %d %s; raw push + def-chain links: "
+              "0x588577 slot -0x50 <- call 0x584640 -> [ebp-0x50]; 0x519d54 imm 100 <- max global "
+              "0x985af4, cmp/jg/mov pattern, stride *0x130; 0x5aa212 inc slot -4 <- call 0x5a90a0 -> "
+              "[ebp-4]; literal 0xffff/0x16/0x14; link_ok %s; probes text-strip %s push-byte-flip %s "
+              "-> hi=10 call-rel32-flip %s"
+              % (len(bad), bad, link_ok, strip_ok, flip_ok, callee_probe))
     return ok, detail
 
 
@@ -225,7 +241,9 @@ def gate_g3(st):
     h = st["hist"]
     b102 = C.b102_counts()
     b95_pin = list(DC.B95_LCG_PIN)
-    pin_ok = (h["hist_sha16"] == B101_HIST_PIN and h["hist_equal"] is True
+    ev_ok = (h["b101_equal"] is True and h["b101_rows_sha16"] == B101_HIST_PIN
+             and len(h["b101_rows"]) == 23)
+    pin_ok = (ev_ok and h["hist_sha16"] == B101_HIST_PIN and h["hist_equal"] is True
               and len(h["ha"]) == 23 and h["site_totals"] == list(SITE_TOTALS)
               and h["turn_totals"] == list(TURN_TOTALS)
               and b102 == list(TURN_TOTALS) and h["turn_totals"] == b95_pin
@@ -234,10 +252,11 @@ def gate_g3(st):
               and [r["total"] for r in h["table"]] == [sum(r["counts"]) for r in h["table"]]
               and all(len(r["counts"]) == 6 for r in h["table"]))
     ok = pin_ok
-    detail = ("B101 hist rows %d sha16 %s pin %s equal A==B %s; per-interval per-site "
-              "counts 12x6 totals %s == B95 pin %s == B102 counts %s; site totals %s "
-              "sum %d; table sha16 %s pin %s"
-              % (len(h["ha"]), h["hist_sha16"], B101_HIST_PIN, h["hist_equal"],
+    detail = ("B101 evidence G3 parsed rows %d sha16 %s pin %s == log hist %s; hist rows %d sha16 "
+              "%s pin %s equal A==B %s; per-interval per-site counts 12x6 totals %s == B95 pin %s "
+              "== B102 counts %s; site totals %s sum %d; table sha16 %s pin %s"
+              % (len(h["b101_rows"]), h["b101_rows_sha16"], B101_HIST_PIN, h["b101_equal"],
+                 len(h["ha"]), h["hist_sha16"], B101_HIST_PIN, h["hist_equal"],
                  h["turn_totals"], b95_pin, b102, h["site_totals"], sum(h["site_totals"]),
                  table_sha(h["table"]), TABLE_SHA16))
     return ok, detail
@@ -252,7 +271,8 @@ def gate_g4(st, st2):
     shape_ok = (rt.get("schema") == SCHEMA
                 and rt.get("sites_sha16") == SITES_SHA16
                 and [r["site"] for r in rt.get("sites", [])] == list(C.SITE_ORDER)
-                and all(set(r) >= {"site", "call", "fn", "callee", "lo", "hi", "post", "decode"}
+                and all(set(r) >= {"site", "call", "fn", "callee", "lo", "raw_hi", "hi",
+                                   "bound_link", "post", "decode"}
                         for r in rt.get("sites", []))
                 and len(rt.get("per_interval", [])) == 12
                 and all(len(r["counts"]) == 6 for r in rt.get("per_interval", []))
