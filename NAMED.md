@@ -1,13 +1,24 @@
-## B89 (s353-b44, P47, 6/6, 6mut NO-OP MU7) — RNG draw census `sim/rngcensus.py`+`rngcensus_pins.py`; `sim.rngcensus` -> **`PASS B89: 6/6 gates  digest ae0194d0912143e7`** (`evidence/b89_rngcensus.txt:283`); mut `evidence/b89_mutate.txt:8`; 272 sites / 91 fns / 42 shards / 10284 fns.
+## B91 (s353-p0, P49, 6/6, 6mut NO-OP MU7) — `sim/board2.py`+`board2core.py`. `sim.board2` -> **`PASS B91: 6/6 gates  digest 4bf04dc2a609cf41`** (`evidence/b91_board2.txt:38`).
 | claim | ev | conf |
 |---|---|---|
-| G0 def anchors shard_021:13-18,20-28,31-38 + shard_023:206-220; 3 defs excluded | `evidence/b89_rngcensus.txt:277` | V MU1 |
-| G1 census == pin (seed 9 draw 92 rand 170 state 1) | `evidence/b89_rngcensus.txt:278` | V MU2 MU3 MU5 |
-| G2 272 re-derived (line/token/fn/ctx; ctx sha 237cf8e0fe8e8f9b) | `evidence/b89_rngcensus.txt:279` | V MU3 MU5 |
-| G3 raw 272/272 +3 defs +4 comments, residual 0; 999fa0 1; injected unlisted | `evidence/b89_rngcensus.txt:280` | V MU2 MU3 MU5 |
-| G4 91 fns; ctx top 15/cond 257; malformed 0 | `evidence/b89_rngcensus.txt:281` | V MU3 MU4 MU5 |
+| G0 4 traces pins: m289 0af0c4bdce180038, b70 7e9a0c60b2b30c43, b82a e4bf6767cc3168ec, b82b f31ddcfcd3f649be | `:22` | V MU1 |
+| G1 board: m289 30/30; b70 5 div t6 nb18!=19; b82a/b 6 div t7 nb19!=18 | `:25` | V MU2 |
+| G2 comparator identity/perturb/drop/extra (synthetic varying bases_ours) | `:28` | V MU3 |
+| G3 band 129/31/40; t31 nb23!=24 gap1; t50 uo9!=5 gap4; work 79/57 | `:31` | V MU4 |
+| G4 m289 30/30 ratchet only; 0 SCORE_ writes | `:34` | V MU5 |
+| G5 rendered-block digest 4bf04dc2a609cf41 x2, persisted txt readback, blob 3424 B | `:37` | V MU6 |
+| OPEN no RNG; band-only; 4 fields only | `:1` | OPEN |
+
+## B89 (s353-b44, P47, 6/6, 6mut NO-OP MU7) — `sim.rngcensus` RNG draw census; **`PASS B89: 6/6 gates  digest ae0194d0912143e7`** (`evidence/b89_rngcensus.txt:283`); mut `evidence/b89_mutate.txt:8`.
+| claim | ev | conf |
+|---|---|---|
+| G0 defs shard_021/023; 3 defs excluded | `evidence/b89_rngcensus.txt:277` | V MU1 |
+| G1 census==pin 272 (9/92/170/1) | `evidence/b89_rngcensus.txt:278` | V MU2 MU3 MU5 |
+| G2 re-derived; ctx sha 237cf8e0fe8e8f9b | `evidence/b89_rngcensus.txt:279` | V MU3 MU5 |
+| G3 raw 272+3 defs+4 comments residual 0; 999fa0 1 | `evidence/b89_rngcensus.txt:280` | V MU2 MU3 MU5 |
+| G4 91 fns; ctx top 15/cond 257 | `evidence/b89_rngcensus.txt:281` | V MU3 MU4 MU5 |
 | G5 digest 48266 B x2 shape | `evidence/b89_rngcensus.txt:282` | V MU6 |
-| OPEN static only; dynamic counts/args B83 | `evidence/b89_rngcensus.txt:1` | OPEN |
+| OPEN static only; 272 sites/91 fns/42 shards | `evidence/b89_rngcensus.txt:1` | OPEN |
 
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
@@ -1294,11 +1305,8 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 ## M316 (s286) — FULL rows VERBATIM at `docs/named-archive-m393-m316-rows.md` (sha1 `35d77e68a4d7e961e64a8f51f66c2fdc2a02c496`, 3408 B) — `FUN_0056d350` = the A/I pair; this stub governs.
 
 
-## M315 (s284, STATIC, zero box; mutation-tested 29/29 post-review) - pick (ii) CLOSED: `ds:0x68cbb4` is the REFRESH MEMO of the record-selection chain - "the index the refresh pair has already run for" - not a second cursor, and M311's 19 unexplained writers all close. FULL-LENGTH ROWS VERBATIM at `docs/named-archive-m333-rows.md:56` (§rotation-2 marker at `:54`, s314 headroom rotation, sha1 `c70cc525ecbd` — the region is bounded by its own terminator line, its line number AND full digest re-asserted by `scripts/m333_named_rotate2.py --verify`); this stub governs.
-- THE FIELD + PARTITION LAW: the 22 stores split 12 fed by the index or a caller slot (each followed by the refresh pair `call 0x4e8d60` + `call 0x4e78e0`) vs 10 `-1` sentinel clears with ZERO calls to either callee in the next 60 instructions (A2+A3, exact 12-element distance list); NO independent value ever enters — 8x `mov r,ds:0x68cbb0` + 4x caller slot, totals sum to exactly 22 (A2b+A9; proven CODE mutants PC1/PC2 rewrite those instructions).
-- DEDUP GUARD PARTIAL, NOT UNIVERSAL: only 4 of the 12 memo sites carry a local guard (`0x4eb6c7`, `0x4efeaa`, `0x4f2201`, `0x4f5c4a`); the other 8 refresh unconditionally. ~~the 8 are guarded by their callers (pick (v))~~ **REFUTED by M319** — no hoisted guard exists; the single memo-reading caller is itself a memo-site owner (NAMED ## M319, `evidence/m319_guard_hoist.txt:69-71`). Still UNVERIFIED: that the 4 stack-slot stores carry an index; coherence across record deletion (A9 tail).
-- M311's "19 writers unexplained" closes as 10 sentinel clears + 9 memo updates — its window was FORWARD `0..+32 B` (`m311_recidx.py:449`), not symmetric (A5); the image initialises BOTH `ds:0x68cbb0` and `ds:0x68cbb4` to `0xffffffff` (A7); `0x4e8d60`/`0x4e78e0` ANSWERED by M318 (NAMED ## M318).
-- ACCEPTANCE `scripts/m315_bb4_census.py` -> 10/10, digest `3976ca97eedc1e19`, 2 runs byte-identical; `scripts/m315_bb4_mutate.py` -> 29/29 reddening EXACTLY their declared gate SETS (22 literal + 7 CODE mutants via `M315_PATCH`); coverage gap MEASURED: exactly 1 of 22 stores (`0x4f3f7f`) sits outside every `index.csv` function range — the only site where the def-walk falls back to a 36-instruction cap (A10; mutant MU19_unclaimed reddens exactly A10).
+## M315 - ROTATED VERBATIM to `docs/named-archive-b89-m315-rows.md` (sha1 `2bbdc79af43cc73dedc882de63b783012bafdf37`, 2281 B): (s284, STATIC, zero box; mutation-tested 29/29 post-review) - pick (ii) CLOSED: `ds:0x68cbb4` is the REFRESH MEMO of the record-selection chain. One line per archived claim:
+- path tokens: `docs/named-archive-m333-rows.md:56` `scripts/m333_named_rotate2.py` `evidence/m319_guard_hoist.txt:69-71` `scripts/m315_bb4_census.py` `scripts/m315_bb4_mutate.py`
 
 ## B25 (ROTATED by s329) - MERGED s295 as #319 -> 1556ce9: the MOVE leg made PERSISTENT (sim/composedmove.py). FULL TABLE VERBATIM at `docs/named-archive-m353-rows.md` (sha1 `dd4991b77b2528c9d3bf011d226165c14277c19d`); this stub governs, one line per claim
 | claim | evidence | conf / mutant |
