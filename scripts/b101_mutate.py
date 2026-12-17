@@ -22,7 +22,7 @@ from sim import drawcalls as b  # noqa: E402
 from sim import drawcallscore as c  # noqa: E402
 
 NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_HOOK", "SHA_GDB_A", "SHA_GDB_B", "SHA_TRACE_A",
-         "SHA_TRACE_B", "SITE_FN_SHA16", "HIST_SHA16", "DIGEST_PIN", "BLOB_BYTES_PIN", "HOOK_BPS",
+         "SHA_TRACE_B", "SITE_FN_SHA16", "HIST_SHA16", "CALLSITES_SHA16", "CALLSITES_EVID", "DIGEST_PIN", "BLOB_BYTES_PIN", "HOOK_BPS",
          "HOOK_GDB", "HOOK_MEM_READS", "SITES", "BOUNDARIES", "TURNS", "YEAR0", "YEAR_STORE",
          "BOUNDARY_BP", "GAME_LCG", "WRAP_DRAW_RET", "WRAP_STEP_RET", "ECX_GUARD", "GDB_A",
          "GDB_B", "TRACE_A", "TRACE_B", "SCHEMA", "B95_LCG_PIN", "B95_LCG_TOTAL",
@@ -124,6 +124,20 @@ def m7():
         (c.blob_of(art) + "|" + str(id(art) // 3)).encode()).hexdigest()[:16]
 
 
+def m9():
+    """Site off the static call-site census: turn-10 0x588577 -> 0x588578 (not call+5)."""
+    base = BASE["parse_log"]
+
+    def fake(path):
+        g = base(path)
+        for e in g["events"]:
+            if e["turn"] == 10 and e["site"] == 0x588577:
+                e["site"] = 0x588578
+                break
+        return g
+    c.parse_log = fake
+
+
 def m8():
     pass
 
@@ -141,7 +155,10 @@ MUTANTS = [
     ("MU6", m6, ["G4"], "chain_check blinded: drop/dup/flip probes no longer flagged -> G4"),
     ("MU7", m7, ["G5"], "digest salted with id(art): build digest != sha256(blob), builds "
                         "disagree -> G5"),
-    ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G3", "G5"], "turn-10 site 0x588577 -> 0x588578 (inside the fn but not a "
+                              "call+5 in the objdump census): callsite + hist pin red -> G3; "
+                              "artifact moves -> G5"),
+    ("MU10", m8, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -163,7 +180,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU8":
+        if mid == "MU10":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -174,7 +191,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU8" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU10" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b101_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")

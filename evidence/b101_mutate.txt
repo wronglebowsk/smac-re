@@ -5,5 +5,6 @@ ok   MU4 reddens ['G2', 'G3', 'G4', 'G5']   turn-5 call dropped from both runs: 
 ok   MU5 reddens ['G3', 'G5']   turn-10 site 0x588577 misattributed to 0x5aa212: site->fn mapping + histogram pin red -> G3; artifact moves -> G5
 ok   MU6 reddens ['G4']   chain_check blinded: drop/dup/flip probes no longer flagged -> G4
 ok   MU7 reddens ['G5']   digest salted with id(art): build digest != sha256(blob), builds disagree -> G5
+ok   MU9 reddens ['G3', 'G5']   turn-10 site 0x588577 -> 0x588578 (inside the fn but not a call+5 in the objdump census): callsite + hist pin red -> G3; artifact moves -> G5
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 7 mutants, NO-OP MU8
+RUN PASS 8 mutants, NO-OP MU10

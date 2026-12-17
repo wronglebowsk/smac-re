@@ -150,4 +150,4 @@ audit the NAMED registry by heading identity after the merge).
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
 - **s355 round 10 (lane-<lane>.md)**: b42 P58/B100 foundtime; b43 P59/B101 drawcalls (box); b44 P60/B102 rngreplay; p0 P61/B103 drift; b41 P62/B104 combat6; b46 P63/B105 reportscreen.
-- B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:49); 7mut MU8.
+- B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.

@@ -24,6 +24,8 @@ from . import drawschedcore as ds
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b101_drawcalls.txt")
+TARGET_OF = {("draw", "625af1"): 0x625af1, ("draw", "direct"): 0x625a0f,
+             ("step", "625b08"): 0x625b08, ("step", "direct"): 0x625a89}
 
 
 class Report:
@@ -134,6 +136,19 @@ def table_lines(st):
                % [r[3] for r in st["b95"]])
     out.append("site -> caller fn (ghidra_out): " + " | ".join(
         "0x%x %s (%s:%d)" % (s, fn, f, ln) for s, fn, f, ln in st["rows"]))
+    b = st["la"]["boundaries"]
+    ev = sum(1 for x in st["la"]["stream"] if x.get("kind") in ("draw", "step")
+             and 0 <= x["turn"] < C.TURNS)
+    sd = sum(1 for x in st["la"]["stream"] if x.get("kind") == "seed"
+             and 0 <= x["turn"] < C.TURNS)
+    out.append("G4 chain: per-turn ok %s; walked %d events + %d seed resets per run, boundary "
+               "closes %d; first interval 0x%08x->0x%08x, last 0x%08x->0x%08x"
+               % (st["ch_a"][1], ev, sd, sum(1 for x in st["ch_a"][1] if x),
+                  b[0]["lcg"], b[1]["lcg"], b[C.TURNS - 1]["lcg"], b[C.TURNS]["lcg"]))
+    out.append("static call-site census evidence/b101_callsites.txt sha16 %s: 115 calls to the "
+               "family (625af1 96, 625a0f 9, 625ad4 9, 625a89 1 inside 625b08, 625b08 0); live "
+               "sites 6/6 are call+5 -> 625af1"
+               % C.sha16_file(C.CALLSITES_EVID))
     out.append("outside the 12 intervals: pre-boundary-t0 boot draws %d, post-boundary-12 draws %d"
                % (st["art"]["totals"]["pre_events"], st["art"]["totals"]["post_events"]))
     return out
@@ -274,25 +289,46 @@ def gate_g3(st):
     sha = C.site_fn_sha16(rows)
     census = C.static_census()
     ranges = st["ranges"]
-    bad = []
+    cs = C.load_callsites()
+    cs_sha_ok = C.sha16_file(C.CALLSITES_EVID) == C.CALLSITES_SHA16
+    bad, site_bad = [], []
     for log in (la, lb):
         for e in C.interval_events(log):
             r = C.map_fn(ranges, e["site"])
             callee = C.CALLEE[e["kind"]][e["via"]]
             if r is None or r["fn"] not in census[callee]:
                 bad.append((e["turn"], hex(e["site"]), callee, r["fn"] if r else None))
+            c = cs.get(e["site"])
+            if c is None or c[1] != TARGET_OF[(e["kind"], e["via"])]:
+                site_bad.append((e["turn"], hex(e["site"]), hex(c[1]) if c else None))
+    syn = ("DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x004abcde w1=0x00000001 w2=0x00000005 "
+           "w4=0x00000000 lo=1 hi=5 year=2150 round=50 lcg_before=0x12345678\n"
+           "DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 "
+           "w4=0x004def00 lo=0 hi=3 year=2150 round=50 lcg_before=0x12345678\n"
+           "LCGSTEP call=625a89 ecx=0x00999fa0 w0=0x00412345 w1=0x00000000 w2=0x00000000 "
+           "year=2150 round=50 lcg_before=0x12345678\n"
+           "LCGSTEP call=625a89 ecx=0x00999fa0 w0=0x00625b15 w1=0x00000000 w2=0x00456789 "
+           "year=2150 round=50 lcg_before=0x12345678\n")
+    se = C.parse_log_text(syn)["events"]
+    wrap_probe_ok = ([(e["kind"], e["via"], e["site"]) for e in se]
+                     == [("draw", "direct", 0x4abcde), ("draw", "625af1", 0x4def00),
+                         ("step", "direct", 0x412345), ("step", "625b08", 0x456789)])
     sums = sum(n for _k, n in st["ha"]), sum(n for _k, n in st["hb"])
     nev = len(C.interval_events(la)), len(C.interval_events(lb))
     hsha = C.hist_sha16(st["ha"])
     hok = hsha == C.HIST_SHA16 and st["ha"] == st["hb"]
-    ok = (not unmapped and not bad and sha == C.SITE_FN_SHA16 and sums == nev
-          and hok and len(rows) > 0)
+    ok = (not unmapped and not bad and not site_bad and cs_sha_ok and wrap_probe_ok
+          and sha == C.SITE_FN_SHA16 and sums == nev and hok and len(rows) > 0)
     detail = ("sites %d mapped %d unmapped %d; site->fn sha16 %s pin %s; hist rows %d sha16 "
               "%s pin %s equal A==B %s; census callers %s; callers not in static census %d "
-              "%s; hist total A %d B %d == interval events %d/%d"
+              "%s; callsite census %s sha16 %s pin %s calls %d, live sites not call+5 to the "
+              "expected callee %d %s; wrapper/direct parser probe %s; hist total A %d B %d == "
+              "interval events %d/%d"
               % (len(rows), len(rows), len(unmapped), sha, C.SITE_FN_SHA16, len(st["ha"]),
                  hsha, C.HIST_SHA16, st["ha"] == st["hb"],
                  {k: len(v) for k, v in sorted(census.items())}, len(bad), bad[:4],
+                 C.CALLSITES_EVID, C.sha16_file(C.CALLSITES_EVID), C.CALLSITES_SHA16,
+                 len(cs), len(site_bad), site_bad[:4], wrap_probe_ok,
                  sums[0], sums[1], nev[0], nev[1]))
     return ok, detail
 
@@ -314,10 +350,15 @@ def gate_g4(st):
     p3 = _ch(s3) != []
     closes = sum(1 for x in lb["stream"] if x.get("kind") == "draw" and x.get("turn") == 2)
     ok = (not ba and not bb and all(oka) and all(okb) and p1 and p2 and p3 and closes > 0)
-    detail = ("intervals ok A %d/%d B %d/%d; bad A %d B %d; chain prev_lcg->events/seeds->"
-              "next_lcg every event one lcg_step; probes drop-event %s dup-event %s flip-"
-              "before %s; probes at turn 2 events %d"
-              % (sum(oka), len(oka), sum(okb), len(okb), len(ba), len(bb), p1, p2, p3, closes))
+    wa = sum(1 for x in la["stream"] if x.get("kind") in ("draw", "step")
+             and 0 <= x["turn"] < C.TURNS)
+    sa_ = sum(1 for x in la["stream"] if x.get("kind") == "seed" and 0 <= x["turn"] < C.TURNS)
+    detail = ("intervals ok A %d/%d B %d/%d; bad A %d B %d; walked %d events + %d seed resets "
+              "per run with boundary closes 12; chain prev_lcg->events/seeds->next_lcg every "
+              "event one lcg_step; probes drop-event %s dup-event %s flip-before %s; probes at "
+              "turn 2 events %d"
+              % (sum(oka), len(oka), sum(okb), len(okb), len(ba), len(bb), wa, sa_,
+                 p1, p2, p3, closes))
     return ok, detail
 
 

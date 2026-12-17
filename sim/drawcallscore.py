@@ -26,6 +26,7 @@ GDB_B = "evidence/b101_gdb_b.log"
 TRACE_A = "evidence/trace_b101a.jsonl"
 TRACE_B = "evidence/trace_b101b.jsonl"
 B95_EVID = "evidence/b95_draws.txt"
+CALLSITES_EVID = "evidence/b101_callsites.txt"
 B95_TABLE_LINES = (14, 25)      # the 12 per-turn rows of the B95 G3 table
 YEAR0 = 2150
 TURNS = 12
@@ -56,6 +57,7 @@ SHA_TRACE_A = "5ffb745b1496aaa2"
 SHA_TRACE_B = "29c819beff47bdb6"
 SITE_FN_SHA16 = "110ab5cfdb97733a"
 HIST_SHA16 = "3ceab8711f8105d7"
+CALLSITES_SHA16 = "b26089e9ec5534f9"
 DIGEST_PIN = "c57ca2bad13f76be"
 BLOB_BYTES_PIN = 51017
 B95_LCG_PIN = (9, 6, 12, 11, 7, 11, 5, 14, 7, 5, 16, 4)
@@ -80,8 +82,12 @@ def _hex(v):
 
 
 def parse_log(path):
-    """Parse one B101 gdb log -> bps, hooks, boundaries, seeds, events + ordered stream."""
-    text = cens.rd(path)
+    """Parse one B101 gdb log file via cens.rd."""
+    return parse_log_text(cens.rd(path))
+
+
+def parse_log_text(text):
+    """Parse one B101 gdb log text -> bps, hooks, boundaries, seeds, events + ordered stream."""
     out = {"bps": [], "timehook": [], "crt": [], "lcg_init": [], "lcg_climate": [],
            "boundaries": [], "seeds": [], "events": [], "stream": [],
            "raw_bytes": len(text.encode("utf-8"))}
@@ -129,6 +135,17 @@ def parse_log(path):
                  "lcg_before": _hex(d["lcg_before"])}
             out["events"].append(e)
             out["stream"].append(e)
+    return out
+
+
+def load_callsites(path=CALLSITES_EVID):
+    """Static objdump call-site census: {site: (call_addr, target, bytes)}."""
+    ls = cens.rd(path).splitlines()
+    out = {}
+    for ln in ls[3:]:
+        t = ln.split()
+        if len(t) >= 4:
+            out[int(t[0], 16)] = (int(t[1], 16), int(t[2], 16), " ".join(t[3:]))
     return out
 
 
