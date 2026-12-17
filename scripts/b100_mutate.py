@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """B100 mutant harness (Tier A: every probe gate G0-G6 names its mutant).
 
-Applies ONE defect in-process to sim/foundtime.py, runs evaluate(write=False)
+Applies ONE defect in-process to sim/foundtime_b100.py (the B100 BLOCKED
+probe; sim.foundtime is B111 since s357), runs evaluate(write=False)
 and requires the exact declared gate set to redden; the NO-OP control must
 redden nothing.  Writes evidence/b100_mutate.txt only.
 Zero box, /proc, gdb or game-binary load.
@@ -18,7 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
-from sim import foundtime as ft  # noqa: E402
+from sim import foundtime_b100 as ft  # noqa: E402
 
 NAMES = ("PINS", "find_calls", "order_checks", "body_of", "blocked_result", "digest_of")
 BASE = {n: (copy.deepcopy(getattr(ft, n)) if isinstance(getattr(ft, n), dict)

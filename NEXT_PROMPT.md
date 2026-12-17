@@ -35,8 +35,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
   with >=1 discriminating assertion, mutants only for V rows. Tier C docs/tooling = gate GREEN +
   self-test if it branches.
-- **PARKED** (reopen as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
-  UI polish beyond a renderable screen; M241 #180 is a documented FAIL.
+- **PARKED** (reopen as BLOCKED slice): bit archaeology M364-M393; netcode; UI polish; M241 #180 FAIL.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -60,9 +59,8 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 1. A `fired=` list is the MODEL's prediction, not events; a no-event is evidence only once the bp is
    CONFIRMED to exist there; a gate may only read a field the harness SETS.
 2. Check the instrument before believing a no-event: deref-conditions silently never fire; a return-site
-   bp prints the OLD eax; ZERO CALLS can be the GAME — scan /proc for the vptr.
-3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps —
-   a hw watchpoint on the FIELD answers "who writes it").
+   bp prints the OLD eax.
+3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps).
 4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
@@ -72,8 +70,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the served model at runtime; llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
-   titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
+26. `ai_review.py` resolves the model at runtime; llama-swap swaps ids, hardcoded alias 404s. `gh pr edit` unusable: patch titles via the pulls API, read back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
@@ -157,5 +154,7 @@ audit the NAMED registry by heading identity after the merge).
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
 - P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
+- B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
+- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8 b115_mutate:9).
 - B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
-- B112: sim.govchoice 8/8 84cba8762bdc1283 BLOCKED (b112_govchoice:25, b112_mutate:11).
+- B112: sim.govchoice 8/8 84cba8762bdc1283 BLOCKED (b112_govchoice:25, b112_mutate:12).

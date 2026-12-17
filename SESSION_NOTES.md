@@ -269,6 +269,32 @@ reseed events.
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
 
+## Session 357-b46 — B115: screen walk from live state (`sim.screens`)
+
+- Slice P72/B115 DONE. Authored `**B115**` in BUILD_SPINE.md first (definition, accept, oracle,
+  gates, mutants, DECLARED UNMODELED).
+- Accept: `python3 -u -m sim.screens` -> `PASS B115: 6/6 gates  digest 524938965f524c18`
+  (`evidence/b115_screens.txt:29`; strip 2400x600 76047 B sha16 c01ebe0470e0bbc7
+  `evidence/b115_strip.png`). Mutants `python3 -u scripts/b115_mutate.py` -> `RUN PASS 7 mutants,
+  NO-OP MU8` (`evidence/b115_mutate.txt:9`; MU1 G0 pin, MU2 G1 double live_state, MU3 G2/G4/G5
+  order swap, MU4 G3 back salted frame, MU5 G4 strip shifted, MU6 G4 line dropped, MU7 G5 schema).
+- Shared state: ONE `BC.live_state()` world (2150, 18 bases/81 units, own_player 3) feeds
+  B93/B105/B110 models (digests 4057d1dc377af633 / 7833abaa032e0863 / e9809e13361fa58f == their
+  pins; PNGs 876aab3935fa5453 / 9d6048fdec54048f / d8817ae009439c37). `ScreenStack`: enter base->
+  report->map (third enter refused), back map->report->base (root refused); revisited frames equal
+  first-visit frame digest + PNG sha16 (`:26`). Frame digests fa069aac01a92f57 / 54c9e8986fdc7556 /
+  ae6fa2ce5f2f8f78; walk digest dbe547525197dde4; x2 fresh-stack rebuild equal (`:28`).
+- NAMED: rotated ONE settled FULL block VERBATIM — B77 (1164 B, sha1
+  0b7dfe939d540d3541d0aad2c669f288841df7a1) -> `docs/named-archive-b115-b77-rows.md`; stub + new
+  B115 block; B113 had independently rotated B77 (same sha1) -> main archive, my duplicate archive dropped
+  on merge; merge-head rotation of B95 VERBATIM -> `docs/named-archive-b115-b95-rows.md` leaves NAMED 249,939 B.
+- Review #519 fixes: `ScreenStack` renders models lazily on enter/back (cached on revisit);
+  G3 compares full PNG bytes + png_len, G4 ties forward records to strip bytes, G1 compares full
+  model blobs, G5 walks a fresh stack, `text_lines` derives order from artifact, `main` re-reads
+  the written strip (`evidence/b115_screens.txt:30` DISK ok).
+- DECLARED UNMODELED: screen transition animation/timing and input semantics beyond enter/back;
+  B93/B105/B110 unmodeled rows carry over. No box, /proc, gdb or binary load.
+
 ## Session 357-P0 — B113: calendar model (sim.calendar)
 
 - **PICK**: P70/B113 READY; branch `milestone/b113`; spine §B113 authored first.
@@ -281,13 +307,23 @@ reseed events.
 - **UNMODELED**: full 574 roster (text: 153 event tile-years only); 4 y2150 events footer-only; governor choice (B112), destroy rules (B114), trace generation.
 - **NEXT**: P70 DONE.
 
+## Session 357-b42 — B111: founding timing law (sim.foundtime)
+
+- **ACCEPT**: `python3 -u -m sim.foundtime` -> `PASS B111: 7/7 gates  digest 123bf955e3225459` (`evidence/b111_foundtime.txt:28`, 1805 B pin); `python3 -u scripts/b111_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b111_mutate.txt:10`).
+- **LAW** `sim/foundtimecore.py::timing_law` reads ONLY the 574 BASESNAP rows (`evidence/p58_gdb_a.log` fcbec079caa07052): boundary Y = state after live turn Y-2151 (round Y-2101); added tile -> founder (result = snapshot index), dropped -> destroy, owner change -> transfer. Predicted founders live 12,16,19,25,29 (rounds 62,66,69,75,79; owners 6,1,1,5,1; tiles (20,48),(48,26),(43,25),(27,25),(46,30); results 18,18,19,20,21), destroy live 15 (r65 (16,4) o5), 4 transfers; series == 18+adds-drops at 30 turns (`evidence/b111_foundtime.txt:13-16`).
+- **QUEUE/CHAIN**: 216 QUEUE events in 155 chains, 61 links bad 0, 21 item0, 14 switches (`evidence/b111_foundtime.txt:11`); AIPOD 149 -> PODCALL 128 -> FOUNDCALL 5 (0x563d8b) -> FOUNDRES 5 == chain; shard_014 FUN_0056cdf0->FUN_0055f650->FUN_004cca50 plan 8 zero RNG (`evidence/b111_foundtime.txt:8`).
+- **TRACE TARGET**: trace_b82a/b 30 rows equal; raw deltas [12,14,16,19,25,28]; rows 14/28 state_after.year == event year (2165, 2179) -> live map 14->15 destroy, 28->29 founder; live founders [12,16,19,25,29] + destroy [15], 0 missing/extra, not prefix (`evidence/b111_foundtime.txt:19`).
+- **ANTI-COPY (G5)**: no trace/FOUND*/founder tokens in timing_law; synthetic 4-boundary rows yield expected add/drop series [1,2,1,2]; removing (20,48) from snapshot 2163 moves that founder 12->13 (`evidence/b111_foundtime.txt:22`).
+- **UNMODELED**: governor choice (P69/B112), destroy rules (P71/B114), FUN_0055f650 site gates + movement/MP; no box//proc/gdb/binary.
+- **REGISTRY**: P58 DONE (B111). NAMED rotated B67+B52+P29-ANS+B106 VERBATIM (`evidence/b111_named_rotate.txt:9`, VERIFY PASS): 249,939 -> 248,971 -> +789 = 249,760 B. B100 probe = sim/foundtime_b100.py. Next: P69/B112.
+
 ## Session 357-b44 — B112: governor item-choice law probe (FUN_004f6030, BLOCKED)
 
 - **PICK/ACCEPT**: P69/B112 READY; branch `milestone/b112`; spine §B112 first. `python3 -u -m sim.govchoice` -> `PASS B112: 8/8 gates  digest 84cba8762bdc1283` (`evidence/b112_govchoice.txt:25`, `BLOCKED B112` :26); x2 == pin; `python3 -u scripts/b112_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b112_mutate.txt:12`): MU1-9,11 red G0-G7; MU10 NO-OP.
 - **DECODE** (`sim/govchoicecore.py`, `shard_012.c`): FUN_004f6030 @0x4f6030 30,475 B (:24338-29064), 7 calls in FUN_004e5ae0, head store :14650; base=-1-param_1 (:24526-24536); items design id>=0 (:27467,:27483) or facility -(1..71) (:28574,:28581,:28613,:28954,:29010); slots [-38,99999,99999] (:25672); prio 0x100, tech bits, dup mask 0x9c/4=39 x2 (:28626,:27406-27449,:24979,:28623,:28842), formula `(((pet*prio*0x400)/(w+0x400))*8)/(dur+8)` (:28807), fallback :29027-29055, out :29016/:29023/:29059.
 - **CORPUS**: 216 = 212 calendar (`evidence/p58_prod.txt:15-197`) + 4 y=2150 (`evidence/p58_gdb_a.log:51-54`, `p58_prod.txt:5`); hist :198; ITEM0 :199 == derived 21, item0 events set == calendar; item0=21, switches=14; baseline 121/216 == HEADS :201; rows `evidence/b112_govchoice.txt:28-246`.
 - **BLOCKED** (derived): 163 DAT globals; capture has 6 base fields only; 16 required inputs in body absent from capture keys (0x95da9c buildings, 0x94e7a8 tech, 0x8f0d60 state, +13) -> evaluable 0/216 from missing_fields, law None -> law match n/a (d216). Q: capture buildings+tech/energy per visit?
-- **ROTATION**: NAMED 249,996; rotated B106+B103, B110+B100+B107, P29-ANS+B98+B93+M308+B70+B52, B58+B80+B82 (`b112_named_rotate*.py`, `docs/named-archive-b112-rows.md`, `--verify` PASS); stubs verbatim.
+- **ROTATION**: NAMED 249,915; rotated B106+B103, B110+B100+B107, P29-ANS+B98+B93+M308+B70+B52, B58+B80+B82 (`b112_named_rotate*.py`, `docs/named-archive-b112-rows.md`, `--verify` PASS); stubs verbatim.
 - **REVIEW #521**: evaluable derived (MU11); parsed P58 pin (MU1); item0 set check; 0/14 dropped; faithful stubs; NEXT_PROMPT restored; rotate1..3 patched.
 - **PITFALLS**: prod=212 cal events only; QUEUE min live != snapshot (178/212); ITEM0 sorted.
 - **NEXT**: P69 BLOCKED; next READY slice.
