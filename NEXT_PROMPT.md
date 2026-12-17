@@ -142,4 +142,4 @@ audit the NAMED registry by heading identity after the merge).
 - B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
 - B84 (P42): `sim.bandwork` PASS 7/7 `34c1de2152ea57ee` (`b84_bandwork.txt:47`); 7mut NO-OP MU8 (`b84_mutate.txt:8`).
 - B85 (P43): `sim.combat3` PASS 9/9 `6bf7ba511743b5ee` (`b85_combat3.txt:22`); 9mut MU10
-- B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9mut.
+- B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9m.
