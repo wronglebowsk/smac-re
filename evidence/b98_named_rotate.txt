@@ -1,0 +1,3 @@
+B64: archived 1014 B  sha1 computed 317394b3366d838482142e12ee3040bb8169b8cf stub 317394b3366d838482142e12ee3040bb8169b8cf match=True  tokens body 10 stub 11 lost 0 invented 0  claims archived 8 stub-bullets 9 citations lost 0 unbounded-ticks 0
+M334: archived 1757 B  sha1 computed 1ab7062910e1c4999b38c3532e53f9697ffab0bf stub 1ab7062910e1c4999b38c3532e53f9697ffab0bf match=True  tokens body 5 stub 6 lost 0 invented 0  claims archived 0 stub-bullets 1 citations lost 0 unbounded-ticks 0
+VERIFY PASS

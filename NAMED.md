@@ -1,3 +1,15 @@
+## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor 2/3/4 + cf4c0 8-ring drop tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 1f0cee1c7dffccad`** (`b98_combat5:20`); `b98_mutate.txt:15`; rot B64+M334 (`b98_named_rotate.txt:3`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins spans/anchors/ring/alpha | `:3` | V MU1 |
+| G1 fe310 arms 2/3/4; B92 2/4 vs 3 | `:5` | V MU2 MU3 MU4 |
+| G2 febe0_5 d=2*f*ap(d0,26) md50/100 | `:7` | V MU3 MU5 |
+| G3 8-ring classes/tie/bounds/wrap/base offsets | `:9` | V MU6 MU7 |
+| G4 no-base dmg 2/9/29/19; foreign capture MP bit | `:11` | V MU8 MU9 |
+| G5 local_8/14, 985ab8 4/0x8000, msgs, preview | `:13` | V MU10 |
+| G6 x2; G7 B52/B69/B76/B85/B92 ca850e1e579de04b | `:15`,`:17` | V MU11 MU12 |
+| OPEN road/anim/UI, 25-ring, 985* globals, rand | `:21` | OPEN |
+
 ## B88 (s353-b43, P46, 5/5, 9mut NO-OP MU10) — `sim/seedpin50*.py` forced-seed 50t recording. `python3 -u -m sim.seedpin50` -> **`PASS B88: 5/5 gates  digest 86125120165cd9c7`** (`evidence/b88_seedpin50.txt:31`); mut `evidence/b88_mutate.txt:11`.
 | claim | ev | conf |
 |---|---|---|
@@ -284,17 +296,17 @@
 | G5 digest x2 795cce4643ae1a80; obs==no-plan; G6 rivals no-hook 0, issue-only 3/0, parity stuck | `evidence/b67_orderplay.txt:20`, `:23` | V MU3 MU6 MU7 MU11 |
 | OPEN: UI issuer, human combat/home, save grid not rewritten, terraform not yields, AI ignores human pos | `evidence/b67_orderplay.txt:24` | OPEN |
 
-## B64 (s349-p0, P23) — board health + live worklist: derived pins. `python3 -u -m sim.board` -> `PASS B64: 7/7 gates` `1069dfa3c5a25bd6` (`evidence/b64_board.txt:110`); 8/8 NO-OP MU9 (`evidence/b64_mutate.txt:10`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 pins+golden | `evidence/b64_board.txt:87` | V MU5 |
-| G1 new 3==pin==cmp, 34 mism, t4 nb 20/18 P24/B65 | `evidence/b64_board.txt:92` | V MU1 MU3 MU6 |
-| G2 sav 17==pin==cmp, 13 mism, t18 uo 6/5 P25/B66 | `evidence/b64_board.txt:97` | V MU2 MU3 MU6 |
-| G3 board==board_of; synthetic selftest; one-cell controls | `evidence/b64_board.txt:100` | V MU1 MU2 MU6 |
-| G4 wl==OWNER_SLICE P24/B65@4 new, P25/B66@18 both; cmp/cells | `evidence/b64_board.txt:103` | V MU1 MU2 MU7 |
-| G5 JSON round-trip, contents==board_of, digest def | `evidence/b64_board.txt:106` | V MU1 MU2 MU3 MU7 MU8 |
-| G6 determinism x2 1069dfa3c5a25bd6; 60 rows/2 MODE/2 wl | `evidence/b64_board.txt:109` | V MU4 MU8 |
-| OPEN: reporter; routing | `evidence/b64_board.txt:83` | OPEN |
+## B64 - ROTATED VERBATIM to `docs/named-archive-b98-b64-rows.md` (sha1 `317394b3366d838482142e12ee3040bb8169b8cf`, 1014 B): (s349-p0, P23) — board health + live worklist: derived pins. `python3 -u -m sim.board` -> `PASS B64: 7/7 gates`. One line per archived claim:
+- G0 pins+golden [V MU5]
+- G1 new 3==pin==cmp, 34 mism, t4 nb 20/18 P24/B65 [V MU1 MU3 MU6]
+- G2 sav 17==pin==cmp, 13 mism, t18 uo 6/5 P25/B66 [V MU2 MU3 MU6]
+- G3 board==board_of; synthetic selftest; one-cell controls [V MU1 MU2 MU6]
+- G4 wl==OWNER_SLICE P24/B65@4 new, P25/B66@18 both; cmp/cells [V MU1 MU2 MU7]
+- G5 JSON round-trip, contents==board_of, digest def [V MU1 MU2 MU3 MU7 MU8]
+- G6 determinism x2 1069dfa3c5a25bd6; 60 rows/2 MODE/2 wl [V MU4 MU8]
+- OPEN: reporter; routing [OPEN]
+- path tokens: `evidence/b64_board.txt:110` `evidence/b64_mutate.txt:10` `evidence/b64_board.txt:87` `evidence/b64_board.txt:92` `evidence/b64_board.txt:97` `evidence/b64_board.txt:100` `evidence/b64_board.txt:103` `evidence/b64_board.txt:106` `evidence/b64_board.txt:109` `evidence/b64_board.txt:83`
+
 ## B69 - ROTATED VERBATIM to `docs/named-archive-p29-rows.md` (sha1 `a83a52170cd58b21c13f035a774954507b687fda`, 1372 B): (s349-b43, P28, 5/5, 9mut NO-OP MU9) — combat law vs a recorded live fight (`sim/combatrecord.py`). `python3 -u -m sim.c. One line per archived claim:
 - G0 capture 55/689/264/18 shape, stride 52, sha16 0d837676bce64596 + provenance header, [V MU1 MU2]
 - G1 hit rule rA>rD -> defender damaged else attacker, struck byte +1, 2 live ties -> [V MU3]
@@ -1399,16 +1411,8 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - G6 (MU7/MU11): `ds:0x985ba0` has no writer in .text (noun INFERRED); QUALIFIED by B28 - the dword IS carried (save header 244, `-1`) so the halving is measured INERT.
 - G2 (MU9/ME1): FUN_004f4760(item, faction) is the SAME law standalone.
 - OPEN LEAD: the removal path (`0x4f49b6`, bit-clear `0x4f49e1`, 3 stores `block+0x220`) - pick (x7).
-## M334 (s316-chain2, STATIC, zero box) - FUN_004f47f0's upkeep-FAILURE branch = a DIFFICULTY-GATED AUTO-SELL of one facility; ENERGY is ASSIGNED the price, not refunded (closes pick (x7); CORRECTS `docs/named-archive-m32-m84e.md:268`). FULL-LENGTH ROWS VERBATIM at `docs/named-archive-b29-rows.md:5` (sha1 `579f90da7d8c`); this stub governs, one line per claim
-
-- 3-way dispatch after `ENERGY -= cost`: A `cmp [block+0x8],1` -> clamp, B `cmp [base+0x50],neg(item)` -> clamp, C sell; the zero source is `xor eax,eax` @0x4f4960 (`evidence/m334_powershort_census.txt:4-10`) - V MU1-6,MU35,ME2.
-- `block+0x8` = EFFECTIVE DIFFICULTY: create 0x59eed6 = `ds:0x985aec` / imm 3, save-load 0x57ef57 through `[ecx*4+0x94d438]` with ecx = 2095*eax => difficulty<2 never sells (`:11-18`) - V MU7-9,MU26,MU33,MU38,ME1,ME5.
-- the sell clears the SAME bitmap bit the charge tests (derived 304*base + byte + 0x95da9c) (`:19-24`) - V MU10-13,MU22-24,MU27,MU28,MU39,ME3 + RIVAL2.
-- `ENERGY := FUN_004e40a0(owner,1,-1) * row[item]+12` with 0 reads of block+0x220 => the archived "refund (+=)" is REFUTED (`:25-29`) - V MU14-17,MU29,MU30,MU36,MU37 + RIVAL1.
-- announced `FUN_0048f100('POWERSHORT',0x10000,0xe,'genwarning_sm.pcx',0)` + `FUN_006265a2(1,row[item]+0,-1,-1)` (`:30-34`) - V MU18-20,MU25,MU31,ME6.
-- no loop exit after a sale => several facilities can go in one round; 0 folded refs to block+0x220 (control: 10 image-wide) (`:35-39`) - V MU21,MU22,MU34,ME3,ME4.
-- INFERRED/OPEN: `base_rec+0x50` = queue head; `row+12` runtime value (.bss) => numeric ENERGY outcome; FUN_004e40a0 = ECONOMIC FACTOR - lead (`:39`).
-- ACCEPT `scripts/m334_powershort_census.py` 7/7 `5b5ece39af02baba`; harness 45/45 `a5a5091e533f7883`, selftest 6/6 (`evidence/m334_mutate.txt:47-49`).
+## M334 - ROTATED VERBATIM to `docs/named-archive-b98-b64-rows.md` (sha1 `1ab7062910e1c4999b38c3532e53f9697ffab0bf`, 1757 B): (s316-chain2, STATIC, zero box) - FUN_004f47f0's upkeep-FAILURE branch = a DIFFICULTY-GATED AUTO-SELL of one facility; ENERGY is ASSIGNED the price. One line per archived claim:
+- path tokens: `docs/named-archive-m32-m84e.md:268` `docs/named-archive-b29-rows.md:5` `evidence/m334_powershort_census.txt:4-10` `scripts/m334_powershort_census.py` `evidence/m334_mutate.txt:47-49`
 
 ## B28 - ROTATED VERBATIM to `docs/named-archive-b83-rows.md` (sha1 `151d01022765ab8868bf9e7ce322718b11a883c6`, 2354 B): (s316 BUILD, zero box) — the UPKEEP FEEDER made EXECUTABLE on the save's OWN base records; the CARRIED HALF-UNIT becomes a modeled block-A field. One line per archived claim:
 - `ds:0x985ba0` is CARRIED in the save's state header (file offset 244) and reads -1 in m54b_clean; the 4f48dc sign skip fires and the halving runs 0 [V MU6]

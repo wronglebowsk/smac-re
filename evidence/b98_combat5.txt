@@ -1,0 +1,21 @@
+B98  combat batch 5 - 0x6784a0-ring air-drop landing tail + FUN_004fe310 base-factor 2/3/4 arms
+    spans fe310 (29462, 29516) cf4c0 (1879, 2200) e34f0 (13250, 13296) anchors 8/8 13/13 ring True alpha psi -1 plan Artifact
+ok   G0 pins: FUN_004fe310/FUN_004cf4c0/FUN_004e34f0 spans + source anchors; 8-ring 0x6784a0/0x6784c4 == sim.units + evidence/m248_region_values.txt:3; type-record offsets +0x24..+0x2a; alpha Psi -1 / plan 12 Artifact / triad
+    arms 11111111111111
+ok   G1 FUN_004fe310 arms: sea, base nibble, clause A (owner 0 / 985b7c owner / native psi tid<0x40), tid 0x40 psi control, clause B defender native psi -> 4 vs 3, air defender skips, b5 0x40 c=1, clause C land 3 / air 2; B92 base_factor diverges (2/4 vs true 3) on the 985b7c base rows
+    d0=64 d4=640 d3=480 d2=256 fired [26]/[26]/[25] md [100]/[50]/[] restore=True
+ok   G2 febe0_5: factor 4 -> d=2*4*ap(d0,26) + md 100, factor 3 -> d=2*3*ap(d0,26) + md 50, factor 2 -> d=2*2*d0 and row 26 (needs local_20>2) does not fire; B92 base_factor restored
+    scores [25, 40, 50, 50, 50, 40, 25, 25] idx 0 seq idx 6 edge drew 3/1 wrap drew 8/5 own 140 ally 1140 enemy 11125 pick 6/6
+ok   G3 8-ring 0x6784a0 scoring: classes 25/40/50 by index, strict-argmin tie keeps index 0, in-bounds-only _rand draws (edge 3/8), wrap restores 8/8, base offsets own +100 / allied +0x44c / enemy +0x2b5c (140/1125/11125) with argmin pick 6
+    dmg 2/9/29/19 cls12 0/0 cap 2 owner->1 mp 1/0 own 9 ally 9 B92 foreign-base dmg 2
+ok   G4 landing tail: no-base damage += 2*reactor clamped to cap-1 (2/9/29/19), class 0x0c cap 1 -> 0; foreign base captured (owner 2->1, damage 0, MP bit via DAT_00985b10 both ways); own/allied base unchanged; B92 foreign-base damage 2 is corrected to capture 0 on the no-base branch
+    local8/14 human 1/1 AI tile 1/0 diplo 1/0 ally 0/1 ring 1/0 none 0/0 msgs MADEAIRDROP/MADEORBITAL ae8 1 preview PREVIEW drew=0
+ok   G5 landing predicates + marks: human local_8/local_14=1 no msg; AI target-tile/ring-scan 985ae8 local_8; local_14 via 985ab8 bit 4 (non-allied) / 0x8000 (allied); no own tile -> local_8=0 no msg but flag 0x20 set; MADEAIRDROP vs MADEORBITAL; preview marks&2==0 draws no rand and sets no flag
+    determinism: two in-process measurements rows equal=True digest ed0cf731e4c67312 == ed0cf731e4c67312
+ok   G6 determinism: two in-process runs equal rows and digest
+    regress: B52 2269ba678d88a622 B69 5867277359c94474 B76 e7b2e22816a2750a B85 6bf7ba511743b5ee B92 ca850e1e579de04b (all 6/6 5/5 9/9 9/9 8/8)
+ok   G7 B52/B69/B76/B85/B92 live re-measure unchanged after the B98 arms (B92 digest ca850e1e579de04b)
+DIGEST 1f0cee1c7dffccad
+SECOND PASS DIGEST 1f0cee1c7dffccad
+PASS B98: 8/8 gates  digest 1f0cee1c7dffccad
+DECLARED UNMODELED: FUN_005832b0 road-bonus value stored for the animation (FUN_0056df40); the FUN_00550350 arrival animation (local_c^4) and UI calls (FUN_004737e0/FUN_005ab240/FUN_005a2d60); the 25-ring air-defence scan and FUN_005b2fa0/FUN_00555030 interiors remain supplied predicates (B92); the globals DAT_00985b7c base index, DAT_00985ab8 diplomacy flags, DAT_00985b10 bitmask and DAT_00985ae8 0x80 are supplied world inputs; CRT _rand is an injected stream (B83 owns the law); human/AI dialog message strings; PRNG seed; no box, /proc, gdb, game-binary load
