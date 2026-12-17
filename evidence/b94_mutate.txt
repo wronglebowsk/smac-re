@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G0']   PINS forced30 trace pin zeroed -> G0 red (computed pins unchanged)
+ok   MU2 reddens ['G1', 'G5']   decoded FUN_0059ce10 cap local_24 3->4 -> G1 red; law table in artifact moves G5
+ok   MU3 reddens ['G2', 'G5']   law expansion reports the forced trace n_bases series as fixture -> G2 red; artifact series move G5
+ok   MU4 reddens ['G3', 'G5']   regression literals reported (29,30) -> G3 red; artifact moves G5
+ok   MU5 reddens ['G4', 'G5']   score_obs returns (0, None) -> G4 red; artifact scores move G5
+ok   MU6 reddens ['G5']   digest salted with id(table) -> G5 red
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 6 mutants, NO-OP MU7

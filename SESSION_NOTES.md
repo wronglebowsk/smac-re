@@ -273,3 +273,14 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
   4057d1dc377af633 (evidence/b93_basescreen.txt:25; PNG sha16 876aab3935fa5453 at :18). P0-P51 all DONE.
 - s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
   sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).
+
+## Session 354-b42 — B94: B90 founding law wired into the play loop (sim.playai)
+
+- **PICK**: P52/B94 READY on origin/main; branch `milestone/b94`; spine §B94 authored first.
+- **ACCEPT**: `python3 -u -m sim.playai` -> `PASS B94: 6/6 gates  digest 08b19713d110adbf` (`evidence/b94_playai.txt:29`), x2 identical; `python3 -u scripts/b94_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b94_mutate.txt:8`): MU1 G0; MU2 G1+G5; MU3 G2+G5; MU4 G3+G5; MU5 G4+G5; MU6 G5.
+- **MODEL** `sim/playaicore.py` + `sim/playai.py`: `LawExpansion` (B59 expansion hook) applies the decoded B90 hub law to the live loop's colony pods each round: `aifoundcore.site_chooser` (25-ring scan_esi) -> `decision(8, esi)`; founded when `found_predicate(8, 0)` (own tile), esi 1..8 continue, >=9 walk (`_step_pod`); 6 founds (faction 6) rounds 3,3,4,5,5,6 sites (24,56)(23,55)(12,48)(26,52)(25,53)(20,48), series [18,18,18,20,21,23,24...] read from `len(w.bases)` — never from a trace n_bases column; both modes start at golden turn-0 (B58 image sha 74d0f44ab9b9290b == sav pin; 2150, 18 bases, player 3).
+- **SCORES** (`evidence/b94_playai.txt:21-24`): vs forced30 (`trace_b82a`) 3/30 both modes, vs forced50 (`trace_b88a`) 3/50 both modes, first divergence turn 4 n_bases sim 20 vs golden 18; law vs m289 also 3 same div; new==sav obs; forced 30t/50t A==B series (G0).
+- **REGRESS**: `sim.play` m289 30/30 both modes intact (literals (30,30); digests 60350ca38ad13e3d / dc80dd91bdec42ad) (`evidence/b94_playai.txt:18-19`).
+- **ROTATION**: NAMED 249,495 -> 248,539 B; rotated settled FULL `## M377` VERBATIM -> `docs/named-archive-b94-m377-rows.md` (sha1 435c63dad138b94b2686a5cc6419387e057dc7e9, stub 383 B); `scripts/b94_named_rotate.py --verify` PASS; B94 block added at top (NAMED 249,544 B).
+- **UNMODELED**: plan byte stood in for by design name Colony Pod; startup caps 3/4/5 decoded (G1) but not run; no RNG; human slot B66; no destroys in law mode. No box.
+- **NEXT**: P52 DONE; next READY slice on origin/main.

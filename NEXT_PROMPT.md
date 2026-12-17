@@ -22,8 +22,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 - **`python3 scripts/track_mode.py`** reads the queue: malformed line -> `MODE=ERROR`; pending
   `## DECISION` -> `MODE=DECISION slice=P0` (before any slice); head slice READY -> `MODE=BUILD
   next_rung=B<n> slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default
-  every fire** (no 3:1 ratio). Queue order is breadth-first. P1-P4 are capability slices (accept =
-  their own oracle); the SLICE SCORE (`sim.play`) is computable from P5 and pinned by P5's accept.
+  every fire** (no 3:1 ratio). Queue order is breadth-first.
 - BUILD fire: **author the slice's rung in `BUILD_SPINE.md` FIRST** (definition, runnable accept,
   parity oracle, DECLARED UNMODELED), then implement in `sim/`, PR titled `B<n>`, no box/`/proc`/gdb.
   A slice whose accept needs a Wine recording names the exact recording command in its spec.
@@ -147,3 +146,4 @@ audit the NAMED registry by heading identity after the merge).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
 - B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 6mut MU7; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
