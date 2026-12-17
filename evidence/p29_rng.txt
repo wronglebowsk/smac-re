@@ -1,0 +1,70 @@
+P29 / B81 analysis: where the original's randomness comes from and what a 50-turn golden can be
+
+STATIC (ghidra_out shards of programs/terran.exe; image base 0x400000)
+
+S1  The trace-header "seed" is the HARNESS's own run seed, not a game seed.
+    scripts/smac_play.py:2994  run_seed = random.randrange(1 << 31)  # recorded in the trace header (M54a)
+    scripts/smac_play.py:3047-3049  "`seed` is the RUN seed: scripts/smac_state.py exposes no game
+    RNG seed, so the position is pinned instead by the start state on the same line."
+    scripts/smac_state.py:19-32  GLOBALS expose year/turn/player/n_bases; no RNG state address.
+
+S2  The game has two RNGs.
+    (a) CRT _rand @ 0x64c6f0 (MSVC LCG): shard_023.c:213-220
+        iVar1 = FUN_00651cb0();                       (per-thread data via TlsGetValue, shard_023.c:4804-4830)
+        *(int *)(iVar1 + 0x14) = *(int *)(iVar1 + 0x14) * 0x343fd + 0x269ec3;
+        return *(uint *)(iVar1 + 0x14) >> 0x10 & 0x7fff;
+        default state 1: shard_023.c:4795-4800 FUN_00651c90 sets *(param+0x14)=1.
+        srand = FUN_0064c6e0: shard_023.c:195-202, sets *(ptd+0x14) = param_1.
+        "Reseed to %d" wrapper FUN_00530510: shard_013.c:20523-20527 -> FUN_0062732a(s_Reseed_to_0069014c, param_1)
+        then FUN_0064c6e0(param_1).
+    (b) The game's own LCG at ds:0x999fa0 (thiscall FUN_00625a0f): shard_020.c:15694-15708
+        *in_ECX = *in_ECX * 0x19660d + 0x3c6ef35f;  return (((state & 0xffff) * (hi-lo)) >> 16) + lo;
+        FUN_00625af1(lo,hi) wrapper: shard_021.c:35-38 (+ disasm 0x625afc `mov $0x999fa0,%ecx`);
+        seed-set wrapper FUN_00625ad4 -> FUN_006259da (shard_020.c:15679-15690, net effect *in_ECX = param_1),
+        ECX literal 0x999fa0 (disasm 0x625adb); state reader FUN_00625ae7 returns DAT_00999fa0 (shard_021.c:24-28).
+        Prior measurement of this stream as the human tie-break draw: docs/named-archive-m89-m221.md:109.
+
+S3  The seeds are the wall clock (timeGetTime, millisecond tick count).
+    FUN_005804a0: shard_014.c:25938-25941
+        DVar1 = timeGetTime(); FUN_00530510(DVar1);   -> CRT srand(clock)
+        DVar1 = timeGetTime(); FUN_00625ad4(DVar1);   -> LCG state = clock
+    Callers of FUN_005804a0 (scene entry): new-game/start flow FUN_00522850 shard_013.c:12763;
+      FUN_0057ecf0 shard_014.c:25092; FUN_0057f740 shard_014.c:25554, 25665; FUN_00580600 shard_014.c:26008.
+    Second LCG reseed from the clock after world-climate adjust FUN_005b09b0: shard_015.c:26568-26569.
+    Per-decision reseed path (LCG draw bracketed by timeGetTime reseeds): shard_015.c:6817-6824, 7490-7493.
+    DAT_0092a380 is drawn from the LCG and used to re-srand the CRT: shard_012.c:11710-11711, 11769-11770;
+      srand(DAT_0092a380) at shard_013.c:12539.
+
+S4  Neither RNG state is in the .SAV.
+    SAVE_FORMAT.md:103-118 section destinations/sizes (read order SAVE_FORMAT.md:27-44). Address spans:
+      block A 0x94d430+67040 -> 0x95da10; block B 0x927590+11488 -> 0x92a270; header 0x985ab8+796 -> 0x985dd4;
+      sections 0x985e5c+16000 -> 0x989cdc, 0x989ce0+3584 -> 0x98aae0, 0x98ad88+26624 -> 0x991588,
+      0x92bff0+4096 -> 0x92cff0, 0x991598+256 -> 0x991698, 0x92bf58+152 -> 0x92bff0,
+      0x92d4a0+10144 -> 0x92fc40, units 0x933278+52*119 -> 0x934aa4, bases 0x95da10+304*37 -> 0x960600.
+      None covers 0x999fa0 (game LCG) or 0x92a380 (block B ends 0x92a270, 0x110 before it).
+      The CRT state lives in the TLS heap block (shard_023.c:4815-4821), never serialized.
+
+LIVE PROBE (n100, 2026-12-16 21:1x EST; two fresh launches of m54b_clean.SAV, read-only /proc/<pid>/mem)
+    scripts/m54a_load.py --relaunch + m54a_load.main(); then read u32 0x999fa0, 0x92a380, 0x985b00, 0x985af4, 0x91f694
+    and /proc/uptime*1000 at the HUD. Raw log (probe script scratch/p29_probe.py, deleted from n100):
+      loadA: year 2150 n_bases 18 turn 0  lcg_999fa0 3613281997  dat_92a380 9661  uptime_ms 3882395430 (+3s same 3613281997)
+      loadB: year 2150 n_bases 18 turn 0  lcg_999fa0 2381211618  dat_92a380 9661  uptime_ms 3882446300 (+3s same 2381211618)
+    Inversion of the LCG (s_{n-1} = (s_n - 0x3c6ef35f) * inv(0x19660d) mod 2^32; step shard_020.c:15705):
+      loadA: 6 inverse steps from 3613281997 -> 3882359551 ms, 35,879 ms before the HUD read (uptime 3882395430)
+      loadB: 6 inverse steps from 2381211618 -> 3882405436 ms, 40,864 ms before the HUD read (uptime 3882446300)
+      both preimages are a millisecond clock value inside the load window (~7-30 s after relaunch, HUD ~28-33 s later)
+      -> the seed byte-for-byte IS timeGetTime ms, and the HUD state is 6 LCG draws after it; the two loads have
+         different seeds -> different trajectories. LCG state unchanged over 3 s idle at the HUD.
+    Box left clean (pgrep terran|wine|gdb empty).
+
+CONSEQUENCE (measured, see docs/golden-policy.md)
+    - No exact replay of any recorded trace from the SAV: the save carries no RNG state and the load path
+      reseeds both RNGs from timeGetTime (S3/S4). m289's seed was never recorded (S1).
+    - A fresh 50-turn run is an independent sample: 10/30 rows equal to m289, first mismatch 6th turn
+      (year 2156, n_bases 19 vs 18); retry a third trajectory (evidence/b70_blocked.txt:5-8).
+    - An "m289 turn-30 state" does not exist (only the 30-row trace; no turn-30 save) and could not be
+      continued to m289's future anyway (reload reseeds from the clock).
+    - Policy chosen: m289 stays the primary 30-turn golden (30/30 max); a fresh independent 50-turn trace
+      (trace_b70_50t, sha16 7e9a0c60b2b30c43) is pinned as the secondary 50-turn golden and scored for
+      what it measures (sim score 5 both modes, div turn 6 n_bases 18 vs 19), never as a ratchet against
+      the 30/30 scoreboard; turns 31-50 are that pinned trace's tail.

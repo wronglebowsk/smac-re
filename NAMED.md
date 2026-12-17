@@ -1,3 +1,13 @@
+## P29-ANS (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. `python3 -u scripts/p29-ans_probe.py` -> **`PASS P29-ANS: 6/6 gates  digest 1a1f3dc9104de06c`** (`evidence/p29-ans.txt:8`); `scripts/p29-ans_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/p29-ans_mutate.txt:8`).
+| claim | ev | conf |
+|---|---|---|
+| G0 trace `seed` = harness `random.randrange`; no game seed | `scripts/smac_play.py:2994,3047-3049` | V MU1 |
+| G1 two RNGs: CRT *0x343fd+0x269ec3 TLS; LCG ds:0x999fa0 *0x19660d+0x3c6ef35f | `ghidra_out/shard_023.c:213-220`, `shard_020.c:15694-15708` | V MU2 |
+| G2 seeded from timeGetTime at FUN_005804a0 (new-game/load) | `ghidra_out/shard_014.c:25938-25941`, `shard_013.c:12763` | V MU3 |
+| G3 not in .SAV (B ends 0x92a270; no section 0x999fa0/0x92a380) | `SAVE_FORMAT.md:103-118`, `evidence/p29_rng.txt:38` | V MU4 |
+| G4 x2 loads 0x999fa0 3613281997 vs 2381211618 = 6 steps past clock 3882359551/3882405436 | `evidence/p29_rng.txt:50` | V MU5 |
+| G5 m289 30/30 stands; 50t 7e9a0c60b2b30c43 secondary score 5 not ratcheted; seed replay UNMODELED | `docs/golden-policy.md:62`, `evidence/b70_blocked.txt:5-10` | V MU6 |
+
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |
 |---|---|---|
@@ -101,16 +111,14 @@
 | G5 JSON round-trip, contents==board_of, digest def | `evidence/b64_board.txt:106` | V MU1 MU2 MU3 MU7 MU8 |
 | G6 determinism x2 1069dfa3c5a25bd6; 60 rows/2 MODE/2 wl | `evidence/b64_board.txt:109` | V MU4 MU8 |
 | OPEN: reporter; routing | `evidence/b64_board.txt:83` | OPEN |
-## B69 (s349-b43, P28, 5/5, 9mut NO-OP MU9) — combat law vs a recorded live fight (`sim/combatrecord.py`). `python3 -u -m sim.combatrecord` -> **`PASS B69: 5/5 gates`** `digest 5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 (`evidence/b69_mutate.txt:10`); rotations `evidence/b69_named_rotate.txt:2`, `evidence/b69_named_rotate2.txt:2`.
-| claim | ev | conf |
-|---|---|---|
-| G0 capture 55/689/264/18 shape, stride 52, sha16 0d837676bce64596 + provenance header, FUN_00502cd0 anchors, alpha 21/10/7 | `evidence/b69_combatrecord.txt:6` | V MU1 MU2 |
-| G1 hit rule rA>rD -> defender damaged else attacker, struck byte +1, 2 live ties -> defender, 689/689 | `evidence/b69_combatrecord.txt:8` | V MU3 |
-| G2 per-hit dmg == hit_damage (25 psi fights, 173 hits), maxHP == 10*clamp(reactor,1,3) + plan 0x0c -> 1 (15 designs), death at maxHP, persists 18 | `evidence/b69_combatrecord.txt:10` | V MU4 MU5 |
-| G3 combat.resolve replays recorded designs/morale/rolls (exact roll consumption) -> winner/rounds/damage 47/47 | `evidence/b69_combatrecord.txt:12` | V MU6 |
-| G4 unmodified base visible live: A==attack_strength 8/47, D==defense_strength 17/47; rest caller modifiers | `evidence/b69_combatrecord.txt:14` | V MU7 MU8 |
-| OPEN: caller modifiers (SE (SE+8)/16), all reactor 1, 7 blank-design + 1 retreat excluded | `evidence/b69_combatrecord.txt:18` | OPEN |
-
+## B69 - ROTATED VERBATIM to `docs/named-archive-p29-rows.md` (sha1 `a83a52170cd58b21c13f035a774954507b687fda`, 1372 B): (s349-b43, P28, 5/5, 9mut NO-OP MU9) — combat law vs a recorded live fight (`sim/combatrecord.py`). `python3 -u -m sim.c. One line per archived claim:
+- G0 capture 55/689/264/18 shape, stride 52, sha16 0d837676bce64596 + provenance header, FUN_00502cd0 anchors, alpha [V MU1 MU2]
+- G1 hit rule rA>rD -> defender damaged else attacker, struck byte +1, 2 live ties -> defender, 689/689 [V MU3]
+- G2 per-hit dmg == hit_damage (25 psi fights, 173 hits), maxHP == 10*clamp(reactor,1,3) + plan 0x0c -> 1 (15 designs), [V MU4 MU5]
+- G3 combat.resolve replays recorded designs/morale/rolls (exact roll consumption) -> winner/rounds/damage 47/47 [V MU6]
+- G4 unmodified base visible live: A==attack_strength 8/47, D==defense_strength 17/47; rest caller modifiers [V MU7 MU8]
+- OPEN: caller modifiers (SE (SE+8)/16), all reactor 1, 7 blank-design + 1 retreat excluded [OPEN]
+- path tokens: `evidence/b69_combatrecord.txt:17` `evidence/b69_mutate.txt:10` `evidence/b69_named_rotate.txt:2` `evidence/b69_named_rotate2.txt:2` `evidence/b69_combatrecord.txt:6` `evidence/b69_combatrecord.txt:8` `evidence/b69_combatrecord.txt:10` `evidence/b69_combatrecord.txt:12` `evidence/b69_combatrecord.txt:14` `evidence/b69_combatrecord.txt:18`
 
 ## B68 - ROTATED VERBATIM to `docs/named-archive-b73-b68-rows.md` (sha1 `d3a55335a7480ee1e765d0546c4734dd58895731`, 1783 B): (s349-b46, P27, Tier B 7/7, 12 mutants NO-OP MU13) — UI in-game HUD step (`sim/hud.py` + `sim/uiwalk.py` over. One line per archived claim:
 - G0 pins 1357 panes; Icons.pcx 800x600 sha16 e1e7e213717bb350; fixtures 800x600 sha16 printed; 5 HUD panes Script.txt [V MU6 MU9]
@@ -1267,25 +1275,23 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - OPEN: what `+0x2d` means; what the game validates on LOAD; `m112poke.SAV` is a byte-copy of `m54b_clean.SAV` (4 saves = 3 states) [lead]
 - tokens: `evidence/m327_mutate.txt:29` `evidence/m327_typeband_census.txt:769` `scripts/m327_mutate.py` `scripts/m327_typeband_census.py` `sim/save.py:53`
 
-## M329 (s307, pick (viii), STATIC, zero box; ACCEPT `python3 -u scripts/m329_scratchtree.py` -> 13/13, digest `757e40a7ed04abda`, 2 runs byte-identical; harness `scripts/m329_mutate.py` 26/26, base reddened `[]`) - `FUN_0041a8f0` = `ui_governor_options_pane(widget, page)`. FULL-LENGTH TABLE VERBATIM at `docs/named-archive-m329-rows.md:5` (sha1 `ccee72a56f16b4b4`); this stub governs, one line per claim
+## M329 - ROTATED VERBATIM to `docs/named-archive-p29-rows.md` (sha1 `b8ba260e42db4957be2ee907f914e75284ea6f1b`, 2070 B): (s307, pick (viii), STATIC, zero box; ACCEPT `python3 -u scripts/m329_scratchtree.py` -> 13/13, digest `757e40a7ed04abda. One line per archived claim:
+- # [conf]
+- 1 [V]
+- 2 [V]
+- 3 [V]
+- 4 [V]
+- 5 [V]
+- 6 [V]
+- 7 [V]
+- 8 [V]
+- 9 [V]
+- 10 [V]
+- 11 [OPEN]
+- 12 [meta]
+- 13 [meta]
+- path tokens: `scripts/m329_mutate.py` `docs/named-archive-m329-rows.md:5` `evidence/m329_` `docs/named-archive-m329-rows.md`
 
-| # | claim (one line) | conf |
-|---|---|---|
-| 1 | `FUN_0041a8f0` (1,403 B) is a thiscall member of the widget singleton `0x6a9480` (`mov edi,ecx`) | V |
-| 2 | exactly 4 direct `e8` call sites / 4 owners (`0x41e3bd`, `0x49b306`, `0x4a9e0e`, +1) | V |
-| 3 | naming basis: the only `push imm32>=0x400000` in frame = `0x6899ec`='GOVOPTIONS' @`0x41aba5` -> save writer `0x6267a5` | V |
-| 4 | 3 chains in the frame fold to stride 304 = the own-faction base array `304*idx+0x95da10` | V |
-| 5 | `ds:0x99aa38` = the pack staging dword: 20 stores, 19 legs, 19 distinct record masks | V |
-| 6 | write-back: of the 19 legs, 11 resolve to a direct `or mask @addr` on the record | V |
-| 7 | `0x94d600`-field census: exactly 8 refs, 3 writers (2 textual forms of one site) | V |
-| 8 | `[rec+0x38]` bit `0x40` = the ARRIVAL test @`0x41ade4`, after the publish, arg==0 phase only | V |
-| 9 | 6 rivals refuted on the printed numbers (free function / cursor-driven / unit array / dword overwrite / ...) | V |
-| 10 | mutant sets MEASURED (`M329_MUT_MEASURE=1`): 25 scored + 1 NO-OP, every gate covered | V |
-| 11 | OPEN: what the 19 record bits MEAN (4 published, 15 stay); who fills the scratch `+0x00..+0x18` in other frames | OPEN |
-| 12 | REVIEW meta: this rotation family (`m329_named_rotate*.py`) already moved two settled blocks out of NAMED.md | meta |
-| 13 | REVIEW box time: ZERO - everything is `scratch/m574/text.txt` + `ghidra_out/index.csv` | meta |
-
-Every `V` row above is the archived row's verdict verbatim: its mutant (MU1-MU25) and its `evidence/m329_*.txt:line` cites stay in `docs/named-archive-m329-rows.md` (same row order), so no V row here is unattested.
 ## B27 (s309 BUILD, zero box) - ROTATED VERBATIM to `docs/named-archive-b27-rows.md` (sha1 `c327508bcd76be48c18eb6cb3a59c48819082acb`): the ENERGY round EXECUTABLE and CARRIED (`sim/energy.py` = the law, `sim/composedenergy.py` = the run; spine §B27). One line per claim; `:N` = a line of `evidence/b27_selftest.txt`.
 - THE CONTAINER CARRIES THE LEDGER: ENERGY `[10,28,112,69,229,60,102,37]`, `+300 [0,1,1,0,1,0,1,1]`, `+224` all 0, both offset tables == the M325/M326/M330 censuses' printed rows - V; MU8 MU9 (`:14-18`, gate `:70`)
 - THE LEDGER LAW holds 8/8 + 8/8 predicted through `sim.energy.ledger`; three rivals 1/3/1 of 8 - V; MU1 MU2 (`:20-21`, gate `:71`)

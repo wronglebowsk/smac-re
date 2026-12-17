@@ -1,0 +1,8 @@
+P29-ANS: golden policy under the original's clock-seeded RNG (evidence/p29_rng.txt, docs/golden-policy.md)
+ok    G0   seed harness-only + no RNG addr in smac_state
+ok    G1   CRT _rand + LCG 0x999fa0 constants present
+ok    G2   timeGetTime seeds both RNGs at scene entry (new-game + load)
+ok    G3   spans=10 blockB_end=0x92a270 covers 0x999fa0/0x92a380=False/False
+ok    G4   3613281997/2381211618 are 6 inverse steps past 3882359551/3882405436
+ok    G5   trace sha16 7e9a0c60b2b30c43 rows 50 2151..2200; policy + P29 READY B81
+PASS P29-ANS: 6/6 gates  digest 1a1f3dc9104de06c
