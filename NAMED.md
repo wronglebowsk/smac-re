@@ -1,3 +1,13 @@
+## B110 (s356-b46, P68, 5/5, 7mut NO-OP MU8) — `sim.mapscreen` map view: full live 64x64 World, scale 8 into pane (0,25,800,548), scroll none, overlay base>unit>improvement>terrain, no selection. `python3 -u -m sim.mapscreen` -> **`PASS B110: 5/5 gates  digest 22d043e825e17780`** (`evidence/b110_mapscreen.txt:23`; mut `evidence/b110_mutate.txt:9`); rot B26/M343/M314/B78 verbatim (`evidence/b110_named_rotate.txt:5`), NAMED 249,776->248,879 B.
+|claim|ev|conf|
+|---|---|---|
+|G0 pins, 1357 panes+5 HUD, 64x64/18b/81u, rect (0,25,800,548), imask 81eca87c|`evidence/b110_mapscreen.txt:18`|V MU1 MU7|
+|G1 scale 8, grid 144,30,656,542 512x512, 4096 centre pixels==palette, hidden (63,63) changes png+digest|`:19`|V MU2 MU7|
+|G2 order base>unit>improvement>terrain, probes 4/3/2/1, counts 18/27/926/3125, rev 971 tiles, palette 33|`:20`|V MU3|
+|G3 selection None, selected==default, hi pixels 0|`:21`|V MU4|
+|G4 x2 digest 22d043e825e17780, PNG d8817ae009439c37, text 782a44c0890af59c 8 lines|`:22`|V MU5 MU6|
+|OPEN no Script.txt map pane -> HUD inset; flat colour tiles, no art/fog/cursor|§B110|OPEN|
+
 ## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
 |claim|ev|conf|
 |---|---|---|
@@ -303,12 +313,9 @@
 | G5 17-row batch d4e51cc09cb27291 x2, rival differs | `:37` | V MU1 MU2 MU6 MU7 MU8 MU9 MU10 MU12 MU13 MU14 MU17 MU19 |
 | OPEN: fungus tech ids, greedy pathfinder, chooser pane, 4e78e0 baseline | `:41` | OPEN |
 - path tokens: `evidence/b77_orders3.txt:40,:5,:9,:12,:15,:18,:37,:41` `evidence/b77_mutate.txt:21`
-## B78 (s351-b46, P37) — **`PASS B78: 7/7 gates  digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
-|G0 pins 1357 panes, HUD+chip sha; G1 setup fac 2 UNIV t1 2101|`evidence/b78_session.txt:8`, `:9`|V MU1 MU2|
-|G2 17 clicks; BUILD:3 t1, MOVE t2; 3 bounds|`evidence/b78_session.txt:10`|V MU3|
-|G3 18a49a5e899638a0 trace c2dc503ca3a79b82; cid0 (34,42)|`evidence/b78_session.txt:11`|V MU4|
-|G4 PNGs pinned/ctrl; G5 x2 sha 5206c7b1815ba41e|`evidence/b78_session.txt:12`, `:13`|V MU5 MU6|
-|G6 nav no entry; chip off-HUD refused; dup refused; OPEN chip fixture|`evidence/b78_session.txt:14`|V MU7|
+## B78 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `7636d54cb7b22e328f782dca0af9bd43e50afe6a`, 622 B): (s351-b46, P37) — **`PASS B78: 7/7 gates digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`. One line per archived claim:
+- path tokens: `evidence/b78_session.txt:8` `evidence/b78_session.txt:10` `evidence/b78_session.txt:11` `evidence/b78_session.txt:12` `evidence/b78_session.txt:14`
+
 ## P29-ANS (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. `python3 -u scripts/p29-ans_probe.py` -> **`PASS P29-ANS: 6/6 gates  digest 2b8d5d0f72f90a9d`** (`evidence/p29-ans.txt:8`); `scripts/p29-ans_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/p29-ans_mutate.txt:8`).
 | claim | ev | conf |
 |---|---|---|
@@ -1238,20 +1245,15 @@ commands live only in the per-id `## B<n>` blocks.)
 | PUMPB ENTRY: FUN_005186b0 has 0 call/jmp refs and exactly ONE stored u32 (imm32 of `push 0x5186b0` at 0x51892d in FUN_00518820, from init FUN_00580260) | `evidence/m313_event_map.txt:20,21` + `evidence/m313_mutate.txt:22-24` | V census / INFERRED install |
 | CLOSED by M314: the 'dialog-family' census and FUN_004d3f70's band calls (exactly 1 band member, FUN_0050cab0 x2); GOAL game-meaning still open (M310) | `evidence/m314_tour_family.txt` | V |
 this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event_map.py` -> **21/21**, digest 5e14170de426d127, x2 identical; `scripts/m313_mutate.py` -> **23/23**.
-## M314 (s282, STATIC, 27/27) — FUN_004c5d60 = the token-keyed tour/dialog dispatcher (pick (i'') CLOSED).
+## M314 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `47f2d5645cf9c6cb66595bd7c2a288aa8a6547f0`, 1324 B): (s282, STATIC, 27/27) — FUN_004c5d60 = the token-keyed tour/dialog dispatcher (pick (i'') CLOSED). One line per archived claim:
+- DISPATCHER… [V]
+- WRAPPERS 0x4c2e90/f00/f70/fe0 (112 B each)… [V (census) / INFERRED (clamp role)]
+- RESULT HANDLERS 0x4c5c40/ca0/cf0… [V (bytes) / INFERRED (pane roles)]
+- REGISTRATION… [V]
+- TOUR DRIVERS 0x4c3050/0x4c32f0/0x4c3540/0x4c3760… [INFERRED (semantics)]
+- PUMP CORRECTION… [V]
+- path tokens: `docs/named-archive-m350-rows.md:7` `evidence/m314_tour_family.txt:1,2` `evidence/m314_mutate.txt:2,3,4` `evidence/m314_tour_family.txt:3,4` `evidence/m314_mutate.txt:5,6` `evidence/m314_tour_family.txt:5,6,7,8,9` `evidence/m314_mutate.txt:7,8,9,10,11,12,13` `evidence/m314_tour_family.txt:10,11` `evidence/m314_mutate.txt:14,15,16,17,25,26` `evidence/m314_tour_family.txt` `evidence/m314_tour_family.txt:12,13,14,15,16,17` `evidence/m314_mutate.txt:18,19,20,21,22,23,24,27,28` `scripts/m314_tour_family.py` `scripts/m314_mutate.py`
 
-FULL BLOCK VERBATIM at `docs/named-archive-m350-rows.md:7` (sha1 `decdd34b21f8dadbb475a7648efdca8bcf00f4d6`); these stubs govern nothing the archive does not carry — one line per claim, labels cut mechanically, evidence and confidence copied:
-
-| claim (first clause) | evidence | conf |
-|---|---|---|
-| DISPATCHER… | `evidence/m314_tour_family.txt:1,2` + `evidence/m314_mutate.txt:2,3,4` | V |
-| WRAPPERS 0x4c2e90/f00/f70/fe0 (112 B each)… | `evidence/m314_tour_family.txt:3,4` + `evidence/m314_mutate.txt:5,6` | V (census) / INFERRED (clamp role) |
-| RESULT HANDLERS 0x4c5c40/ca0/cf0… | `evidence/m314_tour_family.txt:5,6,7,8,9` + `evidence/m314_mutate.txt:7,8,9,10,11,12,13` | V (bytes) / INFERRED (pane roles) |
-| REGISTRATION… | `evidence/m314_tour_family.txt:10,11` + `evidence/m314_mutate.txt:14,15,16,17,25,26` | V |
-| TOUR DRIVERS 0x4c3050/0x4c32f0/0x4c3540/0x4c3760… | `evidence/m314_tour_family.txt` (A2 family window) | INFERRED (semantics) |
-| PUMP CORRECTION… | `evidence/m314_tour_family.txt:12,13,14,15,16,17` + `evidence/m314_mutate.txt:18,19,20,21,22,23,24,27,28` | V |
-
-ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_mutate.py` 27/27 (merged #299).
 ## M321 - ROTATED VERBATIM to `docs/named-archive-b61-rows.md` (sha1 `5abfe6de2d42e7416515f0bef44742fd6ad097ba`, 2019 B): (s297, hardened at review #324) - pick (vi) CLOSED: the 2 unnamed memo owners are base STATUS-ICON emitters; the arrival. One line per archived claim:
 - FUN_004ee410 = base FOOD/POPULATION status emitter (7 `0x48f100` calls, sites pinned vs labels) vs FUN_004f41f0 = [V; MU13,MU19]
 - 4 memo sites per M319, fed by `mov R,ds:0x68cbb0`, whole refresh PAIR in pinned order 10-11 B after the store (claim [V; MU1,MU2,MU7,M]
@@ -1446,12 +1448,11 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - UNMODELED: MP/spent never crosses the container; y never moves (dy=0) so the y-bound law is unexercised; no blocking/ZOC/terrain r [lead]
 - path tokens: `evidence/b25_selftest.txt:40-43`
 
-## B26 (s299 BUILD + PR #328 review remediation; settled, ROTATED by s324-chain2) — the composed run crosses a SAVE/LOAD boundary: the container is LOADED, not just written, and the non-carry is counted, not declared away. ACCEPT `PASS 10/10` + harness 19/19 scored + 1 declared NO-OP + selftest 8/8 + entry identity 2/2, anchor `ae43e0ab9c8cfc3d`. FULL-LENGTH BLOCK VERBATIM at `docs/named-archive-b26-governing.md` (sha1 `543c1243f00c`); long-form reasoning at `docs/named-archive-b26-rows.md`; this stub governs
+## B26 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `db8b6629a6ed3638aebfbc37f5c8a89b4e23e257`, 1003 B): (s299 BUILD + PR #328 review remediation; settled, ROTATED by s324-chain2) — the composed run crosses a SAVE/LOAD boundary: the container is LOADED. One line per archived claim:
+- the boundary is a fresh decode checked against an independent second parse: 69/69 unit tiles and 20/20 base records field-wise
+- UNMODELED / OPEN (B26's own): the non-carry is measured on ONE mid-gesture configuration; in-progress turn state beyond the budget not modeled;
+- path tokens: `docs/named-archive-b26-governing.md` `docs/named-archive-b26-rows.md`
 
-| claim | conf |
-|---|---|
-| the boundary is a fresh decode checked against an independent second parse: 69/69 unit tiles and 20/20 base records field-wise | V (archived row 1) |
-| UNMODELED / OPEN (B26's own): the non-carry is measured on ONE mid-gesture configuration; in-progress turn state beyond the budget not modeled; whole-record growth INFERRED; `found_units` 69 -> 0 while `n_units_img` stays 70/71 (printed, NOT gated); smuggler owner 1 vs 2 UNKNOWN; zero box time | lead |
 ## M327 - ROTATED VERBATIM to `docs/named-archive-b48-m327-rows.md` (sha1 `1cc27949f5e62ace0322cfd52d27b2dfe3dacc55`, 3425 B): a unit record's `+10` is its SIGNED TYPE INDEX into the save's own 512x52-B type array (s304/s305 STATIC). One line per archived claim:
 - `.text`: 659 chains `movsx [<base>+0x933282]` → ×0x34 → `+0x98ad88` (774 `+10` word refs, 116 funcs); pinned `0x4bdec4-0x4bded4` a [V; MU1-3, MU17]
 - 67 recs = 42 band-0 + 25 with `+10` ∈ {128,130,131,256,320,321,322,323}; **25/25 owner(+14) == `+10`//64**; 0/67 out-of-grid; repl [V; MU6-8, MU11, MU16, MU18]
@@ -1600,19 +1601,16 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - 7 [lead]
 - path tokens: `scripts/m341_mutate.py`
 
-## M343 (s323-chain2, STATIC 9/9, review #365 hardened) — the M339 OPEN `[obj+0xa40]` writer: THREE dialog-family methods publish the SELECTED item there; the runner only reads it
+## M343 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `abd0c837d4051dc3154cf1bb967d521f1f06191c`, 1654 B): (s323-chain2, STATIC 9/9, review #365 hardened) — the M339 OPEN `[obj+0xa40]` writer: THREE dialog-family methods publish the SELECTED item there. One line per archived claim:
+- census: 97 refs name 0xa40 = 25 indexed (12 fns) + 72 field, all dword (47 stores / 25 reads); 0 `lea ..+0xa40`, 0 `,0xa40` immediate [V MU1]
+- writers: FUN_005f5759 x4, FUN_005f58fa x3, FUN_005f5a11 x2 (ds:0x9977f0); runner FUN_005f1394 = 1 read, 0 stores; ctor FUN_00405ef0 0 refs [V MU4,MU5,MU2]
+- receiver fingerprint = {[+0x21d0] container, [+0x2350] state}: exactly 4 fns; the '>=3 of {21d0,2350,30a8,3100}' rival admits 2 more [V MU3,MU9]
+- identity chain 0x5f13b2 -> 0x5f3f45 `[ebp-0x394]+0xa40`; 5a11 reloads ds:0x9977f0 and both stores reach it (10 links, adjacency asserted) [V MU7,MU10]
+- value law: each writer publishes {0, `[this+0x2228]->[+8]->+0xec`, `FUN_005fdcf7(+0x21d0)`}; the -1 @0x5f581c needs arg==-2 and `[+0x30a8]&0x40` [V MU6,MU8,MU11]
+- ACCEPT `scripts/m343_a40_writer.py` -> `PASS M343: 9/9` `bcdace84a0352b4a` x2; harness 12/12 `[]` [V MU0]
+- OPEN: dispatcher of the +0x64 slot (19 `call [reg+0x64]`, 0 direct); the container past +0xec; consumers of `[this+0x3100]` [lead]
+- path tokens: `docs/named-archive-m343-a40-rows.md` `evidence/m343_a40_writer.txt:5-22` `evidence/m343_mutate.txt:25`
 
-ROTATED VERBATIM to `docs/named-archive-m343-a40-rows.md` (sha1 `a7f9573ef60c5314`); this stub governs: one line per claim; acceptance `scripts/m343_a40_writer.py` -> **`PASS M343: 9/9`** `bcdace84a0352b4a` x2; harness 12/12 `[]`.
-
-| claim (one line each; full rows in the archive) | evidence | conf |
-|---|---|---|
-| census: 97 refs name 0xa40 = 25 indexed (12 fns) + 72 field, all dword (47 stores / 25 reads); 0 `lea ..+0xa40`, 0 `,0xa40` immediate | `evidence/m343_a40_writer.txt:5-22` | V MU1 |
-| writers: FUN_005f5759 x4, FUN_005f58fa x3, FUN_005f5a11 x2 (ds:0x9977f0); runner FUN_005f1394 = 1 read, 0 stores; ctor FUN_00405ef0 0 refs | `:66-77`,`:24-26` | V MU4,MU5,MU2 |
-| receiver fingerprint = {[+0x21d0] container, [+0x2350] state}: exactly 4 fns; the '>=3 of {21d0,2350,30a8,3100}' rival admits 2 more | `:28-64` | V MU3,MU9 |
-| identity chain 0x5f13b2 -> 0x5f3f45 `[ebp-0x394]+0xa40`; 5a11 reloads ds:0x9977f0 and both stores reach it (10 links, adjacency asserted) | `:79-88` | V MU7,MU10 |
-| value law: each writer publishes {0, `[this+0x2228]->[+8]->+0xec`, `FUN_005fdcf7(+0x21d0)`}; the -1 @0x5f581c needs arg==-2 and `[+0x30a8]&0x40` | `:89-99` | V MU6,MU8,MU11 |
-| ACCEPT `scripts/m343_a40_writer.py` -> `PASS M343: 9/9` `bcdace84a0352b4a` x2; harness 12/12 `[]` | `:118`, `evidence/m343_mutate.txt:25` | V MU0 |
-| OPEN: dispatcher of the +0x64 slot (19 `call [reg+0x64]`, 0 direct); the container past +0xec; consumers of `[this+0x3100]` | - | lead |
 ## M344 - ROTATED VERBATIM to `docs/named-archive-b99-m344-m348-m371-rows.md` (sha1 `70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20`, 1821 B): (s323-chain1, ANALYSE, static; ACCEPT `scripts/m344_completion_caller.py` -> **`PASS M344: 8/8 gates`**, digest `034bf0e1a1606d2c`, 2 runs identical. One line per archived claim:
 - all 27 item args resolve (imm 18 / callret 3 / clamped 2 / loopctr 2 / param 2); split 16 set=1 / 8 set=0 / 3 variable; 0x40dd3c is the only [V MU1,MU2,MU3]
 - 0/27 items' resolved class is QUEUE; 0/8 caller fns calls the pop [V MU4]
