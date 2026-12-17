@@ -1,0 +1,2 @@
+M275: archived 1868 B  sha1 computed d85d238f68ba51c1c86767bd947d879fb28e4c7f stub d85d238f68ba51c1c86767bd947d879fb28e4c7f match=True  tokens body 4 stub 4 lost 0 invented 0  claims archived 7 stub-bullets 8
+VERIFY PASS
