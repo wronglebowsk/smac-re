@@ -18,7 +18,7 @@ from . import govstatecore as C
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b119_govstate.txt")
 
-DIGEST_PIN = "04c37775345935e1"
+DIGEST_PIN = "a23b95e994b1434f"
 PS_TABLE_PIN = "5e6156a6aac32550"
 MISSING_GLOBALS = {"0x95da9c", "0x95daa4", "0x94d828", "0x8f0d60", "0x927a68", "0x94e7a8"}
 
@@ -76,6 +76,7 @@ def evaluate(write=True):
                          ("y", "r", "x", "owner", "pop", "head", "min"))
     g1 = (st["short"] == st["byte"] == st["int"] == st["ivar9"] == 0x130
           and art1["base"]["stride"] == "0x130" and art1["base"]["origin"] == "0x95da10"
+          and d["cnt_cast_ok"] and d["cnt_refs"] == [24960, 24965, 24972]
           and not d["base_row_fails"] and len(d["base_rows"]) == 9
           and offs == {"x": "0x0", "y": "0x2", "owner": "0x4", "pop": "0x6", "flags": "0x30",
                        "min": "0x40", "head": "0x50", "bld": "0x8c", "cnt": "0x94"}
@@ -87,8 +88,9 @@ def evaluate(write=True):
     Rr.gate("G1 per-base record layout", g1,
             "origin 0x95da10 stride 0x130 derived three ways (short 0x98*2 == byte 0x130 == int 0x4c*4 "
             "== iVar9 :24875) = 0x130; 9 field rows offsets %s all parse from their cited shard lines "
-            "(row fails %r); captured addrs %s all named in the BASESNAP/QUEUE keys %s"
-            % (offs, d["base_row_fails"], d["captured_addrs"], sorted(keys)))
+            "(row fails %r; pop load :24954, cnt int32 cast at 3 refs %r); captured addrs %s all "
+            "named in the BASESNAP/QUEUE keys %s"
+            % (offs, d["base_row_fails"], d["cnt_refs"], d["captured_addrs"], sorted(keys)))
     Rr.say("  base fields: " + "  ".join("%s@%s:%s(%s)" % (r["name"], r["off"], r["addr"], r["type"])
                                          for r in d["base_rows"]))
     Rr.say()
@@ -99,14 +101,16 @@ def evaluate(write=True):
     g2 = (b["ref_lines"] == 21 and b["matches"] == 21 and b["shape_ok"]
           and b["direct_stride"] == 9 and b["ivar9_form"] == 12
           and b["offset"] == "0x8c" and b["extent"] == 8 and b["byte_decl"]
+          and b["mask_decls_ok"] and b["mask_decls_n"] == b["mask_vals"] == 21
           and rc == {"fac": 0x21, "byte": 4, "mask": 2}
           and d["resolver_bits"] == (7, 3, 7))
     Rr.gate("G2 per-base buildings bitmap 0x95da9c", g2,
             "21 refs :%d..:%d all (&DAT_0095da9c)[<byteoff> + <base>*0x130] & <byte mask> "
-            "(9 direct *0x130, 12 iVar9=base*0x130 form :24875), mask arrays declared byte "
-            "(byte local_1a0 [4]); offset +0x8c, 8-byte extent to cnt int at +0x94; resolver "
+            "(9 direct *0x130, 12 iVar9=base*0x130 form :24875), all 21 mask vars declared byte "
+            "inside the body (mask_decls %d/%d); offset +0x8c, 8-byte extent to cnt int at +0x94; resolver "
             "FUN_00507410 fac>>3 (:34027) & 1<<(fac&7) (:34028) -> fac 0x21 => byte %d mask %d"
-            % (b["first_line"], b["last_line"], rc["byte"], rc["mask"]))
+            % (b["first_line"], b["last_line"], b["mask_decls_n"], b["mask_vals"],
+               rc["byte"], rc["mask"]))
     Rr.say()
 
     # ---- G3 faction tech/attitude table 0x94e7a8 ----------------------
@@ -203,7 +207,7 @@ def evaluate(write=True):
 
     # ---- G7 layout artifact + digest ----------------------------------
     same = blob1 == blob2 and dg1 == dg2
-    g7 = (same and dg1 == DIGEST_PIN and len(blob1) == 5429
+    g7 = (same and dg1 == DIGEST_PIN and len(blob1) == 5483
           and art1["schema"] == "smac-govstate/1"
           and len(art1["base"]["fields"]) == 9 and art1["player_state"]["n_fields"] == 25
           and len(art1["capture_spec"]["extended_required"]) == 6

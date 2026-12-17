@@ -86,7 +86,13 @@ def apply(mid):
         C.missing_for_keys = lambda keys: [k for k in _orig_missing(keys) if k != "ps"]
     elif mid == "MU10":
         C.build_artifact = _build_wrap(lambda a, b, dg, d: (a, b, dg[:15] + "0", d))
-    elif mid == "MU11":
+    elif mid == "MU12":
+        C.decode = _decode_wrap(lambda r: r["buildings"].__setitem__("mask_decls_ok", False))
+    elif mid == "MU13":
+        C.decode = _decode_wrap(
+            lambda r: (r["tech"].__setitem__("high_byte_refs", 12),
+                       r["tech"].__setitem__("word_refs", 9)))
+    elif mid == "MU14":
         pass
     else:
         raise KeyError(mid)
@@ -103,7 +109,9 @@ MUTANTS = [
     ("MU8", {"G6", "G7"}, "extended bld width 16 -> 14 hex"),
     ("MU9", {"G6"}, "missing map drops ps (0x8f0d60)"),
     ("MU10", {"G7"}, "digest salted"),
-    ("MU11", set(), "NO-OP"),
+    ("MU12", {"G2", "G7"}, "mask-array byte decl dropped (mask_decls_ok False)"),
+    ("MU13", {"G3", "G7"}, "tech high-byte/word split 13/8 -> 12/9"),
+    ("MU14", set(), "NO-OP"),
 ]
 
 
@@ -122,7 +130,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU11":
+        if mid == "MU14":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -133,7 +141,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU11" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU14" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b119_mutate.txt"), "w") as fh:
         fh.write("\n".join(rows) + "\n")

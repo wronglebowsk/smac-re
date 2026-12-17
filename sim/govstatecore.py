@@ -45,7 +45,7 @@ BASE_ROWS = [
     ("x", 0x95da10, 0x00, "int16", 2, 24544, "(short)(&DAT_0095da10)[iVar7 * 0x98]"),
     ("y", 0x95da12, 0x02, "int16", 2, 24543, "(short)(&DAT_0095da12)[iVar7 * 0x98]"),
     ("owner", 0x95da14, 0x04, "uint8", 1, 24545, "bVar15 = (&DAT_0095da14)[iVar7 * 0x130];"),
-    ("pop", 0x95da16, 0x06, "int8", 1, 24953, "(char)(&DAT_0095da16)[iVar9]"),
+    ("pop", 0x95da16, 0x06, "int8", 1, 24954, "local_164 = (int)(char)(&DAT_0095da16)[iVar9];"),
     ("flags", 0x95da40, 0x30, "int32", 4, 24950, "(&DAT_0095da40)[(int)param_1 * 0x4c] & 0x100000"),
     ("min", 0x95da50, 0x40, "int32", 4, 24971, "(&DAT_0095da50)[(int)param_1 * 0x4c]"),
     ("head", 0x95da60, 0x50, "int32", 4, 24946, "(&DAT_0095da60)[(int)param_1 * 0x4c] == -1"),
@@ -63,6 +63,8 @@ ANCHORS = [
     (24946, "(&DAT_0095da60)[(int)param_1 * 0x4c] == -1"),
     (24950, "(&DAT_0095da40)[(int)param_1 * 0x4c] & 0x100000"),
     (24953, "if (local_164 < (char)(&DAT_0095da16)[iVar9]) {"),
+    (24954, "local_164 = (int)(char)(&DAT_0095da16)[iVar9];"),
+    (24972, "*(int *)(&DAT_0095daa4 + iVar9) <"),
     (24960, "if (0 < *(int *)(&DAT_0095daa4 + iVar9)) {"),
     (24971, "(&DAT_0095da50)[(int)param_1 * 0x4c]"),
     (14650, "(&DAT_0095da60)[param_1 * 0x4c] = param_2;"),
@@ -183,6 +185,7 @@ def decode():
     bshape_ok = (len(bref_lines) == 21 and len(bmatches) == 21 and
                  all(("*0x130" in x.replace(" ", "")) or x.startswith("iVar9 + ") for x in bidx) and
                  all(re.match(r"^local_\w+\[0\]$", x) for x in bmask))
+    bnames = set(x[:-3] for x in bmask if x.endswith("[0]"))
     out["buildings"] = {
         "ref_lines": len(bref_lines), "matches": len(bmatches), "shape_ok": bshape_ok,
         "direct_stride": sum(1 for x in bidx if "0x130" in x),
@@ -191,6 +194,9 @@ def decode():
         "offset": hex(BLD_GLOBAL - BASE_ORIGIN),
         "extent": CNT_GLOBAL - BLD_GLOBAL,
         "byte_decl": "byte local_1a0 [4];" in "\n".join(lines),
+        "mask_decls_ok": bool(bnames) and all(("byte %s [4];" % x) in bt for x in bnames),
+        "mask_decls_n": sum(1 for x in bnames if ("byte %s [4];" % x) in bt),
+        "mask_vals": len(bnames),
         "first_line": bref_lines[0] if bref_lines else None,
         "last_line": bref_lines[-1] if bref_lines else None,
     }
@@ -223,6 +229,10 @@ def decode():
     stride_e = int(m.group(1), 16) if m else 0
     ivar7 = [(i + 1, lines[i].strip()) for i in range(a - 1, b) if re.match(r"\s*iVar7 = ", lines[i])]
     between = [ln for ln, _t in ivar7 if 24550 < ln <= 28784]
+    cnt_lines = [i + 1 for i in range(a - 1, b) if "DAT_0095daa4" in lines[i]]
+    out["cnt_refs"] = cnt_lines
+    out["cnt_cast_ok"] = (len(cnt_lines) == 3 and
+                          all("*(int *)(&DAT_0095daa4 + iVar9)" in lines[n - 1] for n in cnt_lines))
     out["faction"] = {
         "strategy": {"global": "0x927a68", "stride": stride_s, "elem": "int32", "refs": len(slines)},
         "energy": {"global": "0x94d828", "stride": stride_e, "elem": "int32", "refs": len(elines),

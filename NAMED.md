@@ -1,10 +1,10 @@
-## B119 (s358-b44, P75, 8/8, 10mut NO-OP MU11) — `sim.govstate` gov-input: `PASS B119: 8/8 gates  digest 04c37775345935e1` (`evidence/b119_govstate.txt:22`; `evidence/b119_mutate.txt:12`).
+## B119 (s358-b44, P75, 8/8, 12mut NO-OP MU14) — `sim.govstate` gov-input: `PASS B119: 8/8 gates  digest a23b95e994b1434f` (`evidence/b119_govstate.txt:22`; `evidence/b119_mutate.txt:14`).
 |claim|ev|conf|
 |---|---|---|
-|G1 base 0x95da10 stride 0x130; G2 bld 0x95da9c +0x8c byte fac>>3 1<<(fac&7) 21 refs|`:6`,`:9`|V MU2 MU3 MU4|
-|G3 tech 0x94e7a8 0x105e/fac 0x82f; G4 strat 0x927a68 0x59c energy 0x94d828 0x20bc|`:11`,`:13`|V MU5 MU6|
+|G1 base 0x95da10 stride 0x130; G2 bld 0x95da9c +0x8c byte fac>>3 1<<(fac&7) 21 refs|`:6`,`:9`|V MU2 MU3 MU4 MU12|
+|G3 tech 0x94e7a8 0x105e/fac 0x82f; G4 strat 0x927a68 0x59c energy 0x94d828 0x20bc|`:11`,`:13`|V MU5 MU6 MU13|
 |G5 0x8f0d60 25 fields 168 refs; G6 spec smac-govstate-capture/1; P58 missing 6|`:15`,`:18`|V MU7 MU8 MU9|
-|G7 digest x2; rot 6 blk (`docs/named-archive-b119-rows.md`)|`:20`|V MU1 MU10 MU11|
+|G7 digest x2; rot 6 blk (`docs/named-archive-b119-rows.md`)|`:20`|V MU1 MU10|
 ## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
 - G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]
 - G1 `:3` 50r traces A==B, deltas 14 [V MU10 MU28]

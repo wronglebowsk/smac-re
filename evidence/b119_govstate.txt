@@ -1,12 +1,12 @@
 B119 sim.govstate: governor-input structure map (FUN_004f6030 missing inputs)
-pins {'shard_012.c': True, 'p58_prod.txt': True, 'p58_gdb_a.log': True} | func header/end True/True resolver header/end/body True/True/True index True anchors 26 fails 0
-ok   G0 pins + function identity  sha16 pins {'shard_012.c': True, 'p58_prod.txt': True, 'p58_gdb_a.log': True}; FUN_004f6030 @0x4f6030 size=30475 header :24338 end marker :29065; resolver FUN_00507410 @0x507410 size=39 header :34022 end marker :34033 body :34027-:34028; index rows both; 26 anchors at cited shard lines all present (fails [])
+pins {'shard_012.c': True, 'p58_prod.txt': True, 'p58_gdb_a.log': True} | func header/end True/True resolver header/end/body True/True/True index True anchors 28 fails 0
+ok   G0 pins + function identity  sha16 pins {'shard_012.c': True, 'p58_prod.txt': True, 'p58_gdb_a.log': True}; FUN_004f6030 @0x4f6030 size=30475 header :24338 end marker :29065; resolver FUN_00507410 @0x507410 size=39 header :34022 end marker :34033 body :34027-:34028; index rows both; 28 anchors at cited shard lines all present (fails [])
 
 base: origin 0x95da10 stride 0x130 (short 0x130 byte 0x130 int 0x130 ivar9 0x130)
-ok   G1 per-base record layout  origin 0x95da10 stride 0x130 derived three ways (short 0x98*2 == byte 0x130 == int 0x4c*4 == iVar9 :24875) = 0x130; 9 field rows offsets {'x': '0x0', 'y': '0x2', 'owner': '0x4', 'pop': '0x6', 'flags': '0x30', 'min': '0x40', 'head': '0x50', 'bld': '0x8c', 'cnt': '0x94'} all parse from their cited shard lines (row fails []); captured addrs ['0x95da10', '0x95da12', '0x95da14', '0x95da16', '0x95da50', '0x95da60'] all named in the BASESNAP/QUEUE keys ['base', 'bx', 'by', 'head', 'head_before', 'i', 'item', 'min', 'owner', 'pop', 'r', 'x', 'y', 'y2']
+ok   G1 per-base record layout  origin 0x95da10 stride 0x130 derived three ways (short 0x98*2 == byte 0x130 == int 0x4c*4 == iVar9 :24875) = 0x130; 9 field rows offsets {'x': '0x0', 'y': '0x2', 'owner': '0x4', 'pop': '0x6', 'flags': '0x30', 'min': '0x40', 'head': '0x50', 'bld': '0x8c', 'cnt': '0x94'} all parse from their cited shard lines (row fails []; pop load :24954, cnt int32 cast at 3 refs [24960, 24965, 24972]); captured addrs ['0x95da10', '0x95da12', '0x95da14', '0x95da16', '0x95da50', '0x95da60'] all named in the BASESNAP/QUEUE keys ['base', 'bx', 'by', 'head', 'head_before', 'i', 'item', 'min', 'owner', 'pop', 'r', 'x', 'y', 'y2']
   base fields: x@0x0:0x95da10(int16)  y@0x2:0x95da12(int16)  owner@0x4:0x95da14(uint8)  pop@0x6:0x95da16(int8)  flags@0x30:0x95da40(int32)  min@0x40:0x95da50(int32)  head@0x50:0x95da60(int32)  bld@0x8c:0x95da9c(uint8[8])  cnt@0x94:0x95daa4(int32)
 
-ok   G2 per-base buildings bitmap 0x95da9c  21 refs :24690..:27785 all (&DAT_0095da9c)[<byteoff> + <base>*0x130] & <byte mask> (9 direct *0x130, 12 iVar9=base*0x130 form :24875), mask arrays declared byte (byte local_1a0 [4]); offset +0x8c, 8-byte extent to cnt int at +0x94; resolver FUN_00507410 fac>>3 (:34027) & 1<<(fac&7) (:34028) -> fac 0x21 => byte 4 mask 2
+ok   G2 per-base buildings bitmap 0x95da9c  21 refs :24690..:27785 all (&DAT_0095da9c)[<byteoff> + <base>*0x130] & <byte mask> (9 direct *0x130, 12 iVar9=base*0x130 form :24875), all 21 mask vars declared byte inside the body (mask_decls 21/21); offset +0x8c, 8-byte extent to cnt int at +0x94; resolver FUN_00507410 fac>>3 (:34027) & 1<<(fac&7) (:34028) -> fac 0x21 => byte 4 mask 2
 
 ok   G3 faction tech/attitude words 0x94e7a8  21 refs :25721..:28728 (13 high-byte *2+1 views, 8 word views); stride 0x105e bytes/faction parsed from :26637 (local_14 + pbVar19*0x105e)*2; 0x105e == 2*0x82f uint16 entries per faction; masks high-byte 0x04/0x20/0x40, word 0x20/0x401/0x4000/0x4200 (anchors)
 
@@ -17,10 +17,10 @@ ok   G5 player state DAT_008f0d60 layout  25 scalar field offsets (0x01..0x8c), 
 
 ok   G6 extended-capture spec + validator  spec smac-govstate-capture/1: ['y', 'r', 'b', 'o', 'x', 'y2', 'p', 'h', 'm'] + 6 required extended fields ['bld', 'cnt', 'tech', 'strat', 'energy', 'ps'] with widths derived from the layout (bld 16 hex = 8 B +0x8c; cnt int32 +0x94; tech 8380 hex = 0x105e B row; strat int32; energy int32; ps 288 hex = 0x90 B block); synthetic record round-trips (True, tech words 0x82f); each required-field omission rejected naming the field ['bld:ok', 'cnt:ok', 'tech:ok', 'strat:ok', 'energy:ok', 'ps:ok']; bad width/type rejected (bld width True, cnt int True); current P58 capture keys ['base', 'bx', 'by', 'head', 'head_before', 'i', 'item', 'min', 'owner', 'pop', 'r', 'x', 'y', 'y2'] -> missing ['bld', 'cnt', 'energy', 'ps', 'strat', 'tech'] mapping to globals ['0x8f0d60', '0x927a68', '0x94d828', '0x94e7a8', '0x95da9c', '0x95daa4'] (6 of B112's 16 missing required inputs)
 
-ok   G7 layout table + digest  two builds identical blob len 5429 digest 04c37775345935e1 == sha256(blob)[:16] == pin 04c37775345935e1; schema smac-govstate/1 rows: base 9, player_state 25, capture_spec extended 6
+ok   G7 layout table + digest  two builds identical blob len 5483 digest a23b95e994b1434f == sha256(blob)[:16] == pin a23b95e994b1434f; schema smac-govstate/1 rows: base 9, player_state 25, capture_spec extended 6
 
-PASS B119: 8/8 gates  digest 04c37775345935e1
-LAYOUT TABLE: smac-govstate/1 digest 04c37775345935e1
+PASS B119: 8/8 gates  digest a23b95e994b1434f
+LAYOUT TABLE: smac-govstate/1 digest a23b95e994b1434f
   base record 0x95da10 stride 0x130: x=+0x0:int16 y=+0x2:int16 owner=+0x4:uint8 pop=+0x6:int8 flags=+0x30:int32 min=+0x40:int32 head=+0x50:int32 bld=+0x8c:uint8[8] cnt=+0x94:int32
   buildings 0x95da9c: stride 0x130 (in base), offset +0x8c, uint8 bitmap x8, fac>>3 / 1<<(fac&7), 21 refs
   tech 0x94e7a8: stride 0x105e/faction, 0x82f x uint16, 21 refs
@@ -28,4 +28,4 @@ LAYOUT TABLE: smac-govstate/1 digest 04c37775345935e1
   energy 0x94d828: stride 0x20bc/faction, int32, 9 refs
   player_state 0x8f0d60: singleton, 25 fields 0x01..0x8c, 168 refs, table 5e6156a6aac32550
   capture spec smac-govstate-capture/1: GV y= r= b= o= x= y2= p= h= m= bld=<16hex> cnt=<i32> tech=<8380hex> strat=<i32> energy=<i32> ps=<288hex>
-digest 04c37775345935e1
+digest a23b95e994b1434f
