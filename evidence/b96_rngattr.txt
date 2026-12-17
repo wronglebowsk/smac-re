@@ -140,6 +140,8 @@ unreachable consumers (7) - no direct call path from any root in the dump:
   FUN_00583c70 shard_014.c:28595 addr 0x583c70 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 0
   FUN_005aa310 shard_015.c:22165 addr 0x5aa310 sites 1 (crt 0 lcg 1 seed 0 state 0) direct callers 0
   FUN_00625ae7 shard_021.c:23 addr 0x625ae7 sites 1 (crt 0 lcg 0 seed 0 state 1) direct callers 0
+optional B95 comparison: separate evidence/b96_b95_optional.txt (never a gate, not in digest);
+  static graph is function-level, no per-turn draw-step prediction.
 ok   G0 B89 census pins re-verified  census 42 shards/10284 headers/272 sites/91 fns digest ae0194d0912143e7 == pins
 ok   G1 call graph from ghidra_out call-site bytes  headers 10284 names 10268 edges 25645 nodes_out 8927 edge_digest 44da037321a3e574 anchors True roots True posctrl True
 ok   G2 reachability + static attribution  reach 2666 maxd 11 consumers 84/91/7 unr 7 witness True roles True top True totals True

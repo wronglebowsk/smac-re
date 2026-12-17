@@ -301,6 +301,8 @@ def evaluate():
         R.say("  %-12s %s:%s addr %s sites %d (crt %d lcg %d seed %d state %d) direct callers %d"
               % (x["fn"], x["file"], x["line"], x["addr"], x["sites"],
                  x["crt_rand"], x["lcg_draw"], x["lcg_seed"], x["lcg_state"], x["callers"]))
+    R.say("optional B95 comparison: separate evidence/b96_b95_optional.txt (never a gate, not in digest);")
+    R.say("  static graph is function-level, no per-turn draw-step prediction.")
     dsch = os.path.join(ROOT, "sim", "drawsched.py")
     bevid = os.path.join(ROOT, "evidence", "b95_draws.txt")
     if os.path.exists(dsch) and os.path.exists(bevid):
