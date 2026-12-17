@@ -267,12 +267,12 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
 
 ## Session 351 — round 6 prep: the non-determinism pivot (queue P35-P39; P29 analysis head)
 
-- s350 outcome: 5 DONE + P29 BLOCKED. B71 sim.goldens (b69d138026a14a02): m294adv 37t score 5 (div turn 6
+- s350 outcome: 5 DONE + P29 BLOCKED. B71 sim.goldens (b69d138026a14a02, evidence/b71_goldens.txt:37): m294adv 37t score 5 (div turn 6
   n_bases 19 vs 18), m292 26t score 0 (turn 1: sim 20 vs 21), m294 24t score 0 (turn 1: sim 23 vs 26; start
-  deltas nb -3 uo +1). B72 orders2 (e3c5f704d867e175), B73 playcli (73128ed88c67f8ad), B74 uiinput
-  (#467), B75 checkpoint (953df090e2ab3b41). B70 BLOCKED probe (#472): a fresh 50-turn recording of the
-  original from m54b_clean matches the m289 prefix only 10/30 rows (first mismatch turn 6: 19 vs 18); a
-  retry matches m289 through turn 6 and diverges at turn 7 -> the original is run-to-run non-deterministic.
+  deltas nb -3 uo +1). B72 orders2 (e3c5f704d867e175, b72_orders2.txt:51), B73 playcli (73128ed88c67f8ad, b73_playcli.txt:22), B74 uiinput
+  (#467, b74_uiinput.txt:13), B75 checkpoint (953df090e2ab3b41, b75_checkpoint.txt:22). B70 BLOCKED probe (#472): a fresh 50-turn recording of the
+  original from m54b_clean matches the m289 prefix only 10/30 rows (first mismatch trace turn 5 = 6th turn: 19 vs 18); a
+  retry matches m289 through the 6th turn and diverges at the 7th (trace turn 6: retry 18 vs m289 19) -> the original is run-to-run non-deterministic.
 - s351 prep: P29 rung -> B81 (B70 was the blocked probe); added P35/B76 combat depth, P36/B77 orders3,
   P37/B78 sim.session, P38/B79 sim.goldenband, P39/B80 savemid; NEXT_PROMPT bullet replaced.
   test_track_mode real-queue expectation now DERIVES from the shipped queue (head slice + state -> mode)
