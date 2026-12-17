@@ -1,6 +1,6 @@
-# NEXT_PROMPT.md - footing (OM v2; highest B110 `e9809e13361fa58f`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B110 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
 
-Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
+Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
 ## BUDGET — read first (compression CANNOT be relied on)
@@ -50,9 +50,9 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`.
-- **What `sim/` runs today**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
-- **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
+  save = `SAVE_FORMAT.md`+`sim/save*.py`; UI = `UI_MAP.md`,`script_parsed.json`.
+- **What `sim/` runs**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
+- **ISOLATION**: own worktree only; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL: `docs/pick-archive.md` §s242-traps; skill `instrument-laws.md`, `wine-pitfalls.md`, `wine-operations.md`)
 
@@ -70,7 +70,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the model at runtime; llama-swap swaps ids, hardcoded alias 404s. `gh pr edit` unusable: patch titles via the pulls API, read back BEFORE merge.
+26. `ai_review.py` resolves served model at runtime; llama-swap swaps ids. Use pulls API title, read back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
@@ -92,12 +92,12 @@ audit the NAMED registry by heading identity after the merge).
 - B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
 - B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
 - B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
-- B52: 6/6 2269ba678d88a622 (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
+- B52: 6/6 2269ba678d88a622 (b52_combat:23, b52_mutate:14); 13mut NO-OP MU11.
 - B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
-- B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77); 10mut NO-OP MU9 (b53_mutate:11).
+- B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77, b53_mutate:11); 10mut NO-OP MU9.
 - B63: sim.board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
 - B62: sim.uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
-- B58: sim.startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26); 9mut NO-OP MU9 (b58_mutate:11).
+- B58: sim.startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26, b58_mutate:11); 9mut NO-OP MU9.
 - B60: sim.humanparity 7/7 0a9c8cbc069474af (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
 - B61: sim.aicombat 7/7 849cb36490d8aa38 (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
 
@@ -148,6 +148,8 @@ audit the NAMED registry by heading identity after the merge).
 - B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23).
+- B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20, b104_mutate:14); 11mut MU12.
+- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
 - **r11**: P64-P68 + P58-ANS.
 - B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
 - B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
@@ -155,6 +157,6 @@ audit the NAMED registry by heading identity after the merge).
 - P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
 - B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
-- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8 b115_mutate:9).
+- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
 - B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
-- B112: sim.govchoice 8/8 84cba8762bdc1283 BLOCKED (b112_govchoice:25, b112_mutate:12).
+- B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.

@@ -73,11 +73,11 @@ def claim_rows(body):
 def make_stub(tag, body, digest, arch=ARCH):
     head = body.splitlines()[0][3 + len(tag):].strip()
     head = re.sub(r"\s+", " ", head)
-    if len(head) > 80:
-        cut = head[:80]
+    if len(head) > 45:
+        cut = head[:45]
         cut = cut[:cut.rfind(" ")].rstrip("`")
         head = cut + " ..."
-    out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`): %s. claims:"
+    out = ["## %s ROTATED VERBATIM `%s` sha1 `%s`: %s"
            % (tag, arch, digest, head)]
     out += claim_rows(body)
     have = set(PATH_RE.findall("\n".join(out)))

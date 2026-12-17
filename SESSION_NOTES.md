@@ -269,6 +269,14 @@ reseed events.
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
 
+## Session 357-B41 — B114: destroy + owner-transfer law
+
+- B114 sim.destroy PASS 7/7 digest fd8ae4a37bb8affe (`python3 -u -m sim.destroy`; `evidence/b114_destroy.txt:32`, 4591 B); `python3 -u scripts/b114_mutate.py` -> RUN PASS 14 mutants, NO-OP MU16 (`evidence/b114_mutate.txt:16`).
+- Capture_Base FUN_00507ef0 guard (`shard_012.c:34692-34697`): param_3==0 && !recapture && !(flags&0x40000) && FUN_0059a3e0==0 && (pop>1 || (0x985b10&rec+0xa)!=0 || net) && (--pop==0) -> destroy FUN_004e4e10 (:34698); else (:34702-34718, destroy arm skips the :34712 store) owner:=new, g18:=0, prev/g7=0x32.
+- RETRACTION: FUN_004e4e10 compaction is shift-left memmove (`FUN_0064bf70(&rec[k],&rec[k+1],(count-k-1)*0x130)`, `shard_012.c:14453-55`), not B10/basefound last-record; confirmed by 2166 snapshot (17->16) and 2168 QUEUE indices.
+- Corpus 574 BASESNAP rows / 30 boundaries: 5 appends, 4 transfers, destroy (2166, slot 16, (16,4) owner 5, pop 1). 3/4 transfers matched by capture arm; (2174,(4,4)) residual -1 UNMODELED. Destroy attributed to pop-1 starvation arm (human-seen literal false: m54b_clean tile+4=0x20, human mask 0x08, 6 human units idle). Cede FUN_005437d0 body :30298-30468 has 0 pop-array refs (byte-gated G4). G6 accumulates the 552 non-event pop deltas {0:516,+1:24,-1:12}, bound {-1,0,+1} holds.
+- 15 FUN_004e4e10 call sites / 13 functions censused, lines re-read. NAMED: 9 settled full blocks (B70/B98/B93/B85/B80/M335/B92/B104/B96) rotated verbatim to `docs/named-archive-b114-rows.md` (verify PASS `evidence/b114_named_rotate.txt`); r12 peons had already rotated B110/B77/P29-ANS/B52/B106 to their archives; stubs preserve PASS+digest, B85 pipe-in-claim fixed. NAMED 249,999 B.
+
 ## Session 357-b46 — B115: screen walk from live state (`sim.screens`)
 
 - Slice P72/B115 DONE. Authored `**B115**` in BUILD_SPINE.md first (definition, accept, oracle,
@@ -323,7 +331,7 @@ reseed events.
 - **DECODE** (`sim/govchoicecore.py`, `shard_012.c`): FUN_004f6030 @0x4f6030 30,475 B (:24338-29064), 7 calls in FUN_004e5ae0, head store :14650; base=-1-param_1 (:24526-24536); items design id>=0 (:27467,:27483) or facility -(1..71) (:28574,:28581,:28613,:28954,:29010); slots [-38,99999,99999] (:25672); prio 0x100, tech bits, dup mask 0x9c/4=39 x2 (:28626,:27406-27449,:24979,:28623,:28842), formula `(((pet*prio*0x400)/(w+0x400))*8)/(dur+8)` (:28807), fallback :29027-29055, out :29016/:29023/:29059.
 - **CORPUS**: 216 = 212 calendar (`evidence/p58_prod.txt:15-197`) + 4 y=2150 (`evidence/p58_gdb_a.log:51-54`, `p58_prod.txt:5`); hist :198; ITEM0 :199 == derived 21, item0 events set == calendar; item0=21, switches=14; baseline 121/216 == HEADS :201; rows `evidence/b112_govchoice.txt:28-246`.
 - **BLOCKED** (derived): 163 DAT globals; capture has 6 base fields only; 16 required inputs in body absent from capture keys (0x95da9c buildings, 0x94e7a8 tech, 0x8f0d60 state, +13) -> evaluable 0/216 from missing_fields, law None -> law match n/a (d216). Q: capture buildings+tech/energy per visit?
-- **ROTATION**: NAMED 249,915; rotated B106+B103, B110+B100+B107, P29-ANS+B98+B93+M308+B70+B52, B58+B80+B82 (`b112_named_rotate*.py`, `docs/named-archive-b112-rows.md`, `--verify` PASS); stubs verbatim.
+- **ROTATION**: NAMED 249,930; rotated B106+B103, B110+B100+B107, P29-ANS+B98+B93+M308+B70+B52, B58+B80+B82 (`b112_named_rotate*.py`, `docs/named-archive-b112-rows.md`, `--verify` PASS); stubs verbatim.
 - **REVIEW #521**: evaluable derived (MU11); parsed P58 pin (MU1); item0 set check; 0/14 dropped; faithful stubs; NEXT_PROMPT restored; rotate1..3 patched.
 - **PITFALLS**: prod=212 cal events only; QUEUE min live != snapshot (178/212); ITEM0 sorted.
 - **NEXT**: P69 BLOCKED; next READY slice.

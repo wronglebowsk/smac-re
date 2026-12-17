@@ -6,6 +6,13 @@
 |G4 formula 0x400/8/8; G5 0 RNG|`:14`,`:16`|V MU5 MU6|
 |G6 16 missing, 0/216 evaluable -> BLOCKED; G7 216 rows digest x2 84cba8762bdc1283|`:19`,`:23`|V MU7 MU8 MU11|
 |OPEN missing inputs|§B112|OPEN|
+## B114 (s357-b41, P71, 7/7, 14mut NO-OP MU16) — sim.destroy PASS 7/7 fd8ae4a37bb8affe (`evidence/b114_destroy.txt:32`; `evidence/b114_mutate.txt:16`).
+- G1 `evidence/b114_destroy.txt:7` guard pop--/0->FUN_004e4e10 else owner,g18:=0,prev,g7=0x32 [V MU2 MU3 MU13]
+- G2 `evidence/b114_destroy.txt:10` FUN_004e4e10 shift-left; RETRACTS B10 [V MU4]
+- G3 `evidence/b114_destroy.txt:13` census 15/13 re-read [V MU5 MU15]
+- G4 `evidence/b114_destroy.txt:18` 574 rows: 4 transfers, destroy (2166,16,4,5), cede no pop [V MU6 MU7 MU14]
+- G5 `evidence/b114_destroy.txt:27` destroy=pop-1 starve; (2174,4,4) resid -1 OPEN [V MU8 MU9]
+- G6 `evidence/b114_destroy.txt:31` replay 574/30, pop drift {-1,0,+1} [V MU10 MU11]
 ## B111 (s357-b42, P58->DONE) — `sim.foundtime` founding TIMING law: `PASS B111: 7/7  digest 123bf955e3225459` (`evidence/b111_foundtime.txt:28`); mut 8 MU8 (`evidence/b111_mutate.txt:10`); rot B67+B52+P29+B106 (`evidence/b111_named_rotate.txt:9`).
 |claim|ev|conf|
 |---|---|---|
@@ -56,7 +63,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G6 x2 5243883b33d00232; G7 B36/B51/B57 | `:68-69`,`:65` | V MU8 MU9 |
 | OPEN AI=B57; B-bits | `:70` | OPEN |
 
-## B107 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `10ed72b51556ba4b7916b3f98538c51bb71afc6f`): (s356-b42, P65, 8/8, 9mut NO-OP MU10) — sim.prodvisit: static visit phase, .... claims:
+## B107 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `10ed72b51556ba4b7916b3f98538c51bb71afc6f`: (s356-b42, P65, 8/8, 9mut NO-OP MU10) — ...
 - G0 pins+17 anchors; G1 order 520540<556690<5a1ad0 [V MU1 MU2]
 - G2 4ef6d0->4e5ae0->4f6030+4e5560; G3 caps 3/4/5 [V MU3 MU4]
 - G4 2 callers 0050d140/0056cdf0; G5 5 trace cases [V MU5 MU6 MU9]
@@ -64,7 +71,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - OPEN governor choice/founder capture (P58-ANS/B111) [OPEN]
 - path tokens: `evidence/b107_prodvisit.txt:33`
 
-## B106 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `b741568dc512695ecc7b0b2f4402cea5a27156ff`): (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites .... claims:
+## B106 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `b741568dc512695ecc7b0b2f4402cea5a27156ff`: (s356-b44, P64, 5/5, 7mut NO-OP MU8) — ...
 - G0 bytes b106_sites sha16 dcce6143a65b5280; 6/6 call+5->625af1; B101/B102 pins [V MU1 MU6]
 - G1 args/range raw push + def-chain: 588577 slot -0x50<-call 0x584640; 519d54 max(0x985af4,100); 5aa212 slot -4+1<-call 0x5a90a0; literals [V MU2 MU7]
 - G2 loops/consumers (per-site rows) + 36 exact body anchors: reject-zero 0x400; switch 22; ring fallback 9; argmax 0..0x58 [V MU3]
@@ -106,7 +113,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G4 PNG 800x600 x2!=Icons, 5 regions painted, png sensitive, png 9d6048fdec54048f; G5 x2 | `:22-24` | V MU5 |
 | OPEN no Script.txt report pane (PRODQUEUE geometry, declared header); CPane not copied | §B105 | OPEN |
 
-## B103 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `88a69de825549bd1075b11bda7d542549f9b1dec`): (s355-p0, P61, 6/6, 25mut NO-OP MU14) — `sim.regress` drift triage: 11/11 .... claims:
+## B103 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `88a69de825549bd1075b11bda7d542549f9b1dec`: (s355-p0, P61, 6/6, 25mut NO-OP MU14) — ...
 - G0 frozen man+table pins; 9 applied [V MU1-3 MU9 MU10]
 - G1 classifier 8 + selfchecks 3 green [V MU15]
 - G2 11 rows stale6/superseded3/env2/unexp0; digest fbaa5038a83e276e [V MU4-7 DR*]
@@ -126,19 +133,18 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G4 chain 12/12 one step each, walked 107+7 | `:41,49` | V MU6 |
 | G5 digest x2, blob 51017 B | `:50` | V MU7 |
 | UNMODELED: pre/post draws 18/4, CRT, 2-level stack | `:11` | OPEN |
-## B104 (s355-b41, P62, 8/8, 11mut NO-OP MU12) — `sim.combat6`: air-drop dir `local_c^4` + combat message layer. `PASS B104: 8/8 gates  digest 8c95574833afef75` (`evidence/b104_combat6.txt:20`; mut `b104_mutate.txt:14`).
-| claim | ev | conf |
-|---|---|---|
-| G0 spans/anchors/17 sites; live ADVISOR/PANE id | `:3` | V MU1 |
-| G1 dir=ring^4; arrival->target; facing 0x9332a1 | `:5` | V MU2 MU3 |
-| G2 16 tokens sink/dur/pcx; captions 15/16 | `:7` | V MU4 MU7 |
-| G3 4 COMBAT* 5000 6 slots flag_920434&def | `:9` | V MU5 |
-| G4 6 refusals -5000 iff marks&1&human; AI script pane | `:11` | V MU6 MU7 |
-| G5 MORALE/2, SURPRISE, AIRSCRAMBLE, HUSKS | `:13` | V MU8 MU9 |
-| G6 x2; G7 B52..B98 unchanged | `:15`,`:17` | V MU10 MU11 |
-| OPEN DAT_00920434 label; 0x8f7944 lists | `:21` | OPEN |
+## B104 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `8b8e21b5ae0d831f9a89294ba259aefb716e9a1e`, 788 B): (s355-b41, P62, 8/8, 11mut NO-OP MU12) — `sim.combat6`: air-drop dir `local_c^4` + combat message layer [PASS 8/8 8c95574833afef75]; claims:
+- G0 spans/anchors/17 sites; live ADVISOR/PANE id [V MU1]
+- G1 dir=ring^4; arrival->target; facing 0x9332a1 [V MU2 MU3]
+- G2 16 tokens sink/dur/pcx; captions 15/16 [V MU4 MU7]
+- G3 4 COMBAT* 5000 6 slots flag_920434&def [V MU5]
+- G4 6 refusals -5000 iff marks&1&human; AI script pane [V MU6 MU7]
+- G5 MORALE/2, SURPRISE, AIRSCRAMBLE, HUSKS [V MU8 MU9]
+- G6 x2; G7 B52..B98 unchanged [V MU10 MU11]
+- OPEN DAT_00920434 label; 0x8f7944 lists [OPEN]
+- path tokens: `evidence/b104_combat6.txt:20`
 
-## B98 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `f1ecae0f28589b3adf9c97f2590f40babdf9753a`): (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + .... claims:
+## B98 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `f1ecae0f28589b3adf9c97f2590f40babdf9753a`: (s354-b41, P56, 8/8, 12mut NO-OP MU13) — ...
 - G0 pins spans/anchors/ring/alpha [V MU1]
 - G1 fe310 arms 2/3/4; B92 2/4 vs 3 [V MU2 MU3 MU4]
 - G2 febe0_5 d=2*f*ap(d0,26) md50/100 [V MU3 MU5]
@@ -149,15 +155,15 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - OPEN road/anim/UI, 25-ring, 985* globals, rand [OPEN]
 - path tokens: `evidence/b98_combat5.txt:20`
 
-## B96 (s354-b44, P54, 4/4, 4mut MU5) — `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates  digest 9a4ac988e66311e2`** (mut `evidence/b96_mutate.txt:6`; `evidence/b96_rngattr.txt:149`).
-| claim | ev | conf |
-|---|---|---|
-| G0 census pins 42 shards/10284/272/91 fns digest ae0194d0912143e7 | `:145` | V MU1 |
-| G1 graph bytes 10284/10268 names/25645 edges/8927 out, edge digest 44da037321a3e574; anchors roots posctrl | `:146` | V MU2 |
-| G2 roots 2436/77, 2666/84, 2371/69, 2358/67; reach 2666; 91=84+7; roles 170/92/9/1 | `:9,11-15,147` | V MU3 |
-| G2 unr 7: 4da2c0 4e1280 4e12f0 583c70 5aa310 5b1f80 625ae7; CRT 56df40 22, 59ec90 19; LCG 546800 22, 519b00 11 | `:16-30,135-142` | V MU3 |
-| G3 digest 9a4ac988e66311e2 x2, blob 24917 B | `:148` | V MU4 |
-| B95 optional skipped (not merged) | `evidence/b96_b95_optional.txt:1-2` | OPEN |
+## B96 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `0deeee58e77606a39608c7f2dbcc95f8cda40ec1`, 844 B): (s354-b44, P54, 4/4, 4mut MU5) — `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates digest 9a4ac988e66311e2`**; claims:
+- G0 census pins 42 shards/10284/272/91 fns digest ae0194d0912143e7 [V MU1]
+- G1 graph bytes 10284/10268 names/25645 edges/8927 out, edge digest 44da037321a3e574; anchors roots posctrl [V MU2]
+- G2 roots 2436/77, 2666/84, 2371/69, 2358/67; reach 2666; 91=84+7; roles 170/92/9/1 [V MU3]
+- G2 unr 7: 4da2c0 4e1280 4e12f0 583c70 5aa310 5b1f80 625ae7; CRT 56df40 22, 59ec90 19; LCG 546800 22, 519b00 11 [V MU3]
+- G3 digest 9a4ac988e66311e2 x2, blob 24917 B [V MU4]
+- B95 optional skipped (not merged) [OPEN]
+- path tokens: `evidence/b96_mutate.txt:6` `evidence/b96_rngattr.txt:149` `evidence/b96_b95_optional.txt:1-2`
+
 ## B99 (s354-b46, P57, 6/6, 8mut NO-OP MU6) — `sim/unitscreen` -> **`PASS B99: 6/6 gates  digest e97a6b4caf4dd977`** (`evidence/b99_unitscreen.txt:28`, `:N` = that file's line); mut `evidence/b99_mutate.txt:10`.
 | claim | ev | conf |
 |---|---|---|
@@ -213,7 +219,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G5 rendered-block digest 4bf04dc2a609cf41 x2, persisted txt readback, blob 3424 B | `:37` | V MU6 |
 | OPEN no RNG; band-only; 4 fields only | `:1` | OPEN |
 
-## B93 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `c1576ab1f6729874a7e32df7c736ef6d59e1d07e`): (s353-b46, P51, 6/6, 6mut NO-OP MU6) — base screen from live state .... claims:
+## B93 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `c1576ab1f6729874a7e32df7c736ef6d59e1d07e`: (s353-b46, P51, 6/6, 6mut NO-OP MU6) — base ...
 - G0 pins script/alpha/fixture/Icons/sav + OCR labels + BASE_WORDS [V MU1]
 - G1 live World base0 University Base pop3 queue2 fac[1,8] gross2 vs save decode; rival base1 [V MU2]
 - G2 PRODQUEUE xs500 caption substituted rect 139,402,639,588 3 buttons [V MU3]
@@ -244,17 +250,16 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G4 sim.play m289 30/30 both + literals | `evidence/b90_aifound.txt:23` | V MU9 |
 | G5 x2 digest ac9f2ef69a4b6e72 2240 B | `evidence/b90_aifound.txt:27-28` | V MU10 |
 | OPEN timing from deltas; startup static | `evidence/b90_aifound.txt:4-5` | OPEN |
-## B92 (P50, 8/8, 10mut MU11) — `sim.combat4` -> **`PASS B92: 8/8 gates  digest ca850e1e579de04b`** (`evidence/b92_combat4.txt:20`); `b92_mutate.txt:13`; rot B25 (`b92_named_rotate.txt:2`).
-| claim | ev | conf |
-|---|---|---|
-| G0 RULES21..41, ABIL bits, CHASSIS, 12 spans, 30 febe0 lines order | `:3` | V MU1 |
-| G1 att arms 28/33/29/41/27/25/31, x3/2, rows 22-24/26 | `:5` | V MU2 MU3 |
-| G2 def arms 21/32/34/35/36/37/38/39/40, mirror 30/31, probe+psi x4, bf 3 | `:7` | V MU4 MU5 |
-| G3 air-drop: 5 refusals, flag 0x20, MP, msgs, dmg cap, row 28 | `:9` | V MU6 |
-| G4 rating 5ac550/650 + cap 256/85/256/0 | `:11` | V MU7 |
-| G5 native: thr, psi raw, se bit2 4/0/2, 27/41 off, opp0 +1 | `:13` | V MU8 |
-| G6 x2; G7 B52/B69/B76/B85 pin | `:15`,`:17` | V MU9 MU10 |
-| OPEN dialog, fe310, landing tail, tables, scramble, PRNG | `:21` | OPEN |
+## B92 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `90013abe38bde512fb39a4777ab151943f6722a5`, 845 B): (P50, 8/8, 10mut MU11) — `sim.combat4` -> **`PASS B92: 8/8 gates digest ca850e1e579de04b`**; claims:
+- G0 RULES21..41, ABIL bits, CHASSIS, 12 spans, 30 febe0 lines order [V MU1]
+- G1 att arms 28/33/29/41/27/25/31, x3/2, rows 22-24/26 [V MU2 MU3]
+- G2 def arms 21/32/34/35/36/37/38/39/40, mirror 30/31, probe+psi x4, bf 3 [V MU4 MU5]
+- G3 air-drop: 5 refusals, flag 0x20, MP, msgs, dmg cap, row 28 [V MU6]
+- G4 rating 5ac550/650 + cap 256/85/256/0 [V MU7]
+- G5 native: thr, psi raw, se bit2 4/0/2, 27/41 off, opp0 +1 [V MU8]
+- G6 x2; G7 B52/B69/B76/B85 pin [V MU9 MU10]
+- OPEN dialog, fe310, landing tail, tables, scramble, PRNG [OPEN]
+- path tokens: `evidence/b92_combat4.txt:20`
 
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
@@ -267,19 +272,18 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G5 digest 34c1de2152ea57ee 15338 B; G6 x2 sha 091dd604042cbfa1 | `:44`,`:46` | V MU6 MU7 |
 | OPEN band-only, no RNG, t30+ n=1 | `:1` | OPEN |
 
-## B85 (s352-b42, P43, 9/9, 9mut MU10) — `sim/combat3.py`: `sim.combat3` -> **`PASS B85: 9/9 gates  digest 6bf7ba511743b5ee`** (`evidence/b85_combat3.txt:22`); mut `evidence/b85_mutate.txt:12`; rot M307/M325/B12 (`evidence/b85_named_rotate.txt:2`, rotate2/rotate3 same `.txt:2`).
-| claim | ev | conf |
-|---|---|---|
-| G0 alpha+anchors+spans+B69 | `:3` | V MU1 |
-| G1 probe 0x0b parsed 0x5a6cd0/fe5b0 | `:5` | V MU2 |
-| G2 facility 0x927a68/trunc/0x8000 | `:7` | V MU3 |
-| G3 FUN_00501fc0 capture/flags/score | `:9` | V MU4 |
-| G4 retreat 0x40000/0x1000/notify | `:11` | V MU5 |
-| G5 overrun flags|=8 pop-1 nerve//2 | `:13` | V MU6 |
-| G6 SURVIVE/WIN/LOSS/RETREAT 6 args | `:15` | V MU7 |
-| G7 determinism rows+digest | `:17` | V MU9 |
-| G8 B52/B69/B76 regress unchanged | `:19` | V MU8 |
-| OPEN text/tables/FUN_0047fa90/chooser | `:23` | OPEN |
+## B85 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `b77ed6be124b4bcfd5af9a203b39479ee513cdaa`, 848 B): (s352-b42, P43, 9/9, 9mut MU10) — `sim/combat3.py`: `sim.combat3` [PASS 9/9 6bf7ba511743b5ee]; claims:
+- G0 alpha+anchors+spans+B69 [V MU1]
+- G1 probe 0x0b parsed 0x5a6cd0/fe5b0 [V MU2]
+- G2 facility 0x927a68/trunc/0x8000 [V MU3]
+- G3 FUN_00501fc0 capture/flags/score [V MU4]
+- G4 retreat 0x40000/0x1000/notify [V MU5]
+- G5 overrun flags|=8 pop-1 nerve//2 [V MU6]
+- G6 SURVIVE/WIN/LOSS/RETREAT 6 args [V MU7]
+- G7 determinism rows+digest [V MU9]
+- G8 B52/B69/B76 regress unchanged [V MU8]
+- OPEN text/tables/FUN_0047fa90/chooser [OPEN]
+- path tokens: `evidence/b85_combat3.txt:22` `evidence/b85_mutate.txt:12` `evidence/b85_named_rotate.txt:2`
 
 ## B83 (s352-b44, P41, 7/7, 9mut NO-OP MU10) — RNG law `sim/rng*.py`; `sim.rng` -> **`PASS B83: 7/7 gates  digest 3d66ad0dffa70970`** (`evidence/b83_rng.txt:12`); `evidence/b83_mutate.txt:11`; rot B28+M346 `evidence/b83_named_rotate.txt:2`.
 | claim | ev | conf |
@@ -310,14 +314,14 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G3 5 turns 2101->2106; 5 presses; 3 ai no press; sel pin | `evidence/b87_metaflow.txt:10` | V MU5 MU10 MU11 MU12 |
 | G4 kinds 12==SESSION; 15 split; panes 3 | `evidence/b87_metaflow.txt:11` | V MU6 MU9 MU15 |
 | G5 digest x2 pin; pressed ctl no re-click | `evidence/b87_metaflow.txt:12` | V MU5 MU7 MU10 MU11 MU12 |
-## B82 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `dd1745367c4bf0dc38494129d1472903681387db`): (s346-b43, P40, 5/5, 8mut NO-OP MU9) — seed-pin recording (`sim/seedpin*.py`). .... claims:
+## B82 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `dd1745367c4bf0dc38494129d1472903681387db`: (s346-b43, P40, 5/5, 8mut NO-OP MU9) — ...
 - G0 forced 0x12345678 (305419896) sites 5804b6/5804c1/5b0a01; CRT srand+LCG 0x999fa0 305419896; traces e4bf6767cc3168ec/f31ddcfcd3f649be [V MU1 MU2 MU3]
 - G1 2 launches (seeds 1018183755/327814152) 30/30 rows equal; probe [V MU4]
 - G2 identity 30; 4 perts; drop/extra [V MU5 MU8]
 - G3 sim 6/30 both modes t7 nb 19!=18; m289 30/30 pins 30 [V MU6]
 - G4 digest 24aa5a033cd060ac, 7652 B pin [V MU7]
 - OPEN new sample; t/dt/handled/screens excluded; 11109 unforced [OPEN]
-- path tokens: `evidence/b82_seedpin.txt:29` `evidence/b82_mutate.txt:10` `evidence/b82_named_rotate.txt:3` `evidence/b82_seedpin.txt:15` `evidence/b82_gdb_a.log:38-43` `evidence/b82_hook.gdb:16` `evidence/b82_seedpin.txt:19` `evidence/b82_seedpin.txt:22` `evidence/b82_seedpin.txt:25` `evidence/b82_seedpin.txt:27` `evidence/b82_seedpin.txt:9`
+- path tokens: `sim/seedpin` `evidence/b82_seedpin.txt:29` `evidence/b82_mutate.txt:10` `evidence/b82_named_rotate.txt:3` `evidence/b82_seedpin.txt:15` `evidence/b82_gdb_a.log:38-43` `evidence/b82_hook.gdb:16` `evidence/b82_seedpin.txt:19` `evidence/b82_seedpin.txt:22` `evidence/b82_seedpin.txt:25` `evidence/b82_seedpin.txt:27` `evidence/b82_seedpin.txt:9`
 
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |
@@ -351,7 +355,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - OPEN: modifier triggers, dialog flow, facility morale, stack cleanup, PRNG, messages [OPEN]
 - path tokens: `evidence/b76_combat2.txt:23` `evidence/b76_mutate.txt:11` `evidence/b76_combat2.txt:4` `evidence/b76_combat2.txt:6` `evidence/b76_combat2.txt:8` `evidence/b76_combat2.txt:10` `evidence/b76_combat2.txt:12` `evidence/b76_combat2.txt:14` `evidence/b76_combat2.txt:16` `evidence/b76_combat2.txt:18` `evidence/b76_combat2.txt:24`
 
-## B80 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `cbc206321613e996a5a76371c2efb712afd5e4d2`): (s351-b41, P39, 8/8, 12mut NO-OP MU12) — mid-run SAV save/reload .... claims:
+## B80 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `cbc206321613e996a5a76371c2efb712afd5e4d2`: (s351-b41, P39, 8/8, 12mut NO-OP MU12) — ...
 - G0 pins; G1 live @20 y2170 nb22 nu116 uo3 [V MU1 MU2]
 - G2 re-parse field-for-field [V MU3 MU4 MU5 MU6]
 - G3 reload==live; G4 continue 33e0d9c0c51a0d90 [V MU7 MU8]
@@ -377,7 +381,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - G6 nav no entry; chip off-HUD refused; dup refused; OPEN chip fixture [V MU7]
 - path tokens: `evidence/b78_session.txt:8` `evidence/b78_session.txt:10` `evidence/b78_session.txt:11` `evidence/b78_session.txt:12` `evidence/b78_session.txt:14`
 
-## P29-ANS - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `18583b4278829cfbfc7ab486fb07f7a2e19bcf2e`): (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. `python3 -u .... claims:
+## P29-ANS ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `18583b4278829cfbfc7ab486fb07f7a2e19bcf2e`: (s351-b43, P29 -> READY B81) — original RNG ...
 - G0 trace `seed` = harness `random.randrange`; no game seed [V MU1]
 - G1 two RNGs: CRT *0x343fd+0x269ec3 TLS; LCG ds:0x999fa0 *0x19660d+0x3c6ef35f [V MU2]
 - G2 seeded from timeGetTime at FUN_005804a0 (new-game/load) [V MU3]
@@ -432,7 +436,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 | G3 founding (29,42) 304B head 1d002a000303 18->19 1->2 69->69; save heads 4f917df60d346ba3; 6 refusals | `evidence/b72_orders2.txt:27` | V MU10 MU11 |
 | G4 crawler +0xbc 6->7 +0xc0 3->4; 4 negatives | `evidence/b72_orders2.txt:33` | V MU12 MU13 |
 | G5 12 actions alpha+diff; e8a6c613b23b7d8d | `evidence/b72_orders2.txt:48` | V MU3 MU4 MU6 MU7 MU8 MU11 MU13 MU14 |
-## B70 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `e6d7db71265ea66bb1ca06d52b0ed7e930bf7df5`): (s350-b43, P29, BLOCKED, probe 4/4, 7mut MU7) — golden-50 recording does not .... claims:
+## B70 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `e6d7db71265ea66bb1ca06d52b0ed7e930bf7df5`: (s350-b43, P29, BLOCKED, probe 4/4, 7mut ...
 - G0 4 pins + seeds 1610377107/310993344/137844099: 50 rows 2150->2200 from 2150/18/pl3/1/6; retry 8 rows [V MU1 MU8]
 - G1 prefix 10/30 rows; first mismatch k6 2156 b70 nb 19 vs m289 18; uo k10 2160 7 vs 6 [V MU2 MU3]
 - G2 retry vs m289 6/8 k7 year 2157 18 vs 19; retry vs b70 5/8 k6 year 2156 18 vs 19 [V MU4 MU5]
@@ -540,7 +544,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - OPEN UNMODELED: declared monospace render no PCX/animation/sound; HUD terminal mock; non-canonical branches in B55 G5; no persistence [OPEN]
 - path tokens: `evidence/b62_uiwalk.txt:15` `evidence/b62_mutate.txt:12` `evidence/b62_uiwalk.txt:8-9` `evidence/b62_uiwalk.txt:10` `evidence/b62_uiwalk.txt:11,13` `evidence/b62_uiwalk.txt:12` `evidence/b62_uiwalk.txt:14-15` `evidence/b62_uiwalk.txt:8`
 
-## B58 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `7bb0a49c51aae0ea16e75f8aab06b5f4ac6098be`): (s348-b41, P17, 7/7, 9mut NO-OP MU9) — start parity: `--new` at m289 turn-0 .... claims:
+## B58 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `7bb0a49c51aae0ea16e75f8aab06b5f4ac6098be`: (s348-b41, P17, 7/7, 9mut NO-OP MU9) — start ...
 - G0-G2 pins; hdr 2150/18/3/1/6, t1 2151/18/1/6 == seed/PRE 18 [V MU1 MU2 MU3]
 - G3 POST 23 == PRE 18 + 7F - 2D, 5 surv, 77d48caeb9fe3213; G4 start==seed bytes 74d0f44ab9b9290b, +5x304B [V MU4 MU5]
 - G5 t1 18/1/6, score 3 (t4 nb 20!=18), POST rival 0; G6 digest x2 [V MU6 MU7 MU8]
@@ -565,7 +569,7 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - ACCEPT 8/8, 10/10 NO-OP MU9 [V MU1-MU8 MU10]
 - path tokens: `evidence/b53_pipeline.txt:77` `evidence/b53_pipeline.txt:5` `evidence/b53_pipeline.txt:67` `evidence/b53_mutate.txt:11`
 
-## B52 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `f9471ca2de1086e5ffc6a98fe5c1eac264d3bcbe`): (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — combat resolution .... claims:
+## B52 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `f9471ca2de1086e5ffc6a98fe5c1eac264d3bcbe`: (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — ...
 - G0 alpha tables 21/10/7/4/3/13 + function-scoped binary anchors [V MU1 MU12]
 - G1 A=32W(m+6) D=32A(m+6) 256/256, 1152/576; psi 3:2/1:1/1:1; plan 0x0c D=1 HP=1; maxHP 10*clamp(reactor,1,3) [V MU2 MU7 MU9 MU13]
 - G2 RULES 21..41 == alpha sum 810; mod ((100+rule)*x)//100, penalty (100-rule) [V MU3 MU8]
@@ -1170,7 +1174,7 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - UNMODELED (declared): WHICH turn each op really fired (11 placements; the log has no turn stamp - earliest-feasible is a tie-break [lead]
 - path tokens: `evidence/b21_composedrun.txt:54-55` `evidence/b21_composedrun.txt:52-53,74` `evidence/b21_composedrun.txt:17,59,75` `evidence/b21_composedrun.txt:63-69,78` `evidence/b21_composedrun.txt:93`
 
-## M308 - ROTATED VERBATIM to `docs/named-archive-b112-rows.md` (sha1 `b7e9e5a6d9b51f91e8ddc5e5b683cf10c14c0de3`): (s268, STATIC, zero box; s269 review) — FULL rows VERBATIM at .... claims:
+## M308 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `b7e9e5a6d9b51f91e8ddc5e5b683cf10c14c0de3`: (s268, STATIC, zero box; s269 review) — FULL ...
 - path tokens: `scripts/m339_named_rotate.py`
 
 ## M309 (s271, STATIC, zero box; mutation-tested) - FUN_0056d350 is the GOAL-list insert-or-max of the same 8380-B block record; its -1 6th argument is the entry's +0C OWNER dword, and -1 = unbound
@@ -1543,7 +1547,9 @@ this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event
 - the NOUN of `ds:0x985ba0`; `ebx` == the charged base's owner [INFERRED]
 - path tokens: `sim/feeder.py` `sim/composedfeeder.py` `evidence/b28_feeder_exec.txt:9` `scripts/b28_mutate.py` `evidence/b28_mutate.txt:20-23` `docs/named-archive-b28-feeder-rows.md` `evidence/b28_feeder_exec.txt:5`
 
-## M335 (s317-chain2, pick (x6), STATIC 7/7) — the difficulty LADDER: `ds:0x985aec` indexes alpha.txt's six `#DIFF` names at `0x94d2ac` in file order; 4 = Thinker, 5 = Transcend - FULL rows VERBATIM at `docs/named-archive-m387-m335-rows.md` (sha1 `3414cbfc831e5ffd1e9df8ed54757cb2061a8ee2`, 2355 B); this stub governs.
+## M335 - ROTATED VERBATIM to `docs/named-archive-b114-rows.md` (sha1 `4176fd191dc2d6c02b6f90eaa301637f547d9a03`, 321 B): (s317-chain2, pick (x6), STATIC 7/7) — the difficulty LADDER: `ds:0x985aec` indexes alpha.txt's six `#DIFF` names; claims:
+- path tokens: `docs/named-archive-m387-m335-rows.md`
+
 ## M337 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `74d113d094c19acae1584d99ac8f0f80a65c5d7a`, 1254 B): (s318-chain1, x8, STATIC 8/8) — item table row order = alpha `#FACILITIES` FILE order (rec i = alpha row i-1). One line per archived claim:
 - fact [status]
 - `0x984d48` = `0x984d38`+`0x10`: fold `esi*3<<4` + `[eax+0x984d48]` reads rec idx's upkeep [V]
