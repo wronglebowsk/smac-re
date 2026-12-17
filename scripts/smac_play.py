@@ -954,13 +954,18 @@ def handle_pane(words, png, rec, kind):
     # evidence/m54a/movie_stuck.png), and it loops until something clicks Close. With
     # --no-escape the driver was forbidding itself from doing anything, so turn 0 burned
     # 243 s of `movie` frames (trace_m54a40i).
-    # M54b pane-scoping: a bottom bar at y >= 560 is the battle REPLAY's Close bar
-    # (evidence/m54a/movie_stuck.png) — and Replay/Close bars are what a bar-less-frame
-    # class shows. A `dialog` kind frame is NOT clicked here: its own bars are advisory
+    # M54b pane-scoping: a bottom bar at y >= 570 is the battle REPLAY's Close bar
+    # ((400,575)/(400,587), evidence/m54a/movie_stuck.png) — and Replay/Close bars are
+    # what a bar-less-frame class shows. The HUD console row (DATALINKS 333,560 /
+    # PROFILE 467,560 / HQINFO 619,560) sits at y 560 and is NOT a close bar: on the
+    # first B88 50-turn attempt an `unknown` frame in the AI phase clicked it
+    # (close-bar@333,560) and opened the Datalinks (FACTION PROFILES) screen, whose
+    # pane_bars EXIT click missed and burned two 350 s stalls (b88 stall note).
+    # A `dialog` kind frame is NOT clicked here: its own bars are advisory
     # rows (y 219-310) answered by Return, and session 77 ended by clicking a bar that
     # belonged to no pane we owned (HELP, then the LOAD browser at y 552).
     if kind in ("movie", "unknown") and not is_council_pane(words):
-        close = [b for b in bs if b[1] >= 560]
+        close = [b for b in bs if b[1] >= 570]
         if close:
             b = max(close, key=lambda c: c[2])
             click((b[0], b[1]))
