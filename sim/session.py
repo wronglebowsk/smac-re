@@ -141,23 +141,24 @@ def click(ui, pane, kind, ident):
         if r != "INGAME_HUD":
             return {"ok": False, "pane": r, "region": "", "action": "NONE",
                     "status": "REJECT", "reason": "OFF_PANE", "label": "",
-                    "out": ""}
+                    "out": "", "target": None}
         c = CHIPS[ident]
         x, y = u.center(c["rect"])
         return {"ok": True, "pane": r, "x": x, "y": y,
                 "region": "SESSION/chip:%d" % ident, "label": c["name"],
-                "action": c["action"], "status": "OK", "out": "CMD"}
+                "action": c["action"], "status": "OK", "out": "CMD",
+                "target": "INGAME_HUD"}
     before = ui.cur
     if before != pane:
         return {"ok": False, "pane": before, "region": "", "action": "NONE",
                 "status": "REJECT", "reason": "WRONG_PANE", "label": "",
-                "out": ""}
+                "out": "", "target": None}
     m = ui.model()
     rect = w._rect_of(m, kind, ident)
     if rect is None:
         return {"ok": False, "pane": before, "region": "", "action": "NONE",
                 "status": "REJECT", "reason": "NO_WIDGET", "label": "",
-                "out": ""}
+                "out": "", "target": None}
     x, y = u.center(rect)
     r = I.resolve(ui, x, y)
     ok = (r["status"] == "OK" and r["pane"] == pane
@@ -166,7 +167,8 @@ def click(ui, pane, kind, ident):
     return {"ok": ok, "pane": pane, "x": x, "y": y,
             "region": r.get("region", ""), "label": r.get("label", ""),
             "action": r.get("action", "NONE"), "status": r["status"],
-            "out": r.get("out", ""), "reason": r.get("reason", "")}
+            "out": r.get("out", ""), "reason": r.get("reason", ""),
+            "target": r.get("target")}
 
 
 def dispatch(action, ui_turn, base_i=None):
@@ -256,12 +258,13 @@ def run_session(panes, alpha):
     for n, (pane, kind, ident, exp_t, exp_o) in enumerate(w.PLAN, 1):
         r = click(ui, pane, kind, ident)
         ok = (r["ok"] and r["out"] == exp_o and
-              (r.get("target", exp_t) is None or True))
+          r.get("target") == exp_t)
         setup.append({"step": n, "pane": pane, "kind": kind, "ident": ident,
                       "region": r["region"], "label": r["label"],
                       "action": r["action"], "out": r["out"], "ok": ok,
                       "exp_t": exp_t, "exp_o": exp_o})
     base_i = human_base_i(PATHS["sav"])
+    setup_hud = dict(ui.hud)
     entries, turns = [], []
     for t_idx, steps in enumerate(SCRIPT, 1):
         trows = []
@@ -294,6 +297,7 @@ def run_session(panes, alpha):
     return {"ui": ui, "setup": setup, "turns": turns, "entries": entries,
             "plan": plan, "builds": builds, "res": res, "state": state,
             "huds": huds, "ui_hud_after_clicks": ui_hud_after_clicks,
+            "setup_hud": setup_hud,
             "transcript": tr, "transcript_sha16": sha16_bytes(tr.encode()),
             "build_events": list(hook.build_events), "base_i": base_i}
 
@@ -385,18 +389,20 @@ def gate_g1(s, alpha):
     fname = alpha["FACTIONS"][ui.faction]["fields"][0] if ui.faction is not None else "?"
     upto = {"cur": "INGAME_HUD", "steps": len(setup),
             "faction": w.FACTION_PIN, "hud_turn1": 1, "year": u.HUD_YEAR}
+    hud1 = {"turn": 1, "year": u.HUD_YEAR, "energy": u.HUD_ENERGY}
     ok = (len(setup) == SETUP_STEPS and hits == SETUP_STEPS
           and names == want_n and acts == want_a
+          and s["setup_hud"] == hud1
           and len(s["ui_hud_after_clicks"]) == 3
           and [x for x in s["turns"][0] if x["step"] == 1][0]["ui_turn"] == 1
           and fname == "UNIV"
           and upto["faction"] == 2
           and all(x["action"] != "NONE" for x in setup))
     rows = ["g1 setup steps=%d resolved=%d/%d names_ok=%s actions_ok=%s "
-            "faction=%d(%s) first_click_ui_turn=%d region0=%s action0=%s "
-            "final=%s ok=%s"
+            "faction=%d(%s) setup_hud=%r first_click_ui_turn=%d region0=%s "
+            "action0=%s final=%s ok=%s"
             % (len(setup), hits, SETUP_STEPS, names == want_n, acts == want_a,
-               ui.faction, fname,
+               ui.faction, fname, s["setup_hud"],
                [x for x in s["turns"][0] if x["step"] == 1][0]["ui_turn"],
                names[0], acts[0], ui.cur, ok)]
     return ok, rows
@@ -566,21 +572,27 @@ def gate_g6(panes, alpha, s):
     offpane = (r_out["status"] == "REJECT" and r_out["reason"] == "OFF_PANE"
                and r_gap["status"] == "REJECT" and r_gap["reason"] == "GAP"
                and ui2.cur == "INGAME_HUD")
-    # duplicate build item: the B11 queue law refuses, state unchanged
-    q = soq.Queue()
+    # duplicate build item: the B11 queue law refuses, state unchanged.
+    # Seeded from the main run's pre-build queue state so the first apply
+    # reproduces G3's build event (pending 0->1, slots [2,0..]->[3,2,0..]).
+    be = s["build_events"][0]
+    q = soq.Queue(slots=list(be["slots_before"]), pending=be["pending_before"])
     import types
     stub = types.SimpleNamespace(
-        bases=[{"i": 0, "name": "University Base", "q": q}])
+        bases=[{"i": be["base_i"], "name": be["base"], "q": q}])
     so = SessionOrders({"schema": SCHEMA, "orders": []}, [], turns=TURNS)
     so.human, so.inited = 3, True
     counts, events = [Counter() for _ in range(8)], []
-    so.apply_build(stub, 3, 0, {"turn": 0, "base": 0, "item": 2}, counts, events)
+    ev1 = so.apply_build(stub, 3, 0, {"turn": 0, "base": be["base_i"],
+                                      "item": be["item"]}, counts, events)
     snap1 = q.snapshot()
-    ev2 = so.apply_build(stub, 3, 1, {"turn": 1, "base": 0, "item": 2},
-                         counts, events)
+    ev2 = so.apply_build(stub, 3, 1, {"turn": 1, "base": be["base_i"],
+                                      "item": be["item"]}, counts, events)
     snap2 = q.snapshot()
-    dup_ok = (ev2["duplicate"] and snap1 == snap2
-              and snap2["pending"] == 1 and events[0]["duplicate"] is False)
+    dup_ok = (not ev1["duplicate"] and snap1["slots"] == be["slots_after"]
+              and snap1["pending"] == be["pending_after"]
+              and ev2["duplicate"] and snap1 == snap2
+              and snap2["pending"] == 1)
     ok = nav_none and chip_refused and offpane and dup_ok
     rows = ["g6 nav_none=%s chip_refused=%s offpane=%s dup_refused=%s "
             "slots_after=%s ok=%s"

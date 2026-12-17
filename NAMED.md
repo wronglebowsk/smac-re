@@ -1,4 +1,4 @@
-## B78 (s351-b46, P37, 7/7, 7mut NO-OP MU8) — click-to-order: clicks->plan->playcli apply->HUD redraw; OPEN chip fixture, queue-head build only. **`PASS B78: 7/7 gates  digest 5d93b931832d5657`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
+## B78 (s351-b46, P37, 7/7, 7mut NO-OP MU8) — click-to-order: clicks->plan->playcli apply->HUD redraw; OPEN chip fixture, queue-head build only. **`PASS B78: 7/7 gates  digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
 | G0 pins, 1357 panes, HUD 80e5d28ed97b2365, chip 954b15786480d578 | `evidence/b78_session.txt:8` | V MU1 |
 | G1 17/17 setup; HUD faction 2 UNIV t1 2101 | `evidence/b78_session.txt:9` | V MU2 |
 | G2 17 clicks pinned; BUILD:3 t1, MOVE:0:34,42 t2; 3 bounds | `evidence/b78_session.txt:10` | V MU3 |

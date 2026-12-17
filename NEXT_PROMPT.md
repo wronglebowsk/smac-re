@@ -131,7 +131,7 @@ audit the NAMED registry by heading identity after the merge).
 - B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
 - B73: sim.playcli PASS 6/6 `73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
 - B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (evidence/b75_checkpoint.txt:22); 8/8 MU8.
-- B78 (P37): `sim.session` PASS 7/7 `5d93b931832d5657` (`evidence/b78_session.txt:15`); 7/7 MU8 (`evidence/b78_mutate.txt:9`).
+- B78 (P37): `sim.session` PASS 7/7 `1638da348cc1b66e` (`evidence/b78_session.txt:15`); 7/7 MU8 (`evidence/b78_mutate.txt:9`).
 
 - B72 (P31): `python3 -u -m sim.orders2` PASS 6/6 `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 NO-OP MU12 (`evidence/b71_mutate.txt:13`).

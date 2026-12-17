@@ -6,10 +6,10 @@ G4 PASS
 G5 PASS
 G6 PASS
 g0 pins bad=[] panes=1357 hud_region_sha=80e5d28ed97b2365 pinned=80e5d28ed97b2365 b74_table_sha=6095c89db236b367 chip_sha=954b15786480d578 pinned=954b15786480d578 chips=3 chip_ok=True schemas=smac-order-plan/1/smac-playcli-state/1 setup=17 turns=3 human_base=0 ok=True
-g1 setup steps=17 resolved=17/17 names_ok=True actions_ok=True faction=2(UNIV) first_click_ui_turn=1 region0=TOPMENU/item:0 action0=GOTO:MAPMENU final=INGAME_HUD ok=True
+g1 setup steps=17 resolved=17/17 names_ok=True actions_ok=True faction=2(UNIV) setup_hud={'turn': 1, 'year': 2101, 'energy': 11} first_click_ui_turn=1 region0=TOPMENU/item:0 action0=GOTO:MAPMENU final=INGAME_HUD ok=True
 g2 turns=3 steps=17 resolved=17/17 region_seq_ok=True action_seq_ok=True cmd=[(1, 'CMD:BUILD:3'), (2, 'CMD:MOVE:0:34,42')] nav=15 boundaries=3 nav_entries=0 hud_after_clicks={'turn': 4, 'year': 2104, 'energy': 11} final=INGAME_HUD ok=True
 g3 entries=2 plan_sha=18a49a5e899638a0 pinned=18a49a5e899638a0 builds=1 trace_digest=c2dc503ca3a79b82 pinned=c2dc503ca3a79b82 state_digest=c74da6a50f22aa14 human_events={'human_build': 1, 'human_exec': 2, 'human_order': 1} build=('University Base' item 3 pending 0->1 head 2->3 slots [3, 2, 0]) order=(turn 1 unit 0 byte 0x18) execs=2 cid0=(34, 42) ok=True
 g4 pngs=3 sizes=[(800, 600), (800, 600), (800, 600)] hud_triples=[(1, 2151, 70), (2, 2152, 71), (3, 2153, 72)] state_rows=[(1, 2151, 70), (2, 2152, 71), (3, 2153, 72)] png_sha=['5ff04ef688885f28', '3d27314e400ce393', 'a0e1eb7671f856ab'] pinned=['5ff04ef688885f28', '3d27314e400ce393', 'a0e1eb7671f856ab'] distinct=3 final_ok=True ctrl_energy_diff=True ok=True
 g5 transcript_sha=5206c7b1815ba41e/5206c7b1815ba41e x2=True plan_same=True state_same=True png_same=True ok=True
-g6 nav_none=True chip_refused=True offpane=True dup_refused=True slots_after=[2, -39, 0] ok=True
-digest 5d93b931832d5657
+g6 nav_none=True chip_refused=True offpane=True dup_refused=True slots_after=[3, 2, 0] ok=True
+digest 1638da348cc1b66e
