@@ -269,6 +269,14 @@ reseed events.
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
 
+## Session 357-B41 — B114: destroy + owner-transfer law
+
+- B114 sim.destroy PASS 7/7 digest fd8ae4a37bb8affe (`python3 -u -m sim.destroy`; `evidence/b114_destroy.txt:32`, 4591 B); `python3 -u scripts/b114_mutate.py` -> RUN PASS 14 mutants, NO-OP MU16 (`evidence/b114_mutate.txt:16`).
+- Capture_Base FUN_00507ef0 guard (`shard_012.c:34692-34697`): param_3==0 && !recapture && !(flags&0x40000) && FUN_0059a3e0==0 && (pop>1 || (0x985b10&rec+0xa)!=0 || net) && (--pop==0) -> destroy FUN_004e4e10 (:34698); else (:34702-34718, destroy arm skips the :34712 store) owner:=new, g18:=0, prev/g7=0x32.
+- RETRACTION: FUN_004e4e10 compaction is shift-left memmove (`FUN_0064bf70(&rec[k],&rec[k+1],(count-k-1)*0x130)`, `shard_012.c:14453-55`), not B10/basefound last-record; confirmed by 2166 snapshot (17->16) and 2168 QUEUE indices.
+- Corpus 574 BASESNAP rows / 30 boundaries: 5 appends, 4 transfers, destroy (2166, slot 16, (16,4) owner 5, pop 1). 3/4 transfers matched by capture arm; (2174,(4,4)) residual -1 UNMODELED. Destroy attributed to pop-1 starvation arm (human-seen literal false: m54b_clean tile+4=0x20, human mask 0x08, 6 human units idle). Cede FUN_005437d0 body :30298-30468 has 0 pop-array refs (byte-gated G4). G6 accumulates the 552 non-event pop deltas {0:516,+1:24,-1:12}, bound {-1,0,+1} holds.
+- 15 FUN_004e4e10 call sites / 13 functions censused, lines re-read. NAMED: 9 settled full blocks (B70/B98/B93/B85/B80/M335/B92/B104/B96) rotated verbatim to `docs/named-archive-b114-rows.md` (verify PASS `evidence/b114_named_rotate.txt`); r12 peons had already rotated B110/B77/P29-ANS/B52/B106 to their archives; stubs preserve PASS+digest, B85 pipe-in-claim fixed. NAMED 249,999 B.
+
 ## Session 357-b46 — B115: screen walk from live state (`sim.screens`)
 
 - Slice P72/B115 DONE. Authored `**B115**` in BUILD_SPINE.md first (definition, accept, oracle,
