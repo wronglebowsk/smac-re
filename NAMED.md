@@ -1,3 +1,13 @@
+## B121 (s358-b41, P77, 8/8, 19mut NO-OP MU20) — `sim.pacts` B109+B57 on a 3-faction world; `PASS B121: 8/8` `b984789aac9fdb0e` (`evidence/b121_pacts.txt:104`; `evidence/b121_mutate.txt:22`; rot B113+B115+B112).
+- G0 `evidence/b121_pacts.txt:2` 4 sha16, window 161/8 b20f5818dee2d861, anchors 595-605 [V MU1 MU2 MU17]
+- G1 `:36` 30 rows dfa17ce451cf8b29, matrix 3ea13cfcaeb15089 [V MU3 MU4 MU5 MU19]
+- G2 `:39` 134 ev, 45/45/44, ai_rows 100 [V MU6 MU7]
+- G3 `:42` 114 byte replays; 18 war/12 ladder/2 slot; 12 ends; expel S1 [V MU4 MU5 MU8]
+- G4 `:93` 150 snaps, stream 02654765573e6134, snap eec617e3b827daf6 [V MU4 MU5 MU6 MU7 MU8 MU9 MU10 MU11 MU12 MU19]
+- G5 `:96` 2 leases 49..0 t49, 98/450, 0x40->0 [V MU7 MU10 MU11 MU12]
+- G6 `:98` 12/12 law cases, human globals [V MU13-MU16]
+- G7 `:100` x2, B57 e309f628c0c0e92a, smac-pacts/1 [V MU11 MU18]
+
 ## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
 - G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]
 - G1 `:3` 50r traces A==B, deltas 14 [V MU10 MU28]
@@ -6,14 +16,9 @@
 - G4 `:6` live 12,16,19,25,29 + destroy 15; map 010268e08e132711 [V MU21-MU24]
 - G5 `:7` blob dcab7782a95a9306 2824B [V MU25]
 
-## B112 (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25`; `evidence/b112_mutate.txt:12`) `PASS B112: 8/8 gates  digest 84cba8762bdc1283`.
-|claim|ev|conf|
-|---|---|---|
-|G0 pins+7 calls; G1 216 QUEUE item0 21/switch 14 base 121/216|`evidence/b112_govchoice.txt:3,7`|V MU1 MU2 MU9|
-|G2 entry; G3 enc [-38,99999] fac -1..-71|`:10`,`:12`|V MU3 MU4|
-|G4 formula 0x400/8/8; G5 0 RNG|`:14`,`:16`|V MU5 MU6|
-|G6 16 missing, 0/216 evaluable -> BLOCKED; G7 216 rows digest x2 84cba8762bdc1283|`:19`,`:23`|V MU7 MU8 MU11|
-|OPEN missing inputs|§B112|OPEN|
+## B112 - ROTATED VERBATIM to `docs/named-archive-b121-b113-b115-b112-rows.md` (sha1 `f7bccd1c771e54220e1286ef8d90d5c1bf9f9de9`, 597 B): (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25. One line per archived claim:
+- path tokens: `evidence/b112_mutate.txt:12` `evidence/b112_govchoice.txt:3,7`
+
 ## B114 (s357-b41, P71, 7/7, 14mut NO-OP MU16) — sim.destroy PASS 7/7 fd8ae4a37bb8affe (`evidence/b114_destroy.txt:32`; `evidence/b114_mutate.txt:16`).
 - G1 `evidence/b114_destroy.txt:7` guard pop--/0->FUN_004e4e10 else owner,g18:=0,prev,g7=0x32 [V MU2 MU3 MU13]
 - G2 `evidence/b114_destroy.txt:10` FUN_004e4e10 shift-left; RETRACTS B10 [V MU4]
@@ -30,23 +35,11 @@
 |G4 trace live map 14->15, 28->29; 0 missing/extra|`evidence/b111_foundtime.txt:19`|V MU5|
 |G5 anti-copy state only; G6 digest 123bf955e3225459 1805 B|`evidence/b111_foundtime.txt:22`,`evidence/b111_foundtime.txt:25`|V MU6 MU7|
 
-## B115 (s357-b46, P72, 6/6, 7mut NO-OP MU8) — `sim.screens` walk ONE shared World base(B93)->report(B105)->map(B110), enter/back; `python3 -u -m sim.screens` -> **`PASS B115: 6/6 gates  digest 524938965f524c18`** (`evidence/b115_screens.txt:29`; `evidence/b115_mutate.txt:9`; strip `:20,:22`).
-- G0 pins + B93/105/110 pins [V MU1]; G1 1 live_state call shared world rebuild== [V MU2]
-- G2 walk base>report>map>refused [V MU3]; G3 back==first visit png root refused [V MU4]
-- G4 frames fa069aac/54c9e898/ae6fa2ce walk dbe547525197dde4 strip c01ebe0470e0bbc7 76047B cols== x2 [V MU3 MU5 MU6]
-- G5 fresh equal sha 524938965f524c18 smac-screenwalk/1 [V MU7]; OPEN transitions/anim, B93/105/110 inherited
+## B115 - ROTATED VERBATIM to `docs/named-archive-b121-b113-b115-b112-rows.md` (sha1 `d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7`, 704 B): (s357-b46, P72, 6/6, 7mut NO-OP MU8) — `sim.screens` walk ONE shared World base(B93)->report(B105)->map(B110), enter/bac. One line per archived claim:
+- path tokens: `evidence/b115_screens.txt:29` `evidence/b115_mutate.txt:9`
 
-## B113 (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`evidence/b113_calendar.txt:27`); `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins 3 sha16; 30y, 574 sum, 153 rows, 212 ev|`evidence/b113_calendar.txt:2`|V MU1|
-|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:5`|V MU2|
-|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 cont|`:8`|V MU3|
-|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:11`|V MU4 MU9|
-|G4 dg 51d086960e067434; series dg d301c514c4a1ab59|`:14,16`|V MU5|
-|G5 trace 28/30; t14/t28 early (2165,2179)|`:20-21`|V MU6|
-|G6 x2 88f4713ae2b865af 3323B|`:24`|V MU7|
-rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
+## B113 - ROTATED VERBATIM to `docs/named-archive-b121-b113-b115-b112-rows.md` (sha1 `7f4330bf4a29467e7bc9aa85b8eacb09da333560`, 842 B): (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`eviden. One line per archived claim:
+- path tokens: `evidence/b113_calendar.txt:27` `evidence/b113_mutate.txt:10` `evidence/b113_calendar.txt:2` `evidence/b113_named_rotate.txt:4`
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|

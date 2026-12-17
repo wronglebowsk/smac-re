@@ -1,0 +1,105 @@
+B121  pact execution - B109 30-row table + B57 AI choice over a synthetic 3-faction world, per-turn effects on faction state
+    pins: b109 81773826ace4b5e4 b57 384e6dcd187e5f76 b40 a779d734271852a8 shard012 d24d8a7353bbfb21; PASS digests 5243883b33d00232 / 53c80686f54baf50 / 0e18b5762f3e6980; window 161 insns 8 stores digest b20f5818dee2d861; anchors 8/8 (bad [])
+ok   G0 pins: B109/B57/B40 evidence sha16 + PASS digests, shard_012 sha16 d24d8a7353bbfb21, B109 byte window 161 insns / 8 stores / digest b20f5818dee2d861, 30-row table digest dfa17ce451cf8b29, FUN_004cca50 anchors re-read lines 595-605, 6 states / 5 actions / reps, lease mask 0x40 / 50 ticks
+    effect matrix (state action post tags):
+    NONE contact 0x8 commlink_added
+    NONE truce 0x4 truce_added
+    NONE treaty 0x2 treaty_added
+    NONE pact 0x3 pact_added,treaty_added,pact_implies_treaty
+    NONE vendetta 0x80000118 declares_war,commlink_added
+    CONTACT contact 0x8 
+    CONTACT truce 0xc truce_added
+    CONTACT treaty 0xa treaty_added
+    CONTACT pact 0xb pact_added,treaty_added,pact_implies_treaty
+    CONTACT vendetta 0x80000118 declares_war
+    TRUCE contact 0xc commlink_added
+    TRUCE truce 0x4 
+    TRUCE treaty 0x6 treaty_added
+    TRUCE pact 0x7 pact_added,treaty_added,pact_implies_treaty
+    TRUCE vendetta 0x80000118 declares_war,ladder_cleared,commlink_added,slot_zeroed
+    TREATY contact 0xa commlink_added
+    TREATY truce 0x6 truce_added
+    TREATY treaty 0x2 
+    TREATY pact 0x3 pact_added,pact_implies_treaty
+    TREATY vendetta 0x80000118 declares_war,ladder_cleared,commlink_added,slot_zeroed
+    PACT contact 0xb commlink_added,pact_implies_treaty
+    PACT truce 0x7 truce_added,pact_implies_treaty
+    PACT treaty 0x3 pact_implies_treaty
+    PACT pact 0x3 pact_implies_treaty
+    PACT vendetta 0x80000118 declares_war,ladder_cleared,commlink_added,slot_zeroed
+    WAR contact 0x80000118 
+    WAR truce 0x8000010c ends_war,truce_added
+    WAR treaty 0x8000010a ends_war,treaty_added
+    WAR pact 0x8000010b ends_war,pact_added,treaty_added,pact_implies_treaty
+    WAR vendetta 0x80000118 
+    table digest dfa17ce451cf8b29 pinned dfa17ce451cf8b29 disagreements 0; effect matrix digest 3ea13cfcaeb15089 pinned 3ea13cfcaeb15089 mismatches 0
+ok   G1 30-row table re-executed through the world model: byte/model disagreements 0, every post equals Relations.set, effect-tag matrix digest 3ea13cfcaeb15089, war rows declare war/clear ladder/zero slot iff ladder held, peace rows never end WAR, contact adds only 0x8, pact carries PACT|TREATY
+    world actors [0, 1, 2] match [(0, 1)] partner_of {0: 1, 1: 0} allowed {0: [2], 1: [2], 2: [0, 1]}; trace 134 rows == formula True; ai_rows==plan_for 100/100 matched (bad 0); ai_rows KeyError for unmatched actor2=True
+    action totals {'lease': 2, 'contact': 39, 'truce': 21, 'treaty': 18, 'pact': 18, 'vendetta': 18, 'expel': 18}; per-actor {'0': 45, '1': 45, '2': 44}
+ok   G2 B57 AI choice over the 3-actor world: 50 turns, 134 events == formula (contact 39, truce 21, treaty 18, pact 18, vendetta 18, expel 18, lease 2; per actor 45/45/44); plan_for == ai_rows on all 100 matched rows; ai_rows raises KeyError for unmatched actor 2 (declared adaptation)
+    scheduled actions 114 replayed through the dump-extracted byte program (run_program) bad []; events bad []
+    vendetta 18 (new 12 declares_war, pre-ladder 12 ladder_cleared, slot_zeroed 2 all pre-ladder+slot>0, no-ladder 6 none) ends_war 12 (all peace-after-war); clean expel (n,B,A,C)=(1,2,0x100000,0) recorded S1=(1, 2, 1048576, 0)
+ok   G3 per-event effects: all 114 scheduled actions equal the dump-extracted byte program executed on the actual pre words; low 0x1f symmetric; no PACT+WAR; AT_WAR carries WAR_SET; PACT carries TREATY; 18 vendettes end 0x80000118, 12 new ones declare war, 12 pre-ladder clear the ladder, 2 first-war slot zeroings; 12 ends_war only on peace-after-war; contact adds only 0x8; expel clean pair == B40 S1
+    t00 f00/64/8 f164/0/8 f28/8/0 | 0:lease>1 0:contact>2 1:lease>0 1:contact>2 2:contact>0
+    t01 f00/64/12 f164/0/12 f212/12/0 | 0:truce>2 1:truce>2 2:truce>0
+    t02 f00/64/14 f164/0/14 f214/14/0 | 0:treaty>2 1:treaty>2 2:treaty>0
+    t03 f00/64/15 f164/0/15 f215/15/0 | 0:pact>2 1:pact>2 2:pact>0
+    t04 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>0
+    t05 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>0
+    t06 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t07 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 
+    t08 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t09 f00/64/2147483916 f164/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>1
+    t10 f00/64/2147483918 f164/0/2147483918 f22147483918/2147483918/0 | 0:treaty>2 1:treaty>2 2:treaty>1
+    t11 f00/64/2147483919 f164/0/2147483919 f22147483919/2147483919/0 | 0:pact>2 1:pact>2 2:pact>1
+    t12 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>1
+    t13 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>1
+    t14 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t15 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 
+    t16 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t17 f00/64/2147483916 f164/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>0
+    t18 f00/64/2147483918 f164/0/2147483918 f22147483918/2147483918/0 | 0:treaty>2 1:treaty>2 2:treaty>0
+    t19 f00/64/2147483919 f164/0/2147483919 f22147483919/2147483919/0 | 0:pact>2 1:pact>2 2:pact>0
+    t20 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>0
+    t21 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>0
+    t22 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t23 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 
+    t24 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t25 f00/64/2147483916 f164/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>1
+    t26 f00/64/2147483918 f164/0/2147483918 f22147483918/2147483918/0 | 0:treaty>2 1:treaty>2 2:treaty>1
+    t27 f00/64/2147483919 f164/0/2147483919 f22147483919/2147483919/0 | 0:pact>2 1:pact>2 2:pact>1
+    t28 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>1
+    t29 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>1
+    t30 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t31 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 
+    t32 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t33 f00/64/2147483916 f164/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>0
+    t34 f00/64/2147483918 f164/0/2147483918 f22147483918/2147483918/0 | 0:treaty>2 1:treaty>2 2:treaty>0
+    t35 f00/64/2147483919 f164/0/2147483919 f22147483919/2147483919/0 | 0:pact>2 1:pact>2 2:pact>0
+    t36 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>0
+    t37 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>0
+    t38 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t39 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 
+    t40 f00/64/2148532504 f164/0/2147483928 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t41 f00/64/2147483916 f164/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>1
+    t42 f00/64/2147483918 f164/0/2147483918 f22147483918/2147483918/0 | 0:treaty>2 1:treaty>2 2:treaty>1
+    t43 f00/64/2147483919 f164/0/2147483919 f22147483919/2147483919/0 | 0:pact>2 1:pact>2 2:pact>1
+    t44 f00/64/2147483928 f164/0/2147483928 f22147483928/2147483928/0 | 0:vendetta>2 1:vendetta>2 2:vendetta>1
+    t45 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:expel>2 1:expel>2 2:expel>1
+    t46 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>1
+    t47 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 
+    t48 f00/64/2147483928 f164/0/2148532504 f22148532504/2148532504/0 | 0:contact>2 1:contact>2 2:contact>0
+    t49 f00/0/2147483916 f10/0/2147483916 f22147483916/2147483916/0 | 0:truce>2 1:truce>2 2:truce>0 exp 0>1,1>0
+    snapshots 50 turns x 3 factions = 150, states {'NONE': 250, 'CONTACT': 4, 'TRUCE': 28, 'TREATY': 24, 'PACT': 24, 'WAR': 120}; stream json 65782 B digest 02654765573e6134 pinned 02654765573e6134; final snapshot digest eec617e3b827daf6 pinned eec617e3b827daf6; invariants bad []
+ok   G4 faction-state snapshots + structured per-turn stream: 50 turns x 3 factions (150), words/states/partner sets/cells all re-derived, invariants hold at every snapshot, state tally {'NONE': 250, 'CONTACT': 4, 'TRUCE': 28, 'TREATY': 24, 'PACT': 24, 'WAR': 120}, stream digest 02654765573e6134 and final snapshot digest eec617e3b827daf6 pinned
+    lease pair (0,1): cell t0..t3 [49, 48, 47, 46] ... t48 1 t49 0; word t0 0x40 t48 0x40 t49 0x0; pair (1,0) same=True; arms [(0, 0, 1), (0, 1, 0)]; expired [(49, 0, 1), (49, 1, 0)]; nonzero cell snapshots 98/450
+ok   G5 lease lifecycle on the world: 2 directed leases (0<->1) armed cell 50 at turn 0, snapshot cells 49..0 over 50 ticks, expire at turn 49, 0x40 present while cell >0 and cleared with the expiry, only the lease pair cells nonzero (98/450 snapshots, none after turn 49)
+    founding-contact law cases 12 bad []; applied vendetta post 0x80000118 / 0x80000118; treaty word held at 0x2; human-global {'after_contact': [0, 0, 1, 0], 'after_pact': [0, 0, 4, 0], 'after_war': [1, 1, 5, 1, 0], 'after_peace': [1, 1, 6, 0], 'nonhuman_war': [0, 0, 0, 0]}
+ok   G6 FUN_004cca50 founding-contact law: 12/12 truth-table cases (NONE/contact + human -> vendetta -> post 0x80000118; treaty -> FUN_005076d0 query, word unchanged; pact / at-war / no-human / no-rival / self / no-contact -> skipped); 2-faction human-global writer check war_flag/cc/refresh/war-visible == {'after_contact': [0, 0, 1, 0], 'after_pact': [0, 0, 4, 0], 'after_war': [1, 1, 5, 1, 0], 'after_peace': [1, 1, 6, 0], 'nonhuman_war': [0, 0, 0, 0]}
+    fresh-world determinism equal=True digest 02654765573e6134 == 02654765573e6134; B57 live run e309f628c0c0e92a (pin e309f628c0c0e92a) base 4c5edb1a92011258 (pin 4c5edb1a92011258) table dfa17ce451cf8b29; schema smac-pacts/1
+ok   G7 determinism x2: a second fresh PacWorld build equals the first on events, stream, expired, trace and digest 02654765573e6134; B57 live re-measure e309f628c0c0e92a and B44 base 4c5edb1a92011258 unchanged; schema smac-pacts/1
+    schema smac-pacts/1
+DIGEST b984789aac9fdb0e
+SECOND PASS DIGEST b984789aac9fdb0e
+PASS B121: 8/8 gates  digest b984789aac9fdb0e
+DECLARED UNMODELED: live AI attitude/choice beyond B57's declared policy fixture; slot dword content at 0x94d5dc (seeded 1 to observe the war-zero branch); no bases/units/pop/energy in the synthetic world; B39/B40 word-B beyond recorded vectors; FUN_005076d0 query branch named not executed; M382 accord-reader action nouns; no box, /proc, gdb, game-binary load

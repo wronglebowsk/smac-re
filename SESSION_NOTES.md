@@ -280,3 +280,28 @@ reseed events.
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
+
+## Session 358-b41 — B121: pact execution (`sim.pacts`)
+
+- **PICK/ACCEPT**: P77/B121 READY; branch `milestone/b121`; spine §B121 authored first.
+  `python3 -u -m sim.pacts` -> `PASS B121: 8/8 gates  digest b984789aac9fdb0e`
+  (`evidence/b121_pacts.txt:104`, 11701 B), x2 identical; `python3 -u scripts/b121_mutate.py`
+  -> `RUN PASS 19 mutants, NO-OP MU20` (`evidence/b121_mutate.txt:22`).
+- **MODEL**: `sim/pactscore.py` + `sim/pacts.py`: synthetic 3-faction world (0,1,2; human -1)
+  driven 50 turns by the B109 30-row table and B57 SCHEDULE -> 134 events (45/45/44 per actor;
+  lease 2; contact 39, truce 21, treaty 18, pact 18, vendetta 18, expel 18); `plan_for` ==
+  `ai_rows` on all 100 matched rows, `ai_rows` KeyErrors on unmatched actor 2 (declared
+  adaptation: no turn-0 lease). 114 scheduled actions replay through the dump-extracted byte
+  program on the actual pre words: 18 vendettes end 0x80000118 (12 new, 12 ladder clears,
+  2 first-war slot zeroes), 12 ends_war, contact adds only 0x8; 2 directed leases cell
+  49..0 expire t49; 150 snapshots tally NONE 250 CONTACT 4 TRUCE 28 TREATY 24 PACT 24 WAR 120;
+  stream digest 02654765573e6134, final snapshot eec617e3b827daf6; matrix digest
+  3ea13cfcaeb15089. G6: FUN_004cca50 (`ghidra_out/shard_012.c:595-605`) founding-contact
+  vendetta law 12/12 cases: no PACT/AT_WAR (`&0x11`), human side, no treaty (`&2`) ->
+  `FUN_00551a20(...,0x10)`; treaty -> `FUN_005076d0` query; human-global writer check matches.
+- **ROTATION**: NAMED 249,984 -> 248,988 B; rotated B113+B115+B112 VERBATIM to
+  `docs/named-archive-b121-b113-b115-b112-rows.md` (`scripts/b121_named_rotate.py --verify`
+  PASS); B121 block 852 B -> NAMED 249,840 B.
+- **UNMODELED**: live AI attitude; slot dword content (seeded 1); no bases/units/pop/energy in
+  the synthetic world; B39/B40 word-B beyond vectors; query branch named not executed.
+- **NEXT**: P77 DONE; READY P74/B118, P75/B119, P76/B120, P78/B122.
