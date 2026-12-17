@@ -1,0 +1,4 @@
+B69: archived 1372 B  sha1 computed a83a52170cd58b21c13f035a774954507b687fda stub a83a52170cd58b21c13f035a774954507b687fda match=True  tokens body 11 stub 12 lost 0 invented 0  claims archived 6 stub-bullets 7
+M329: archived 2070 B  sha1 computed b8ba260e42db4957be2ee907f914e75284ea6f1b stub b8ba260e42db4957be2ee907f914e75284ea6f1b match=True  tokens body 5 stub 6 lost 0 invented 0  claims archived 14 stub-bullets 15
+B14: archived 1529 B  sha1 computed 1acc4487aae45cd83457749369f5c58e74b6845f stub 1acc4487aae45cd83457749369f5c58e74b6845f match=True  tokens body 4 stub 5 lost 0 invented 0  claims archived 0 stub-bullets 1
+VERIFY PASS

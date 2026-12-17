@@ -70,7 +70,9 @@ def main():
             break
     rc, out = run([])
     lines = out.splitlines()
-    toks = lines[0].split() if lines else []
+    # track_mode may print a leading NOTE line (queue rung != merged next_rung) before MODE=
+    mline = next((l for l in lines if l.startswith("MODE=")), "")
+    toks = mline.split() if mline else []
     if head:
         sid, state, bo = head
         want_mode = "ANALYSE" if state == "BLOCKED" else "BUILD"
@@ -84,9 +86,9 @@ def main():
               and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
               and "next_rung=B?" not in out)
         if ok and state == "BLOCKED":
-            ok = bool(bo) and ('question="%s' % bo[:60]) in lines[0]
+            ok = bool(bo) and ('question="%s' % bo[:60]) in mline
         if ok and state == "READY":
-            ok = "next_rung=B" in lines[0] and 'question="' not in lines[0]
+            ok = "next_rung=B" in mline and 'question="' not in mline
     else:
         ok = (rc == 0 and toks and toks[0] == "MODE=ANALYSE"
               and "slice=none" in toks and out.count("MODE=") == 1)
