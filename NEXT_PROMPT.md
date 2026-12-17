@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s352 round 7 (kickoff lane-<lane>.md IS the round)**: b43 P40/B82 seed-pinned recording (`sim.seedpin`); b44 P41/B83 `sim.rng` LCG law; p0 P42/B84 `sim.bandwork`; b42 P43/B85 combat3; b41 P44/B86 pathfinder MP; b46 P45/B87 `sim.metaflow`.
+- **s352 round 7**: B82-B87 all DONE; next round = lane kickoff files.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -143,3 +143,4 @@ audit the NAMED registry by heading identity after the merge).
 - B83 (P41): `sim.rng` PASS 7/7 `3d66ad0dffa70970` (`b83_rng.txt:12`); 9mut NO-OP MU10 (`b83_mutate.txt:11`).
 - B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9m; qfix.
 - B87: `sim.metaflow` PASS 6/6 `04caca13fdfbe27c` (`b87_metaflow.txt:13`); 14mut MU8; 15 kinds, unknown rej.
+- B82 (P40): `sim.seedpin` PASS 5/5 `24aa5a033cd060ac` (`b82_seedpin.txt:29`); 8mut NO-OP MU9; forced 0x12345678 CRT+LCG 305419896; 2x30t equal; sim 6.

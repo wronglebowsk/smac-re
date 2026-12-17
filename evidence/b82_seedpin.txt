@@ -1,0 +1,29 @@
+B82  seed-controlled recording harness (seedpin) - evidence
+accept: python3 -u -m sim.seedpin
+box capture: evidence/b82_gdb_a.log + evidence/b82_gdb_b.log (gdb hook on n100, n100 Wine terran.exe); traces evidence/trace_b82a.jsonl + trace_b82b.jsonl
+forced clock 0x12345678 (305419896); CRT srand state 305419896; LCG 0x999fa0 state 305419896
+
+B82  sim.seedpin: seed-controlled recording harness - clock seeds forced at the
+     original's timeGetTime seed sites; two fresh 30-turn recordings from m54b_clean
+     equal row-for-row; pinned traces by sha16; sim's exact score reported.
+UNMODELED: forced trace is a new deterministic sample (not m289 / not b70 50t);
+     wall clock + OCR harness fields (t/dt/handled/screens) excluded from row equality;
+     conditional shard_015.c:11109 srand path not forced (not observed).
+
+G0  FORCED clock 0x12345678 (305419896) | hook evidence/b82_hook.gdb sha16 6ed3e3bffa37d518 (pin 6ed3e3bffa37d518) bps 8 mem-reads ['*(unsigned int*)($eax+0x14)', '*(unsigned int*)0x999fa0'] | gdb A bps ['0x5804b6', '0x5804c7', '0x5804c1', '0x5b0a01', '0x5b0a07', '0x5907f5', '0x591051', '0x64c6ee'] sites ['5804b6', '5804c1', '5b0a01'] crt [305419896] lcg_init [305419896] lcg_climate [305419896] | gdb B bps ['0x5804b6', '0x5804c7', '0x5804c1', '0x5b0a01', '0x5b0a07', '0x5907f5', '0x591051', '0x64c6ee'] sites ['5804b6', '5804c1', '5b0a01'] crt [305419896] lcg_init [305419896] lcg_climate [305419896]
+    trace A sha16 e4bf6767cc3168ec (pin e4bf6767cc3168ec) B f31ddcfcd3f649be (pin f31ddcfcd3f649be) | gdb logs A e3a4acf31ec331f1 (pin e3a4acf31ec331f1) B fbc3b6fe44978641 (pin fbc3b6fe44978641) | rows 30/30 yrs 2150..2180 viol 0/0 | m289 pin 0af0c4bdce180038
+ok   G0 forced seed + box-read RNG states + pins  hook evidence/b82_hook.gdb sha16 6ed3e3bffa37d518 pinned: breaks at all 8 addresses ['0x5804b6', '0x5804c7', '0x5804c1', '0x5b0a01', '0x5b0a07', '0x5907f5', '0x591051', '0x64c6ee'] and the state prints dereference process memory (['*(unsigned int*)($eax+0x14)', '*(unsigned int*)0x999fa0']), not the forced $eax; both logs bind the 8 breakpoint addresses, hit seed sites ['5804b6', '5804c1', '5b0a01'] (subset of ['5804b6', '5804c1', '5b0a01', '5907f5', '591051']), and print box-read CRT srand state == 305419896 and LCG 0x999fa0 state == 305419896 (INIT + CLIMATE); trace sha16 e4bf6767cc3168ec / f31ddcfcd3f649be == pins; 30 rows each, full header start 2150/18/pl3/1/6 (year_start 2100, limit 2600, turn_no 0, mask 65288, flags 0), argv --no-orders --no-verify --turns 30, 0 structure violations; m289 pin unchanged
+
+G1  rows A 30 B 30 mismatches 0 [] | independent sessions seed 1018183755 vs 327814152 pid 33504 vs 46631 | synthetic state_after probe [(0, 'state_after')]
+    compared keys ['turn', 'year_before', 'year_after', 'state_before', 'state_after', 'delta', 'advanced', 'moves', 'moves_verified'] | harness diffs (declared unmodeled) {'t': 30, 'dt': 29, 'handled': 17, 'screens': 17}
+ok   G1 two forced-seed recordings equal row-for-row  30/30 normalized rows equal between two independent fresh launches (harness seeds 1018183755 vs 327814152, pids 33504 vs 46631; game-state keys ['turn', 'year_before', 'year_after', 'state_before', 'state_after', 'delta', 'advanced', 'moves', 'moves_verified'], 0 mismatches) and the same comparator flags a synthetic state_after one-cell perturbation ([(0, 'state_after')]); wall-clock/OCR fields t/dt/handled/screens excluded as declared harness artifacts (diff counts {'t': 30, 'dt': 29, 'handled': 17, 'screens': 17})
+
+G2  self 30/None | year@4->3 n_bases@10->9 bases_ours@15->14 units_ours@21->20 | dropped turn 1 -> 0 {'turn': 1, 'field': 'turn', 'sim': 1, 'golden': 0} | extra trailing row -> 30/None
+ok   G2 comparator identity  score(forcedA, forcedA) == 30; one-cell +1 at year/n_bases/bases_ours/units_ours stops the score at that turn and names the field (year@4->3, n_bases@10->9, bases_ours@15->14, units_ours@21->20); dropping row 0 is a turn-1 turn-field divergence; an extra trailing row cannot raise the score past 30
+
+G3  sim vs forced trace new {'score': 6, 'div': {'turn': 7, 'field': 'n_bases', 'sim': 19, 'golden': 18}} sav {'score': 6, 'div': {'turn': 7, 'field': 'n_bases', 'sim': 19, 'golden': 18}} | primary fresh new (30, None) dig 953df090e2ab3b41; sav (30, None) dig cacf0e33cf43875d | SCORE pins 30/30 -> 30/30 | B82 SCORE_ pin text hits 0 | policy ratchet None
+ok   G3 measured sim score vs forced-seed trace  sim --new and --sav exact score == 6/30 vs the pinned forced-seed trace, divergence turn 7 n_bases sim 19 golden 18, modes agree on all four comparator fields; primary sim.play default entry digests 953df090e2ab3b41 / cacf0e33cf43875d score 30/30 vs m289; SCORE_NEW/SCORE_SAV stay 30 and 0 textual SCORE_ pin assignments in the B82 modules; forced trace score is reported, never ratcheted (ratchet null)
+
+G4  build1 24aa5a033cd060ac build2 24aa5a033cd060ac blob equal True | sha256(blob)[:16] 24aa5a033cd060ac pin 24aa5a033cd060ac | 7652 B (pin 7652) rows 30 shape True
+ok   G4 determinism + artifact  two independent builds (fresh gdb/trace loads + fresh sim runs) give the identical canonical smac-seedpin/1 blob: digest 24aa5a033cd060ac == sha256(blob)[:16] == pin 24aa5a033cd060ac, 7652 B == pin 7652; blob parses back with pinned shape (forced clock, seeded states, pins, 30 equal rows, scores, row 0 18/1/6, row 30 22/1/6, ratchet null)
+PASS B82: 5/5 gates  digest 24aa5a033cd060ac
