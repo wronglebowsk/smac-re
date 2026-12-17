@@ -1,0 +1,283 @@
+B89  sim.rngcensus: RNG draw census over 42 ghidra_out shards - every consumer of
+     game LCG FUN_00625ad4/FUN_00625af1 and CRT _rand (0x64c6f0) + LCG state 0x999fa0.
+corpus: 42 shards, 10284 functions, 272 sites (lcg_seed=9 lcg_draw=92 crt_rand=170 lcg_state=1), 91 distinct enclosing functions
+site  shard:line           role      fn           addr      decision-context | call
+110431   shard_001.c:10431  lcg_draw  FUN_0041b110 0x41b110  | if (((*(uint *)(&DAT_0094d448 + ((uint)*(byte *)((int)DAT_008f0d60 + 5) * 0x82f + DAT_0091b5b4) *... | iVar2 = FUN_00625af1(0,2);
+211525   shard_002.c:11525  crt_rand  FUN_00442eb0 0x442eb0  | else | local_c = _rand();
+909436   shard_009.c:9436  lcg_draw  FUN_0048b9a0 0x48b9a0  | if (pcVar4 == pcVar2) | iVar6 = FUN_00625af1();
+909445   shard_009.c:9445  lcg_draw  FUN_0048b9a0 0x48b9a0  | if (pcVar4 == pcVar2) | iVar7 = FUN_00625af1();
+1105801   shard_011.c:5801  lcg_draw  FUN_004c40e0 0x4c40e0  | else | iVar1 = FUN_00625af1(0,8);
+1201162   shard_012.c:1162  crt_rand  FUN_004cdc70 0x4cdc70  | else | uVar1 = _rand();
+1201239   shard_012.c:1239  crt_rand  FUN_004cdc70 0x4cdc70  | if (((&DAT_0092ae81) [(uint)(byte)(&DAT_0098adac)[(short)(&DAT_00933282)[param_1 * 0x1a] * 0x34] ... | uVar1 = _rand();
+1202078   shard_012.c:2078  crt_rand  FUN_004cf4c0 0x4cf4c0  | if (((-1 < iVar16) && (iVar16 < DAT_0092a37c)) && ((-1 < iVar8 && (iVar8 < DAT_0092a378)))) | iVar10 = _rand();
+1202769   shard_012.c:2769  crt_rand  FUN_004d0f60 0x4d0f60  | top-level | iVar1 = _rand();
+1203002   shard_012.c:3002  lcg_draw  FUN_004d1280 0x4d1280  | if (DAT_00920434 == 0) | iVar10 = FUN_00625af1(0,7);
+1207811   shard_012.c:7811  lcg_draw  FUN_004da2c0 0x4da2c0  | if ((uVar1 & 0x20) != 0) | iVar2 = FUN_00625af1();
+1207815   shard_012.c:7815  lcg_draw  FUN_004da2c0 0x4da2c0  | if ((uVar1 & 0x20) != 0) | iVar4 = FUN_00625af1();
+1207819   shard_012.c:7819  lcg_draw  FUN_004da2c0 0x4da2c0  | if ((uVar1 & 0x10) == 0) | uVar3 = FUN_00625af1();
+1207824   shard_012.c:7824  lcg_draw  FUN_004da2c0 0x4da2c0  | if ((uVar1 & 0x10) == 0) | uVar3 = FUN_00625af1();
+1211710   shard_012.c:11710  lcg_draw  FUN_004e1280 0x4e1280  | top-level | iVar1 = FUN_00625af1(0,0x7fff);
+1211769   shard_012.c:11769  lcg_draw  FUN_004e12f0 0x4e12f0  | top-level | iVar5 = FUN_00625af1(0,0x7fff);
+1221785   shard_012.c:21785  crt_rand  FUN_004ef6d0 0x4ef6d0  | do | iVar4 = _rand();
+1221873   shard_012.c:21873  crt_rand  FUN_004ef6d0 0x4ef6d0  | else | iVar7 = _rand();
+1221882   shard_012.c:21882  crt_rand  FUN_004ef6d0 0x4ef6d0  | else | iVar4 = _rand();
+1222658   shard_012.c:22658  crt_rand  FUN_004f2ea0 0x4f2ea0  | if ((iVar8 == -1 || iVar8 + 1 < 0) || (iVar7 = _rand(), iVar7 % (iVar8 + 2) == 0)) | if ((iVar8 == -1 || iVar8 + 1 < 0) || (iVar7 = _rand(), iVar7 % (iVar8 + 2) == 0)) {
+1222910   shard_012.c:22910  crt_rand  FUN_004f4060 0x4f4060  | if (iVar6 != -6 && -1 < iVar6 + 6) | iVar5 = _rand();
+1222923   shard_012.c:22923  crt_rand  FUN_004f4060 0x4f4060  | if ((char)DAT_008f0d60[3] < '\x04') | iVar6 = _rand();
+1222934   shard_012.c:22934  crt_rand  FUN_004f4060 0x4f4060  | do | iVar5 = _rand();
+1223662   shard_012.c:23662  crt_rand  FUN_004f4a50 0x4f4a50  | top-level | iVar6 = _rand();
+1223735   shard_012.c:23735  crt_rand  FUN_004f4a50 0x4f4a50  | else | iVar6 = _rand();
+1223804   shard_012.c:23804  crt_rand  FUN_004f4a50 0x4f4a50  | if ((iVar8 == -9 || iVar8 + 9 < 0) || (iVar12 = _rand(), iVar12 % (iVar8 + 10) == 0)) | if ((iVar8 == -9 || iVar8 + 9 < 0) || (iVar12 = _rand(), iVar12 % (iVar8 + 10) == 0)) {
+1223897   shard_012.c:23897  crt_rand  FUN_004f4a50 0x4f4a50  | if ((DAT_00985b10 & bVar4) == 0) | uVar7 = _rand();
+1223904   shard_012.c:23904  crt_rand  FUN_004f4a50 0x4f4a50  | if (((bVar24) && (iVar8 = DAT_00985aec + 1, 0 < DAT_00985aec)) && (iVar10 = _rand(), iVar10 % iVa... | (iVar10 = _rand(), iVar10 % iVar8 != 0)) {
+1224074   shard_012.c:24074  crt_rand  FUN_004f4a50 0x4f4a50  | else | iVar6 = _rand();
+1224082   shard_012.c:24082  crt_rand  FUN_004f4a50 0x4f4a50  | else | iVar17 = _rand();
+1224261   shard_012.c:24261  crt_rand  FUN_004f5a70 0x4f5a70  | if ((((*(uint *)(DAT_008f0d60 + 0x18) & 0x10000) != 0) && (iVar2 = _rand(), iVar2 % 3 == 0)) && (... | if ((((*(uint *)(DAT_008f0d60 + 0x18) & 0x10000) != 0) && (iVar2 = _rand(), iVar2 % 3 == 0
+1229209   shard_012.c:29209  crt_rand  FUN_004fdaf0 0x4fdaf0  | do | iVar4 = _rand();
+1231460   shard_012.c:31460  crt_rand  FUN_005024a0 0x5024a0  | if (2 < iVar1) | uVar2 = _rand();
+1232491   shard_012.c:32491  crt_rand  FUN_00502cd0 0x502cd0  | else | iVar18 = _rand();
+1232797   shard_012.c:32797  crt_rand  FUN_00502cd0 0x502cd0  | else | iVar5 = _rand();
+1232805   shard_012.c:32805  crt_rand  FUN_00502cd0 0x502cd0  | else | iVar6 = _rand();
+1233356   shard_012.c:33356  crt_rand  FUN_00502cd0 0x502cd0  | else | iVar6 = _rand();
+1233419   shard_012.c:33419  crt_rand  FUN_00502cd0 0x502cd0  | else | iVar6 = _rand();
+1234769   shard_012.c:34769  crt_rand  FUN_00507ef0 0x507ef0  | if ((iVar14 != 0x1a) && (iVar4 = _rand(), iVar4 % 3 == 0)) | if ((iVar14 != 0x1a) && (iVar4 = _rand(), iVar4 % 3 == 0)) {
+1305484   shard_013.c:5484  lcg_draw  FUN_00512b40 0x512b40  | if ((DAT_00985ae8 & 0x1000) != 0) | uVar13 = FUN_00625af1(0,0x20);
+1308179   shard_013.c:8179  lcg_seed  FUN_00519b00 0x519b00  | if (param_1 == (undefined *)0x0) | FUN_00625ad4(DAT_0092a380 + DAT_00985afc * 0xd);
+1308185   shard_013.c:8185  lcg_draw  FUN_00519b00 0x519b00  | if (((DAT_00985ac4 & 0x8000) == 0) && (DAT_00985aec * -10 + 0x4b <= DAT_00985afc)) | iVar18 = FUN_00625af1(0,iVar18);
+1308192   shard_013.c:8192  lcg_draw  FUN_00519b00 0x519b00  | if (((iVar18 < DAT_00985af4) && (iVar17 = iVar18 * 0x130, '\x03' < (char)(&DAT_0095da16)[iVar17])... | uVar6 = FUN_00625af1(0,0x16);
+1308209   shard_013.c:8209  lcg_draw  FUN_00519b00 0x519b00  | if (((DAT_00985b30 != uVar12) || ((((byte)(1 << (bVar15 & 0x1f)) & DAT_00985b10) != 0 && ((int)(&... | (iVar17 = FUN_00625af1(0,4), iVar17 == 0)) {
+1308244   shard_013.c:8244  lcg_draw  FUN_00519b00 0x519b00  | if (((DAT_00985b30 != uVar12) || ((((byte)(1 << (bVar15 & 0x1f)) & DAT_00985b10) != 0 && ((int)(&... | (iVar17 = FUN_00625af1(0,4), iVar17 == 0)) {
+1308279   shard_013.c:8279  lcg_draw  FUN_00519b00 0x519b00  | if ((DAT_00985b30 != uVar12) || (((((byte)(1 << (bVar15 & 0x1f)) & DAT_00985b10) != 0 && ((int)(&... | (iVar17 = FUN_00625af1(0,4), iVar17 == 0)))) {
+1308419   shard_013.c:8419  lcg_draw  FUN_00519b00 0x519b00  | switch(uVar6) | iVar18 = FUN_00625af1(0,0x14);
+1308560   shard_013.c:8560  lcg_draw  FUN_00519b00 0x519b00  | if ((DAT_00985dc4 == 0) && (iVar18 = FUN_00625af1(0,5), iVar18 == 0)) | if ((DAT_00985dc4 == 0) && (iVar18 = FUN_00625af1(0,5), iVar18 == 0)) {
+1308581   shard_013.c:8581  lcg_draw  FUN_00519b00 0x519b00  | switch(uVar6) | iVar18 = FUN_00625af1(0,5);
+1308601   shard_013.c:8601  lcg_draw  FUN_00519b00 0x519b00  | if (((0x31 < DAT_00985afc) && (DAT_00985dac < -0x27)) && ((DAT_00985dac < -0x4f || ((DAT_00985afc... | ((DAT_00985afc < 0x50 || (iVar18 = FUN_00625af1(0,3), iVar18 == 0)))))) {
+1308602   shard_013.c:8602  lcg_draw  FUN_00519b00 0x519b00  | if (((0x31 < DAT_00985afc) && (DAT_00985dac < -0x27)) && ((DAT_00985dac < -0x4f || ((DAT_00985afc... | iVar18 = FUN_00625af1(0,0xb);
+1309393   shard_013.c:9393  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1309401   shard_013.c:9401  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1309514   shard_013.c:9514  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1309522   shard_013.c:9522  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1309570   shard_013.c:9570  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1309578   shard_013.c:9578  crt_rand  FUN_0051c750 0x51c750  | else | iVar5 = _rand();
+1318949   shard_013.c:18949  lcg_draw  FUN_0052bce0 0x52bce0  | while( true ) | FUN_00625af1();
+1322784   shard_013.c:22784  lcg_draw  FUN_00534180 0x534180  | top-level | iVar2 = FUN_00625af1(0,2);
+1322964   shard_013.c:22964  lcg_draw  FUN_005346b0 0x5346b0  | if (((uVar2 & 0x8000000) == 0) || ((DAT_00920434 != 0 && (((&DAT_0092044c)[(int)param_2 * 4] & 2)... | iVar4 = FUN_00625af1();
+1322997   shard_013.c:22997  lcg_draw  FUN_005346b0 0x5346b0  | else if ((uVar2 & 0x20) == 0) | iVar4 = FUN_00625af1();
+1323015   shard_013.c:23015  lcg_draw  FUN_005346b0 0x5346b0  | else | iVar4 = FUN_00625af1();
+1323204   shard_013.c:23204  lcg_draw  FUN_00534fa0 0x534fa0  | do | FUN_00625af1();
+1323238   shard_013.c:23238  lcg_draw  FUN_00534fa0 0x534fa0  | if (7 < (int)DAT_00920798) | FUN_00625af1();
+1324434   shard_013.c:24434  lcg_draw  FUN_00537180 0x537180  | else | iVar2 = FUN_00625af1(0,2);
+1324477   shard_013.c:24477  lcg_draw  FUN_00537180 0x537180  | else | iVar4 = FUN_00625af1(0,2);
+1324590   shard_013.c:24590  lcg_draw  FUN_005375e0 0x5375e0  | if (DAT_009206e4 < 0) | iVar8 = FUN_00625af1(0,2);
+1324696   shard_013.c:24696  lcg_draw  FUN_005375e0 0x5375e0  | if ((((((&DAT_0094d434)[param_1 * 0x82f] + 1 < (int)(&DAT_0094d434)[param_2 * 0x82f]) && ((&DAT_0... | iVar5 = FUN_00625af1(0,2);
+1324795   shard_013.c:24795  lcg_draw  FUN_005375e0 0x5375e0  | top-level | iVar5 = FUN_00625af1(0,2);
+1324915   shard_013.c:24915  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1324986   shard_013.c:24986  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1325050   shard_013.c:25050  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1325144   shard_013.c:25144  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1325190   shard_013.c:25190  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1325480   shard_013.c:25480  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1325705   shard_013.c:25705  lcg_draw  FUN_00538040 0x538040  | else | iVar4 = FUN_00625af1();
+1326304   shard_013.c:26304  lcg_draw  FUN_0053a9c0 0x53a9c0  | if ((iVar3 != 0) || (DAT_00920708 != 0)) | iVar3 = FUN_00625af1(0,2);
+1326417   shard_013.c:26417  lcg_draw  FUN_0053a9c0 0x53a9c0  | if (DAT_009206e4 < 0) | iVar5 = FUN_00625af1(0,2);
+1326490   shard_013.c:26490  lcg_draw  FUN_0053a9c0 0x53a9c0  | if (DAT_0092077c == 5) | iVar5 = FUN_00625af1(0,2);
+1326859   shard_013.c:26859  lcg_draw  FUN_0053bb90 0x53bb90  | while( true ) | iVar6 = FUN_00625af1(0,2);
+1326908   shard_013.c:26908  lcg_draw  FUN_0053bb90 0x53bb90  | if (((((local_10 != 0) || (local_1c != 0)) && (param_1 != 0)) && (((param_1 <= *(int *)((int)&DAT... | iVar6 = FUN_00625af1(0,2);
+1327628   shard_013.c:27628  lcg_draw  FUN_0053cb20 0x53cb20  | top-level | iVar6 = FUN_00625af1();
+1327646   shard_013.c:27646  lcg_draw  FUN_0053cb20 0x53cb20  | if ((((_DAT_0094d444 & 2) != 0) && (1 < (int)(&DAT_0094d438)[param_1 * 0x82f])) && (iVar6 = FUN_0... | (iVar6 = FUN_00625af1(), iVar6 == 0)) {
+1327678   shard_013.c:27678  lcg_draw  FUN_0053cb20 0x53cb20  | else if ((1 < (int)(&DAT_0094d438)[param_1 * 0x82f]) && (iVar6 = FUN_00625af1(), iVar6 == 0)) | else if ((1 < (int)(&DAT_0094d438)[param_1 * 0x82f]) && (iVar6 = FUN_00625af1(), iVar6 == 
+1328777   shard_013.c:28777  lcg_draw  FUN_00540390 0x540390  | if (DAT_0092073c != 0) | iVar1 = FUN_00625af1(0,2);
+1329111   shard_013.c:29111  lcg_draw  FUN_00540390 0x540390  | if ((((int)((-(uint)(DAT_00920734 != 0) & 0xfffffff6) + 0xf) < DAT_00920740) && (DAT_00920764 == ... | iVar1 = FUN_00625af1(0,2);
+1330648   shard_013.c:30648  lcg_draw  FUN_00543c50 0x543c50  | else if (-1 < DAT_00920748) | iVar5 = FUN_00625af1(0,100);
+1330649   shard_013.c:30649  lcg_draw  FUN_00543c50 0x543c50  | else if (-1 < DAT_00920748) | iVar4 = FUN_00625af1(0,100);
+1331844   shard_013.c:31844  lcg_draw  FUN_00546800 0x546800  | else | _Value = (char *)FUN_00625af1();
+1331907   shard_013.c:31907  lcg_draw  FUN_00546800 0x546800  | if (((uint)piVar6 & 0x2c) != 0) | iVar8 = FUN_00625af1();
+1331985   shard_013.c:31985  lcg_draw  FUN_00546800 0x546800  | if (iVar8 != 1) | iVar8 = FUN_00625af1();
+1332708   shard_013.c:32708  lcg_draw  FUN_00546800 0x546800  | else | iVar8 = FUN_00625af1();
+1332864   shard_013.c:32864  lcg_draw  FUN_00546800 0x546800  | else | iVar8 = FUN_00625af1();
+1332887   shard_013.c:32887  lcg_draw  FUN_00546800 0x546800  | else | iVar25 = FUN_00625af1();
+1333441   shard_013.c:33441  lcg_draw  FUN_00546800 0x546800  | top-level | param_2 = (int *)FUN_00625af1();
+1333530   shard_013.c:33530  lcg_draw  FUN_00546800 0x546800  | if (param_2 == (int *)0x6) | iVar8 = FUN_00625af1();
+1333548   shard_013.c:33548  lcg_draw  FUN_00546800 0x546800  | if (iVar8 == 0) | iVar25 = FUN_00625af1();
+1333553   shard_013.c:33553  lcg_draw  FUN_00546800 0x546800  | if ((iVar8 != 0) || ((((DAT_00920730 != 0 && (DAT_0092075c != 0)) || (DAT_0092071c != 0)) || ((DA... | iVar8 = FUN_00625af1();
+1333556   shard_013.c:33556  lcg_draw  FUN_00546800 0x546800  | if ((DAT_0092072c != 0) && ((iVar25 != 0 || (iVar8 = FUN_00625af1(), iVar8 == 0)))) | if ((DAT_0092072c != 0) && ((iVar25 != 0 || (iVar8 = FUN_00625af1(), iVar8 == 0)))) {
+1333668   shard_013.c:33668  lcg_draw  FUN_00546800 0x546800  | if ((((*(int *)(&DAT_0094d734 + iVar8) <= *(int *)(&DAT_0094d734 + (int)piVar3 * 0x20bc)) || (DAT... | param_2 = (int *)FUN_00625af1();
+1333673   shard_013.c:33673  lcg_draw  FUN_00546800 0x546800  | if (DAT_0092072c == 0) | iVar25 = FUN_00625af1();
+1334283   shard_013.c:34283  lcg_draw  FUN_00546800 0x546800  | if ((piVar4 == (int *)0x0) || (iVar8 != 0)) | FUN_00625af1();
+1334286   shard_013.c:34286  lcg_draw  FUN_00546800 0x546800  | else | FUN_00625af1();
+1334289   shard_013.c:34289  lcg_draw  FUN_00546800 0x546800  | if ((iVar8 != 0) && (iVar8 = FUN_00625af1(), iVar8 != 0)) | if ((iVar8 != 0) && (iVar8 = FUN_00625af1(), iVar8 != 0)) {
+1334290   shard_013.c:34290  lcg_draw  FUN_00546800 0x546800  | if ((iVar8 != 0) && (iVar8 = FUN_00625af1(), iVar8 != 0)) | FUN_00625af1();
+1334294   shard_013.c:34294  lcg_draw  FUN_00546800 0x546800  | if ((iVar8 != 0) && (iVar8 = FUN_00426d60(), iVar8 != 0)) | FUN_00625af1();
+1334402   shard_013.c:34402  lcg_draw  FUN_00546800 0x546800  | if (iVar8 != 0) | FUN_00625af1();
+1334622   shard_013.c:34622  lcg_draw  FUN_00546800 0x546800  | if (DAT_0092072c == 0) | iVar8 = FUN_00625af1();
+1334654   shard_013.c:34654  lcg_draw  FUN_00546800 0x546800  | if (iVar8 != 0) | iVar8 = FUN_00625af1();
+1334667   shard_013.c:34667  lcg_draw  FUN_00546800 0x546800  | if (iVar8 != 0) | iVar8 = FUN_00625af1();
+1400526   shard_014.c:526  crt_rand  FUN_00552970 0x552970  | if ((((*(uint *)(&DAT_0094d448 + iVar6) & 0x20) != 0) && ((*(uint *)(&DAT_0094d448 + iVar6) & 0x4... | ((DAT_00985aec != 1 && -1 < DAT_00985aec + -1 && (iVar2 = _rand(), iVar2 % iVar3 != 0)))) 
+1400540   shard_014.c:540  crt_rand  FUN_00552970 0x552970  | if ((((uVar4 & 0x20) != 0) && ((uVar4 & 0x40000) == 0)) && (uVar4 = DAT_00985aec - 1, 0 < (int)uV... | iVar5 = _rand();
+1400775   shard_014.c:775  crt_rand  FUN_005534c0 0x5534c0  | else | iVar3 = _rand();
+1400803   shard_014.c:803  crt_rand  FUN_005534c0 0x5534c0  | else | iVar3 = _rand();
+1401029   shard_014.c:1029  crt_rand  FUN_005537d0 0x5537d0  | if ((((uVar2 & 0x60) == 0) && (((&DAT_0094d448)[((int)param_2 * 0x82f + param_1) * 4] & 0x60) == ... | uVar2 = _rand();
+1401344   shard_014.c:1344  crt_rand  FUN_00554850 0x554850  | else | iVar5 = _rand();
+1401350   shard_014.c:1350  crt_rand  FUN_00554850 0x554850  | else | uVar3 = _rand();
+1401644   shard_014.c:1644  crt_rand  FUN_005551e0 0x5551e0  | if (((local_10 == (uint *)0x1 || (int)((int)local_10 + -1) < 0) || (iVar1 = _rand(), iVar1 % (int... | (iVar1 = _rand(), iVar1 % (int)local_10 == 0)) ||
+1401766   shard_014.c:1766  lcg_draw  FUN_005551e0 0x5551e0  | if (((uVar4 & 0x20) == 0) && ((((0x20 < (int)(DAT_00985afc - *(int *)(&DAT_0094d4a8 + (uVar9 * 0x... | (((iVar1 = FUN_00625af1(0,0x10), iVar1 == 0 ||
+1401819   shard_014.c:1819  lcg_draw  FUN_005551e0 0x5551e0  | if (((uVar4 & 0x20) == 0) || (local_20 != 0)) | iVar10 = FUN_00625af1(0,(-(uint)((uVar4 & 0x20) != 0) & 5) +
+1401827   shard_014.c:1827  lcg_draw  FUN_005551e0 0x5551e0  | else | iVar10 = FUN_00625af1(0,(int)local_c +
+1405444   shard_014.c:5444  crt_rand  FUN_0055bd90 0x55bd90  | if ((&DAT_0092ae81) [(uint)(byte)(&DAT_0098adac)[(short)(&DAT_00933282)[param_1 * 0x1a] * 0x34] *... | uVar14 = _rand();
+1405493   shard_014.c:5493  crt_rand  FUN_0055bd90 0x55bd90  | if (((DAT_00985b10 & (byte)(1 << ((&DAT_0095da14)[iVar17] & 0x1f))) != 0) && (uVar14 != 0)) | uVar15 = _rand();
+1405519   shard_014.c:5519  crt_rand  FUN_0055bd90 0x55bd90  | if (((0 < iVar17) && (iVar9 = _rand(), iVar7 = DAT_00692184, iVar9 % (iVar17 + 1) != 0)) && ((*(u... | if (((0 < iVar17) && (iVar9 = _rand(), iVar7 = DAT_00692184, iVar9 % (iVar17 + 1) != 0))
+1405535   shard_014.c:5535  crt_rand  FUN_0055bd90 0x55bd90  | if ((uVar14 != 0) && (iVar7 = _rand(), iVar7 % (int)(uVar14 + 1) != 0)) | if ((uVar14 != 0) && (iVar7 = _rand(), iVar7 % (int)(uVar14 + 1) != 0)) {
+1405863   shard_014.c:5863  crt_rand  FUN_0055c920 0x55c920  | else | iVar14 = _rand();
+1414357   shard_014.c:14357  crt_rand  FUN_0056d960 0x56d960  | if ((((&DAT_0093327c)[param_1 * 0xd] & 0x100) == 0) && (iVar1 = FUN_005ac0a0(param_1,1,0), iVar1 ... | local_10 = _rand();
+1414511   shard_014.c:14511  crt_rand  FUN_0056df40 0x56df40  | else | local_1c = _rand();
+1414527   shard_014.c:14527  crt_rand  FUN_0056df40 0x56df40  | if ((((&DAT_0098adb2)[(short)(&DAT_00933282)[param_1 * 0x1a] * 0x34] == '\f') && (iVar7 = _rand()... | (iVar7 = _rand(), uVar8 = DAT_00985ac4, iVar11 = DAT_00692184, iVar7 % 3 == 0)) &&
+1414569   shard_014.c:14569  crt_rand  FUN_0056df40 0x56df40  | if (((((uVar6 == 0) || (0x3f < (*(byte *)(DAT_0092ae14 + (iVar11 * local_8 + iVar7) * 0x2c) & 0xe... | iVar7 = _rand();
+1414587   shard_014.c:14587  crt_rand  FUN_0056df40 0x56df40  | else | iVar7 = _rand();
+1414692   shard_014.c:14692  crt_rand  FUN_0056df40 0x56df40  | if (((((((uVar8 & 0x1000000) == 0) || (1 < DAT_00985aec)) && ((*(byte *)(DAT_0092ae14 + (iVar11 *... | (iVar17 = _rand(), iVar17 % iVar7 == 0)))) {
+1414712   shard_014.c:14712  crt_rand  FUN_0056df40 0x56df40  | if (((*(byte *)(DAT_0092ae14 + 8 + (DAT_00692184 * iVar11 + (iVar17 >> 1)) * 0x2c) & 4) != 0) && ... | 0) && (iVar10 = _rand(), iVar7 = DAT_0092a378, iVar10 % 3 == 0)) {
+1414760   shard_014.c:14760  crt_rand  FUN_0056df40 0x56df40  | else | uVar9 = _rand();
+1414777   shard_014.c:14777  crt_rand  FUN_0056df40 0x56df40  | else | iVar17 = _rand();
+1414785   shard_014.c:14785  crt_rand  FUN_0056df40 0x56df40  | else | iVar17 = _rand();
+1414991   shard_014.c:14991  crt_rand  FUN_0056df40 0x56df40  | if (2 < DAT_008f0d34) | uVar9 = _rand();
+1415019   shard_014.c:15019  crt_rand  FUN_0056df40 0x56df40  | if (((DAT_00985c42 != '\0') && (iVar17 = _rand(), iVar11 = DAT_00692184, iVar17 % 3 == 0)) && ((&... | if (((DAT_00985c42 != '\0') && (iVar17 = _rand(), iVar11 = DAT_00692184, iVar17 % 3 == 0))
+1415037   shard_014.c:15037  crt_rand  FUN_0056df40 0x56df40  | if ((bVar4 < 2) && ((iVar17 == 1 || iVar17 + -1 < 0 || (iVar7 = _rand(), iVar7 % iVar17 == 0)))) | ((iVar17 == 1 || iVar17 + -1 < 0 || (iVar7 = _rand(), iVar7 % iVar17 == 0)))) {
+1415073   shard_014.c:15073  crt_rand  FUN_0056df40 0x56df40  | if (((&DAT_0094dc84)[local_30 + iVar10] != 0) && ((((&DAT_0094e488)[uVar13 * 0x82f] + 1) / 2 < (i... | uVar9 = _rand();
+1415110   shard_014.c:15110  crt_rand  FUN_0056df40 0x56df40  | if ((DAT_00985dc8 & 2) == 0) | uVar9 = _rand();
+1415117   shard_014.c:15117  crt_rand  FUN_0056df40 0x56df40  | if (bVar21) | iVar7 = _rand();
+1415159   shard_014.c:15159  crt_rand  FUN_0056df40 0x56df40  | if ((DAT_00985ac4 & 0x4000000) == 0) | iVar7 = _rand();
+1415228   shard_014.c:15228  crt_rand  FUN_0056df40 0x56df40  | if (uVar6 == 0) | uVar9 = _rand();
+1415312   shard_014.c:15312  crt_rand  FUN_0056df40 0x56df40  | if ((iVar17 != -2 && -1 < iVar17 + 2) && (iVar11 = _rand(), iVar7 = DAT_0092a378, iVar11 % (iVar1... | (iVar11 = _rand(), iVar7 = DAT_0092a378, iVar11 % (iVar17 + 3) != 0))
+1415367   shard_014.c:15367  crt_rand  FUN_0056df40 0x56df40  | if ((DAT_00920434 != 0) && (uVar13 == DAT_00985b38)) | uVar9 = _rand();
+1415422   shard_014.c:15422  crt_rand  FUN_0056df40 0x56df40  | if (-1 < iVar11) | uVar9 = _rand();
+1415478   shard_014.c:15478  crt_rand  FUN_0056df40 0x56df40  | top-level | local_1c = _rand();
+1415492   shard_014.c:15492  crt_rand  FUN_0056df40 0x56df40  | if (((local_8 == 0) || (uVar8 = DAT_00985ac4, iVar11 = DAT_00692184, local_8 == DAT_0092a37c + -1... | ) && (iVar7 = _rand(), uVar8 = DAT_00985ac4, iVar11 = DAT_00692184, iVar7 % 3 == 0)) {
+1415629   shard_014.c:15629  crt_rand  FUN_005703a0 0x5703a0  | else | iVar2 = _rand();
+1424494   shard_014.c:24494  crt_rand  FUN_0057e420 0x57e420  | if (local_3a30 != 0) | iVar1 = _rand();
+1424687   shard_014.c:24687  crt_rand  FUN_0057e890 0x57e890  | if (DAT_00920434 == 0) | iVar2 = _rand();
+1424702   shard_014.c:24702  crt_rand  FUN_0057e890 0x57e890  | if (DAT_009264d8 != 0) | iVar2 = _rand();
+1424981   shard_014.c:24981  crt_rand  FUN_0057ecf0 0x57ecf0  | if (DAT_008f0c15 == -1) | iVar4 = _rand();
+1424999   shard_014.c:24999  crt_rand  FUN_0057ecf0 0x57ecf0  | if (DAT_00920434 == 0) | iVar4 = _rand();
+1425013   shard_014.c:25013  crt_rand  FUN_0057ecf0 0x57ecf0  | if (DAT_008f0ac8 == 0) | _rand();
+1425941   shard_014.c:25941  lcg_seed  FUN_005804a0 0x5804a0  | top-level | FUN_00625ad4(DVar1);
+1427301   shard_014.c:27301  lcg_draw  FUN_00582170 0x582170  | top-level | iVar1 = FUN_00625af1(0,0x7fff);
+1427449   shard_014.c:27449  crt_rand  FUN_005823c0 0x5823c0  | if (((bVar1 < 2) && ((int)(uVar8 + 1) <= (int)(param_3 - 3))) && ((uVar8 == 0xfffffffd || (iVar3 ... | ((uVar8 == 0xfffffffd || (iVar3 = _rand(), iVar3 % (int)(uVar8 + 4) == 0)))) {
+1427462   shard_014.c:27462  crt_rand  FUN_005823c0 0x5823c0  | if ((((uVar8 != 0) && ((int)(param_3 - 3) < (int)uVar8)) && (uVar8 != 0)) && (iVar3 = _rand(), iV... | (iVar3 = _rand(), iVar3 % (int)(uVar8 + 1) != 0)) {
+1427494   shard_014.c:27494  crt_rand  FUN_005823c0 0x5823c0  | if (-1 < iVar3) | iVar4 = _rand();
+1427642   shard_014.c:27642  crt_rand  FUN_00582a60 0x582a60  | else | iVar1 = _rand();
+1428619   shard_014.c:28619  lcg_draw  FUN_00583c70 0x583c70  | if ((param_1 < DAT_0092a378) && (param_2 < DAT_0092a37c)) | iVar1 = FUN_00625af1(0,0x7fff);
+1501293   shard_015.c:1293  crt_rand  FUN_00585720 0x585720  | if (((uint)pppppppbVar21[0x24cca0] & 0x2000) == 0) | uVar18 = _rand();
+1501304   shard_015.c:1304  crt_rand  FUN_00585720 0x585720  | else | iVar9 = _rand();
+1501311   shard_015.c:1311  crt_rand  FUN_00585720 0x585720  | if ((iVar9 < (int)((uint)*(byte *)((int)pppppppbVar17 + (int)(&DAT_0094dc84 + *(short *)((int)loc... | (iVar16 = _rand(), pppppppbVar21 = local_2c, iVar16 % 10 != 0))
+1501692   shard_015.c:1692  crt_rand  FUN_00585720 0x585720  | else | iVar9 = _rand();
+1502029   shard_015.c:2029  lcg_draw  FUN_00585720 0x585720  | if (DAT_0091c62c == 0) | iVar8 = FUN_00625af1();
+1502035   shard_015.c:2035  crt_rand  FUN_00585720 0x585720  | else | iVar8 = _rand();
+1502484   shard_015.c:2484  crt_rand  FUN_00585720 0x585720  | do | iVar8 = _rand();
+1506812   shard_015.c:6812  crt_rand  FUN_0058fa40 0x58fa40  | else | iVar14 = _rand();
+1506817   shard_015.c:6817  lcg_seed  FUN_0058fa40 0x58fa40  | else | FUN_00625ad4();
+1506822   shard_015.c:6822  lcg_draw  FUN_0058fa40 0x58fa40  | else | iVar14 = FUN_00625af1();
+1506824   shard_015.c:6824  lcg_seed  FUN_0058fa40 0x58fa40  | else | FUN_00625ad4();
+1506829   shard_015.c:6829  crt_rand  FUN_0058fa40 0x58fa40  | if (((int)(&DAT_0095da50)[(int)param_2 * 0x4c] < iVar9 * iVar25) || (iVar14 != 0)) | iVar9 = _rand();
+1507213   shard_015.c:7213  crt_rand  FUN_0058fa40 0x58fa40  | if ((((*(uint *)(&DAT_0094d448 + (int)(pcVar8 + (int)pcVar15 * 0x82f) * 4) & 0x30) != 0) && (pcVa... | uVar11 = _rand();
+1507485   shard_015.c:7485  crt_rand  FUN_0058fa40 0x58fa40  | if ((DAT_00920434 == 0) || ((DAT_00985b10 & (byte)(1 << (bVar1 & 0x1f))) == 0)) | iVar13 = _rand();
+1507490   shard_015.c:7490  lcg_seed  FUN_0058fa40 0x58fa40  | else | FUN_00625ad4();
+1507491   shard_015.c:7491  lcg_draw  FUN_0058fa40 0x58fa40  | else | iVar13 = FUN_00625af1();
+1507493   shard_015.c:7493  lcg_seed  FUN_0058fa40 0x58fa40  | else | FUN_00625ad4();
+1513040   shard_015.c:13040  crt_rand  FUN_0059aa00 0x59aa00  | else | iVar9 = _rand();
+1514378   shard_015.c:14378  crt_rand  FUN_0059ce10 0x59ce10  | top-level | iVar9 = _rand();
+1514611   shard_015.c:14611  crt_rand  FUN_0059ce10 0x59ce10  | do | uVar14 = _rand();
+1515216   shard_015.c:15216  crt_rand  FUN_0059e2c0 0x59e2c0  | if (-1 < iVar10) | uVar8 = _rand();
+1515335   shard_015.c:15335  crt_rand  FUN_0059e8c0 0x59e8c0  | else | iVar4 = _rand();
+1515344   shard_015.c:15344  crt_rand  FUN_0059e8c0 0x59e8c0  | else | iVar4 = _rand();
+1515595   shard_015.c:15595  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 & 0x800000) != 0) | iVar22 = _rand();
+1515597   shard_015.c:15597  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 & 0x800000) != 0) | uVar4 = _rand();
+1515603   shard_015.c:15603  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 & 0x800000) != 0) | uVar4 = _rand();
+1515609   shard_015.c:15609  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 & 0x800000) != 0) | uVar4 = _rand();
+1515615   shard_015.c:15615  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 & 0x800000) != 0) | uVar4 = _rand();
+1515702   shard_015.c:15702  crt_rand  FUN_0059ec90 0x59ec90  | else | iVar22 = _rand();
+1515818   shard_015.c:15818  crt_rand  FUN_0059ec90 0x59ec90  | else | iVar14 = _rand();
+1515835   shard_015.c:15835  crt_rand  FUN_0059ec90 0x59ec90  | else | iVar14 = _rand();
+1516257   shard_015.c:16257  crt_rand  FUN_0059ec90 0x59ec90  | if ((*(int *)(&DAT_0094d818 + local_24) != 0) || (*(int *)(&DAT_0094d814 + local_24) != 0)) | uVar4 = _rand();
+1516268   shard_015.c:16268  crt_rand  FUN_0059ec90 0x59ec90  | if ((*(int *)(&DAT_00989ce0 + local_2c * 0x1c) < 0xfa) && (iVar14 = _rand(), iVar14 % 3 == 0)) | if ((*(int *)(&DAT_00989ce0 + local_2c * 0x1c) < 0xfa) && (iVar14 = _rand(), iVar14 % 3 ==
+1516272   shard_015.c:16272  crt_rand  FUN_0059ec90 0x59ec90  | if (-1 < *(int *)(&DAT_0094d80c + iVar21)) | uVar4 = _rand();
+1516282   shard_015.c:16282  crt_rand  FUN_0059ec90 0x59ec90  | if ((bVar24) && (1 < DAT_00985aec)) | iVar14 = _rand();
+1516286   shard_015.c:16286  crt_rand  FUN_0059ec90 0x59ec90  | if ((bVar24) && (1 < DAT_00985aec)) | iVar14 = _rand();
+1516292   shard_015.c:16292  crt_rand  FUN_0059ec90 0x59ec90  | if ((((DAT_00985ac4 & 0x40) != 0) || (3 < DAT_00985aec)) && ((int)-(uint)((DAT_00985ac4 & 0x40) !... | uVar4 = _rand();
+1516304   shard_015.c:16304  crt_rand  FUN_0059ec90 0x59ec90  | if ((((DAT_00985ac4 & 0x40) != 0) || (3 < DAT_00985aec)) && ((int)-(uint)((DAT_00985ac4 & 0x40) !... | uVar4 = _rand();
+1516312   shard_015.c:16312  crt_rand  FUN_0059ec90 0x59ec90  | if (bVar24) | uVar4 = _rand();
+1516325   shard_015.c:16325  crt_rand  FUN_0059ec90 0x59ec90  | if (399 < *(int *)(&DAT_00989ce0 + iVar22)) | uVar4 = _rand();
+1516337   shard_015.c:16337  crt_rand  FUN_0059ec90 0x59ec90  | if ((uVar4 == 0xfffffffb || (int)(uVar4 + 5) < 0) || (iVar22 = _rand(), iVar22 % (int)(uVar4 + 6)... | (iVar22 = _rand(), iVar22 % (int)(uVar4 + 6) == 0)) {
+1516340   shard_015.c:16340  crt_rand  FUN_0059ec90 0x59ec90  | if ((*(int *)(&DAT_0094d81c + iVar21) != 0) || (0 < *(int *)(&DAT_0094d80c + iVar21))) | uVar4 = _rand();
+1516716   shard_015.c:16716  crt_rand  FUN_005a0aa0 0x5a0aa0  | if (((uVar9 == 0xfffffffd || (int)(uVar9 + 3) < 0) || (iVar3 = _rand(), iVar3 % (int)(uVar9 + 4) ... | (iVar3 = _rand(), iVar3 % (int)(uVar9 + 4) == 0)) &&
+1516888   shard_015.c:16888  crt_rand  FUN_005a0fa0 0x5a0fa0  | do | iVar7 = _rand();
+1516890   shard_015.c:16890  crt_rand  FUN_005a0fa0 0x5a0fa0  | do | iVar3 = _rand();
+1516949   shard_015.c:16949  crt_rand  FUN_005a0fa0 0x5a0fa0  | do | iVar3 = _rand();
+1516972   shard_015.c:16972  crt_rand  FUN_005a0fa0 0x5a0fa0  | do | iVar9 = _rand();
+1517002   shard_015.c:17002  crt_rand  FUN_005a0fa0 0x5a0fa0  | do | iVar4 = _rand();
+1522077   shard_015.c:22077  crt_rand  FUN_005aa030 0x5aa030  | else | iVar1 = _rand();
+1522082   shard_015.c:22082  lcg_draw  FUN_005aa030 0x5aa030  | else | iVar1 = FUN_00625af1(0,local_8 + 1);
+1522208   shard_015.c:22208  lcg_draw  FUN_005aa310 0x5aa310  | if (param_5 == 0) | _Value = FUN_00625af1(0,3);
+1523066   shard_015.c:23066  crt_rand  FUN_005ab650 0x5ab650  | if ((uVar11 == 0xffffffff) || (iVar12 = _rand(), iVar12 % (int)(uVar11 + 2) == 0)) | if ((uVar11 == 0xffffffff) || (iVar12 = _rand(), iVar12 % (int)(uVar11 + 2) == 0)) {
+1523956   shard_015.c:23956  crt_rand  FUN_005acea0 0x5acea0  | do | uVar2 = _rand();
+1524394   shard_015.c:24394  crt_rand  FUN_005ad870 0x5ad870  | do | uVar2 = _rand();
+1524467   shard_015.c:24467  crt_rand  FUN_005ad970 0x5ad970  | else | iVar5 = _rand();
+1524477   shard_015.c:24477  crt_rand  FUN_005ad970 0x5ad970  | else | iVar5 = _rand();
+1524499   shard_015.c:24499  crt_rand  FUN_005ad970 0x5ad970  | if (DAT_00930d74 < iVar3) | iVar2 = _rand();
+1524514   shard_015.c:24514  crt_rand  FUN_005ad970 0x5ad970  | if ((iVar3 != -3 && -1 < iVar3 + 3) && (iVar6 = _rand(), iVar6 % (iVar3 + 4) != 0)) | if ((iVar3 != -3 && -1 < iVar3 + 3) && (iVar6 = _rand(), iVar6 % (iVar3 + 4) != 0)) {
+1524557   shard_015.c:24557  crt_rand  FUN_005adbc0 0x5adbc0  | else | iVar2 = _rand();
+1524567   shard_015.c:24567  crt_rand  FUN_005adbc0 0x5adbc0  | else | iVar2 = _rand();
+1524912   shard_015.c:24912  crt_rand  FUN_005ae320 0x5ae320  | if ((*(uint *)(pbVar1 + 0xc) & 0x80000004) == 4) | uVar4 = _rand();
+1524978   shard_015.c:24978  crt_rand  FUN_005ae460 0x5ae460  | if ((uVar7 == 0) || (uVar7 == DAT_0092a37c - 1U)) | uVar6 = _rand();
+1525053   shard_015.c:25053  crt_rand  FUN_005ae650 0x5ae650  | else | iVar5 = _rand();
+1525061   shard_015.c:25061  crt_rand  FUN_005ae650 0x5ae650  | else | iVar5 = _rand();
+1525193   shard_015.c:25193  lcg_seed  FUN_005ae880 0x5ae880  | if (((*(uint *)(DAT_0092ae14 + 8 + iVar3 * 0x2c) & 0x100) != 0) && (0x5f < (*(byte *)(DAT_0092ae1... | FUN_00625ad4(local_2c * 0x2f + local_1c * 0x1f);
+1525194   shard_015.c:25194  lcg_draw  FUN_005ae880 0x5ae880  | if (((*(uint *)(DAT_0092ae14 + 8 + iVar3 * 0x2c) & 0x100) != 0) && (0x5f < (*(byte *)(DAT_0092ae1... | uVar4 = FUN_00625af1(0,4);
+1525209   shard_015.c:25209  lcg_draw  FUN_005ae880 0x5ae880  | while ((uVar9 & 0x1000000) == 0) | iVar7 = FUN_00625af1(0,2);
+1525337   shard_015.c:25337  lcg_draw  FUN_005ae880 0x5ae880  | while ((uVar9 & 0x1000000) == 0) | iVar7 = FUN_00625af1(0,local_38);
+1525579   shard_015.c:25579  lcg_seed  FUN_005af140 0x5af140  | top-level | FUN_00625ad4(DAT_0092a380 + 0x11);
+1525593   shard_015.c:25593  lcg_draw  FUN_005af140 0x5af140  | if (((uVar2 & 0x80000001) != 1) || (0x14ffffff < (int)(uVar2 & 0xff000000))) | iVar8 = FUN_00625af1(0,iVar6 * 2);
+1525594   shard_015.c:25594  lcg_draw  FUN_005af140 0x5af140  | if (((uVar2 & 0x80000001) != 1) || (0x14ffffff < (int)(uVar2 & 0xff000000))) | iVar9 = FUN_00625af1(0,DAT_0092adb8 + 1);
+1525637   shard_015.c:25637  lcg_draw  FUN_005af140 0x5af140  | if (1 < DAT_0092adb8) | iVar9 = FUN_00625af1(0,2);
+1526511   shard_015.c:26511  crt_rand  FUN_005b0860 0x5b0860  | else | iVar1 = _rand();
+1526520   shard_015.c:26520  crt_rand  FUN_005b0860 0x5b0860  | else | iVar1 = _rand();
+1526529   shard_015.c:26529  crt_rand  FUN_005b0860 0x5b0860  | else | iVar1 = _rand();
+1526538   shard_015.c:26538  crt_rand  FUN_005b0860 0x5b0860  | else | iVar1 = _rand();
+1526569   shard_015.c:26569  lcg_seed  FUN_005b09b0 0x5b09b0  | top-level | FUN_00625ad4(DVar1);
+1526698   shard_015.c:26698  crt_rand  FUN_005b0bf0 0x5b0bf0  | else | iVar4 = _rand();
+1526707   shard_015.c:26707  crt_rand  FUN_005b0bf0 0x5b0bf0  | else | iVar7 = _rand();
+1526807   shard_015.c:26807  crt_rand  FUN_005b0e70 0x5b0e70  | while( true ) | param_2 = _rand();
+1526818   shard_015.c:26818  crt_rand  FUN_005b0e70 0x5b0e70  | else | iVar1 = _rand();
+1526944   shard_015.c:26944  crt_rand  FUN_005b1180 0x5b1180  | else | iVar4 = _rand();
+1526953   shard_015.c:26953  crt_rand  FUN_005b1180 0x5b1180  | else | iVar6 = _rand();
+1527016   shard_015.c:27016  crt_rand  FUN_005b1180 0x5b1180  | if ((((bVar1) || (iVar6 < 0x19)) || (iVar2 = _rand(), iVar2 % 0x18 != 0)) && ((iVar6 < 0x31 || (i... | if ((((bVar1) || (iVar6 < 0x19)) || (iVar2 = _rand(), iVar2 % 0x18 != 0)) &&
+1527017   shard_015.c:27017  crt_rand  FUN_005b1180 0x5b1180  | if ((((bVar1) || (iVar6 < 0x19)) || (iVar2 = _rand(), iVar2 % 0x18 != 0)) && ((iVar6 < 0x31 || (i... | ((iVar6 < 0x31 || (iVar2 = _rand(), iVar2 % 3 != 0)))) {
+1527061   shard_015.c:27061  crt_rand  FUN_005b1420 0x5b1420  | else | iVar4 = _rand();
+1527071   shard_015.c:27071  crt_rand  FUN_005b1420 0x5b1420  | else | iVar7 = _rand();
+1527190   shard_015.c:27190  crt_rand  FUN_005b16c0 0x5b16c0  | else | iVar4 = _rand();
+1527201   shard_015.c:27201  crt_rand  FUN_005b16c0 0x5b16c0  | else | iVar4 = _rand();
+1527256   shard_015.c:27256  crt_rand  FUN_005b16c0 0x5b16c0  | if (((((-1 < iVar4) && (iVar4 < DAT_0092a37c)) && (-1 < iVar7)) && (iVar7 < DAT_0092a378)) && (((... | || (iVar6 < 9)) || (iVar2 = _rand(), iVar2 % 3 != 0)))) {
+1527297   shard_015.c:27297  crt_rand  FUN_005b1940 0x5b1940  | else | iVar4 = _rand();
+1527307   shard_015.c:27307  crt_rand  FUN_005b1940 0x5b1940  | else | iVar7 = _rand();
+1527366   shard_015.c:27366  crt_rand  FUN_005b1940 0x5b1940  | if (((((-1 < iVar4) && (iVar4 < DAT_0092a37c)) && (-1 < iVar7)) && (iVar7 < iVar3)) && (((iVar6 <... | || (iVar5 = _rand(), iVar3 = DAT_0092a378, iVar5 % 3 != 0)))) {
+1527486   shard_015.c:27486  crt_rand  FUN_005b1d10 0x5b1d10  | else | iVar5 = _rand();
+1527495   shard_015.c:27495  crt_rand  FUN_005b1d10 0x5b1d10  | else | iVar7 = _rand();
+1527601   shard_015.c:27601  crt_rand  FUN_005b1f80 0x5b1f80  | else | iVar4 = _rand();
+1527611   shard_015.c:27611  crt_rand  FUN_005b1f80 0x5b1f80  | else | iVar7 = _rand();
+1527726   shard_015.c:27726  crt_rand  FUN_005b2210 0x5b2210  | else | iVar4 = _rand();
+1527736   shard_015.c:27736  crt_rand  FUN_005b2210 0x5b2210  | else | iVar7 = _rand();
+1527830   shard_015.c:27830  crt_rand  FUN_005b2420 0x5b2420  | else | iVar2 = _rand();
+1527839   shard_015.c:27839  crt_rand  FUN_005b2420 0x5b2420  | else | iVar2 = _rand();
+1527949   shard_015.c:27949  crt_rand  FUN_005b2680 0x5b2680  | else | iVar5 = _rand();
+1527959   shard_015.c:27959  crt_rand  FUN_005b2680 0x5b2680  | else | iVar8 = _rand();
+1528019   shard_015.c:28019  crt_rand  FUN_005b2680 0x5b2680  | if (((bVar1) || ((iVar7 == 0 || (iVar2 = _rand(), iVar2 % 0x19 != 0)))) && ((iVar7 < 9 || (iVar2 ... | if (((bVar1) || ((iVar7 == 0 || (iVar2 = _rand(), iVar2 % 0x19 != 0)))) &&
+1528020   shard_015.c:28020  crt_rand  FUN_005b2680 0x5b2680  | if (((bVar1) || ((iVar7 == 0 || (iVar2 = _rand(), iVar2 % 0x19 != 0)))) && ((iVar7 < 9 || (iVar2 ... | ((iVar7 < 9 || (iVar2 = _rand(), iVar2 % 3 != 0)))) {
+1528070   shard_015.c:28070  crt_rand  FUN_005b2970 0x5b2970  | if (*piVar4 < 0) | iVar1 = _rand();
+1528104   shard_015.c:28104  crt_rand  FUN_005b2970 0x5b2970  | if ((((_DAT_0092a394 & 1) == 0) && (DAT_0092adac < 2)) && ((DAT_0092adac == 0 || (iVar1 = _rand()... | ((DAT_0092adac == 0 || (iVar1 = _rand(), iVar1 % 3 == 0)))) {
+1804881   shard_018.c:4881  lcg_draw  FUN_005ebb36 0x5ebb36  | while (*(int *)(in_ECX + 0x400) == 0) | uVar1 = FUN_00625af1(0,0xffff);
+2100028   shard_021.c:28  lcg_state FUN_00625ae7 0x625ae7  | top-level | return DAT_00999fa0;
+ok   G0 anchors + corpus pins + definitions excluded  anchors shard_021:13-18,20-28,31-38 shard_023:206-220 True; corpus 42 shards 10284 fns True; defs excluded (('shard_021.c', 15, 'lcg_seed', '0x625ad4'), ('shard_021.c', 34, 'lcg_draw', '0x625af1'), ('shard_023.c', 213, 'crt_rand', '0x64c6f0')) True
+ok   G1 generated census == pinned inventory  generated 272 sites == pin 272 True; unique True; roles {'lcg_draw': 92, 'crt_rand': 170, 'lcg_seed': 9, 'lcg_state': 1} pin {'lcg_seed': 9, 'lcg_draw': 92, 'crt_rand': 170, 'lcg_state': 1}; missing 0 []; unlisted 0 []
+ok   G2 every listed site re-derived from shard bytes  re-derived 272 sites from shard bytes (line text, target token, not comment/def, enclosing fn header, brace-tracked ctx): bad 0 []; ctx digest 237cf8e0fe8e8f9b pin 237cf8e0fe8e8f9b
+ok   G3 completeness: no unlisted site remains  raw token lines: sites 272/272 defs 3 comments 4 residual 0 []; 999fa0 lines 1 True; unlisted-vs-pin 0 []; positive control True; injected-call flagged unlisted True
+ok   G4 attribution + decision context  attributed 272 sites to 91 distinct functions (pin 91), bad 0 []; roles {'lcg_draw': 92, 'crt_rand': 170, 'lcg_seed': 9, 'lcg_state': 1}; contexts top-level 15 / conditional 257 (pins 15/257); malformed 0
+ok   G5 determinism + artifact  build1 digest ae0194d0912143e7 build2 digest ae0194d0912143e7 blob identical True | sha256(blob)[:16] ae0194d0912143e7 pin ae0194d0912143e7 | artifact smac-rngcensus/1 48266 B (pin 48266) sites 272 defs 3 keys True shape True
+PASS B89: 6/6 gates  digest ae0194d0912143e7

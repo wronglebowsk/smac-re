@@ -142,5 +142,6 @@ audit the NAMED registry by heading identity after the merge).
 - B85: `sim.combat3` 9/9 `6bf7ba511743b5ee` (`b85_combat3:22`); 9mut NO-OP MU10 (b85_mutate:12).
 - B83: `sim.rng` 7/7 `3d66ad0dffa70970` (`b83_rng:12`); 9mut NO-OP MU10 (b83_mutate:11).
 - B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9m; qfix; 9mut NO-OP MU9 (b86_mutate:10).
-- B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 15 kinds, unknown rej; 14mut NO-OP MU8 (b87_mutate:16).
-- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 => CRT+LCG 305419896; 2x30t equal; sim 6/30 both modes; 8mut NO-OP MU9 (b82_mutate:10).
+- B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 15 kinds; 14mut MU8 (b87_mutate:16).
+- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); 0x12345678 => CRT+LCG 305419896; 2x30t equal; sim 6; 8mut MU9 (b82_mutate:10).
+- B89: `sim.rngcensus` 6/6 `ae0194d0912143e7` (`b89_rngcensus:283`); 6mut MU7; 272 sites.

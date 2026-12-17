@@ -278,3 +278,13 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
   B87 metaflow digest 04caca13fdfbe27c. P0-P45 all DONE.
 - s353 prep: P46/B88 forced-seed 50-turn recording (b43), P47/B89 sim.rngcensus (b44), P48/B90 sim.aifound
   (b42), P49/B91 sim.board2 (p0), P50/B92 combat4 (b41), P51/B93 basescreen (b46).
+
+## Session 353-b44 — B89: RNG draw census (sim.rngcensus)
+
+- **PICK**: P47/B89 READY on origin/main 3eb4f48; branch `milestone/b89`; spine §B89 authored first.
+- **ACCEPT**: `python3 -u -m sim.rngcensus` -> `PASS B89: 6/6 gates  digest ae0194d0912143e7` (`evidence/b89_rngcensus.txt:283`), x2; `python3 -u scripts/b89_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b89_mutate.txt:7`): MU1 G0; MU2 G1+G3+G5; MU3 G1+G2+G3+G4+G5; MU4 G2+G3+G4+G5; MU5 G1+G2+G3+G4+G5; MU6 G5.
+- **CENSUS** `sim/rngcensus.py` + `sim/rngcensus_pins.py`: scans all 42 `ghidra_out/shard_*.c` (10,284 function headers) for calls to FUN_00625ad4 (lcg_seed), FUN_00625af1 (lcg_draw), CRT `_rand` (0x64c6f0, crt_rand) and the state ref DAT_00999fa0 (lcg_state); 272 sites (9/92/170/1) in 91 distinct enclosing functions; each row has file:line, role, enclosing fn+addr from the nearest `// ==== NAME @ 0xADDR size=N` header, stripped call text, and a brace-tracked decision context (top-level 15 / conditional 257; sha16 237cf8e0fe8e8f9b); 3 definition lines excluded (`shard_021.c:15,34`, `shard_023.c:213`).
+- **GATES** (`evidence/b89_rngcensus.txt:277-282`): G0 anchors+corpus+defs; G1 generated census == pinned 272-key inventory; G2 every site re-derived from shard bytes; G3 raw token scan 272 sites + 3 defs + 4 comment lines, residual 0, 999fa0 1, injected call flagged unlisted; G4 attribution/context; G5 digest x2, artifact `smac-rngcensus/1` 48,266 B.
+- **UNMODELED**: dynamic call frequency, argument registers, indirect calls; B83 owns the laws. No box.
+- **NEXT**: P47 DONE; next READY slice on origin/main.
+

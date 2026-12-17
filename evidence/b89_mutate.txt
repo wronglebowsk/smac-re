@@ -1,0 +1,8 @@
+ok   MU1 reddens ['G0']   pins.DEF_KEYS empty: G0 definition-exclusion pin reddens (only G0 reads it)
+ok   MU2 reddens ['G1', 'G3', 'G5']   pins.SITE_KEYS drops a site: G1 pin mismatch + unlisted key, G3 unlisted/residual, G5 artifact shape/length pin
+ok   MU3 reddens ['G1', 'G2', 'G3', 'G4', 'G5']   scanner drops lcg_draw (a real consumer deleted): G1 missing sites, G2 ctx digest, G3 raw residual, G4 counts, G5 digest
+ok   MU4 reddens ['G2', 'G3', 'G4', 'G5']   derive_contexts returns {}: every ctx collapses to top-level, G2 ctx digest, G3 positive-control ctx, G4 top/conditional split, G5 artifact digest
+ok   MU5 reddens ['G1', 'G2', 'G3', 'G4', 'G5']   lcg_state role dropped: the 999fa0 state ref is an unlisted raw line (G3) and the census loses a site (G1/G2/G4/G5)
+ok   MU6 reddens ['G5']   digest salted with id(art): G5 digest/determinism reddens
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 6 mutants, NO-OP MU7
