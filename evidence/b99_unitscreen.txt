@@ -1,0 +1,29 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+TEXT DIGEST
+UNIT Scout Patrol owner=3 faction=UNIV type=2 x=28 y=42 flag=0x04000000 order_byte=0 orders=No Orders home_base=65535 support=University Base
+SHEET 0:Scout Patrol@28,42:No Orders; 3:Scout Patrol@28,42:No Orders; 7:Scout Patrol@28,42:No Orders; 11:Scout Patrol@28,42:No Orders; 15:Scout Patrol@28,42:No Orders; 21:Scout Patrol@28,42:No Orders
+MENU EXPLORE DISCOVER GOVERNOR BUILD CONQUER
+TABS RESOURCE SUPPORT PSYCH
+STATS NUTRIENTS=- MINERALS=0 ENERGY=2
+PANEL OWNER UNIT STATUS | TYPE Scout Patrol | OWNER 3 UNIV | LOCATION 28,42 | ORDERS No Orders | SUPPORTED FROM University Base
+PANE UNITSELECT xs=440 caption='Unit Status Scout Patrol Supported from University Base Current Orders: No Orders' rect=180,197,620,403 buttons=
+ROW UNIT 0 Scout Patrol 28,42 No Orders
+ROW UNIT 3 Scout Patrol 28,42 No Orders
+ROW UNIT 7 Scout Patrol 28,42 No Orders
+ROW UNIT 11 Scout Patrol 28,42 No Orders
+ROW UNIT 15 Scout Patrol 28,42 No Orders
+ROW UNIT 21 Scout Patrol 28,42 No Orders
+MODEL DIGEST e97a6b4caf4dd977
+PNG SHA16 b722271395684180
+g0 panes=1357 unitselect=True pins=True sizes=True ocr_labels=True base_words=('governor', 'nutrients', 'conquer', 'discover') orders=9 factions=7 facilities=71 ok=True
+g1 bases=18 units=81 unit0=Scout Patrol owner=3 type=2 xy=28,42 flag=0x04000000 orders='No Orders' home=65535 support=University Base sheet=6 ids=0,3,7,11,15,21 rival=True ok=True
+g2 caption='Unit Status Scout Patrol Supported from University Base Current Orders: No Orders' xs=440 rect=[180, 197, 620, 403] buttons=[] okcancel=True children_in=True alt_caption=True alt_rows_changes_height=True ok=True
+g3 menu=True tabs=True stats=True panel=True caption=True rows=True rects_in=26 alt_digest_differs=True ok=True
+g4 png_bytes=45117 png_sha=b722271395684180 pin=b722271395684180 size=(800, 600) mode=RGB differs_from_icons=True digest=e97a6b4caf4dd977 pin=e97a6b4caf4dd977 text_lines=13 ok=True
+g5 same_model=True digest1=e97a6b4caf4dd977 digest2=e97a6b4caf4dd977 x2=True png_same=True lines=13 ok=True
+digest e97a6b4caf4dd977
