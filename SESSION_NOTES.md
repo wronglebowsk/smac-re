@@ -277,3 +277,13 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
   P37/B78 sim.session, P38/B79 sim.goldenband, P39/B80 savemid; NEXT_PROMPT bullet replaced.
   test_track_mode real-queue expectation now DERIVES from the shipped queue (head slice + state -> mode)
   instead of pinning last_build/next_rung numbers (which broke after every merge).
+
+## Session 351-b44 — B79: distributional parity harness (`sim/goldenband.py`)
+
+- **PICK**: P38/B79 READY on origin/main 3b351d7; branch `milestone/b79`; spine §B79 first; no box/proc/gdb.
+- **ACCEPT**: `python3 -u -m sim.goldenband` -> `PASS B79: 7/7 gates  digest 858fc50b0870dd2b` (`evidence/b79_goldenband.txt:96`), x2; `python3 -u scripts/b79_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b79_mutate.txt:10`): MU1 G0; MU2 G1+G5+G6; MU3 G2+G5+G6; MU4 G3+G5+G6; MU5 G4; MU6 G5+G6; MU7 G6; MU8 G5+G6; MU9 NO-OP.
+- **MODEL**: `sim/goldenband.py` `band_of` per turn x field [min,max,n] over same-start 2150 runs aligned by trace turn: m289 30t + b70 50t + retry 8t -> n=3 t0-7, 2 t8-29, 1 t30-49; two-b70 band separately; unbanded m294adv/m292/m294 listed separate; determinism = min==max on n>=2; `sim_scoring` exact via `sim.play.score` vs each run and in-band per cell; synthetic probes.
+- **NUMBERS**: 6 trace sha16+headers; band 50t/200 cells sum n 352, two-launch n=2 t0-7 (32 cells, sha 8a2076ec277570fb) n=1 t8-49 (168); det year 30/0, bases_ours 30/0; varying n_bases 12/18, units_ours 17/13; sim new 953df090e2ab3b41 / sav cacf0e33cf43875d: exact m289 30/None, b70 5 (t6 nb 18/19), retry 6 (t7 nb 19/18); in-band 30/50t 160/200c, 40 out (nb 20, uo 20; first t31 nb 23 vs [24,24], last t50 uo 9 vs [5,5]); two-launch 8/8t 32/32c vs exact 5/6; probes above-max t6 nb 20 rejected, below-min t10 uo 5 rejected, boundaries ok, one-cell-out 30->29; blob 12,117 B digest 858fc50b0870dd2b pinned, band text sha a9e838858eb79c07, two-launch text sha 9a51fa8f991cea9d, x2.
+- **ROTATION**: B53 849->815 B stub (sha1 e294c567…) + M297 2019->969 B stub (sha1 2d6c4dee…) verbatim to `docs/named-archive-b79-rows.md` via `scripts/b79_named_rotate.py` (`--verify` PASS `evidence/b79_named_rotate.txt:3`); NAMED 248,993 B, B79 block 900 B.
+- **UNMODELED**: recorded band only, no RNG model; t30-49 n=1 b70 only; different-start listed never banded.
+- **NEXT**: P38 DONE; next READY slice on origin/main.
