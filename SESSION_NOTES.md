@@ -331,7 +331,7 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 
 ## Session 354-b43 — B95: per-turn RNG draw schedule (sim.drawsched)
 
-- **PICK**: P53/B95 READY on origin/main; branch `milestone/b95`; spine §B95 first.
+- **PICK**: P53/B95 READY; branch `milestone/b95`; spine §B95 first.
 - **ACCEPT**: `python3 -u -m sim.drawsched` -> `PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7` (`evidence/b95_draws.txt:34`), x2; `python3 -u scripts/b95_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU13` (`evidence/b95_mutate.txt:14`): MU1 G0+G2+G4; MU2/3/9/12 G0; MU4 G1; MU5 G2-4; MU6 G3; MU7 G4; MU8/10 G2-4; MU11 G1+G2+G4.
 - **BOX (n100 Wine+gdb)**: `evidence/b95_hook.gdb` bd3e8ac8332019ce (B88 8 bps + bp 0x51f554 + LCG seed log 0x625ad4); m54b_clean, smac_play --turns 12 --no-orders --no-verify --tag b95a|b95b; logs b95_gdb_a/b b16b8b2d44b1348a/f35dcbda1800b887; traces trace_b95a/b dc9fea0436b09f97/81f3801123f2cbd5; t0 305419896 + years 2151..2162 rounds 51..62; 13/13 states + 9 seeds equal, 2 pids.
 - **LAW**: LCG re-seeded every round from r55 — `FUN_00625ad4(DAT_0092a380 + round*0xd)` (shard_013.c:8179, call 0x519d35): args 10376,10389.. = 9661+55*13.. (`evidence/p29_rng.txt:50`); 9 seeds law-checked (boot arg=clock ret 5804c7 + 7 chained + 1 trailing); chain reconciles 12/12.
