@@ -1,0 +1,14 @@
+B88 stall note - first forced-seed 50-turn attempt (before the smac_play handle_pane fix)
+attempt trace: evidence/b88_stall_a33.jsonl sha16 1166ea22febd142f (header turns 50, 33 rows)
+OK turns: 31 rows, years 2151..2181 (turn 0..30)
+STUCK turn 31: year 2181->2181 advanced False dt 353.5s handled 74 entries: head ['dialog', 'ai-phase:dialog', 'comm', 'comm-ok@400,347', 'comm', 'comm-ok@400,347']
+  count(close-bar@333,560) = 1
+  count(help-exit@500,360) = 30
+  count(help) = 30
+STUCK turn 32: year 2181->2181 advanced False dt 350.1s handled 30 entries: head ['help', 'help-exit@500,360', 'help', 'help-exit@500,360', 'help', 'help-exit@500,360']
+  count(close-bar@333,560) = 0
+  count(help-exit@500,360) = 15
+  count(help) = 15
+driver: handle_pane bottom-bar rule matched the HUD console row y=560 (DATALINKS 333,560) on an unknown AI-phase frame; answer_help_page pane_bars returned (500,360) but the working EXIT click was measured at (525,344).
+manual: click (525,344) -> comm screen; click (400,347) -> hud year 2181 cur_player 3 turn_flags 0 (game alive; scripts/m53q_livelock.py verdict CLEAN).
+fix: smac_play.py handle_pane close-bar threshold y>=570 (replay close at 575/587 still clicked); the two 50-turn captures use the fixed driver.
