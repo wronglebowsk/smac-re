@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 
 from . import rngcore as rc
@@ -283,15 +284,48 @@ def gate_g4(st, st2):
     return ok, detail
 
 
+def b101_join(st, say):
+    """Optional B101 join (never a gate, never in the digest): pair each
+    interval's reconstructed draw values with B101's per-turn call-site rows."""
+    p = os.path.join(ROOT, "evidence", "b101_drawcalls.txt")
+    if not os.path.isfile(p):
+        say("optional B101 join: evidence/b101_drawcalls.txt not on origin/main - skipped (never a gate)")
+        return
+    rows = {}
+    in_g3 = False
+    for ln in rd("evidence/b101_drawcalls.txt").splitlines():
+        if ln.startswith("G3  per-turn LCG call-site histogram"):
+            in_g3 = True
+            continue
+        if in_g3 and ln.startswith("per-turn advances"):
+            break
+        if in_g3:
+            m = re.match(r"\s*(\d+)\s+(0x[0-9a-f]+)\s+\S+\s+draw\s+(\S+)\s+(\d+)\s*$", ln)
+            if m:
+                rows.setdefault(int(m.group(1)), []).append(
+                    (m.group(2), m.group(3), int(m.group(4))))
+    say("optional B101 join (never a gate): per-turn call-site rows vs reconstructed values")
+    ok = True
+    for ch in st["chains"]:
+        sites = rows.get(ch["turn"], [])
+        tot = sum(c for _s, _f, c in sites)
+        if tot != len(ch["values"]):
+            ok = False
+        say("turn %2d: n=%2d first=%5d last=%5d | %s (sum %d) match=%s"
+            % (ch["turn"], len(ch["values"]), ch["values"][0], ch["values"][-1],
+               ", ".join("%s %s x%d" % r for r in sites), tot, tot == len(ch["values"])))
+    say("optional B101 join per-turn totals match reconstructed n: %s" % ok)
+
+
 def evaluate():
     R = Report()
     R.say("B102  sim.rngreplay: replay the game-LCG draws from the B95 boundary states -")
     R.say("      v = state & 0xffff (range-collapse identity value); counts == B95 lcg_steps.")
     R.say("UNMODELED: per-call (lo,hi) args / call-site attribution (B101-B96); CRT stream; "
           "step-only calls; trailing round-62 seed; no box, no /proc, no gdb, no game binary.")
-    R.say("optional B101 join: evidence/b101_drawcalls.txt not on origin/main - skipped (never a gate)")
     st = build_all()
     st2 = build_all()
+    b101_join(st, R.say)
     R.say("")
     R.say("per-interval draw values (range-collapse identity v), B95 evidence/b95_draws.txt:13-25")
     R.say("turn year  seed   n  first  last  distinct  sha16(values)")

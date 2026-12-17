@@ -1,0 +1,2 @@
+CHAIN-PICKS: archived 1466 B  sha1 computed aff037e6f247419f3488a2509c7b18633fbca998 stub aff037e6f247419f3488a2509c7b18633fbca998 match=True  tokens body 0 stub 0 lost 0 invented 0  claims archived 0 stub-bullets 0
+VERIFY PASS

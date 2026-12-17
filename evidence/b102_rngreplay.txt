@@ -1,7 +1,20 @@
 B102  sim.rngreplay: replay the game-LCG draws from the B95 boundary states -
       v = state & 0xffff (range-collapse identity value); counts == B95 lcg_steps.
 UNMODELED: per-call (lo,hi) args / call-site attribution (B101-B96); CRT stream; step-only calls; trailing round-62 seed; no box, no /proc, no gdb, no game binary.
-optional B101 join: evidence/b101_drawcalls.txt not on origin/main - skipped (never a gate)
+optional B101 join (never a gate): per-turn call-site rows vs reconstructed values
+turn  0: n= 9 first=10103 last=30207 | 0x588577 FUN_00585720 x3, 0x5ebb62 FUN_005ebb36 x6 (sum 9) match=True
+turn  1: n= 6 first=35666 last= 4557 | 0x588577 FUN_00585720 x6 (sum 6) match=True
+turn  2: n=12 first=35016 last=11545 | 0x588577 FUN_00585720 x12 (sum 12) match=True
+turn  3: n=11 first=13220 last=40670 | 0x588577 FUN_00585720 x11 (sum 11) match=True
+turn  4: n= 7 first=30885 last= 6083 | 0x588577 FUN_00585720 x7 (sum 7) match=True
+turn  5: n=11 first=12871 last=65497 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x10 (sum 11) match=True
+turn  6: n= 5 first=24816 last=52004 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x4 (sum 5) match=True
+turn  7: n=14 first=36761 last=43584 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x13 (sum 14) match=True
+turn  8: n= 7 first=48706 last=47160 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x6 (sum 7) match=True
+turn  9: n= 5 first=60651 last=37199 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x4 (sum 5) match=True
+turn 10: n=16 first= 7060 last=13145 | 0x519d54 FUN_00519b00 x1, 0x519dbe FUN_00519b00 x1, 0x51a6fc FUN_00519b00 x1, 0x588577 FUN_00585720 x6, 0x5aa212 FUN_005aa030 x7 (sum 16) match=True
+turn 11: n= 4 first=19005 last=36458 | 0x519d54 FUN_00519b00 x1, 0x588577 FUN_00585720 x3 (sum 4) match=True
+optional B101 join per-turn totals match reconstructed n: True
 
 per-interval draw values (range-collapse identity v), B95 evidence/b95_draws.txt:13-25
 turn year  seed   n  first  last  distinct  sha16(values)

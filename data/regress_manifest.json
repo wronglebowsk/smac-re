@@ -1,17 +1,11 @@
 {
  "board": "smac-regress-manifest/1",
  "known_drift": {
-  "B45": "CHANGED: sim.play accept digest moved by later rungs (B58/B59/B60/B65/B90); now 953df090e2ab3b41",
-  "B49": "FAIL: programs/saves/auto autosaves overwritten by box runs (2026-12-16 22:17-22:23); 2208..2212 chain gone",
-  "B53": "CHANGED: pipeline digest moved (e29afba1c1377442)",
-  "B56": "FAIL: same clobbered autosaves; 13 saves scanned vs 17 recorded (G2 red)",
-  "B58": "CHANGED: startparity digest moved (953df090e2ab3b41)",
-  "B60": "CHANGED: superseded by B66 (module prints PASS B66 f6d3159e570d500d)",
-  "B62": "CHANGED: superseded by B68 (module prints PASS B68 ddc72b9598435a01)",
-  "B63": "CHANGED: superseded by B64 (module prints PASS B64 8fb8e0cc36e7c2c7)",
-  "B64": "CHANGED: board now 30/30 after B90; digest 8fb8e0cc36e7c2c7 vs pin 1069dfa3c5a25bd6 (gates 7/7)",
-  "B65": "CHANGED: newfound digest moved (7d8e2f6c7f85c3d9)",
-  "B67": "CHANGED: orderplay digest moved (e7b1f713f964c02d)"
+  "B49": "ENVIRONMENT-CLOBBERED: programs/saves/auto autosaves 5..1 rewritten 2026-12-16 22:22-22:23 to years 2168..2172 (expected 2208..2212 chain absent; SE rows digest 9a574116c6fb750d != 68fd5fcc19aa09ee); pins unchanged, environment-dependent",
+  "B56": "ENVIRONMENT-CLOBBERED: same clobbered autosaves; G2 red (17 saves/136 rows digest 9a574116c6fb750d != 68fd5fcc19aa09ee); pin unchanged, environment-dependent",
+  "B60": "STALE-PIN (superseded by B66): pin updated 0a9c8cbc069474af -> f6d3159e570d500d; module prints PASS B66, row stays CHANGED (explained-but-unfixed)",
+  "B62": "STALE-PIN (superseded by B68): pin updated a9f7770701159c28 -> ddc72b9598435a01; module prints PASS B68, row stays CHANGED (explained-but-unfixed)",
+  "B63": "STALE-PIN (superseded by B64): pin updated 0f45f952cd24ddef -> 8fb8e0cc36e7c2c7; module prints PASS B64, row stays CHANGED (explained-but-unfixed)"
  },
  "rungs": [
   {
@@ -55,7 +49,7 @@
    "evidence": "evidence/b45_play.txt",
    "gates": "9/9",
    "module": "sim.play",
-   "pin": "c3d0bb8416f0f16f",
+   "pin": "953df090e2ab3b41",
    "rung": "B45"
   },
   {
@@ -160,7 +154,7 @@
    "evidence": "evidence/b53_pipeline.txt",
    "gates": "8/8",
    "module": "sim.pipeline",
-   "pin": "1bc8ac41eb2bdf7c",
+   "pin": "e29afba1c1377442",
    "rung": "B53"
   },
   {
@@ -212,7 +206,7 @@
    "evidence": "evidence/b58_startparity.txt",
    "gates": "7/7",
    "module": "sim.startparity",
-   "pin": "c3d0bb8416f0f16f",
+   "pin": "953df090e2ab3b41",
    "rung": "B58"
   },
   {
@@ -238,7 +232,7 @@
    "evidence": "evidence/b60_humanparity.txt",
    "gates": "7/7",
    "module": "sim.humanparity",
-   "pin": "0a9c8cbc069474af",
+   "pin": "f6d3159e570d500d",
    "rung": "B60"
   },
   {
@@ -264,7 +258,7 @@
    "evidence": "evidence/b62_uiwalk.txt",
    "gates": "7/7",
    "module": "sim.uiwalk",
-   "pin": "a9f7770701159c28",
+   "pin": "ddc72b9598435a01",
    "rung": "B62"
   },
   {
@@ -277,7 +271,7 @@
    "evidence": "evidence/b63_board.txt",
    "gates": "7/7",
    "module": "sim.board",
-   "pin": "0f45f952cd24ddef",
+   "pin": "8fb8e0cc36e7c2c7",
    "rung": "B63"
   },
   {
@@ -290,7 +284,7 @@
    "evidence": "evidence/b64_board.txt",
    "gates": "7/7",
    "module": "sim.board",
-   "pin": "1069dfa3c5a25bd6",
+   "pin": "8fb8e0cc36e7c2c7",
    "rung": "B64"
   },
   {
@@ -303,7 +297,7 @@
    "evidence": "evidence/b65_newfound.txt",
    "gates": "7/7",
    "module": "sim.newfound",
-   "pin": "05d26b780c6ecb14",
+   "pin": "7d8e2f6c7f85c3d9",
    "rung": "B65"
   },
   {
@@ -329,7 +323,7 @@
    "evidence": "evidence/b67_orderplay.txt",
    "gates": "7/7",
    "module": "sim.orderplay",
-   "pin": "ef48ba6df93b94a8",
+   "pin": "e7b1f713f964c02d",
    "rung": "B67"
   },
   {
