@@ -1,2 +1,0 @@
-B12: archived 915 B sha1 8808165d587454270a965fc36af13115cc21a227 stub 8808165d587454270a965fc36af13115cc21a227 match=True lost 0 invented 0 bad_ticks 0 head_nonempty=True
-VERIFY PASS
