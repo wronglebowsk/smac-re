@@ -4,7 +4,7 @@ give the `## B121` block (s358 lane b41) registry headroom.
 
 Blocks B113, B115, B112, B111, P58-ANS are moved byte-for-byte into
 docs/named-archive-b121-rows.md between ~~~TAG sentinels; sha1 over
-exactly those bytes. The stub keeps one line per archived claim (table rows -> 60-char
+exactly those bytes. The stub keeps one line per archived claim (table rows -> 40-char
 claim prefix + conf column; bullet claims kept verbatim) plus every evidence/ + scripts/
 + sim/ + docs/ path token.
 
@@ -81,7 +81,7 @@ def make_stub(tag, body, digest):
            % (tag, ARCHIVE_REL, digest, len(body.encode()), head)]
     for kind, claim, conf in claims_of(body):
         if kind == "table":
-            short = claim[:60].rstrip()
+            short = claim[:40].rstrip()
             if short:
                 out.append("- " + short + (" [" + conf + "]" if conf else ""))
         else:
