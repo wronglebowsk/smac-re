@@ -832,6 +832,47 @@ def gate_g0():
             "local_10 = (int)(iVar5 * local_10) / DAT_0092a278;",
             "(&DAT_009332a0)[iVar18] = (&DAT_009332a0)[iVar18] + (char)local_28;")),
     }
+    # byte-order: the 30 modifier lines must occur in the decoded source order
+    order = [
+        "local_8 = local_8 + local_8 / 2;",
+        "local_8 = ((DAT_0092a340 + 100) * local_8) / 100;",
+        "local_8 = ((100 - DAT_0092a324) * local_8) / 100;",
+        "local_8 = ((DAT_0092a328 + 100) * local_8) / 100;",
+        "DAT_0092a364 * *(int *)(&DAT_0094d6c4 + uVar8 * 0x20bc)",
+        "local_c = local_c << 2;",
+        "local_8 = ((iVar15 * DAT_0092a330 + 100) * local_8) / 100;",
+        "local_8 = ((DAT_0092a334 + 100) * local_8) / 100;",
+        "iVar14 = ((DAT_0092a338 + 100) * iVar14) / 100;",
+        "local_8 = ((DAT_0092a2fc + 100) * local_8) / 100;",
+        "iVar14 = ((DAT_0092a304 + 100) * iVar14) / 100;",
+        "local_8 = ((DAT_0092a300 + 100) * local_8) / 100;",
+        "local_c = local_20 * iVar14;",
+        "local_c = ((DAT_0092a2f8 + 100) * local_c) / 100;",
+        "local_8 = ((DAT_0092a344 + 100) * local_8) / 100;",
+        "local_c = iVar14 * local_c;",
+        "local_c = local_c * 4;",
+        "local_c = ((DAT_0092a360 + 100) * local_c) / 100;",
+        "local_c = ((DAT_0092a33c + 100) * local_c) / 100;",
+        "local_8 = ((DAT_0092a34c + 100) * local_8) / 100;",
+        "local_8 = ((100 - DAT_0092a348) * local_8) / 100;",
+        "iVar7 = ((DAT_0092a34c + 100) * local_c) / 100;",
+        "iVar7 = ((100 - DAT_0092a350) * iVar7) / 100;",
+        "local_8 = ((DAT_0092a358 + 100) * local_8) / 100;",
+        "iVar7 = ((DAT_0092a354 + 100) * iVar7) / 100;",
+        "local_c = ((DAT_0092a35c + 100) * iVar7) / 100;",
+        "local_8 = ((DAT_0092a32c + 100) * local_8) / 100;",
+        "local_c = ((DAT_0092a32c + 100) * local_c) / 100;",
+        "local_c = (int)(((uVar8 - uVar16) * DAT_0092a330 + 100) * local_c) / 100;",
+        "local_8 = (int)(((uVar16 - uVar8) * DAT_0092a330 + 100) * local_8) / 100;",
+    ]
+    pos, seq_ok = 0, True
+    for n in order:
+        j = febe.find(n, pos)
+        if j < 0:
+            seq_ok = False
+            break
+        pos = j + 1
+    anchors["febe0 order"] = seq_ok
     reg_ok = (all(len(v) == 16 and re.match(r"^[0-9a-f]{16}$", v)
                   for v in REGRESS.values()) and len(REGRESS) == 4)
     ok = (rows_ok and ab_ok and ch_ok and glob_ok and all(spans.values())
@@ -957,6 +998,7 @@ def gate_g2():
     dtr = unit(2, ut(abilities=["Hypnotic Trance"]), 1, 0)
     r32 = _sig(febe0(up, dtr, W()))
     r32c = _sig(febe0(up, d0, W()))
+    r_psi_np = _sig(febe0(unit(1, ut(weapon=0), 0, 0), d0, W()))
     uair = unit(1, ut(chassis=5, abilities=["Air Superiority"]), 0, 0)
     uair0 = unit(1, ut(chassis=5), 0, 0)
     r34 = _sig(febe0(uair, d0, W()))
@@ -996,6 +1038,7 @@ def gate_g2():
     rbf_air = _sig(febe0(uair0, d0, wbf))
     ok = (r21 == (256, 320, [21]) and r21c == (256, 256, [])
           and r32 == (768, 768, [32]) and r32c == (768, 512, [])
+          and r_psi_np == (256, 256, []) and r32c[1] == 4 * 128
           and r34 == (128, 256, [34]) and r34c == (256, 256, [])
           and r35a == (512, 256, [35]) and r35d == (256, 512, [35])
           and r36 == (0, 128, [36]) and r36c == (0, 360, [21])
@@ -1023,7 +1066,8 @@ def gate_g2():
               "36 non-combat penalty (owner-0 base control), row 37 Comm "
               "Jammer, row 38 ships in port, row 39 AAA, row 40 sensor, mirror "
               "block rows 30/31 (param_5=2), probe x4 early return, psi x4 "
-              "(r32c d=512 vs non-psi 256), base factor 3 via 0x200000"),
+              "(r32c D=512 == 4*d0(128); same defender vs non-psi attacker "
+              "D=256), base factor 3 via 0x200000"),
     ]
 
 

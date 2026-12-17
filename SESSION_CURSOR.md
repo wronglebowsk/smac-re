@@ -1,1 +1,1 @@
-B92 | `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest 969adbbcd00cd292` (`evidence/b92_combat4.txt:20`); `scripts/b92_mutate.py` 10mut NO-OP MU11 (`evidence/b92_mutate.txt:12`) | FUN_004febe0 modifier truth table + air-drop + native + secondary rating | next: see queue
+B92 | `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest ca850e1e579de04b` (`evidence/b92_combat4.txt:20`); `scripts/b92_mutate.py` 10mut NO-OP MU11 (`evidence/b92_mutate.txt:13`) | FUN_004febe0 modifier truth table + air-drop + native + secondary rating | next: see queue

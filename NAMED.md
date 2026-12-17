@@ -1,9 +1,9 @@
-## B92 (s353-b41, P50, 8/8, 10mut NO-OP MU11) — `sim/combat4.py`: `sim.combat4` -> **`PASS B92: 8/8 gates  digest 969adbbcd00cd292`** (`evidence/b92_combat4.txt:20`); mut `evidence/b92_mutate.txt:12`.
+## B92 (s353-b41, P50, 8/8, 10mut NO-OP MU11) — `sim/combat4.py`: `sim.combat4` -> **`PASS B92: 8/8 gates  digest ca850e1e579de04b`** (`evidence/b92_combat4.txt:20`); mut `evidence/b92_mutate.txt:13`.
 | claim | ev | conf |
 |---|---|---|
 | G0 RULES21..41 values + ABILITIES bit ordinals + CHASSIS speed/triad/missile + 12 spans + 30 febe0 lines | `:3` | V MU1 |
 | G1 att arms: 28/33/29/41/27/25/31 + x3/2 + rows 22/23/24/26 (override) | `:5` | V MU2 MU3 |
-| G2 def arms: 21/32/34/35/36/37/38/39/40 + mirror 30/31 + probe x4 + psi x4 + bf 3 | `:7` | V MU4 MU5 |
+| G2 def arms: 21/32/34/35/36/37/38/39/40 + mirror 30/31 + probe x4 + psi x4 (512=4*128; ctrl 256) + bf 3 | `:7` | V MU4 MU5 |
 | G3 FUN_004cf4c0 air-drop: 5 refusals, flag 0x20, MP, MADEAIRDROP/ORBITAL, base dmg cap, row 28 | `:9` | V MU6 |
 | G4 rating FUN_005ac550/650 + FUN_00502cd0 cap 256/85/256/0 | `:11` | V MU7 |
 | G5 native owner-0: thresholds, psi raw, se_fe720 bit2 (4/0/2), 27/41 off, opp-0 +1 | `:13` | V MU8 |
