@@ -335,3 +335,12 @@ reseed events.
 - **REVIEW #521**: evaluable derived (MU11); parsed P58 pin (MU1); item0 set check; 0/14 dropped; faithful stubs; NEXT_PROMPT restored; rotate1..3 patched.
 - **PITFALLS**: prod=212 cal events only; QUEUE min live != snapshot (178/212); ITEM0 sorted.
 - **NEXT**: P69 BLOCKED; next READY slice.
+
+## Session 357-b43 — P73/B116: forced-seed 50-turn production/founder capture (box n100)
+
+- **PICK/BOX**: n100 Wine+gdb m54b_clean, hook `evidence/p58_hook.gdb` sha16 d4c33a22c540d2ce (unchanged; 15 bps, 5 forced-clock sites), `run_p58.sh 50a 50` / `50b 50`; logs `evidence/p58_50t_a.log` sha16 4d7ec26c3ff5aeaa / `evidence/p58_50t_b.log` 65a4cf008fbcce87 (2428 events each, streams equal); traces `evidence/trace_p58_50t_a.jsonl` ba1229b18a67a8d1 / `trace_p58_50t_b.jsonl` 9c1cf07d64f25908 (50 rows 2151..2200, canonical equal; seeds 684671041/1696414967, pids 741669/763165).
+- **ACCEPT**: `python3 -u -m sim.cal50` -> **`PASS B116: 6/6 gates  digest d92d900d52639612`** (`evidence/b116_cal50.txt:434`), x2 identical (file sha16 c039a7c103626cd5); `python3 -u scripts/b116_mutate.py` -> `RUN PASS 32 mutants, NO-OP MU27` (`evidence/b116_mutate.txt:33`). G5 blob dcab7782a95a9306 2824 B.
+- **CAPTURE** (`evidence/b116_cal50.txt:2-7`): 51 BOUNDARY (years 2151..2200), 1089 BASESNAP, 554 QUEUE (4 y2150 + 550 run) all join snapshots, heads 355/356 match break (2170,(5,11),130,135), 194 chains 0 bad, item0 Colony Pod 30 (22 switch), item2 22; counts 18->27; drops [(2166,16,4,5),(2188,63,51,6),(2192,12,48,6)]; 5 owner transfers; 12 founders (r62..r96, years 2162..2196), 326 AIPOD / 273 PODCALL chain ok.
+- **MAPPING G4**: P58 30t founders re-found at LIVE turns [12,16,19,25,29] (r62,66,69,75,79; first5 == `evidence/p58_prod.txt:9-13`), r65 destroy LIVE turn 15 (2166,(16,4),owner5); mapping digest 010268e08e132711 (sha16 over canonical mapping rows); 50t trace deltas [12,14,16,19,25,28,30,34,35,36,38,39,40,46] == B88 50t list.
+- **QUEUE/REGISTRY**: P73 -> DONE (`SLICE_QUEUE.md`). After merge with origin/main (other lanes rotated B106/B110/B95), rotated B105+B102+B108 VERBATIM to `docs/named-archive-b116-b105-b102-b108-rows.md` (verify PASS); NAMED + B116 block. NEXT_PROMPT trimmed to <=12,000.
+- **PITFALLS**: unchanged p58 hook prints 32 base slots; 50t max 27 bases, so no hook edit needed. Box clean after run B (rc=0).

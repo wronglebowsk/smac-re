@@ -1,0 +1,33 @@
+ok   MU1 red ['G0']  hook sha16 pin off by one
+ok   MU2 red ['G0']  raw capture A sha16 pin off by one
+ok   MU3 red ['G0']  trace A sha16 pin off by one
+ok   MU4 red ['G0']  forced clock literal off by one
+ok   MU5 red ['G0']  claimed BOUNDARY events 52 not 51
+ok   MU6 red ['G0']  claimed event stream length 2429 not 2428
+ok   MU7 red ['G0', 'G3']  claimed BASESNAP total 1090 not 1089
+ok   MU8 red ['G0', 'G3']  claimed QUEUE total 555 not 554
+ok   MU9 red ['G0']  claimed AIPOD count 327 not 326
+ok   MU10 red ['G1']  trace delta list with 15 instead of 14
+ok   MU11 red ['G2']  first founder result 19 not 18
+ok   MU12 red ['G0', 'G2']  claimed FOUNDCALL count 11 not 12
+ok   MU13 red ['G3']  count transition at 2166 as -2
+ok   MU14 red ['G3']  destroyed base tile (16,5) not (16,4)
+ok   MU15 red ['G3']  owner transfer tile x=12 not 11
+ok   MU16 red ['G3']  claimed 357 tile-years not 356
+ok   MU17 red ['G3']  head break 131 not 130
+ok   MU18 red ['G3']  claimed Colony Pod choices 31 not 30
+ok   MU19 red ['G3']  claimed Colony Pod switches 23 not 22
+ok   MU20 red ['G3']  claimed Scout Patrol item2 count 23 not 22
+ok   MU21 red ['G4']  claimed live founder turn 13 not 12
+ok   MU22 red ['G4']  claimed live destroy turn 14 not 15
+ok   MU23 red ['G4']  mapping digest pin off by one
+ok   MU24 red ['G3', 'G4']  boundary 2180 count 21 not 22
+ok   MU25 red ['G5']  canonical blob digest pin off by one
+ok   MU26 red ['G3']  claimed destroy round 64 not 65
+ok   MU28 red ['G1']  canonical row carries a run-specific id: A==B canonical equality reddens G1
+ok   MU29 red ['G3']  claimed intra-year chain count 195 not 194
+ok   MU30 red ['G3']  a broken intra-year head chain entry is injected: G3 reddens
+ok   MU31 red ['G3']  a QUEUE row failing to join a snapshot is injected: G3 reddens
+ok   MU32 red ['G3']  claimed run QUEUE events 551 not 550
+ok   MU27 red []  NO-OP: one extra space in the printed header changes nothing
+RUN PASS 32 mutants, NO-OP MU27

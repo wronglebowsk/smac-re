@@ -1,3 +1,11 @@
+## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
+- G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]
+- G1 `:3` 50r traces A==B, deltas 14 [V MU10 MU28]
+- G2 `:4` 12 founders, 326/273 AIPOD/PODCALL [V MU11 MU12]
+- G3 `:5` 1089 snap/554 QUEUE, 30 Colony/22 switch, 3 drops [V MU7 MU8 MU13-MU20 MU26 MU29-MU32]
+- G4 `:6` live 12,16,19,25,29 + destroy 15; map 010268e08e132711 [V MU21-MU24]
+- G5 `:7` blob dcab7782a95a9306 2824B [V MU25]
+
 ## B112 (s357-b44, P69, BLOCKED 8/8, 10mut NO-OP MU10) — `sim.govchoice` (`evidence/b112_govchoice.txt:25`; `evidence/b112_mutate.txt:12`) `PASS B112: 8/8 gates  digest 84cba8762bdc1283`.
 |claim|ev|conf|
 |---|---|---|
@@ -80,38 +88,35 @@ rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 - OPEN static-only; computed bound runtime values; non-live sites [OPEN]
 - path tokens: `evidence/b106_lcguse.txt:47` `evidence/b106_mutate.txt:9` `evidence/b106_lcguse.txt:17-22,:43`
 
-## B108 (s356-p0, P66, 5/5, 7mut NO-OP MU8) — `sim.rngledger`: `python3 -u -m sim.rngledger` -> **`PASS B108: 5/5 gates  digest e7b72ac44cf32bde`** (`evidence/b108_rngledger.txt:123`; mut `evidence/b108_mutate.txt:9`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins B95 32e1a29713db9966, B101 hist 3ceab8711f8105d7, B102 9a6a9efdeb249dbd; 23 rows/6 sites | `:118` | V MU1 MU2 MU3 |
-| G1 107 events per-interval per-site counts == B101 hist 23 blocks | `:119` | V MU3 MU4 |
-| G2 ledger values == B102 reconstruction; 12 values sha16 rows | `:120` | V MU5 |
-| G3 12 intervals positions contiguous; R-ORD1 ascending-site blocks | `:121` | V MU6 |
-| G4 x2 digest e7b72ac44cf32bde blob 10116 B shape smac-rngledger/1 | `evidence/b108_rngledger.txt:122` | V MU7 |
-| OPEN within-interval order is R-ORD1 reconstruction, NOT hook-log order | `:6` | OPEN |
+## B108 - ROTATED VERBATIM to `docs/named-archive-b116-b105-b102-b108-rows.md` (sha1 `8ac1ee98d84177bb095a551bb2ea3832a7f51163`, 850 B): (s356-p0, P66, 5/5, 7mut NO-OP MU8) — `sim.rngle. One line per archived claim:
+- G0 pins B95 32e1a29713db9966, B101 hist 3ceab871 [V MU1 MU2 MU3]
+- G1 107 events per-interval per-site counts == B1 [V MU3 MU4]
+- G2 ledger values == B102 reconstruction; 12 valu [V MU5]
+- G3 12 intervals positions contiguous; R-ORD1 asc [V MU6]
+- G4 x2 digest e7b72ac44cf32bde blob 10116 B shape [V MU7]
+- OPEN within-interval order is R-ORD1 reconstruct [OPEN]
+- path tokens: `evidence/b108_rngledger.txt:123` `evidence/b108_mutate.txt:9` `evidence/b108_rngledger.txt:122`
 
 ## B100 - ROTATED VERBATIM to `docs/named-archive-b113-b110-b100-b77-rows.md` (sha1 `c955dc06cfd3f0df929601de2eca019ba58c6678`, 845 B): (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).. One line per archived claim:
 - path tokens: `evidence/b100_foundtime.txt:4-6` `evidence/b100_foundtime.txt:8-9` `evidence/b100_foundtime.txt:11-12` `evidence/b100_foundtime.txt:14-15` `evidence/b100_foundtime.txt:17-18` `evidence/b100_foundtime.txt:20-21` `evidence/b100_foundtime.txt:23`
 
-## B102 (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngreplay`: `python3 -u -m sim.rngreplay` -> **`PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd`** (`evidence/b102_rngreplay.txt:39`; mut `evidence/b102_mutate.txt:10`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins B95 sha16 32e1a29713db9966, 12 rows/13 states/totals, seed law, 15 ranges 46 sites | `:34` | V MU1 MU2 MU6 |
-| G1 chain 12/12 == B95 lcg_steps total 107; inverse walk; 7 reseeds load-bearing | `:35` | V MU3 MU4 |
-| G2 collapse 107x16=1712 checks; (0,2)->{0,1}, (0,1)->{0} | `:36` | V MU5 |
-| G3 table 12 rows counts == lcg_steps; table sha16 c7723491282380c1 | `:37` | V MU7 |
-| G4 x2 digest 9a6a9efdeb249dbd blob 2828 B shape smac-rngreplay/1 | `evidence/b102_rngreplay.txt:38` | V MU8 |
-| OPEN per-call args/attribution (B101), CRT, step-only calls; optional B101 join line | §B102 | OPEN |
+## B102 - ROTATED VERBATIM to `docs/named-archive-b116-b105-b102-b108-rows.md` (sha1 `8bed27024ac3ad28843caf87b18364a788b885d9`, 863 B): (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngr. One line per archived claim:
+- G0 pins B95 sha16 32e1a29713db9966, 12 rows/13 s [V MU1 MU2 MU6]
+- G1 chain 12/12 == B95 lcg_steps total 107; inver [V MU3 MU4]
+- G2 collapse 107x16=1712 checks; (0,2)->{0,1}, (0 [V MU5]
+- G3 table 12 rows counts == lcg_steps; table sha1 [V MU7]
+- G4 x2 digest 9a6a9efdeb249dbd blob 2828 B shape [V MU8]
+- OPEN per-call args/attribution (B101), CRT, step [OPEN]
+- path tokens: `evidence/b102_rngreplay.txt:39` `evidence/b102_mutate.txt:10` `evidence/b102_rngreplay.txt:38`
 
-## B105 (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates  digest 7833abaa032e0863`** (`evidence/b105_reportscreen.txt:24`; mut `evidence/b105_mutate.txt:11`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins script/alpha/fixture/Icons/sav, PRODQUEUE xs500 listbox, OCR, BASE_WORDS | `:18` | V MU1 |
-| G1 18b/81u/2150/own3: base0 University Base size3 queue2 Scout Patrol 28,42 == decode; owner2 4 rows | `:19` | V MU2 MU10 |
-| G2 PRODQUEUE pane rect 139,402,639,568 caption `City Report UNIV - 1 base` | `:20` | V MU2 MU3 |
-| G3 menu/tabs, stats, CITY REPORT panel+5 rects, ROW UNIVERSITY BASE size 3 prod | `:21` | V MU4 MU7 MU8 MU9 |
-| G4 PNG 800x600 x2!=Icons, 5 regions painted, png sensitive, png 9d6048fdec54048f; G5 x2 | `:22-24` | V MU5 |
-| OPEN no Script.txt report pane (PRODQUEUE geometry, declared header); CPane not copied | §B105 | OPEN |
+## B105 - ROTATED VERBATIM to `docs/named-archive-b116-b105-b102-b108-rows.md` (sha1 `f8de081c795465d568ea0fed37fb0d2bce483d06`, 924 B): (s355-b46, P63, 6/6, 9mut NO-OP MU6) —. One line per archived claim:
+- G0 pins script/alpha/fixture/Icons/sav, PRODQUEU [V MU1]
+- G1 18b/81u/2150/own3: base0 University Base size [V MU2 MU10]
+- G2 PRODQUEUE pane rect 139,402,639,568 caption ` [V MU2 MU3]
+- G3 menu/tabs, stats, CITY REPORT panel+5 rects, [V MU4 MU7 MU8 MU9]
+- G4 PNG 800x600 x2!=Icons, 5 regions painted, png [V MU5]
+- OPEN no Script.txt report pane (PRODQUEUE geomet [OPEN]
+- path tokens: `sim/reportscreen` `evidence/b105_reportscreen.txt:24` `evidence/b105_mutate.txt:11`
 
 ## B103 ROTATED VERBATIM `docs/named-archive-b112-rows.md` sha1 `88a69de825549bd1075b11bda7d542549f9b1dec`: (s355-p0, P61, 6/6, 25mut NO-OP MU14) — ...
 - G0 frozen man+table pins; 9 applied [V MU1-3 MU9 MU10]

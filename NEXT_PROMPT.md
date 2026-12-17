@@ -147,8 +147,6 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23).
-- B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20, b104_mutate:14); 11mut MU12.
 - B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
 - **r11**: P64-P68 + P58-ANS.
 - B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
@@ -160,3 +158,4 @@ audit the NAMED registry by heading identity after the merge).
 - B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
 - B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
 - B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
+- B116: sim.cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27.
