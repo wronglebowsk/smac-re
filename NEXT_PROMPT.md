@@ -129,7 +129,6 @@ audit the NAMED registry by heading identity after the merge).
 - B74 (P33): `sim.uiinput` PASS 6/6 `c3443ba32d057216` (b74_uiinput.txt:13); 6mut NO-OP MU7 (b74_mutate.txt:8).
 - B73: `sim.playcli` PASS 6/6 `73128ed88c67f8ad` (b73_playcli.txt:22); 7mut NO-OP MU7 (b73_mutate.txt:8).
 - B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (b75_checkpoint.txt:22); 8mut NO-OP MU8 (b75_mutate.txt:10).
-- B78 (P37): `sim.session` 7/7 `1638da348cc1b66e` (`b78_session.txt:15`).
 
 - B72 (P31): `sim.orders2` PASS 6/6 `e3c5f704d867e175` (b72_orders2.txt:51); 15mut NO-OP MU15 (b72_mutate.txt:16).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (b71_goldens.txt:37); 11mut NO-OP MU12 (b71_mutate.txt:13).
@@ -142,3 +141,5 @@ audit the NAMED registry by heading identity after the merge).
 - B84 (P42): `sim.bandwork` PASS 7/7 `34c1de2152ea57ee` (`b84_bandwork.txt:47`); 7mut NO-OP MU8 (`b84_mutate.txt:8`).
 - B85 (P43): `sim.combat3` PASS 9/9 `6bf7ba511743b5ee` (`b85_combat3.txt:22`); 9mut MU10
 - B83 (P41): `sim.rng` PASS 7/7 `3d66ad0dffa70970` (`b83_rng.txt:12`); 9mut NO-OP MU10 (`b83_mutate.txt:11`); B28 rot.
+
+- B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9m.

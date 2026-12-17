@@ -33,6 +33,17 @@
 | G5 policy+save spans(52*119,304*37) lack 0x999fa0/0x92a380; G6 digest 4142 B | `:10-11` | V MU6 MU7 MU8 MU9 |
 | OPEN decision args, CRT TLS, 92a380 uses, RNG order, seed replay | `:4` | OPEN |
 
+## B86 (s352-b41, P44, 7/7, 9mut NO-OP MU9) — movement pathfinder (`sim/pathfindcore.py`, `sim/pathfind.py`). `python3 -u -m sim.pathfind` -> **`PASS B86: 7/7 gates  digest a5b065dbbf679437`** (`evidence/b86_pathfind.txt:18`); 9mut NO-OP MU9 (`evidence/b86_mutate.txt:10`); rot B38+B29 (`evidence/b86_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 alpha RULES[0]=3 Road/MagTube/Fungus, 45 anchors in shard ranges, save sha 74d0f44ab9b9290b | `evidence/b86_pathfind.txt:2` | V MU1 |
+| G1 FUN_00584640 cost table: plain/water 3 road 1 tube/base 0 forest/rough 6/9 fungus 9/1/6 | `:4` | V MU2 |
+| G2 FIFO == pq ref 0 mism, 2 steps/round, wrap, reverse, parity no-arrive, flags | `:6` | V MU3 |
+| G3 m54b 2048-tile grid 4 dests 0 mism, route (28,42)->(36,42) | `:8` | V MU3 MU4 |
+| G4 ZOC 100/500/2500/1000, base-entry 1000/3000 + doubling, friendly ring 100/500/2500, end-to-end | `:10` | V MU5 MU6 |
+| G5 determinism x2; G6 B77 artifact==live digest 603e23280967a1e3 | `:12` `:14` | V MU7 MU8 |
+| OPEN param flags 0x200/400/800/1000/2000, 0x2/0x4, spend, relation, AI/UI, RNG | `:19` | OPEN |
+
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
@@ -1390,13 +1401,14 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 | base/end READ 0x57ac74/0x57ac88 = 6 rows; only clamp 0x486f30 `FUN_00423af0(diff,0,6)` INCLUSIVE => 6 -> `0x94d2c4` | `:58-90` | V MU6,MU7,MU10,MU12 |
 | OPEN: FUN_0058e7f0 >=6? — ANSWERED by `## M340`: ADMITTED verbatim (7/7); record indices assumed 0..7 | - | lead |
 
-## B29 (s319 BUILD, zero box) — ITEM TABLE DERIVED from alpha through M337's LOADER LAW (`sim/itemtable.py`): `ALPHA_SHIFT=1` becomes a measured consequence (rec i = alpha row i-1); B4's four `table-later` DIFFERS rows are M46's alpha-INDEX numbering. ACCEPT `python3 -u -m sim.selftest --b29` -> `PASS B29: 9/9` rows `e4b1c98e68ff8685` print `377094bc16aa8f27` table `fa829fcd87cf43d5` (`evidence/b29_item_table.txt:85-86`), 2 runs + direct entry identical; harness `HARNESS PASS 9/9` `ae1f8e0292a59ed3`, NO-OP `[]` (`evidence/b29_mutate.txt:10`), ST 4/4.
+## B29 - ROTATED VERBATIM to `docs/named-archive-b86-b29-rows.md` (sha1 `ce6649199802bff6e22a1a40ceaf8af47e3d0d8c`, 1319 B): (s319 BUILD, zero box) — ITEM TABLE DERIVED from alpha through M337's LOADER LAW (`sim/itemtable.py`): `ALPHA_SHIFT=1` becomes a measured consequence. One line per archived claim:
 - window == census: 72 recs, branch 39, widths 42/2/27 (`:77`) — V MU2.
-- derived == sim table 38/38 name+upkeep; shift-0 differs 22 by value / 38 by name (`:78`) — V MU1/MU3.
-- five pinned 5/5, raw 3 / disabled 2 == 0x744f28; at-index rival 0/5 by name (its value-only 3/5 is printed as NON-discriminating) (`:79`) — V ME4.
+- derived == sim table 38/38 name+upkeep; shift-0 differs 22 by value / 38 by
+- five pinned 5/5, raw 3 / disabled 2 == 0x744f28; at-index rival 0/5 by name
 - four DIFFERS: at the alpha index 4/4 M46 values, at index+1 0/4 (`:80`) — V ME2.
-- recs 39..71 built, 0 reachable (bounds 1..34); bound 39 == branch (`:81`) — V MU2/ME3; B28 re-run fed the derived table reproduces `705a4520c08c4062` / `99c52201f073499d` / `38bba29ab857654b`, honest touch `[]` (`:82`) — V MU1/MU3 (G7).
-- OPEN: why M46 numbered by alpha line; rec 39..71 trailing columns; the 11-token re-sync INFERRED.
+- recs 39..71 built, 0 reachable (bounds 1..34); bound 39 == branch (`:81`) — V
+- OPEN: why M46 numbered by alpha line; rec 39..71 trailing columns; the 11-token
+- path tokens: `evidence/b29_item_table.txt:85-86` `evidence/b29_mutate.txt:10`
 
 ## M338 (s319-chain2, STATIC 8/8, review #357 hardened; ROTATED by s321-chain2) — the LAST two `#DIFF` readers: `0x57c606` is the literal loop counter 0..5; `0x44a1c8` indexes with a hall-of-fame record byte (+0x20) that is the faction's EFFECTIVE DIFFICULTY. FULL-LENGTH TABLE VERBATIM at `docs/named-archive-m341-rows.md:5` (sha1 `b82cddad74c8`); this stub governs, one line per claim
 
@@ -1732,16 +1744,15 @@ ROTATED VERBATIM to `docs/named-archive-m344-rows.md` (sha1 `e7b59fa35e2635c8`);
 - UNMODELED: nouns of 0x800/0x20000/0x400; FUN_00552970's role; one upkeep pass == one turn [lead]
 - path tokens: `evidence/b37_treaty.txt:14,:33` `evidence/b37_treaty.txt:39,:49` `evidence/b37_treaty.txt:55` `evidence/b37_treaty.txt:61` `evidence/b37_treaty.txt:76` `evidence/b37_twice.txt:2-3`
 
-## B38 (s342, BUILD 9/9, zero box; 12 mutants) — the `#SOCIO` SE-effect matrix is EXECUTABLE: `sim/socio.py` builds the 4x4x11 grid off `data/alpha.json`, applies a faction's four settings, and runs the bit-24 agenda consumer. **`PASS B38: 9/9`** `e0bb2deb53ecb96c` (`evidence/b38_socio.txt:78`), re-run identical; harness 12/12 (`evidence/b38_mutate.txt:14`). `:N` = acceptance line.
-| claim | ev | conf/mutant |
-|---|---|---|
-| grid = 4 categories x 4 choices x 11 columns, entry = signed `+`/`-` prefix length; dump geometry 0x350/0xd4=4, 0xb0/0x2c=4, 0x2c/4=11, row = 0x24 header + 0xb0 | `:17-18` `:39` | V MU2 MU10 |
-| parity: Police State `[0,-2,2,0,0,2,0,0,0,0,0]`, Free Market `[2,0,0,0,0,-5,0,-3,0,0,0]` == M376's emulated-parser vectors (`evidence/m376_socio_grid.txt:42-43`); 4 empty cells at choice 0, 12 first-positive, PS -> 2 | `:42-44` | V MU3 MU4 MU10 |
-| application: 4 settings -> one 11-vector, exclusive per category, linear over all 256 settings vs a dict reference; PS/Planned/Power/Thought Control = `[0,-4,1,0,4,4,2,0,2,-1,0]` | `:50` | V MU5 MU7 |
-| consumer: bit-24 triple (category, choice, signature) — 12 add / 4 reject, empty cells -> -1; both readers load `+0x927b24`, `test eax`, `jl` | `:57-61` | V MU4 |
-| NEGATIVE: `0x92babc` is NOT an input to `0x94e48c` — 0 matrix operands in the 36-insn M383 chain (store 0x5579ea) | `:65` | V MU6 MU11 |
-| rivals FAIL: sign-only (-1 vs -5), mirrored columns, all-cells accumulate, row 3 dropped, last-positive | `:69-73` | V MU8 MU3 |
-| OPEN: which live event selects a category (UI path); row 3 reachability (M376) | — | OPEN |
+## B38 - ROTATED VERBATIM to `docs/named-archive-b86-b38-rows.md` (sha1 `a070e9fe6559e8b8facdef5c8aafedf87a4dd0f2`, 1613 B): (s342, BUILD 9/9, zero box; 12 mutants) — the `#SOCIO` SE-effect matrix is EXECUTABLE: `sim/socio.py` builds the 4x4x11 grid off. One line per archived claim:
+- grid = 4 categories x 4 choices x 11 columns, entry = signed `+`/`-` prefix [V MU2 MU10]
+- parity: Police State `[0,-2,2,0,0,2,0,0,0,0,0]`, Free Market [V MU3 MU4 MU10]
+- application: 4 settings -> one 11-vector, exclusive per category, linear over [V MU5 MU7]
+- consumer: bit-24 triple (category, choice, signature) — 12 add / 4 reject, [V MU4]
+- NEGATIVE: `0x92babc` is NOT an input to `0x94e48c` — 0 matrix operands in the [V MU6 MU11]
+- rivals FAIL: sign-only (-1 vs -5), mirrored columns, all-cells accumulate, row [V MU8 MU3]
+- OPEN: which live event selects a category (UI path); row 3 reachability (M376) [OPEN]
+- path tokens: `evidence/b38_socio.txt:78` `evidence/b38_mutate.txt:14` `evidence/m376_socio_grid.txt:42-43`
 
 ## M371 (s337-chain2, STATIC 18/18) — the war-initiation hosts' 0x8 IS COMMLINK: contact (0x8) and vendetta (0x10) are TWO bits; the setter makes contact an invariant of war. `:N` = a line (8..128) of `evidence/m371_war_contact.txt:8`.
 | claim | evidence | conf |

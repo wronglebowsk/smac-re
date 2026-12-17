@@ -1,2 +1,4 @@
-B85 | `python3 -u -m sim.combat3` -> `PASS B85: 9/9 gates  digest 6bf7ba511743b5ee` (`evidence/b85_combat3.txt:22`); `scripts/b85_mutate.py` 9/9 NO-OP MU10 (`evidence/b85_mutate.txt:12`) | combat batch 3: overrun/cleanup/probe-facility/messages (`sim/combat3.py`) | next: see queue
-B83 | `python3 -u -m sim.rng` -> `PASS B83: 7/7 gates  digest 3d66ad0dffa70970` (`evidence/b83_rng.txt:12`); `scripts/b83_mutate.py` 9/9 NO-OP MU10 (`evidence/b83_mutate.txt:11`) | RNG law (`sim/rng.py`) | next: queue
+B83 | `sim.rng` 7/7 `3d66ad0dffa70970` (`evidence/b83_rng.txt:12`) | RNG law | next queue
+B84 | `sim.bandwork` 7/7 `34c1de2152ea57ee` (`evidence/b84_bandwork.txt:47`) | bandwork | next queue
+B85 | `sim.combat3` 9/9 `6bf7ba511743b5ee` (`evidence/b85_combat3.txt:22`) | combat3 | next queue
+B86 | `python3 -u -m sim.pathfind` -> `PASS B86: 7/7 gates  digest a5b065dbbf679437` (`evidence/b86_pathfind.txt:18`); `scripts/b86_mutate.py` 9/9 NO-OP MU9 | FUN_0058b1b0 pathfinder | next queue
