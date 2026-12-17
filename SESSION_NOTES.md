@@ -265,3 +265,21 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - **TABLE** G3 per-interval per-site 12x6 parsed from B101 evidence G3 rows (sha16 3ceab8711f8105d7 == log hist, `evidence/b106_lcguse.txt:27-39`); per-turn totals == B95 == B102 [9,6,12,11,7,11,5,14,7,5,16,4]; site totals [85,6,7,1,1,7] sum 107; table sha16 b077ad705c71e392 (`:40`).
 - **ROTATION** NAMED 249,776 -> 248,801 B; settled full blocks B55+M314+M343+B26 moved VERBATIM to `docs/named-archive-b106-b55-rows.md` via `scripts/b106_named_rotate.py` (verify ok, bidirectional tokens, stub/archive idempotency guard); B106 block -> 249,815 B.
 - **PITFALL** bytes `83 fe 59` and `8a 0d 10 5b 98 00` each occur twice in FUN_005aa030 (guard vs tail / two legs): pick the right one; `shl` ModRM reg is /4, operand is rm. Review #513 P1 fixes: raw push + def-chain links, exact anchor lines, B101 evidence row parse, 7 mutants NO-OP MU8.
+
+## Session 356-P0 — B108: forced-seed per-turn RNG ledger (`sim.rngledger`)
+
+Slice P66. Rung authored at end of `BUILD_SPINE.md` (B108). `python3 -u -m sim.rngledger` ->
+`PASS B108: 5/5 gates  digest e7b72ac44cf32bde` (`evidence/b108_rngledger.txt:123`), run x2 identical.
+`python3 -u scripts/b108_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b108_mutate.txt:9`).
+Ledger: 107 events over 12 intervals (interval, position, site, caller fn, raw value), joining B95
+boundary states (`evidence/b95_draws.txt:13-27`), B101 per-interval per-site histogram (23 rows, sha16
+3ceab8711f8105d7, `evidence/b101_drawcalls.txt:13-37`) and B102 reconstructed values
+(`evidence/b102_rngreplay.txt:19-32`, digest 9a6a9efdeb249dbd). Gates: G0 pins + three-source parse;
+G1 per-interval per-site counts == B101 histogram (23 blocks, total 107); G2 ledger values == B102
+reconstruction (0 mismatches); G3 structure + R-ORD1; G4 x2 digest, blob 10116 B, schema
+smac-rngledger/1. RECONSTRUCTION RULE R-ORD1 stated in rung/evidence/artifact: B101 pins per-interval
+counts only, so within-interval order = ascending-site blocks in B102 draw order — deterministic
+reconstruction, NOT claimed literal hook-log order. Rotated CHAIN-BUILDS verbatim to
+`docs/named-archive-b108-chainbuilds-rows.md` (sha1 502d6ada239daf91af78c5f62a729f448ee63772, verify
+PASS) for NAMED headroom (248,929 B). UNMODELED: hook-log order, per-call (lo,hi) args, CRT stream,
+reseed events.
