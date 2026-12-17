@@ -328,3 +328,9 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - **UNMODELED**: $-formatting/tables, 0x8f7944 lists, timer guards, 550350 draw, 555030 ZOC, UI, PRNG. No box.
 - **ROTATION** (merge): NAMED 250,219 -> 249,728 B; settled full blocks M338+M339 moved VERBATIM to `docs/named-archive-b104-m338-m339-rows.md` via `scripts/b104_named_rotate.py` (`evidence/b104_named_rotate.txt:1`, verify PASS).
 - **NEXT**: P62 DONE; next READY slice on origin/main.
+
+
+## Session 356 — round 11 prep: answer P58 (production state / founder-call capture) + LCG consumers (P64-P68)
+
+- s355 outcome: 5 DONE + P58 BLOCKED. B101 drawcalls PASS 6/6 c57ca2bad13f76be (evidence/b101_drawcalls.txt:13-40,51: 6 call sites -> 6 callers: FUN_00585720 bulk draws, FUN_005ebb36 turn-0 6 draws, FUN_00519b00 1/turn from turn 5, FUN_005aa030 7 draws at turn 10; 107 draws == B95 lcg_steps). B102 rngreplay PASS 5/5 9a6a9efdeb249dbd. B103 drift PASS 6/6 195261c7dac6917b (11/11 dispositions: 6 stale-pin, 3 stale-pin-superseded, 2 env-clobbered; board 43 OK/3 CHANGED/2 FAIL). B104 combat6 PASS 8/8 8c95574833afef75. B105 reportscreen PASS 6/6 7833abaa032e0863. B100 foundtime BLOCKED: question = per-turn production state / founder-call capture (evidence/b100_foundtime.txt:2).
+- s356 prep: P64/B106 sim.lcguse (b44), P65/B107 sim.prodvisit (b42), P66/B108 sim.rngledger (p0), P67/B109 sim.diplo2 (b41), P68/B110 sim.mapscreen (b46); b43 answers P58 (P58-ANS), then P58 -> READY rung B111.
