@@ -1,0 +1,30 @@
+ok   MU1 red ['G0']  hook sha16 pin off by one: G0 reddens
+ok   MU2 red ['G0']  log A sha16 pin off by one: G0 reddens
+ok   MU3 red ['G0']  log B sha16 pin off: G0 reddens
+ok   MU4 red ['G0']  claimed event stream 1407 not 1406: G0 reddens
+ok   MU5 red ['G0']  claimed P69 rows 217 not 216: G0 reddens
+ok   MU6 red ['G0']  claimed P69S rows 29 not 30: G0 reddens
+ok   MU7 red ['G0']  claimed P69T rows 0 not 1: G0 reddens
+ok   MU8 red ['G3']  owner 6 event count 57 not 58: G3 reddens
+ok   MU9 red ['G2']  governor building id 26 not 27: G2 reddens
+ok   MU10 red ['G2']  bitset bitcount histogram 35 not 36: G2 reddens
+ok   MU11 red ['G2']  0x95daa4 nonzero 215 not 216: G2 reddens
+ok   MU12 red ['G3']  distinct (owner,tech) tuples 30 not 29: G3 reddens
+ok   MU13 red ['G3']  tech nonzero word total 248 not 247: G3 reddens
+ok   MU14 red ['G3']  energy range max 31 not 30: G3 reddens
+ok   MU15 red ['G3']  strategy nonzero events 16 not 15: G3 reddens
+ok   MU16 red ['G4']  unit-count sum 2317 not 2316: G4 reddens
+ok   MU17 red ['G4']  distinct player-state pointers 22 not 21: G4 reddens
+ok   MU18 red ['G4']  distinct event ps digests 213 not 214: G4 reddens
+ok   MU19 red ['G4']  distinct boundary ps digests 29 not 30: G4 reddens
+ok   MU20 red ['G4']  static item table sha16 off by one: G4 reddens
+ok   MU21 red ['G4']  static design table sha16 off by one: G4 reddens
+ok   MU22 red ['G4']  design 0 type 7 not 8: G4 reddens
+ok   MU23 red ['G5']  canonical blob digest pin off by one: G5 reddens
+ok   MU24 red ['G5']  canonical blob length 39515 not 39514: G5 reddens
+ok   MU25 red ['G4']  first boundary nunit 68 not 67: G4 reddens
+ok   MU26 red []  NO-OP: one extra space in the printed header changes nothing, every gate stays green
+ok   MU27 red ['G0', 'G1']  claimed QUEUE rows 217 not 216: G0+G1 redden
+ok   MU28 red ['G4']  pointer identity shifted +1 with content check intact: G4 reddens
+ok   MU29 red ['G1']  QUEUE<->record x/y join compares bx+1: G1 reddens
+RUN PASS 29 mutants, NO-OP MU26
