@@ -70,6 +70,8 @@ def make_stub(tag, body, digest):
             claim = cells[0] if cells else ""
             if len(claim) > 150:
                 claim = claim[:150].rsplit(" ", 1)[0]
+            if claim.count("`") % 2:
+                claim = claim[:claim.rfind("`")].rstrip(" ,;:-")
             conf = cells[-1] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))

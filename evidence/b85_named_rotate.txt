@@ -1,0 +1,2 @@
+M307: archived 2051 B  sha1 computed 4ce421200aafabe94854f09a9102c75092b75ce5 stub 4ce421200aafabe94854f09a9102c75092b75ce5 match=True  tokens body 8 stub 9 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
+VERIFY PASS
