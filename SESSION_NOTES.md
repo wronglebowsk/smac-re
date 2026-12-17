@@ -269,6 +269,15 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - s354 outcome: 6 DONE. B94 playai PASS 6/6 08b19713d110adbf (evidence/b94_playai.txt:15,21,24: law foundings in loop; honest score vs forced30 3/30 & forced50 3/50, div turn 4 n_bases 20 vs 18; m289 30/30 intact at :18). B95 drawsched PASS 5/5 4969e47eb6ed5dd7 (evidence/b95_draws.txt:12-25: 13 boundary states, 12 intervals, two gdb runs; CRT 570-820 steps/turn, LCG 4-16). B96 rngattr PASS 4/4 9a4ac988e66311e2 (evidence/b96_rngattr.txt:4-9: roots turn_loop/main/ai_hub/ai_strategy; 91 consumers = 84 reachable + 7 unreachable). B97 regress PASS 5/5 1bc9caf8dae6b694 (evidence/b97_regress.txt:58-63: 48 rungs 37 OK/9 CHANGED/2 FAIL; known_drift 11/11 recorded — these are expected-count bookkeeping, pins not yet re-pinned; P61/B103 triages them). B98 combat5 PASS 8/8 2f7904f935ffe721 (evidence/b98_combat5.txt:20). B99 unitscreen PASS 6/6 e97a6b4caf4dd977 (evidence/b99_unitscreen.txt:28). P0-P57 all DONE.
 - s355 prep: P58/B100 sim.foundtime (b42), P59/B101 drawcalls box (b43), P60/B102 sim.rngreplay (b44), P61/B103 regress drift triage (p0), P62/B104 combat6 (b41), P63/B105 reportscreen (b46).
 
+## Session 355-b44 — B102: RNG draw replay from pinned B95 boundary states (sim.rngreplay)
+
+- **PICK**: P60/B102 READY on origin/main; branch `milestone/b102`; spine §B102 authored first.
+- **ACCEPT**: `python3 -u -m sim.rngreplay` -> `PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd` (`evidence/b102_rngreplay.txt:26`), x2 identical; `python3 -u scripts/b102_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b102_mutate.txt:10`): MU1 G0+G4; MU2 G0; MU3 G1+G3+G4; MU4 G1+G3+G4; MU5 G2; MU6 G0+G4; MU7 G3+G4; MU8 G4.
+- **MODEL** `sim/rngreplaycore.py` + `sim/rngreplay.py`: parses B95 (`evidence/b95_draws.txt:12-25` sha16 32e1a29713db9966): 12 rows, 13 boundary states, 7 seed args; interval k start = seed.arg else boundary k, walks `lcg_steps` via `rngcore.lcg_step` to boundary k+1; value v = state & 0xffff; collapse `lo+((v*(hi-lo))>>16)`; 15 literal ranges rescanned (46 sites) + identity: 107x16=1712 checks.
+- **TABLE** (`evidence/b102_rngreplay.txt:8-19`): counts 9,6,12,11,7,11,5,14,7,5,16,4 = 107 == B95 lcg_steps 12/12; firsts 10103..19005; table sha16 c7723491282380c1.
+- **UNMODELED**: per-call (lo,hi)/call-site attribution (B101/B96), CRT stream, step-only calls, trailing round-62 seed, non-literal ranges; no box//proc/gdb/binary.
+- **NEXT**: P60 DONE; next READY slice on origin/main.
+
 ## Session 355-b46 — B105: city/report list screen from live state (sim.reportscreen)
 
 - **PICK**: P63/B105 READY on origin/main; branch `milestone/b105`; spine §B105 authored first.

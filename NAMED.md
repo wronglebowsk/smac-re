@@ -1,3 +1,13 @@
+## B102 (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngreplay`: `python3 -u -m sim.rngreplay` -> **`PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd`** (`evidence/b102_rngreplay.txt:26`; mut `evidence/b102_mutate.txt:10`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins B95 sha16 32e1a29713db9966, 12 rows/13 states/totals, seed law, 15 ranges 46 sites | `:21` | V MU1 MU2 MU6 |
+| G1 chain 12/12 == B95 lcg_steps total 107; inverse walk; 7 reseeds load-bearing | `:22` | V MU3 MU4 |
+| G2 collapse 107x16=1712 checks; (0,2)->{0,1}, (0,1)->{0} | `:23` | V MU5 |
+| G3 table 12 rows counts == lcg_steps; table sha16 c7723491282380c1 | `:24` | V MU7 |
+| G4 x2 digest 9a6a9efdeb249dbd blob 2828 B shape smac-rngreplay/1 | `:25` | V MU8 |
+| OPEN per-call args/attribution (B101), CRT, step-only calls | §B102 | OPEN |
+
 ## B105 (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates  digest 7833abaa032e0863`** (`evidence/b105_reportscreen.txt:24`; mut `evidence/b105_mutate.txt:11`).
 | claim | ev | conf |
 |---|---|---|
