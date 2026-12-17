@@ -1,3 +1,9 @@
+## B118 (s358-b42 P74 6/6, 8mut) — `sim.playlaw` PASS B118 6/6 digest 41ea6380ad620e95 (`evidence/b118_playlaw.txt:29`; `evidence/b118_mutate.txt:11`); rot B113.
+|claim|ev|conf|
+|---|---|---|
+|G0 pins+forced; G1 law 12,16,19,25,29+d15, B113==snaps, anti-copy|`evidence/b118_playlaw.txt:8`,`:12`|V MU1-MU4|
+|G2 loop; G3 m289 30/30; G4 9/30 9/50 t10 uo 6v7 +6/+6; G5 digest 41ea6380ad620e95|`:17`,`:20`,`:24`,`:27`|V MU5-MU8|
+
 ## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
 - G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]
 - G1 `:3` 50r traces A==B, deltas 14 [V MU10 MU28]
@@ -36,17 +42,8 @@
 - G4 frames fa069aac/54c9e898/ae6fa2ce walk dbe547525197dde4 strip c01ebe0470e0bbc7 76047B cols== x2 [V MU3 MU5 MU6]
 - G5 fresh equal sha 524938965f524c18 smac-screenwalk/1 [V MU7]; OPEN transitions/anim, B93/105/110 inherited
 
-## B113 (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`evidence/b113_calendar.txt:27`); `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins 3 sha16; 30y, 574 sum, 153 rows, 212 ev|`evidence/b113_calendar.txt:2`|V MU1|
-|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:5`|V MU2|
-|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 cont|`:8`|V MU3|
-|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:11`|V MU4 MU9|
-|G4 dg 51d086960e067434; series dg d301c514c4a1ab59|`:14,16`|V MU5|
-|G5 trace 28/30; t14/t28 early (2165,2179)|`:20-21`|V MU6|
-|G6 x2 88f4713ae2b865af 3323B|`:24`|V MU7|
-rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
+## B113 - ROTATED VERBATIM to `docs/named-archive-b118-b113-rows.md` (sha1 `7f4330bf4a29467e7bc9aa85b8eacb09da333560`, 842 B): (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`eviden. One line per archived claim:
+- path tokens: `evidence/b113_calendar.txt:27` `evidence/b113_mutate.txt:10` `evidence/b113_calendar.txt:2` `evidence/b113_named_rotate.txt:4`
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|

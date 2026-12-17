@@ -10,9 +10,7 @@ TOOL CALLS:
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B; never
 `rm`/`git checkout --`; patch/append.
-Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
-SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settled text
--> `reference/NAMED.md`; RULES+pointer stay.
+Caps (`evidence.py budget`): NEXT_PROMPT warn 12k/fail 16k; SKILL 55k; NOTES 110k; NAMED fail 250k. Split settled -> `reference/NAMED.md`.
 
 ## OPERATING MODEL v2 (s345) — canonical: `docs/OPERATING-MODEL.md`
 
@@ -159,4 +157,5 @@ audit the NAMED registry by heading identity after the merge).
 - B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
 - B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
+- B118: playlaw 6/6 41ea6380ad620e95 (evidence/b118_playlaw.txt:29); 9mut MU9; 9/30 9/50 +6.
 - **r13**: P69-ANS P74-P78

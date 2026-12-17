@@ -280,3 +280,11 @@ reseed events.
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
+
+## Session 358-b42 — B118: honest-score re-measure with the B111 timing law (P74)
+
+- **PICK/ACCEPT**: P74/B118 READY; branch `milestone/b118`; spine §B118 authored first. `python3 -u -m sim.playlaw` -> `PASS B118: 6/6 gates  digest 41ea6380ad620e95` (`evidence/b118_playlaw.txt:29`); `python3 -u scripts/b118_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b118_mutate.txt:11`).
+- **SCHEDULE (G1)**: derived solely from P58 captured production state: primary B113 calendar model over `evidence/p58_prod.txt` == independent 574-BASENAP snapshot-diff (`evidence/p58_gdb_a.log`) == pinned literal; founders live 12,16,19,25,29 + destroy live 15 (16,4) o5 + transfers 5,13,16,23; schedule digest 0089f51b505692a3 (`evidence/b118_playlaw.txt:12`). Anti-copy: trace delta founders [12,16,19,25,28], destroy [14] rejected; prod-text + synthetic-snapshot perturb probes react; forbidden tokens [].
+- **RUN/SCORE (G2-G4)**: both modes `--new`/`--sav` from golden turn-0; series == 18 + cumulative law events (`evidence/b118_playlaw.txt:14-17`), 30t obs == first 30 of 50t; honest score **9/30 and 9/50 both modes**, first divergence turn 10 (trace turn 9) units_ours 6 vs 7, delta vs B94 (3/30, 3/50) = +6/+6 (`evidence/b118_playlaw.txt:22-24`). m289 30/30 both modes intact (`evidence/b118_playlaw.txt:19-20`); PASS digest x2 == 41ea6380ad620e95, 2351 B (`evidence/b118_playlaw.txt:26-27`).
+- **REGISTRY**: P74 -> DONE (`SLICE_QUEUE.md`). Rotated B113 VERBATIM to `docs/named-archive-b118-b113-rows.md` (`scripts/b118_named_rotate.py --verify` PASS; sha1 7f4330bf4a29467e7bc9aa85b8eacb09da333560); NAMED 249,984 -> 249,566 -> 249,993 B with B118 block. NEXT_PROMPT +B118 line, trimmed caps prose (11,832 -> 11,844 B).
+- **UNMODELED/PITFALLS**: governor/pod predicate, new-base pop/queue contents, transfer dict-only, no RNG, human B66 slot (turn-10 units_ours 6 vs forced 7 is the honest first divergence). G1 independent impl must not import foundtimecore (own BASESNAP regex). NAMED room after rotation only 434 B -> block 425 B.

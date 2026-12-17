@@ -1,0 +1,29 @@
+B118  sim.playlaw: honest-score re-measure with the B111 timing law
+      sim from golden turn-0; foundings/destroys driven by the P58 captured
+      production state (B113 calendar, pin 9e0f1a60694070c7), vs m289 fixture.
+UNMODELED: production visit/governor choice and pod predicate; new-base pop/queue
+      contents; owner transfer changes the live dict only; no RNG; human = B66 slot.
+
+G0  pins bad [] | forced30 rows 30 nb0 18 years 2151..2180 | forced50 rows 50 nb0 18 years 2151..2200 | start {'new': (2150, 18, 3), 'sav': (2150, 18, 3)} img_sha 74d0f44ab9b9290b
+ok   G0 pins + inputs + golden turn-0 start  9 sha256[:16] input pins match (p58_prod 9e0f1a60694070c7, gdb_a/gdb_b, forced30 A/B, forced50 A/B, m289, sav 74d0f44ab9b9290b); forced30 30 rows 2151..2180 nb0 18, forced50 50 rows 2151..2200 nb0 18, A/B rows equal; both modes start year 2150 / 18 bases / player 3, --new start image sha == sav pin; 30/50 snapshots per mode
+
+G1  schedule founders [[12, 6, 20, 48, 18], [16, 1, 48, 26, 18], [19, 1, 43, 25, 19], [25, 5, 27, 25, 20], [29, 1, 46, 30, 21]] | destroys [[15, 5, 16, 4]] | transfers [[5, 1, 2, 15, 11], [13, 1, 2, 20, 10], [16, 5, 2, 12, 6], [23, 5, 2, 4, 4]] | digest 0089f51b505692a3
+    trace deltas founders [12, 16, 19, 25, 28] destroys [14] | perturb prod True snaps True | forbidden []
+ok   G1 schedule solely from captured production state (anti-copy)  primary B113-calendar schedule == independent BASESNAP snapshot-diff schedule == pinned literal (5 founders live 12,16,19,25,29 with owners/tiles/results; destroy live 15 (16,4) owner 5; 4 transfers live 5,13,16,23); schedule digest 0089f51b505692a3 == pin; derivation sources carry none of the forbidden tokens ([]); trace-delta schedule (founders [12,16,19,25,28], destroy [14]) differs on both sets; perturbed prod text moves the r62 founder live 12->11 and a synthetic 574-format snapshot text yields its planted founder/destroy schedule
+
+G2  series30 [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22]
+    events [(5, 2, 'transfer', 15, 11), (12, 6, 'found', 20, 48), (13, 2, 'transfer', 20, 10), (15, 5, 'destroy', 16, 4), (16, 1, 'found', 48, 26), (16, 2, 'transfer', 12, 6), (19, 1, 'found', 43, 25), (23, 2, 'transfer', 4, 4), (25, 5, 'found', 27, 25), (29, 1, 'found', 46, 30)]
+    first n_bases divergence vs forced30 {'turn': 15, 'sim': 19, 'golden': 18} | modes equal True | calls {'transfer': 4, 'found': 5, 'destroy': 1}
+ok   G2 PlayLaw loop applies the derived calendar  both modes: n_bases series == len(world.bases) == 18 + cumulative law events == pinned [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22]; applied events == schedule rounds/tiles/owners/kinds (founders 12,16,19,25,29 legal, destroy 15, transfers 5,13,16,23), calls found/destroy/transfer = 5/1/4; series first n_bases divergence vs forced30 at turn 15 (sim 19 vs golden 18); 30t obs == first 30 of 50t run; new==sav
+
+G3  sim.play m289 new 30/None sav 30/None | literals (30, 30) == (30, 30) | digests new 60350ca38ad13e3d sav dc80dd91bdec42ad
+ok   G3 m289 30/30 both modes via sim.play intact  sim.play re-measured in this accept: m289 exact SLICE SCORE 30/30 --new and --sav (divergence none), SCORE_NEW/SCORE_SAV literals == 30 read here, n_bases == GOLDEN_NB 30/30 both modes, trace digests pinned 60350ca38ad13e3d / dc80dd91bdec42ad; no SCORE_ literal assigned in the B118 modules
+
+G4  new vs forced30 9/30 (turn 10 (1-based; trace turn 9) units_ours sim 6 != golden 7) | forced50 9/50 (turn 10 (1-based; trace turn 9) units_ours sim 6 != golden 7) | delta vs B94 (3/3) = +6/+6
+G4  sav vs forced30 9/30 (turn 10 (1-based; trace turn 9) units_ours sim 6 != golden 7) | forced50 9/50 (turn 10 (1-based; trace turn 9) units_ours sim 6 != golden 7) | delta vs B94 (3/3) = +6/+6
+ok   G4 honest score vs forced30/50 + first divergence + delta vs B94  both modes: honest SLICE SCORE vs forced30 = 9/30, vs forced50 = 9/50 (pinned literals); first divergence pinned turn 10 (1-based; trace turn 9) units_ours sim 6 vs golden 7 for both traces; delta vs B94 (3/30, 3/50) is +6/30 and +6/50; --new and --sav scores identical; a score-changing mutant reddens (MU7)
+
+G5  determinism x2 digest 41ea6380ad620e95 [sha256(blob)[:16]] | len 2351 pin 41ea6380ad620e95/2351
+ok   G5 determinism + smac-playlaw/1 digest  two independent builds give the identical canonical smac-playlaw/1 blob digest 41ea6380ad620e95 == sha256(blob)[:16] == pin, 2351 B == pin; blob carries the schedule, both modes' 30/50 series + events + digests, scores and m289 regression
+
+PASS B118: 6/6 gates  digest 41ea6380ad620e95
