@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   PINS icons pin corrupted: G0 pin check fails
+ok   MU2 reddens ['G1', 'G4']   tile (63,63) hidden from the draw: G1 coverage/centre pixel, G4 PNG pin fail
+ok   MU3 reddens ['G2', 'G4']   overlay precedence reversed (terrain wins): G2 order/probes, G4 digest/pin fail
+ok   MU4 reddens ['G3']   selection highlight drawn for a selected tile: G3 selected render differs
+ok   MU5 reddens ['G4']   digest salted: G4 digest pin/hash check fails
+ok   MU6 reddens ['G4']   text digest row dropped: G4 text lines/sha fail
+ok   MU7 reddens ['G0', 'G1', 'G4']   map pane bottom moved (HUD_BOTTOM_Y 540): G0 rect, G1 rect match, G4 digest fail
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+ok   MU9 reddens ['G2']   occupancy reverts to the owner-vs-index bug: G2 owner-selection probe fails
+RUN PASS 8 mutants, NO-OP MU8

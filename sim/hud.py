@@ -17,6 +17,11 @@ from sim import uiflow as u  # noqa: E402
 EVID = os.path.join(ROOT, "evidence")
 ICONS_PATH = os.path.join(ROOT, "programs", "Icons.pcx")
 
+# B68 HUD chrome bar rects (declared harness geometry, read by B110's map pane
+# viewport rule): top console bar and bottom status bar on the 800x600 screen.
+HUD_TOP_BAR = (0, 0, 799, 24)
+HUD_STATUS_BAR = (0, 548, 799, 591)
+
 # (pane, kind, ident, expected target pane, expected outcome)
 HUD_PLAN = [
     ("INGAME_HUD", "hud", "LABS", "STATUSLABS", "goto"),
@@ -111,14 +116,14 @@ def render_hud_screen(panes, alpha, ui, key):
     img = base.copy()
     d = ImageDraw.Draw(img)
     font = ImageFont.load_default()
-    d.rectangle([0, 0, u.HUD_W - 1, 24], fill=(14, 22, 38),
+    d.rectangle(list(HUD_TOP_BAR), fill=(14, 22, 38),
                 outline=(90, 110, 150))
     for b in u.HUD_CHROME:
         r = u.HUD_BUTTON_RECTS[b]
         d.rectangle(list(r), fill=(30, 60, 90), outline=(150, 170, 200))
         d.text((r[0] + 4, r[1] + 5), b, fill=(245, 235, 180))
     lines = hud_state_lines(alpha, ui, key)
-    d.rectangle([0, 548, u.HUD_W - 1, 591], fill=(10, 28, 24),
+    d.rectangle(list(HUD_STATUS_BAR), fill=(10, 28, 24),
                 outline=(200, 200, 170))
     d.text((8, 558), lines[0], fill=(245, 235, 180))
     d.text((8, 574), lines[1] + "  " + lines[2], fill=(190, 230, 190))

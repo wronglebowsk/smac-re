@@ -257,6 +257,19 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - s355 outcome: 5 DONE + P58 BLOCKED. B101 drawcalls PASS 6/6 c57ca2bad13f76be (evidence/b101_drawcalls.txt:13-40,51: 6 call sites -> 6 callers: FUN_00585720 bulk draws, FUN_005ebb36 turn-0 6 draws, FUN_00519b00 1/turn from turn 5, FUN_005aa030 7 draws at turn 10; 107 draws == B95 lcg_steps). B102 rngreplay PASS 5/5 9a6a9efdeb249dbd. B103 drift PASS 6/6 195261c7dac6917b (11/11 dispositions: 6 stale-pin, 3 stale-pin-superseded, 2 env-clobbered; board 43 OK/3 CHANGED/2 FAIL). B104 combat6 PASS 8/8 8c95574833afef75. B105 reportscreen PASS 6/6 7833abaa032e0863. B100 foundtime BLOCKED: question = per-turn production state / founder-call capture (evidence/b100_foundtime.txt:2).
 - s356 prep: P64/B106 sim.lcguse (b44), P65/B107 sim.prodvisit (b42), P66/B108 sim.rngledger (p0), P67/B109 sim.diplo2 (b41), P68/B110 sim.mapscreen (b46); b43 answers P58 (P58-ANS), then P58 -> READY rung B111.
 
+## Session 356-b46 — B110: main map screen from live state (sim.mapscreen)
+
+- **PICK**: P68/B110 READY on origin/main; branch `milestone/b110`; spine §B110 authored first.
+- **ACCEPT**: `python3 -u -m sim.mapscreen` -> `PASS B110: 5/5 gates  digest e9809e13361fa58f` (`evidence/b110_mapscreen.txt:23`), x2 identical; `python3 -u scripts/b110_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b110_mutate.txt:10`): MU1 G0; MU2 G1+G4; MU3 G2+G4; MU4 G3; MU5/MU6 G4; MU7 G0+G1+G4; MU9 G2.
+- **MODEL** `sim/mapscreencore.py`+`sim/mapscreen.py`: live state = one B44 round over m54b_clean; save grid 64x64 cells (terrain/owner nibbles, mask dword, owner_rows); map pane rect (0,25,800,548) = INGAME_HUD 800x600 inset by `sim.hud` `HUD_TOP_BAR (0,0,799,24)` / `HUD_STATUS_BAR (0,548,799,591)`; G0 pins the 14 MAP*-named pane ids (no view pane); scale 8; grid 144,30,656,542 512x512 (pane-height remainder 3<8, padding 11 px); all 4096 tiles; overlay base>unit>improvement>terrain (IMASK 0x81eca87c), lowest-index owner (owner_bad 0 + synthetic probe), no selection.
+- **NUMBERS** (`evidence/b110_mapscreen.txt:11-13`): counts base 18/unit 27/improvement 926/terrain 3125; 18 bases/81 units/45 unit tiles/934 improved; overlap 18/8/2; reversed precedence changes 971 tiles exactly; 33 declared palette entries, 31 used in PNG. PNG sha16 d8817ae009439c37; text sha16 782a44c0890af59c (8 lines).
+- **ROTATION**: NAMED 249,776 B -> rotated B26/M343/M314/B78/M324/B59/M337/M384 settled full blocks VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (`scripts/b110_named_rotate.py --verify` PASS, `evidence/b110_named_rotate.txt:9`; per-claim + conf labels carried); NAMED 249,909 B with B110 block.
+- **REVIEW #512** 10 findings fixed: occupancy lowest-index tuples + owner probe (MU9); bar geometry from sim.hud + no-view-pane gate; residual prose; palette wording; hidden-tile model marker; owner_rows gated; used-colour PNG gate; tautology removed; rotation conf/B78 parser + per-claim verify; extra rotations.
+- **UNMODELED**: no Script.txt map-view pane (HUD-inset rect, flat colour tiles); no terrain art/minimap/fog/cursor/selection; unknown mask bits ignored; save grid not planet.MP; one sim round, no input.
+- **NEXT**: P68 DONE; next READY slice on origin/main.
+- **MERGE HEADROOM** (after B106/B107 landed pushing NAMED over 250k): rotated 19 settled full blocks verbatim to `docs/named-archive-b110-m389-rows.md` via `scripts/b110_named_rotate2.py` (verify PASS; no footing-cited rows), compacted B110 block to 870 B -> NAMED 249,393 B.
+
+
 
 ## Session 356-b41 — B109: diplomacy state machine (sim.diplo2)
 
