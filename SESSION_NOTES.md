@@ -288,3 +288,15 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - **GATES** (`evidence/b103_drift.txt`): G0 frozen pins+table+applied pins (`:73`), G1 classifier 8+selfchecks 3 (`:74`), G2 derivation+independence+unexplained probe (`:75`), G3 live+ledger+revert probe (`:76`), G4 env cause (`:77`), G5 x2 artifact (`:78`).
 - **UNMODELED**: expected autosave corpus not restored; 3 superseded stay CHANGED; board runs 48 accepts and rewrites B49/B56/B64 evidence (restored, not committed); env check local; no box/gdb/binary.
 - **NEXT**: P61 DONE; next READY slice on origin/main.
+
+## Session 355-b43 — B101: draw-call attribution on the box
+
+- **PICK**: P59/B101 READY; branch `milestone/b101`; spine §B101 first.
+- **ACCEPT**: `python3 -u -m sim.drawcalls` -> `PASS B101: 6/6 gates  digest c57ca2bad13f76be` (`evidence/b101_drawcalls.txt:51`), x2; `scripts/b101_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU10` (`evidence/b101_mutate.txt:10`): MU1/MU2 G0; MU3 G1+G5; MU4 G2+G3+G4+G5; MU5/MU9 G3+G5; MU6 G4; MU7 G5.
+- **BOX (n100 Wine+gdb)**: `evidence/b101_hook.gdb` 4a3d7aecc1492fac = B95 10 bps + 0x625a0f/0x625a89 guarded `if $ecx == 0x999fa0` (thiscall; unfiltered 5192 local calls); m54b_clean, `smac_play --turns 12 --no-orders --no-verify` b101a|b101b; logs b101_gdb_a/b 0d2321a77799e753/24a2bdd5e8dabb2b; traces trace_b101a/b 5ffb745b1496aaa2/29c819beff47bdb6; pids 523839/528734; 13 bounds, 9 seeds, 129 events A==B.
+- **MODEL** `sim/drawcallscore.py`+`sim/drawcalls.py`: `w0==0x625b06` -> site=w4 via 625af1; `0x625b15` -> site=w2 via 625b08; else direct. Intervals 0..11: 107 advances (all via 625af1; 0 625a89 hits, 625b08 0 static callers), per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg (`evidence/b95_draws.txt:14-25`); 18 pre-t0 + 4 post-t12 outside.
+- **SITES** 0x588577 FUN_00585720 76; 0x5ebb62 FUN_005ebb36 6; 0x519d54/0x519dbe/0x51a6fc FUN_00519b00 1/1/1; 0x5aa212 FUN_005aa030 7; all call+5 in `evidence/b101_callsites.txt` b26089e9ec5534f9.
+- **GATES** (`evidence/b101_drawcalls.txt`): G0 pins (:45); G1 A==B (:46); G2 vs B95 (:47); G3 sites+census+wrapper probe, site sha 110ab5cf hist sha 3ceab871 (:15-37,40,48); G4 chain 12/12 walked 107+7 (:41,49); G5 digest x2 (:50).
+- **ROTATION** (merge): settled full blocks B66 -> `docs/named-archive-b101-b66-rows.md` and M380 -> `docs/named-archive-b101-m380-rows.md` VERBATIM (`scripts/b101_named_rotate*.py --verify` PASS); NAMED 250,726 -> 249,875 B.
+- **UNMODELED**: only 0x625a0f/0x625a89 entries attributed; pre/post draws; 2-level stack; CRT; step path probe-only; no box in accept.
+- **NEXT**: P59 DONE; next READY slice on origin/main.
