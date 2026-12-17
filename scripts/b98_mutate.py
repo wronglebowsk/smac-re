@@ -200,9 +200,12 @@ def main():
     lines.append("%s NO-OP control all gates green %s" % (
         "ok " if all(g.values()) else "BAD", all(g.values())))
     ok_all = ok_all and all(g.values())
+    nop = [m for m in MUTANTS if not m[2]]
     pass_m = [m for m in MUTANTS if m[2]]
-    lines.append(("RUN PASS %d mutants, NO-OP MU13" if ok_all else
-                  "RUN FAIL %s") % (len(pass_m),))
+    nop_ok = (len(nop) == 1 and nop[0][0] == "MU13")
+    ok_all = ok_all and nop_ok
+    lines.append(("RUN PASS %d mutants, NO-OP %s" if ok_all else
+                  "RUN FAIL %d mutants, NO-OP %s") % (len(pass_m), nop[0][0]))
     os.makedirs(os.path.dirname(EVID), exist_ok=True)
     with open(EVID, "w") as fh:
         fh.write("\n".join(lines) + "\n")

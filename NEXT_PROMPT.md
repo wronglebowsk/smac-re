@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B93 `4057d1dc377af633`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B93 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B99 `e97a6b4caf4dd977`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B99 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -6,8 +6,8 @@ Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/n
 ## BUDGET — read first (compression CANNOT be relied on)
 
 TOOL CALLS:
-**0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
-(an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse. JSON only, no XML; branch +
+**0-6** brief + this + notes tail; **6-30** slice, **commit by 15**; **30-40** STOP
+(an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
 `rm`/`git checkout --`; doc writes patch/append. **Batch: 5 static per census script, 1 box.**
 Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
@@ -22,27 +22,26 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 - **`python3 scripts/track_mode.py`** reads the queue: malformed line -> `MODE=ERROR`; pending
   `## DECISION` -> `MODE=DECISION slice=P0` (before any slice); head slice READY -> `MODE=BUILD
   next_rung=B<n> slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default
-  every fire** (no 3:1 ratio). Queue order is breadth-first. P1-P4 are capability slices (accept =
-  their own oracle); the SLICE SCORE (`sim.play`) is computable from P5 and pinned by P5's accept.
+  every fire** (no 3:1 ratio). Queue order breadth-first. P1-P4: accept = own oracle; SLICE SCORE from P5.
 - BUILD fire: **author the slice's rung in `BUILD_SPINE.md` FIRST** (definition, runnable accept,
   parity oracle, DECLARED UNMODELED), then implement in `sim/`, PR titled `B<n>`, no box/`/proc`/gdb.
-  A slice whose accept needs a Wine recording names the exact recording command in its spec.
+  A slice whose accept needs a Wine recording names the recording command in its spec.
 - ANALYSE fire: answers **only** the recorded `blocked_on` question (one sentence), cites the slice id,
-  then sets the slice READY. No untargeted census picks; the box only if the question needs it.
+  then sets the slice READY. No untargeted census picks; the box only if needed.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s354 round 9 (lane-<lane>.md)**: b42 P52/B94 playai; b43 P53/B95 drawsched (box); b44 P54/B96 rngattr; p0 P55/B97 regress; b41 P56/B98 combat5; b46 P57/B99 unitscreen. NAMED: rotate first.
+- **s354 round 9**: B94 playai, B95 drawsched(box), B96 rngattr, B97 regress, B98 combat5, B99 unitscreen.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
   with >=1 discriminating assertion, mutants only for V rows. Tier C docs/tooling = gate GREEN +
   self-test if it branches.
-- **PARKED** (reopen only as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
-  UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
+- **PARKED** (reopen as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
+  UI polish beyond a renderable screen; M241 #180 is a documented FAIL.
 
 ## THE INSTRUMENTS (run FIRST)
 
-1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
+1. `scripts/track_mode.py` — the verdict (queue head + rung number).
 2. sim needs no box. **Box only** (parity): 
    `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE, uid 1000; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
@@ -58,8 +57,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
   session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
-## TRAPS — rules (FULL s241 text: `docs/pick-archive.md` §s242-traps; laws: skill `instrument-laws.md`,
-`wine-pitfalls.md`, `wine-operations.md`)
+## TRAPS — rules (FULL: `docs/pick-archive.md` §s242-traps; skill `instrument-laws.md`, `wine-pitfalls.md`, `wine-operations.md`)
 
 1. A `fired=` list is the MODEL's prediction, not events; a no-event is evidence only once the bp is
    CONFIRMED to exist there; a gate may only read a field the harness SETS.
@@ -78,19 +76,17 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
    every Tier-A gate needs a NAMED mutant that reddens it; the harness must have a NO-OP control and
    declare exact gate sets (`m308_mutate.py` 8/8 reference; `docs/pick-archive.md` §trim-s296).
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
-   directly (`git checkout -b milestone/<id> origin/main`); detached lanes first; review sidecars are
+   directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the served model at run time (`$AI_REVIEW_MODEL` -> endpoint `/v1/models`
+26. `ai_review.py` resolves the served model at runtime (`$AI_REVIEW_MODEL` -> `/v1/models`
    loaded -> constant); llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
    titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
-1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
-number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
+1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, numbers WITH command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
 V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B (additions paired with deletions; result line for the slice); 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
-with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add
-<explicit paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
+with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add <paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
 `milestone.py submit --title ...` -> `ai_review.py <n>` -> read EVERY finding body, fix or dismiss
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
@@ -146,4 +142,7 @@ audit the NAMED registry by heading identity after the merge).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
 - B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
-- B98: `sim.combat5` 8/8 `1f0cee1c7dffccad` (`b98_combat5:20`); 12mut MU13 (`b98_mutate:15`).
+- B96: `sim.rngattr` 4/4 `9a4ac988e66311e2` (`b96_rngattr:149`); 4mut MU5.
+- B99: `sim.unitscreen` 6/6 `e97a6b4caf4dd977` (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
+- B98: `sim.combat5` 8/8 `2f7904f935ffe721` (`b98_combat5:20`); 12mut MU13 (`b98_mutate:15`).

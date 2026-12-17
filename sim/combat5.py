@@ -388,14 +388,23 @@ def gate_g1():
     wdiv2 = World5(tiles=tA, bases=[{"x": 1, "y": 0, "owner": 2, "fac": 0}])
     r.append(C4.base_factor(a1, d1, wdiv2) == 4
              and bf5_detail(a1, d1, wdiv2)[0] == 3)
+    # attacker absent: clause B runs, def non-psi -> c=1 (3); b7c == att_owner -> 4
+    r.append(bf5_detail(None, d1, World5(tiles=tA)) == (3, "c=1"))
+    wnull = World5(tiles=tA)
+    wnull.base_985b7c_owner = 1
+    wnull.att_owner = 1
+    r.append(bf5_detail(None, d1, wnull) == (4, "c=2"))
+    r.append(bf5_detail(None, d1, World5(tiles={(1, 0): _tile(0x80, flags=0x200000)}))
+             == (3, "c=1"))
     ok = all(r)
     return ok, [
         "    arms %s" % "".join("1" if x else "0" for x in r),
         _line(ok, "G1", "FUN_004fe310 arms: sea, base nibble, clause A "
               "(owner 0 / 985b7c owner / native psi tid<0x40), tid 0x40 psi "
               "control, clause B defender native psi -> 4 vs 3, air defender "
-              "skips, b5 0x40 c=1, clause C land 3 / air 2; B92 base_factor "
-              "diverges (2/4 vs true 3) on the 985b7c base rows"),
+              "skips, b5 0x40 c=1, clause C land 3 / air 2, attacker-absent "
+              "clause B/C; B92 base_factor diverges (2/4 vs true 3) on the "
+              "985b7c base rows"),
     ]
 
 
@@ -421,6 +430,7 @@ def gate_g2():
           and 26 in f4 and r4["msgs"]["def"] == [100]
           and 26 in f3 and r3["msgs"]["def"] == [50]
           and 26 not in f2 and not r2["msgs"]["def"]
+          and 25 in f2 and 25 not in f4 and 25 not in f3
           and C4.base_factor is BASE_FACTOR4)
     return ok, [
         "    d0=%d d4=%d d3=%d d2=%d fired %s/%s/%s md %s/%s/%s restore=%s" % (
@@ -428,8 +438,9 @@ def gate_g2():
             r4["msgs"]["def"], r3["msgs"]["def"], r2["msgs"]["def"],
             C4.base_factor is BASE_FACTOR4),
         _line(ok, "G2", "febe0_5: factor 4 -> d=2*4*ap(d0,26) + md 100, factor "
-              "3 -> d=2*3*ap(d0,26) + md 50, factor 2 -> d=2*2*d0 and row 26 "
-              "(needs local_20>2) does not fire; B92 base_factor restored"),
+              "3 -> d=2*3*ap(d0,26) + md 50, factor 2 -> d=2*2*d0 with row 25 "
+              "fired and row 26 (needs local_20>2) not fired, rows 25 off for "
+              "3/4; B92 base_factor restored"),
     ]
 
 
@@ -515,15 +526,16 @@ def gate_g4():
           and ra["captured"] is None
           and r92["damage"] == 2 and r92["msg"] == "MADEORBITAL")
     return ok, [
-        "    dmg %d/%d/%d/%d cls12 %d/%d cap %s owner->%d mp %d/%d own %d "
-        "ally %d B92 foreign-base dmg %d" % (
+        "    dmg %d/%d/%d/%d cls12 %d/%d captured_from %s owner->%d mp %d/%d "
+        "own %d ally %d B92 foreign-base dmg %d" % (
             d0, d9, d29, d25, c0, c5, rf["captured"], wbf.bases[0]["owner"],
             rf["mp"], rf2["mp"], ro["damage"], ra["damage"], r92["damage"]),
         _line(ok, "G4", "landing tail: no-base damage += 2*reactor clamped to "
               "cap-1 (2/9/29/19), class 0x0c cap 1 -> 0; foreign base captured "
               "(owner 2->1, damage 0, MP bit via DAT_00985b10 both ways); "
               "own/allied base unchanged; B92 foreign-base damage 2 is "
-              "corrected to capture 0 on the no-base branch"),
+              "corrected to foreign-base capture at damage 0 (B92 inverted "
+              "the no-base damage branch and the capture branch)"),
     ]
 
 

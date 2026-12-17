@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""b98_named_rotate.py - rotate NAMED.md's settled `## B64` block VERBATIM to an archive to
-give B98 (s354 lane b41) registry headroom (NAMED 249,495 B; B98 block ~850 B).
+"""b98_named_rotate.py - rotate NAMED.md's settled `## Method that worked` block VERBATIM to
+an archive to give B98 (s354 lane b41) registry headroom (NAMED 249,495 B before the B98
+block; the Method block is a full prose steps block, not a stub).
 
-The B64 block (s349-p0, P23 board health + live worklist; PASS 7/7) and the
-M334 block are full (not stubs) and not footing-cited rows
-(B39/B34/B35/M327/M310/M368/M354).
-The block is moved BYTE-FOR-BYTE (including trailing blank lines) into
-docs/named-archive-b98-b64-rows.md between ~~~B86 sentinels; the sha1 is over exactly those
-bytes.  The stub keeps one line per archived claim plus every evidence/ + scripts/ + sim/ +
-docs/ path token.
+The Method block is full (2884 B, not a stub) and not a footing-cited row
+(B39/B34/B35/M327/M310/M368/M354).  The block is moved BYTE-FOR-BYTE (including trailing
+blank lines) into docs/named-archive-b98-method-rows.md between ~~~Method sentinels; the
+sha1 is over exactly those bytes.  The stub keeps one line per archived claim when the
+block has table rows or bullet claims (bullet-list blocks are preserved too) plus every
+evidence/ + scripts/ + sim/ + docs/ path token.
 
     python3 scripts/b98_named_rotate.py            # rotate (idempotent)
     python3 scripts/b98_named_rotate.py --verify   # sha1 + bidirectional token coverage
@@ -21,10 +21,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b98-b64-rows.md")
-ARCHIVE_REL = "docs/named-archive-b98-b64-rows.md"
-TAGS = ["B64", "M334"]
-HEADER = ("# NAMED.md `## B64` + `## M334` - ROTATED VERBATIM (byte-exact) by scripts/b98_named_rotate.py "
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b98-method-rows.md")
+ARCHIVE_REL = "docs/named-archive-b98-method-rows.md"
+TAGS = ["Method"]
+HEADER = ("# NAMED.md `## Method` - ROTATED VERBATIM (byte-exact) by scripts/b98_named_rotate.py "
           "(s354 lane b41, B98 merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
@@ -54,6 +54,23 @@ def _balance(head):
     return head
 
 
+def _body_claims(body):
+    """Archived claim lines: table rows (not header/rule) and bullet claims."""
+    out = []
+    for ln in body.splitlines():
+        l = ln.rstrip()
+        if l.startswith("| ") and not l.startswith("| claim") \
+                and not l.startswith("|---"):
+            cells = [c.strip() for c in l.strip("|").split("|")]
+            claim = cells[0] if cells else ""
+            conf = cells[-1] if len(cells) >= 3 else ""
+            if claim:
+                out.append((claim, conf))
+        elif l.startswith("- ") and l.strip() != "-":
+            out.append((l[2:].strip(), ""))
+    return out
+
+
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
     head = re.sub(r"\s+", " ", head)
@@ -61,18 +78,16 @@ def make_stub(tag, body, digest):
         head = head[:150].rsplit(" ", 1)[0]
     head = re.sub(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]*$", "", head).rstrip(" ,;:`")
     head = _balance(head).rstrip(" ,;:-.>")
-    out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s. One line per archived claim:"
-           % (tag, ARCHIVE_REL, digest, len(body.encode()), head)]
-    for ln in body.splitlines()[1:]:
-        l = ln.rstrip()
-        if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
-            cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0] if cells else ""
-            if len(claim) > 150:
-                claim = claim[:150].rsplit(" ", 1)[0]
-            conf = cells[-1] if len(cells) >= 3 else ""      # FULL citation cell, never truncated
-            if claim:
-                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+    claims = _body_claims(body)
+    hdr = ("## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s."
+           % (tag, ARCHIVE_REL, digest, len(body.encode()), head))
+    if claims:
+        hdr += " One line per archived claim:"
+    out = [hdr]
+    for claim, conf in claims:
+        if len(claim) > 150:
+            claim = claim[:150].rsplit(" ", 1)[0]
+        out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):
@@ -115,7 +130,7 @@ def main(argv):
             stok = set(PATH_RE.findall(stub))
             lost = sorted(btok - stok)
             invented = sorted(stok - btok - {ARCHIVE_REL})
-            nclaims = sum(1 for ln in body.splitlines() if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
+            nclaims = len(_body_claims(body))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
             confs = [c[-1].strip() for c in
                      (ln.strip("|").split("|") for ln in body.splitlines()
