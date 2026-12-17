@@ -279,6 +279,14 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 - s353 prep: P46/B88 forced-seed 50-turn recording (b43), P47/B89 sim.rngcensus (b44), P48/B90 sim.aifound
   (b42), P49/B91 sim.board2 (p0), P50/B92 combat4 (b41), P51/B93 basescreen (b46).
 
+## Session 353-p0 — B91: campaign board v2 (sim.board2)
+
+- **PICK**: P49/B91 READY on origin/main; branch `milestone/b91`; spine §B91 authored first.
+- **ACCEPT**: `python3 -u -m sim.board2` -> `PASS B91: 6/6 gates  digest 4bf04dc2a609cf41` (`evidence/b91_board2.txt:38`), x2 identical; `python3 -u scripts/b91_mutate.py` -> `RUN PASS 6 mutants, NO-OP MU7` (`evidence/b91_mutate.txt:8`): MU1 G0; MU2 G1+G5; MU3 G2; MU4 G3+G5; MU5 G4; MU6 G5.
+- **MODEL** `sim/board2.py`+`sim/board2core.py`: loads 4 pinned traces (m289 30t `0af0c4bdce180038`; b70_50t `7e9a0c60b2b30c43`; b82a `e4bf6767cc3168ec`; b82b `f31ddcfcd3f649be`), runs sim.play new/sav 50 turns once, scores each golden through the B45 comparator `sim.play.score`, recomputes the B84 band summary live via `sim.bandwork`.
+- **NUMBERS**: m289 30/30 both div None; b70 5/50 both div t6 n_bases 18 vs 19; b82a+b82b 6/30 both div t7 n_bases 19 vs 18; new==sav obs; sim digests 953df090e2ab3b41/cacf0e33cf43875d. Band B79 858fc50b0870dd2b: 129 agreement/31 in-band/40 out both; t31 nb23 vs [24,24] below gap1; t50 uo9 vs [5,5] above gap4; work #1 n_bases 79, #2 units_ours 57. Rendered block (17 lines) digest 4bf04dc2a609cf41 = sha256(block)[:16], persisted txt block re-hashed & read back by accept; canonical blob 3424 B. G2 probes a synthetic 1,2,3 bases_ours board. Policy m289 ratchet only, 0 SCORE_ writes.
+- **UNMODELED**: no RNG (B83 owns), fixed 4 goldens, band-only summary, 4 comparator fields only.
+- **NEXT**: P49 DONE; next READY slice on origin/main.
 ## Session 353-b46 — B93: base screen from live state (sim.basescreen)
 
 - **PICK**: P51/B93 READY on origin/main; branch `milestone/b93`; spine §B93 authored first.
@@ -287,4 +295,5 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 - **GATES** (`evidence/b93_basescreen.txt`): G0 pins script 3bd5acf76a8bbfe8 / alpha bac04f33eb692085 / fixture f9d1a85e04ee71bc / Icons e1e7e213717bb350 / sav 74d0f44ab9b9290b + OCR labels + BASE_WORDS (`:19`); G1 live base fields vs save decode + rival base 1 (`:20`); G2 pane geometry/caption (`:21`); G3 content + rects in screen + alt digest (`:22`); G4 PNG 800x600 RGB differs from Icons x2 digest pin (`:23`); G5 determinism x2 (`:24`); text digest lines 8-16.
 - **UNMODELED**: real base screen is CPane code (FUN_004ef6d0), not Script.txt — composition of measured chrome + PRODQUEUE pane, not pixel copy; NUTRIENTS/INTAKE/CONSUMPTION/Eco-Damage/commerce/hunger, CHANGE TURNS, map/worker grid, governor/edit controls, RENAME not rendered; no button actions; no box, /proc, gdb, game-binary load.
 - **REVIEW #492** 9 findings triaged: rival prose storage/queue (not pop); G1 owner==own_player==3 literal pinned; G3 compares independent EXPECT_MENU/EXPECT_TABS (MU7 added); `item_name` q<64 no facility fallback; NAMED G4 row separates PNG sha vs model digest; OPEN row cites BUILD_SPINE.md; MU1 is deliberately G0-only pin mutant (render path pin = PNG_PIN + differs-from-Icons), reset isolation and duplicate PNG SHA line dismissed as non-defects.
+- **NAMED**: merge with origin B91 (832 B block) pushed NAMED over 250k; rotated B86 (1109→1086 B stub, `scripts/b93_named_rotate.py --verify` PASS, `evidence/b93_named_rotate.txt:2`) and settled FULL `## M284` (1244→244 B VERBATIM -> `docs/named-archive-b93-m284-rows.md`, `scripts/b93_named_rotate3.py --verify` PASS, `evidence/b93_named_rotate3.txt:4`); NAMED 249,724 B.
 - **NEXT**: P51 DONE; next READY slice on origin/main.

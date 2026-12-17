@@ -1,3 +1,13 @@
+## B91 (s353-p0, P49, 6/6, 6mut NO-OP MU7) — `sim/board2.py`+`board2core.py`. `sim.board2` -> **`PASS B91: 6/6 gates  digest 4bf04dc2a609cf41`** (`evidence/b91_board2.txt:38`).
+| claim | ev | conf |
+|---|---|---|
+| G0 4 traces pins: m289 0af0c4bdce180038, b70 7e9a0c60b2b30c43, b82a e4bf6767cc3168ec, b82b f31ddcfcd3f649be | `:22` | V MU1 |
+| G1 board: m289 30/30; b70 5 div t6 nb18!=19; b82a/b 6 div t7 nb19!=18 | `:25` | V MU2 |
+| G2 comparator identity/perturb/drop/extra (synthetic varying bases_ours) | `:28` | V MU3 |
+| G3 band 129/31/40; t31 nb23!=24 gap1; t50 uo9!=5 gap4; work 79/57 | `:31` | V MU4 |
+| G4 m289 30/30 ratchet only; 0 SCORE_ writes | `:34` | V MU5 |
+| G5 rendered-block digest 4bf04dc2a609cf41 x2, persisted txt readback, blob 3424 B | `:37` | V MU6 |
+| OPEN no RNG; band-only; 4 fields only | `:1` | OPEN |
 ## B93 (s353-b46, P51, 6/6, 6mut NO-OP MU6) — base screen from live state `sim/basescreen*.py`; `python3 -u -m sim.basescreen` -> **`PASS B93: 6/6 gates  digest 4057d1dc377af633`** (`evidence/b93_basescreen.txt:25`); PNG sha16 876aab3935fa5453 (`:18`); 6mut NO-OP MU6 (`evidence/b93_mutate.txt:8`).
 | claim | ev | conf |
 |---|---|---|
@@ -44,16 +54,16 @@
 | G5 policy+save spans(52*119,304*37) lack 0x999fa0/0x92a380; G6 digest 4142 B | `:10-11` | V MU6 MU7 MU8 MU9 |
 | OPEN decision args, CRT TLS, 92a380 uses, RNG order, seed replay | `:4` | OPEN |
 
-## B86 (s352-b41, P44, 7/7, 9mut NO-OP MU9) — movement pathfinder (`sim/pathfindcore.py`, `sim/pathfind.py`). `python3 -u -m sim.pathfind` -> **`PASS B86: 7/7 gates  digest a5b065dbbf679437`** (`evidence/b86_pathfind.txt:18`); 9mut NO-OP MU9 (`evidence/b86_mutate.txt:10`); rot B38+B29 (`evidence/b86_named_rotate.txt:2`).
-| claim | ev | conf |
-|---|---|---|
-| G0 alpha RULES[0]=3 Road/MagTube/Fungus, 45 anchors in shard ranges, save sha 74d0f44ab9b9290b | `evidence/b86_pathfind.txt:2` | V MU1 |
-| G1 FUN_00584640 cost table: plain/water 3 road 1 tube/base 0 forest/rough 6/9 fungus 9/1/6 | `:4` | V MU2 |
-| G2 FIFO == pq ref 0 mism, 2 steps/round, wrap, reverse, parity no-arrive, flags | `:6` | V MU3 |
-| G3 m54b 2048-tile grid 4 dests 0 mism, route (28,42)->(36,42) | `:8` | V MU3 MU4 |
-| G4 ZOC 100/500/2500/1000, base-entry 1000/3000 + doubling, friendly ring 100/500/2500, end-to-end | `:10` | V MU5 MU6 |
-| G5 determinism x2; G6 B77 artifact==live digest 603e23280967a1e3 | `:12` `:14` | V MU7 MU8 |
-| OPEN param flags 0x200/400/800/1000/2000, 0x2/0x4, spend, relation, AI/UI, RNG | `:19` | OPEN |
+## B86 - ROTATED VERBATIM to `docs/named-archive-b93-b86-rows.md` (sha1 `0c3b3d710a78dc2e82397e397ac3a158e8e0c931`, 1109 B): (s352-b41, P44, 7/7, 9mut NO-OP MU9) — movement pathfinder (`sim/pathfindcore.py`, `sim/pathfind.py`). `python3 -u -m sim.pathfind` -> **. One line per archived claim:
+- G0 alpha RULES[0]=3 Road/MagTube/Fungus, 45 anchors in shard ranges, save sha 74d0f44ab9b9290b [V MU1]
+- G1 FUN_00584640 cost table: plain/water 3 road 1 tube/base 0 forest/rough 6/9 fungus 9/1/6 [V MU2]
+- G2 FIFO == pq ref 0 mism, 2 steps/round, wrap, reverse, parity no-arrive, flags [V MU3]
+- G3 m54b 2048-tile grid 4 dests 0 mism, route (28,42)->(36,42) [V MU3 MU4]
+- G4 ZOC 100/500/2500/1000, base-entry 1000/3000 + doubling, friendly ring 100/500/2500, end-to-end [V MU5 MU6]
+- G5 determinism x2; G6 B77 artifact==live digest 603e23280967a1e3 [V MU7 MU8]
+- OPEN param flags 0x200/400/800/1000/2000, 0x2/0x4, spend, relation, AI/UI, RNG [OPEN]
+- path tokens: `evidence/b86_pathfind.txt:18` `evidence/b86_mutate.txt:10` `evidence/b86_named_rotate.txt:2` `evidence/b86_pathfind.txt:2`
+
 ## B87 (s352-b46, P45, 6/6 14mut) — meta-dialog (`sim/metaflow.py`). `sim.metaflow` -> **`PASS B87: 6/6 gates  digest 04caca13fdfbe27c`** (`evidence/b87_metaflow.txt:13`); 14mut NO-OP MU8 (`evidence/b87_mutate.txt:16`); rot M289 (`evidence/b87_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
@@ -758,24 +768,8 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - path tokens: `scripts/m282_base_founder.py` `evidence/m282_base_founder.txt`
 
 ## M283 (s227, PASS 17/17) - decode_save --sections walks 64x64 saves; the coarse-region-map length is dims-derived, not a hardcoded 80x80 128 — FULL rows VERBATIM at `docs/named-archive-m380-m283-rows.md` (sha1 `884865b302388a067d768cdb8959d5d7ca439907`, 1106 B); this stub governs.
-## M284
-- **LIVE HALF INSTRUMENT-INVALID (s240/M293):** the SITE guard
-  `if $reg >= 0x1000000` excluded every image-range vtable (the five family
-  vtables 0x67164c/0x6717cc/0x6728c0/0x675cc4/0x6776c8 are all < 0x1000000),
-  so a real family dispatch printed NOTHING: the live 0-fired rows here are
-  instrument-silence, RETRACTED as evidence (static claims stand; guard now
-  >= 0x400000; a re-armed census is an open lead).
-
-M284 (s228, ANALYSE, MEASURED-NEGATIVE static 4/4): WHO dispatches the dialog family's +0x4c
-(FUN_005f6aa3, 5 vtables 0x67164c/0x6717cc/0x6728c0/0x675cc4/0x6776c8, 466 installs, 0 direct
-calls - M214).  The 12 image-wide `call [reg+0x4c]` sites are the EXHAUSTIVE dispatch-form set:
-whole-image load-then-call census = 0 pairs, direct = 0 (scripts/m284_dialog_dispatch.py
---static, evidence/m284_dialog_dispatch.txt).  LIVE: 3 real clicks on the m54b_clean base
-display (wndproc 0x5d0c33 WM_LBUTTONDOWN control fired 3x) dispatched +0x4c of NONE of the 12
-sites, FUN_005f6aa3 never entered, modal pump 0x5f1394 never ran - the base display is a CPane
-screen, not a Script.txt dialog class; the family dispatcher must sit on the Script.txt
-chooser/menu path (untestable in this save: empty queue opens no chooser).
-
+## M284 - ROTATED VERBATIM to `docs/named-archive-b93-m284-rows.md` (sha1 `88f9b451cba84c061428b247543286b4337ecb9b`, 1244 B): . One line per archived claim:
+- path tokens: `scripts/m284_dialog_dispatch.py` `evidence/m284_dialog_dispatch.txt`
 
 ## M285 - ROTATED VERBATIM to `docs/named-archive-b45-m285-rows.md` (sha1 `139a3e4207847bd2c458b9b6fea05cf7c137402f`, 1740 B): M285 = the MEASURED-NEGATIVE production-chooser identity w/ falsifier (s229, static 5/5). One line per archived claim:
 - tokens: `evidence/m285_chooser_dispatch.txt` `scripts/m285_chooser_dispatch.py`
