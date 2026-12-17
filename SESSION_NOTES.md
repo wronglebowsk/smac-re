@@ -337,3 +337,11 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
 - **NAMED**: rotated settled full `## M289` (1727 B -> 425 B stub, sha1 14aeed7c100a13638c7b4e23ce719d364cccc940) VERBATIM to `docs/named-archive-b87-m289-rows.md` (`scripts/b87_named_rotate.py --verify` PASS, `evidence/b87_named_rotate.txt:2`); B87 block 848 B; NAMED 249,441 B.
 - **UNMODELED**: OCR/classify itself, pixel geometry (measured coords only), timing/grace windows, game state (year flip is the scripted fixture), order step, memory phase reads, RNG.
 - **NEXT**: P45 DONE; next READY slice on origin/main (P40-P44 B82-B86 lanes in flight).
+
+## Session 352-B41 — B86: SLICE_QUEUE duplicate READY row repair
+
+- **FINDING**: on origin/main `SLICE_QUEUE.md:75` the B85 row lacked its trailing newline and was concatenated with a stale duplicate `P44 | B86 | READY` row, while line 76 already carries `P44 | B86 | DONE` (added by B86's merge 056d08c). Present since B85's merge (`git show 8e8d361:SLICE_QUEUE.md` line 75). `git show 056d08c -- SLICE_QUEUE.md` shows only the clean DONE row added.
+- **FIX**: restored the newline and deleted the 452-byte stale READY duplicate (`scripts`-free one-off edit of SLICE_QUEUE.md only); `grep -c '| B86 |' SLICE_QUEUE.md` -> 1 (line 76, DONE). Only my own slice's state touched.
+- **WHY**: a tick that greps B86 and reads the first row sees READY and could re-run a merged slice. B86 landed in #486 / 056d08c: `PASS B86: 7/7 gates  digest a5b065dbbf679437` (`evidence/b86_pathfind.txt:18`).
+- **SCOPE**: docs only — no sim/ code, no evidence, no NAMED block (NAMED.md untouched at 249,107 B), no box.
+- **NEXT**: P44 DONE; next READY slice on origin/main.
