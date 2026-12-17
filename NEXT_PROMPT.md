@@ -1,6 +1,6 @@
 # NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
 
-Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
+Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
 ## BUDGET — read first (compression CANNOT be relied on)
@@ -41,7 +41,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 
 1. `scripts/track_mode.py` — the verdict (queue head + rung number).
 2. sim needs no box. **Box only** (parity): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE; skill `wine-operations.md`).
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
@@ -50,7 +50,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md`+`sim/save*.py`; UI = `UI_MAP.md`,`script_parsed.json`; faction = `docs/field-atlas-faction.md`.
+  save = `SAVE_FORMAT.md`+`sim/save*.py`; UI = `UI_MAP.md`,`script_parsed.json`.
 - **What `sim/` runs**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION**: own worktree only; NEVER `git add -A`.
 
@@ -70,7 +70,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves served model at runtime; llama-swap swaps ids, hardcoded alias 404s. `gh pr edit` unusable: use pulls API title, read back BEFORE merge.
+26. `ai_review.py` resolves served model at runtime; llama-swap swaps ids. Use pulls API title, read back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
@@ -146,6 +146,8 @@ audit the NAMED registry by heading identity after the merge).
 - B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
+- B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
+- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20, b104_mutate:14); 11mut MU12.
 - B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
 - **r11**: P64-P68 + P58-ANS.

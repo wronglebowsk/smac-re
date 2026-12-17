@@ -324,3 +324,14 @@ reseed events.
 - **ANTI-COPY (G5)**: no trace/FOUND*/founder tokens in timing_law; synthetic 4-boundary rows yield expected add/drop series [1,2,1,2]; removing (20,48) from snapshot 2163 moves that founder 12->13 (`evidence/b111_foundtime.txt:22`).
 - **UNMODELED**: governor choice (P69/B112), destroy rules (P71/B114), FUN_0055f650 site gates + movement/MP; no box//proc/gdb/binary.
 - **REGISTRY**: P58 DONE (B111). NAMED rotated B67+B52+P29-ANS+B106 VERBATIM (`evidence/b111_named_rotate.txt:9`, VERIFY PASS): 249,939 -> 248,971 -> +789 = 249,760 B. B100 probe = sim/foundtime_b100.py. Next: P69/B112.
+
+## Session 357-b44 — B112: governor item-choice law probe (FUN_004f6030, BLOCKED)
+
+- **PICK/ACCEPT**: P69/B112 READY; branch `milestone/b112`; spine §B112 first. `python3 -u -m sim.govchoice` -> `PASS B112: 8/8 gates  digest 84cba8762bdc1283` (`evidence/b112_govchoice.txt:25`, `BLOCKED B112` :26); x2 == pin; `python3 -u scripts/b112_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b112_mutate.txt:12`): MU1-9,11 red G0-G7; MU10 NO-OP.
+- **DECODE** (`sim/govchoicecore.py`, `shard_012.c`): FUN_004f6030 @0x4f6030 30,475 B (:24338-29064), 7 calls in FUN_004e5ae0, head store :14650; base=-1-param_1 (:24526-24536); items design id>=0 (:27467,:27483) or facility -(1..71) (:28574,:28581,:28613,:28954,:29010); slots [-38,99999,99999] (:25672); prio 0x100, tech bits, dup mask 0x9c/4=39 x2 (:28626,:27406-27449,:24979,:28623,:28842), formula `(((pet*prio*0x400)/(w+0x400))*8)/(dur+8)` (:28807), fallback :29027-29055, out :29016/:29023/:29059.
+- **CORPUS**: 216 = 212 calendar (`evidence/p58_prod.txt:15-197`) + 4 y=2150 (`evidence/p58_gdb_a.log:51-54`, `p58_prod.txt:5`); hist :198; ITEM0 :199 == derived 21, item0 events set == calendar; item0=21, switches=14; baseline 121/216 == HEADS :201; rows `evidence/b112_govchoice.txt:28-246`.
+- **BLOCKED** (derived): 163 DAT globals; capture has 6 base fields only; 16 required inputs in body absent from capture keys (0x95da9c buildings, 0x94e7a8 tech, 0x8f0d60 state, +13) -> evaluable 0/216 from missing_fields, law None -> law match n/a (d216). Q: capture buildings+tech/energy per visit?
+- **ROTATION**: NAMED 249,930; rotated B106+B103, B110+B100+B107, P29-ANS+B98+B93+M308+B70+B52, B58+B80+B82 (`b112_named_rotate*.py`, `docs/named-archive-b112-rows.md`, `--verify` PASS); stubs verbatim.
+- **REVIEW #521**: evaluable derived (MU11); parsed P58 pin (MU1); item0 set check; 0/14 dropped; faithful stubs; NEXT_PROMPT restored; rotate1..3 patched.
+- **PITFALLS**: prod=212 cal events only; QUEUE min live != snapshot (178/212); ITEM0 sorted.
+- **NEXT**: P69 BLOCKED; next READY slice.
