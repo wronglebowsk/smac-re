@@ -268,3 +268,24 @@ reseed events.
 - s357 prep: P58/B111 sim.foundtime (b42, head READY); P69/B112 sim.govchoice (b44); P70/B113 sim.calendar (p0);
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
+
+## Session 357-b46 — B115: screen walk from live state (`sim.screens`)
+
+- Slice P72/B115 DONE. Authored `**B115**` in BUILD_SPINE.md first (definition, accept, oracle,
+  gates, mutants, DECLARED UNMODELED).
+- Accept: `python3 -u -m sim.screens` -> `PASS B115: 6/6 gates  digest 524938965f524c18`
+  (`evidence/b115_screens.txt:29`; strip 2400x600 76047 B sha16 c01ebe0470e0bbc7
+  `evidence/b115_strip.png`). Mutants `python3 -u scripts/b115_mutate.py` -> `RUN PASS 7 mutants,
+  NO-OP MU8` (`evidence/b115_mutate.txt:9`; MU1 G0 pin, MU2 G1 double live_state, MU3 G2/G4/G5
+  order swap, MU4 G3 back salted frame, MU5 G4 strip shifted, MU6 G4 line dropped, MU7 G5 schema).
+- Shared state: ONE `BC.live_state()` world (2150, 18 bases/81 units, own_player 3) feeds
+  B93/B105/B110 models (digests 4057d1dc377af633 / 7833abaa032e0863 / e9809e13361fa58f == their
+  pins; PNGs 876aab3935fa5453 / 9d6048fdec54048f / d8817ae009439c37). `ScreenStack`: enter base->
+  report->map (third enter refused), back map->report->base (root refused); revisited frames equal
+  first-visit frame digest + PNG sha16 (`:26`). Frame digests fa069aac01a92f57 / 54c9e8986fdc7556 /
+  ae6fa2ce5f2f8f78; walk digest dbe547525197dde4; x2 fresh-stack rebuild equal (`:28`).
+- NAMED: rotated ONE settled FULL block VERBATIM — B77 (1164 B, sha1
+  0b7dfe939d540d3541d0aad2c669f288841df7a1) -> `docs/named-archive-b115-b77-rows.md`; stub + new
+  B115 block leaves NAMED 249,998/250,000 B.
+- DECLARED UNMODELED: screen transition animation/timing and input semantics beyond enter/back;
+  B93/B105/B110 unmodeled rows carry over. No box, /proc, gdb or binary load.
