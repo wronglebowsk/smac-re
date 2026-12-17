@@ -27,6 +27,18 @@
 | G3 reload==live; G4 continue 33e0d9c0c51a0d90 | `evidence/b80_savemid.txt:13-16` | V MU7 MU8 |
 | G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:19-25` | V MU9 MU10 MU11 |
 | OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:4` | OPEN |
+
+## B77 (s351-b42, P36, 6/6, 20mut NO-OP MU20) — `sim/orders3.py`: road/tube-to 0x1b/0x1c + crawler branch-A yield + per-visit fold. `python3 -u -m sim.orders3` -> **`PASS B77: 6/6 gates  digest 603e23280967a1e3`** (`evidence/b77_orders3.txt:40`).
+| claim | ev | conf |
+|---|---|---|
+| G0 alpha ORDERS 7/8, TERRAIN 5/6, tech 18, 24 shard anchors, m53m/n counts, sha16 | `:5` | V MU16 |
+| G1 road-to ROADTODONE 2 rounds (+2/round), fungus mode10/tech_a/walk, gates | `:9` | V MU2 MU3 MU4 MU5 MU6 MU9 MU18 MU19 |
+| G2 tube-to Magnets 5->6 TUBETODONE, roadless chain, silent refusal | `:12` | V MU1 MU2 MU6 MU7 MU8 MU9 MU19 |
+| G3 branch-A B47 yield/slot (7 tiles d1b9719fe45ad4eb), slot3 0, branch B +1 | `:15` | V MU10 MU11 MU12 MU15 |
+| G4 per-visit fold 11,7,4->12,7,4 x2 (13 per-pass rejected); 2-crawler 13; c4/c0 | `:18` | V MU10 MU12 MU13 MU14 |
+| G5 17-row batch d4e51cc09cb27291 x2, rival differs | `:37` | V MU1 MU2 MU6 MU7 MU8 MU9 MU10 MU12 MU13 MU14 MU17 MU19 |
+| OPEN: fungus tech ids, greedy pathfinder, chooser pane, 4e78e0 baseline | `:41` | OPEN |
+- path tokens: `evidence/b77_orders3.txt:40,:5,:9,:12,:15,:18,:37,:41` `evidence/b77_mutate.txt:21`
 ## B78 (s351-b46, P37) — **`PASS B78: 7/7 gates  digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
 |G0 pins 1357 panes, HUD+chip sha; G1 setup fac 2 UNIV t1 2101|`evidence/b78_session.txt:8`, `:9`|V MU1 MU2|
 |G2 17 clicks; BUILD:3 t1, MOVE t2; 3 bounds|`evidence/b78_session.txt:10`|V MU3|
@@ -569,17 +581,16 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 | the UNSCALED row register is a per-faction TABLE CURSOR (LIVE) | archive:11 | archived |
 | the full region loop was NOT exercised in the window | archive:12 | archived |
 | acceptance is OFFLINE over the recorded window | archive:13 | archived |
-## M274 (s214, PASS 6/6) - the region loop is NEVER clamped to the 94-slot row; the spill lands in the sibling verdict array
-
-| fact | evidence | status |
-|---|---|---|
-| the region loop has exactly ONE bound: `cmp ecx,0x80` at 0x558b1c (constant 128); ZERO capacity clamps (94/93/91) in the 4,235-insn body of FUN_00556690 | `scripts/m274_rowcap_census.py` G1, `evidence/m274_census.txt` | V (bytes) |
-| **M277 RETRACTS (s218)** the SCALED reads of regions 94..127 land inside the SIBLING verdict array at 0x94eba8 - the max byte touched is +255 and the sibling starts at +256, so they read 68 B of rows 94..127 INSIDE the row's own cell. The loop-bound half (ONE bound 0x80, zero capacity clamps) and the verdict-array store census STAND. See `## M277` G3/G4 | G2 | SUPERSEDED by M277 |
-| the row slot [ebp-0x18] read by the UNSCALED site has **15 stores** in the body (the fold 0x558038 among them) - single-writer attribution is UNSOUND; M273's whole-8380 cursor comes from one of the other writers (def-use pick) | G3 | V (bytes), OPEN (which writer) |
-| a region whose verdict byte is nonzero gets `mov BYTE [ebx+rcx+0x94eda8],0x8` (0x557fdf) then `jmp 0x558b18` (0x557fe7) - it NEVER reaches either read site: this, not a shallow loop, explains M273's sparse events | G4 | V (bytes) |
-| the verdict array 0x94eda8 has exactly 5 store sites: 0x557fdf=0x8 (skip), 0x558516=dl (7-or-8), 0x558549=0x0, 0x55855e=0x2, 0x55856b=0x7 | G5 | V (bytes) |
-| the fold, RE-DERIVED from bytes: `add eax,edi; lea eax,[edi+eax*2]; shl 4; sub eax,edi; lea esi,[ecx+eax*2]; shl esi,1` = **esi = 2{m}region + 188{m}(E+edi)**. **M276 CORRECTION (s217): the 188 multiplier is WRONG** - evaluated SYMBOLICALLY end-to-end the same chain is `esi = 2{m}region + 8380{m}arg`; the 188 reading sliced it at `add eax,edi`. The 8380 mod 188 = 108 arithmetic is true but MOOT: 8380 IS the coefficient | G6 | SUPERSEDED by M276 |
-| method law (s214): an objdump `--start-address` that lands INSIDE an instruction silently misaligns the whole window (invents `.byte` lines, breaks reachability) - read windows from the aligned scratch/m574/text.txt cache or from the function ENTRY | this file's first run | V (instrument) |
+## M274 - ROTATED VERBATIM to `docs/named-archive-b77-m274-rows.md` (sha1 `d3e898d77ea34f44fc50b20c0f537752b7ab84b1`, 2199 B): (s214, PASS 6/6) - the region loop is NEVER clamped to the 94-slot row; the spill lands in the sibling verdict array. One line per archived claim:
+- fact [status]
+- the region loop has exactly ONE bound: `cmp ecx,0x80` at 0x558b1c (constant 128); ZERO capacity clamps (94/93/91) in [V (bytes)]
+- **M277 RETRACTS (s218)** the SCALED reads of regions 94..127 land inside the SIBLING verdict array at 0x94eba8 - the [SUPERSEDED b]
+- the row slot [ebp-0x18] read by the UNSCALED site has **15 stores** in the body (the fold 0x558038 among them) - [V (bytes), O]
+- a region whose verdict byte is nonzero gets `mov BYTE [ebx+rcx+0x94eda8],0x8` (0x557fdf) then `jmp 0x558b18` (0x557fe7) [V (bytes)]
+- the verdict array 0x94eda8 has exactly 5 store sites: 0x557fdf=0x8 (skip), 0x558516=dl (7-or-8), 0x558549=0x0, [V (bytes)]
+- the fold, RE-DERIVED from bytes: `add eax,edi; lea eax,[edi+eax*2]; shl 4; sub eax,edi; lea esi,[ecx+eax*2]; shl esi,1` [SUPERSEDED b]
+- method law (s214): an objdump `--start-address` that lands INSIDE an instruction silently misaligns the whole window [V (instrumen]
+- path tokens: `scripts/m274_rowcap_census.py` `evidence/m274_census.txt`
 
 ## M275 (s215, PASS 8/8) - the row slot's only reaching def at the read site IS the fold - and the live cursor CONTRADICTS the fold's arithmetic
 

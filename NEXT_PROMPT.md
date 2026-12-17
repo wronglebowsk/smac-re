@@ -5,7 +5,7 @@ Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `B
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
 
-Compression CANNOT be relied on: what is not done by ~150k tokens is not done. TOOL CALLS:
+TOOL CALLS:
 **0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse. JSON only, no XML; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
@@ -139,3 +139,4 @@ audit the NAMED registry by heading identity after the merge).
 - B70 (P29) BLOCKED: 50t trace misses m289 prefix (10/30, k6 nb 19 vs 18); probe 4/4 `d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`)
 - B79 (P38): `sim.goldenband` PASS 7/7 `858fc50b0870dd2b` (`evidence/b79_goldenband.txt:96`); 8mut MU9 (`evidence/b79_mutate.txt:10`).
 - B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:26); 12mut MU12.
+- B77: sim.orders3 PASS 6/6 603e23280967a1e3 (evidence/b77_orders3.txt:40) 20mut MU20
