@@ -22,13 +22,13 @@ from sim import goldenband as b  # noqa: E402
 
 BASE = {n: getattr(b, n) for n in
         ("RUNS", "load_runs", "band_of", "determinism_of", "in_band_cells", "sim_scoring",
-         "probes_ok", "digest_of")}
+         "probes_ok", "digest_of", "build_table")}
 
 
 def reset():
     b.RUNS = copy.deepcopy(BASE["RUNS"])
     for n in ("load_runs", "band_of", "determinism_of", "in_band_cells", "sim_scoring",
-              "probes_ok", "digest_of"):
+              "probes_ok", "digest_of", "build_table"):
         setattr(b, n, BASE[n])
 
 
@@ -108,24 +108,40 @@ def m7():
 
 
 def m8():
+    """Artifact table shape defect: build_table emits only 8 two-launch band rows."""
+    base = BASE["build_table"]
+
+    def wrap(*args):
+        t = base(*args)
+        t["two_launch_band"] = t["two_launch_band"][:8]
+        return t
+    b.build_table = wrap
+
+
+def m9():
     pass
 
 
 MUTANTS = [
     ("MU1", m1, ["G0"], "RUNS[0] (m289) sha16 pin zeroed: G0 pins gate reddens"),
-    ("MU2", m2, ["G1"], "band_of reports n=2 on turn 0 year (cells intact): G1 n-count gate "
-                        "reddens (determinism/scoring/probes read only min/max)"),
-    ("MU3", m3, ["G2"], "determinism_of reports n_bases deterministic 30/0: G2 classification "
-                        "pins redden"),
-    ("MU4", m4, ["G3"], "sim_scoring decrements in-band cells_in by 1: G3 sim scoring pins "
-                        "redden"),
+    ("MU2", m2, ["G1", "G5", "G6"], "band_of reports n=2 on turn 0 year (cells intact): G1 "
+                                    "n-count gate reddens; the changed table moves the artifact "
+                                    "digest off DIGEST_PIN so G5/G6 redden"),
+    ("MU3", m3, ["G2", "G5", "G6"], "determinism_of reports n_bases deterministic 30/0: G2 "
+                                    "classification pins redden, and the table digest moves off "
+                                    "DIGEST_PIN so G5/G6 redden"),
+    ("MU4", m4, ["G3", "G5", "G6"], "sim_scoring decrements in-band cells_in by 1: G3 sim "
+                                    "scoring pins redden, and the table digest moves off "
+                                    "DIGEST_PIN so G5/G6 redden"),
     ("MU5", m5, ["G4"], "in_band_cells tolerates max+1: synthetic above-max / single-value-out "
                         "/ one-cell-out probes stop being rejected -> G4 reddens"),
-    ("MU6", m6, ["G5", "G6"], "digest mixed with id(table): G5 digest != sha256(blob) and G6 "
-                              "two builds disagree"),
+    ("MU6", m6, ["G5", "G6"], "digest mixed with id(table): G5 digest != sha256(blob)/pin and "
+                              "G6 two builds disagree"),
     ("MU7", m7, ["G6"], "second load_runs call perturbs b70 row 0 n_bases +1: G6 two-build blob/"
                         "digest disagree"),
-    ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU8", m8, ["G5", "G6"], "build_table truncates two_launch_band to 8 rows: G5 shape check "
+                              "and G6 pinned digest redden"),
+    ("MU9", m9, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -147,7 +163,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU8":
+        if mid == "MU9":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -158,7 +174,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU8" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU9" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b79_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")

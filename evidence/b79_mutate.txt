@@ -1,9 +1,10 @@
 ok   MU1 reddens ['G0']   RUNS[0] (m289) sha16 pin zeroed: G0 pins gate reddens
-ok   MU2 reddens ['G1']   band_of reports n=2 on turn 0 year (cells intact): G1 n-count gate reddens (determinism/scoring/probes read only min/max)
-ok   MU3 reddens ['G2']   determinism_of reports n_bases deterministic 30/0: G2 classification pins redden
-ok   MU4 reddens ['G3']   sim_scoring decrements in-band cells_in by 1: G3 sim scoring pins redden
+ok   MU2 reddens ['G1', 'G5', 'G6']   band_of reports n=2 on turn 0 year (cells intact): G1 n-count gate reddens; the changed table moves the artifact digest off DIGEST_PIN so G5/G6 redden
+ok   MU3 reddens ['G2', 'G5', 'G6']   determinism_of reports n_bases deterministic 30/0: G2 classification pins redden, and the table digest moves off DIGEST_PIN so G5/G6 redden
+ok   MU4 reddens ['G3', 'G5', 'G6']   sim_scoring decrements in-band cells_in by 1: G3 sim scoring pins redden, and the table digest moves off DIGEST_PIN so G5/G6 redden
 ok   MU5 reddens ['G4']   in_band_cells tolerates max+1: synthetic above-max / single-value-out / one-cell-out probes stop being rejected -> G4 reddens
-ok   MU6 reddens ['G5', 'G6']   digest mixed with id(table): G5 digest != sha256(blob) and G6 two builds disagree
+ok   MU6 reddens ['G5', 'G6']   digest mixed with id(table): G5 digest != sha256(blob)/pin and G6 two builds disagree
 ok   MU7 reddens ['G6']   second load_runs call perturbs b70 row 0 n_bases +1: G6 two-build blob/digest disagree
+ok   MU8 reddens ['G5', 'G6']   build_table truncates two_launch_band to 8 rows: G5 shape check and G6 pinned digest redden
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 7 mutants, NO-OP MU8
+RUN PASS 8 mutants, NO-OP MU9

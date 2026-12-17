@@ -101,6 +101,11 @@ SIM_INBAND_PINS = {
 }
 SIM_TWO_PINS = {"turns_total": 8, "turns_in": 8, "cells_total": 32, "cells_in": 32,
                 "leading_in_band": 8, "exact_leading": {"b70": 5, "retry": 6}}
+# pinned artifact identity + rendered-table + two-launch-band content hashes
+DIGEST_PIN = "858fc50b0870dd2b"
+TWO_BAND_SHA = "8a2076ec277570fb"
+BAND_TEXT_SHA = "a9e838858eb79c07"
+TWO_TEXT_SHA = "9a51fa8f991cea9d"
 
 
 def sha16(path):
@@ -445,6 +450,11 @@ def evaluate():
              and all(two_band[t][f][2] == (2 if t < 8 else 1) for t in range(len(two_band))
                      for f in FIELDS)
              and all(tuple(two_band[t][f]) == pin for (t, f), pin in TWO_PINS.items()))
+    two_rows = [dict({"turn": t}, **{f: list(two_band[t][f]) for f in FIELDS}) for t in range(8)]
+    two_sha = hashlib.sha256(json.dumps(two_rows, sort_keys=True, separators=(",", ":"))
+                             .encode()).hexdigest()[:16]
+    two_sha_ok = two_sha == TWO_BAND_SHA
+    tw_ok = tw_ok and two_sha_ok
     n2_cells = sum(1 for t in range(8) for f in FIELDS if two_band[t][f][2] == 2)
     n1_cells = sum(1 for t in range(len(two_band)) for f in FIELDS if two_band[t][f][2] == 1)
     sum_n = sum(band[t][f][2] for t in range(len(band)) for f in FIELDS)
@@ -453,17 +463,18 @@ def evaluate():
               and obs["m294adv"][0]["year"] == 2152
               and all(t not in BAND_TAGS for t in UNBANDED_TAGS))
     R.say("G1  band turns %d n ok %s key_bad %s sum_n %d cells %d | two-launch turns %d n2_cells "
-          "%d n1_cells %d pins ok %s | mixed[t0] year %s != band[t0] year %s, unbanded never "
-          "banded %s"
+          "%d n1_cells %d pins ok %s cells_sha %s (pin %s) | mixed[t0] year %s != band[t0] year "
+          "%s, unbanded never banded %s"
           % (len(band), n_ok, key_bad, sum_n, len(band) * len(FIELDS), len(two_band), n2_cells,
-             n1_cells, tw_ok, mixed[0]["year"], band[0]["year"], mix_ok))
+             n1_cells, tw_ok, two_sha, TWO_BAND_SHA, mixed[0]["year"], band[0]["year"], mix_ok))
     R.gate("G1 band construction", n_ok and not key_bad and tw_ok and n2_cells == 32
            and n1_cells == 168 and sum_n == 352 and mix_ok,
            "3-run band = 50 turns, n == 3 turns 0..7 / 2 turns 8..29 / 1 turns 30..49, min<=max, "
            "pinned key cells + sum_n 352 + 200 cells; two-b70-launch band computed: 50 turns, "
-           "n=2 on turns 0..7 (32 cells) and n=1 after (168 cells), pinned cells; mixing m294adv "
-           "into the band would change turn-0 year %s -> %s, so unbanded rows stay out"
-           % (band[0]["year"], mixed[0]["year"]))
+           "n=2 on turns 0..7 (32 cells) and n=1 after (168 cells), pinned cells + all 32 n=2 "
+           "cell triples sha16 %s == pin %s; mixing m294adv into the band would change turn-0 "
+           "year %s -> %s, so unbanded rows stay out"
+           % (two_sha, TWO_BAND_SHA, band[0]["year"], mixed[0]["year"]))
 
     # ---------------- G2: determinism classification ----------------
     det_bad, det_lines = [], []
@@ -500,8 +511,10 @@ def evaluate():
             g3_bad.append(m)
         g3_lines.append("%s digest %s exact_ok %s inband_ok %s two_ok %s" % (m, dg, ex_ok, inb_ok, tw_ok))
     same_modes = sims["new"]["obs"] == sims["sav"]["obs"]
-    R.say("G3  %s | modes identical obs %s bad %s" % (" ; ".join(g3_lines), same_modes, g3_bad))
-    R.gate("G3 sim scoring in-band vs exact", not g3_bad and same_modes,
+    distinct_modes = sims["new"]["digest"] != sims["sav"]["digest"]
+    R.say("G3  %s | modes identical obs %s digest distinct %s bad %s"
+          % (" ; ".join(g3_lines), same_modes, distinct_modes, g3_bad))
+    R.gate("G3 sim scoring in-band vs exact", not g3_bad and same_modes and distinct_modes,
            "both modes: digest pinned (new %s, sav %s); exact vs m289 30/None == SLICE SCORE pin; "
            "exact vs b70 5 div turn 6 n_bases 18 vs 19; exact vs retry 6 div turn 7 n_bases 19 vs "
            "18; in-band over full band 30/50 turns, 160/200 cells, 40 out (n_bases 20, units_ours "
@@ -542,14 +555,16 @@ def evaluate():
             and [u["tag"] for u in rt["unbanded"]] == list(UNBANDED_TAGS)
             and all(u["band"] is False for u in rt["unbanded"])
             and digest == hashlib.sha256(blob_of(table).encode()).hexdigest()[:16]
-            and bool(digest))
-    R.say("G5  artifact %s round-trip %s digest %s (%d B) band %d two-launch %d unbanded %d"
-          % (SCHEMA, rt == table, digest, len(blob), len(rt["band"]), len(rt["two_launch_band"]),
-             len(rt["unbanded"])))
+            and digest == DIGEST_PIN and bool(digest))
+    R.say("G5  artifact %s round-trip %s digest %s == pin %s (%d B) band %d two-launch %d "
+          "unbanded %d"
+          % (SCHEMA, rt == table, digest, DIGEST_PIN, len(blob), len(rt["band"]),
+             len(rt["two_launch_band"]), len(rt["unbanded"])))
     R.gate("G5 artifact blob", a_ok,
            "canonical JSON blob %d B (schema %s, band 50 turns, two-launch band 50 turns, "
            "determinism 4 fields, sim new/sav, 3 separate unbanded rows band=False) parses back "
-           "equal to the table; digest = sha256(blob)[:16] %s" % (len(blob), SCHEMA, digest))
+           "equal to the table; digest = sha256(blob)[:16] == pinned %s"
+           % (len(blob), SCHEMA, DIGEST_PIN))
 
     # ---------------- G6: determinism x2 + shape ----------------
     loaded2 = load_runs()
@@ -561,22 +576,34 @@ def evaluate():
     table2 = build_table(loaded2, obs2, band2, two2, det2, sims2)
     bl2, dg2 = blob_of(table2), digest_of(table2)
     band_lines = [fmt_band_line(t, band[t]) for t in range(len(band))]
+    two_lines = [fmt_band_line(t, two_band[t]) for t in range(8)]
     unbanded_lines = ["unbanded %s" % s["tag"] for s in RUNS if not s["band"]]
-    band_text = "\n".join(band_lines)
-    shape = (len(band_lines) == N_TURNS and len(unbanded_lines) == len(UNBANDED_TAGS)
-             and all(t in "\n".join(unbanded_lines) for t in UNBANDED_TAGS)
+    band_text, two_text, unb_text = "\n".join(band_lines), "\n".join(two_lines), "\n".join(unbanded_lines)
+    band_sha = hashlib.sha256(band_text.encode()).hexdigest()[:16]
+    two_sha = hashlib.sha256(two_text.encode()).hexdigest()[:16]
+    fields_ok = all(all(f in ln for f in FIELDS) and " band t=" in ln and ".." in ln and " n=" in ln
+                    for ln in band_lines + two_lines)
+    shape = (len(band_lines) == N_TURNS and len(two_lines) == 8
+             and len(unbanded_lines) == len(UNBANDED_TAGS)
+             and all(t in unb_text for t in UNBANDED_TAGS)
              and all(t not in band_text for t in UNBANDED_TAGS)
-             and "unbanded" not in band_text)
-    det_ok = bl2 == blob and dg2 == digest and shape
+             and "unbanded" not in band_text and fields_ok
+             and band_sha == BAND_TEXT_SHA and two_sha == TWO_TEXT_SHA)
+    det_ok = (bl2 == blob and dg2 == digest and digest == DIGEST_PIN and dg2 == DIGEST_PIN
+              and shape)
     R.say("")
-    R.say("G6  determinism: second build blob identical %s digest %s / %s; band lines %d, "
-          "unbanded rows %d, unbanded tags in band block %s"
-          % (bl2 == blob, digest, dg2, len(band_lines), len(unbanded_lines),
-             any(t in band_text for t in UNBANDED_TAGS)))
+    R.say("G6  determinism: second build blob identical %s digest %s / %s (pin %s); band lines %d "
+          "text_sha %s (pin %s), two-launch lines %d text_sha %s (pin %s), unbanded rows %d, "
+          "unbanded tags in band block %s fields_ok %s"
+          % (bl2 == blob, digest, dg2, DIGEST_PIN, len(band_lines), band_sha, BAND_TEXT_SHA,
+             len(two_lines), two_sha, TWO_TEXT_SHA, len(unbanded_lines),
+             any(t in band_text for t in UNBANDED_TAGS), fields_ok))
     R.gate("G6 determinism + table shape", det_ok,
            "two in-process builds (fresh loads + fresh sim runs) give the identical blob and "
-           "digest %s; rendered band block has 50 turn lines with no unbanded tag, and the 3 "
-           "different-start rows (m294adv, m292, m294) are listed separately" % digest)
+           "pinned digest %s; rendered band block pinned by sha16 %s == %s (50 turn lines, all "
+           "4 fields each) and two-launch block sha16 %s == %s (8 lines); 3 different-start rows "
+           "(m294adv, m292, m294) listed separately, none in the band"
+           % (DIGEST_PIN, band_sha, BAND_TEXT_SHA, two_sha, TWO_TEXT_SHA))
     return table, digest, R
 
 
