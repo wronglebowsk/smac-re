@@ -85,8 +85,8 @@ QUESTION = ("What is the per-turn production state of the forced-seed run - whic
             "storage/visit outcome each round, or a box capture of the "
             "FUN_0056cdf0 -> FUN_0055f650 founder calls by turn - so the founding rounds can "
             "be computed from the law instead of read from the trace's n_bases deltas?")
-DIGEST_PIN = "ca9847f35701d99a"
-BLOB_BYTES_PIN = 2094
+DIGEST_PIN = "6ceb163b990935f0"
+BLOB_BYTES_PIN = 2578
 
 HDR_CACHE = {}
 
@@ -143,6 +143,23 @@ def body_of(name):
     return ""
 
 
+def rng_sites_in(name, rel="shard_012.c"):
+    """(line, token) of every CRT _rand / LCG reference inside `name`'s body lines."""
+    path = os.path.join(ROOT, "ghidra_out", rel)
+    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+    hs = hdrs(rel)
+    start = [i for i, n, _s in hs if n == name][0]
+    nxt = [h[0] for h in hs if h[0] > start]
+    end = (nxt[0] - 1) if nxt else len(lines)
+    out = []
+    for i in range(start, end + 1):
+        ln = lines[i - 1]
+        for tok in ("_rand(", "FUN_00625af1", "FUN_00625ad4", "0x999fa0"):
+            if tok in ln:
+                out.append((i, tok))
+    return out
+
+
 def find_calls(name):
     """Every direct call site of `name` across the 42 shard dumps, excluding its own definition."""
     rx = re.compile(r"\b" + re.escape(name) + r"\s*\(")
@@ -185,7 +202,15 @@ def save_queue_state():
     return pend, heads
 
 
-def blocked_result():
+def blocked_result(info):
+    """Derive the blocked verdict from measured inputs: if the traces carried
+    per-base/per-unit state or the save carried a live queue, the trigger would
+    be observable (source state-present); with only the 9 aggregate fields and
+    18 empty queues no production schedule is in the committed state."""
+    has_per_base = any(k not in AGG_KEYS for k in info.get("agg_all_keys", []))
+    live = any(p != 0 for p in info.get("pend", []))
+    if has_per_base or live:
+        return {"predicted": None, "source": "state-present", "question": QUESTION}
     return {"predicted": None, "source": "unavailable", "question": QUESTION}
 
 
@@ -235,7 +260,14 @@ def build_all():
     nb_a = [r["state_after"]["n_bases"] for r in rows_a]
     nb_b = [r["state_after"]["n_bases"] for r in rows_b]
     founds, destroys = target_rounds(rows_a, start_a)
-    agg_ok = all(set(r["state_after"].keys()) == AGG_KEYS for r in rows_a + rows_b)
+    agg_all = set()
+    for r in rows_a + rows_b:
+        agg_all |= set(r["state_after"].keys())
+    agg_ok = agg_all == AGG_KEYS
+    tb_ok = (len(rows_b) == 30 and [r["turn"] for r in rows_b] == list(range(30))
+             and [r["year_after"] for r in rows_b] == list(range(2151, 2181))
+             and hdr_b["state"]["n_bases"] == 18)
+    shard_count = len(shard_list())
     calls55 = find_calls("FUN_0055f650")
     callsaa = find_calls("FUN_005aa030")
     anchors = afc.anchor_report()
@@ -244,14 +276,23 @@ def build_all():
     gov = body_of("FUN_004e5560")
     visit_ok = {t: (t in visit) for t in VISIT_TOKENS}
     gov_ok = {t: (t in gov) for t in GOV_TOKENS}
+    chain = {"5ae0_calls_4f6030": "FUN_004f6030(param_1,0,0,0)" in body_of("FUN_004e5ae0"),
+             "5ae0_calls_4e5560": "FUN_004e5560(param_1,uVar3)" in body_of("FUN_004e5ae0")}
+    visit_rng = rng_sites_in("FUN_004ef6d0")
     rng_refs = {n: afc.scan_rng(body_of(n)) for n in RNG_FREE}
     gsize = header_size("FUN_004f6030")
     pend, heads = save_queue_state()
-    blocked = blocked_result()
+    binfo = {"agg_all_keys": sorted(agg_all), "pend": pend, "agg_ok": agg_ok}
+    blocked = blocked_result(binfo)
+    blocked_probe = blocked_result({"agg_all_keys": ["n_bases", "base_queues"],
+                                    "pend": [1], "agg_ok": False})
     art = {
         "schema": "smac-foundtime/1",
         "pins": pins,
+        "pins_declared": dict(PINS),
         "start": start_a,
+        "shard_count": shard_count,
+        "trace_b_ok": tb_ok,
         "rows": len(rows_a),
         "years": [rows_a[0]["year_after"], rows_a[-1]["year_after"]],
         "nb_equal": nb_a == nb_b,
@@ -268,18 +309,24 @@ def build_all():
         "order": order,
         "visit": visit_ok,
         "gov": gov_ok,
+        "chain": chain,
+        "visit_rng": [list(x) for x in visit_rng],
         "rng": rng_refs,
         "governor_size": gsize,
         "save_pending": pend,
         "save_heads_stale": sum(1 for h in heads if h != soq.SENTINEL),
+        "head_distinct": len(set(heads)),
         "blocked": blocked,
+        "blocked_probe_source": blocked_probe["source"],
     }
     return {"pins": pins, "rows_a": rows_a, "rows_b": rows_b, "start": start_a,
             "nb_a": nb_a, "nb_b": nb_b, "founds": founds, "destroys": destroys,
-            "agg_ok": agg_ok, "calls55": calls55, "callsaa": callsaa,
+            "agg_ok": agg_ok, "agg_all": sorted(agg_all), "tb_ok": tb_ok,
+            "shard_count": shard_count, "calls55": calls55, "callsaa": callsaa,
             "anchors": anchors, "order": order, "visit_ok": visit_ok, "gov_ok": gov_ok,
-            "rng_refs": rng_refs, "gsize": gsize, "pend": pend, "heads": heads,
-            "blocked": blocked, "art": art}
+            "chain": chain, "visit_rng": visit_rng, "rng_refs": rng_refs, "gsize": gsize,
+            "pend": pend, "heads": heads, "blocked": blocked,
+            "blocked_probe": blocked_probe, "art": art}
 
 
 def digest_of(table):
@@ -313,6 +360,7 @@ def evaluate(out_path=EVID, write=True):
              and [r["turn"] for r in rows_a] == list(range(30))
              and [r["year_after"] for r in rows_a] == list(range(2151, 2181))
              and st["start"] == 18 and st["nb_a"] == st["nb_b"]
+             and st["tb_ok"]
              and st["founds"] == EXPECT_FOUNDS and st["destroys"] == EXPECT_DESTROYS
              and st["agg_ok"])
     R.say("")
@@ -323,12 +371,12 @@ def evaluate(out_path=EVID, write=True):
           % (st["founds"], st["destroys"], sorted(AGG_KEYS)))
     R.gate("G0 pins + trace oracle (aggregate-only state)", g0_ok,
            "8 input sha16 pins; trace A/B 30 rows years 2151..2180 start 18 A==B n_bases;"
-           " trace-derived target founds [12,16,19,25,28] destroys [14]; every state_after key"
+           " trace B rows/turns/years/start checked too; trace-derived target founds [12,16,19,25,28] destroys [14]; every state_after key"
            " set == the 9 aggregate fields (no per-base/per-unit state)")
 
     c55 = [tuple(x) for x in st["calls55"]]
     a = st["anchors"]
-    g1_ok = (c55 == EXPECT_CALLS_55
+    g1_ok = (c55 == EXPECT_CALLS_55 and st["shard_count"] == 42
              and all(a.get(k) for k in ("plan_load", "plan8_pred", "ring_loop",
                                         "ring_tables", "founder_call", "own_tile"))
              and a.get("b55_rng") == []
@@ -339,7 +387,7 @@ def evaluate(out_path=EVID, write=True):
           % (c55, a.get("plan8_pred"), a.get("founder_call"), a.get("own_tile"),
              a.get("b55_rng")))
     R.gate("G1 founder callers", g1_ok,
-           "exactly two direct call sites of FUN_0055f650: shard_013.c:2170 (FUN_0050d140) and"
+           "all 42 shards scanned; exactly two direct call sites of FUN_0055f650: shard_013.c:2170 (FUN_0050d140) and"
            " shard_014.c:13716 (FUN_0056cdf0); plan-load/plan-8/ring-loop/tables/own-tile"
            " anchors true; b55_rng []; predicate rejects case 2 and esi 9")
 
@@ -370,36 +418,53 @@ def evaluate(out_path=EVID, write=True):
            " FUN_0056cdf0 (shard_013.c:2663,2734)")
 
     v_ok = all(st["visit_ok"].values()) and all(st["gov_ok"].values())
+    chain_ok = all(st["chain"].values())
     rng_ok = all(st["rng_refs"][n] == [] for n in RNG_FREE)
+    vrng_ok = (len(st["visit_rng"]) >= 1
+               and all(ln > 20722 for ln, _t in st["visit_rng"]))
     save_ok = (len(st["pend"]) == 18 and all(p == 0 for p in st["pend"])
-               and all(h != soq.SENTINEL for h in st["heads"]))
-    g4_ok = (v_ok and rng_ok and save_ok and st["gsize"] == GOVERNOR_SIZE)
+               and len(st["heads"]) == 18 and all(h != soq.SENTINEL for h in st["heads"])
+               and len(set(st["heads"])) >= 5 and st["heads"][0] == 2)
+    g4_ok = (v_ok and chain_ok and rng_ok and vrng_ok and save_ok
+             and st["gsize"] == GOVERNOR_SIZE)
     R.say("")
-    R.say("G4  visit tokens %d/%d gov tokens %d/%d | rng_refs %s | governor FUN_004f6030"
-          " size %s | save pending %s stale heads %d/18"
+    R.say("G4  visit tokens %d/%d gov tokens %d/%d chain %s | rng_refs %s | visit_rng"
+          " sites %s | governor FUN_004f6030 size %s | save pending %s heads stale %d/18"
+          " distinct %d"
           % (sum(st["visit_ok"].values()), len(VISIT_TOKENS),
-             sum(st["gov_ok"].values()), len(GOV_TOKENS), st["rng_refs"], st["gsize"],
-             sorted(set(st["pend"])), sum(1 for h in st["heads"] if h != soq.SENTINEL)))
+             sum(st["gov_ok"].values()), len(GOV_TOKENS), st["chain"], st["rng_refs"],
+             st["visit_rng"], st["gsize"], sorted(set(st["pend"])),
+             sum(1 for h in st["heads"] if h != soq.SENTINEL), len(set(st["heads"]))))
     R.gate("G4 production trigger + governor (no live queues in the save)", g4_ok,
            "FUN_004ef6d0 has the income add (shard_012.c:20695), governor call FUN_004e5ae0"
            " (:20707), while head != -0x26 pay loop (:20711), FUN_004e40a0/FUN_005ac950 price"
            " (:20715,:20720) and storage gate (:20722); FUN_004e5560 writes the head"
-           " (shard_012.c:14650); zero CRT/LCG refs in FUN_004ef6d0/FUN_004e5ae0/FUN_004f6030/"
-           "FUN_004e5560; FUN_004f6030 header size 30475; m54b_clean 18/18 bases pending==0"
-           " with non-sentinel stale heads")
+           " (shard_012.c:14650); FUN_004e5ae0 calls FUN_004f6030 and FUN_004e5560; zero CRT/LCG"
+           " refs in FUN_004e5ae0/FUN_004f6030/FUN_004e5560 and the visit body's own _rand"
+           " sites (shard_012.c:21785,21873,21882) all sit after the queue prelude gate at"
+           " :20722; FUN_004f6030 header size 30475; m54b_clean 18/18 bases pending==0 with"
+           " non-sentinel stale heads (12 distinct, base0 head 2)")
 
     b = st["blocked"]
+    prem_ok = (st["agg_all"] == sorted(AGG_KEYS) and st["pend"] == [0] * 18)
+    probe_ok = (st["blocked_probe"]["source"] != "unavailable"
+                and st["blocked_probe"]["predicted"] is None)
     g5_ok = (b.get("predicted") is None and b.get("source") == "unavailable"
+             and prem_ok and probe_ok
              and isinstance(b.get("question"), str) and "FUN_004f6030" in b["question"]
              and len(b["question"]) > 20)
     R.say("")
-    R.say("G5  blocked predicted %r source %r question_len %d"
-          % (b.get("predicted"), b.get("source"),
+    R.say("G5  blocked predicted %r source %r | premise agg_all==9 %s pending==0 %s |"
+          " probe source %r question_len %d"
+          % (b.get("predicted"), b.get("source"), st["agg_all"] == sorted(AGG_KEYS),
+             st["pend"] == [0] * 18, st["blocked_probe"]["source"],
              len(b.get("question") or "")))
     R.gate("G5 BLOCKED determination / anti-copy", g5_ok,
-           "predicted founding series is None and source == unavailable (a trace-sourced or"
-           " non-None prediction FAILS); the blocked question is non-empty and names the"
-           " governor FUN_004f6030")
+           "blocked verdict is derived from measured premises (trace key set == 9 aggregate"
+           " fields, 18/18 save queues pending 0): source == unavailable and predicted None"
+           " (a trace-sourced or non-None prediction FAILS); the derivation reacts to"
+           " synthetic per-base/live-queue inputs (probe source state-present); the question"
+           " is non-empty and names FUN_004f6030")
 
     st2 = build_all()
     table = st["art"]

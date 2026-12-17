@@ -97,7 +97,7 @@ def m5():
 
 def m6():
     """Anti-copy defect: blocked result replaced by a trace-sourced prediction."""
-    ft.blocked_result = lambda: {"predicted": list(ft.EXPECT_FOUNDS),
+    ft.blocked_result = lambda info: {"predicted": list(ft.EXPECT_FOUNDS),
                                  "source": "trace", "question": ft.QUESTION}
 
 
@@ -116,7 +116,7 @@ def m8():
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0"], "PINS trace_a zeroed -> G0 red (artifact holds computed pins, so G6 stays green)"),
+    ("MU1", m1, ["G0", "G6"], "PINS trace_a zeroed -> G0 red; declared pins in artifact move G6"),
     ("MU2", m2, ["G1", "G6"], "extra bogus FUN_0055f650 call site -> G1 red; artifact moves G6"),
     ("MU3", m3, ["G2", "G6"], "one FUN_005aa030 call site dropped -> G2 red; artifact moves G6"),
     ("MU4", m4, ["G3", "G6"], "within-turn order check inverted -> G3 red; artifact moves G6"),
