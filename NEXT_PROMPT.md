@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B105 `7833abaa032e0863`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B105 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B107 `e73d6721bdbdfbf5`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B107 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -138,10 +138,10 @@ audit the NAMED registry by heading identity after the merge).
 - B93: sim.basescreen 4057d1dc377af633 (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: sim.combat4 8/8 ca850e1e579de04b (b92_combat4:20); 10mut MU11 (b92_mutate:13).
-- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 50t; sim 6/50 both; 9mut MU10 (b88_mutate:11).
+- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 9mut MU10 (b88_mutate:11).
 - B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
-- B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
-- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
+- B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
@@ -154,3 +154,4 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
+- B107: sim.prodvisit 8/8 e73d6721bdbdfbf5 (b107_prodvisit:33); 8mut MU9.
