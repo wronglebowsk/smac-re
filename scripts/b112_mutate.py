@@ -20,8 +20,8 @@ if ROOT not in sys.path:
 from sim import govchoice as G  # noqa: E402
 from sim import govchoicecore as C  # noqa: E402
 
-C_NAMES = ("PINS", "ANCHORS", "MISSING_REQUIRED", "FAC2_OFF", "FORMULA",
-           "corpus", "decode", "build")
+C_NAMES = ("PINS", "P58_PASS_PIN", "ANCHORS", "MISSING_REQUIRED", "FAC2_OFF",
+           "FORMULA", "corpus", "decode", "build")
 BASE = {}
 for _n in C_NAMES:
     _v = getattr(C, _n)
@@ -48,9 +48,10 @@ def gates():
 
 
 def m1():
-    """G0 pin tamper: shard_012.c sha16 pin zeroed (artifact pins -> G7)."""
+    """G0 pin tamper: shard_012.c sha16 pin + P58-ANS PASS digest pin zeroed."""
     C.PINS = dict(BASE["PINS"])
     C.PINS["shard_012.c"] = "0" * 16
+    C.P58_PASS_PIN = "0" * 16
 
 
 def m2():
@@ -130,12 +131,17 @@ def m9():
     C.corpus = fake
 
 
+def m11():
+    """G6+G7 evaluability blinder: required-missing input list emptied -> evaluable != 0."""
+    C.MISSING_REQUIRED = []
+
+
 def m10():
     pass
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0", "G7"], "PINS shard_012.c zeroed -> G0 red; artifact pins -> G7"),
+    ("MU1", m1, ["G0", "G7"], "PINS shard + P58 PASS pin zeroed -> G0 red; artifact -> G7"),
     ("MU2", m2, ["G1", "G7"], "y=2150 events dropped -> G1 (212!=216) red; artifact rows -> G7"),
     ("MU3", m3, ["G2", "G7"], "entry anchor expectation mutated -> G2 red; anchor digest -> G7"),
     ("MU4", m4, ["G3"], "facility loop-2 offset 0x27->0x26 -> G3 red only (parsed artifact value unchanged)"),
@@ -144,6 +150,7 @@ MUTANTS = [
     ("MU7", m7, ["G6", "G7"], "required missing input 0x95da9c dropped -> G6 red; artifact -> G7"),
     ("MU8", m8, ["G7"], "digest salted -> G7 red (sha/pin) only"),
     ("MU9", m9, ["G1", "G7"], "switch predicate hb!=0 -> hb==0 -> G1 (14->7) red; artifact -> G7"),
+    ("MU11", m11, ["G6", "G7"], "required-missing list emptied -> evaluable != 0, G6+G7 red"),
     ("MU10", m10, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 

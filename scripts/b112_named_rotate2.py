@@ -43,18 +43,25 @@ def find_block(text, tag):
 
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
-    head = re.sub(r"\s+", " ", head)[:110]
+    head = re.sub(r"\s+", " ", head)
+    if len(head) > 120:
+        cut = head[:120]
+        cut = cut[:cut.rfind(" ")].rstrip("`")
+        head = cut + " ..."
     out = ["## %s - ROTATED VERBATIM to `docs/named-archive-b112-b110-b100-b107-rows.md` "
            "(sha1 `%s`, %d B): %s. One line per archived claim:"
            % (tag, digest, len(body.encode()), head)]
     for ln in body.splitlines()[1:]:
         l = ln.rstrip()
-        if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
-            cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0][:110] if cells else ""
-            conf = cells[-1][:16] if len(cells) >= 3 else ""
-            if claim:
-                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+        if not l.startswith("|"):
+            continue
+        if l.startswith("| claim") or l.startswith("|---") or re.match(r"^\|\s*-+", l):
+            continue
+        cells = [c.strip() for c in l.strip("|").split("|")]
+        if len(cells) >= 3 and cells[0] and cells[0] != "claim" and not set(cells[0]) <= set("-: "):
+            claim = cells[0]
+            conf = cells[-1]
+            out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):

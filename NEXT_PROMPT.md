@@ -42,7 +42,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 
 1. `scripts/track_mode.py` — the verdict (queue head + rung number).
 2. sim needs no box. **Box only** (parity): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE; skill `wine-operations.md`).
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
@@ -51,7 +51,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`; faction = `docs/field-atlas-faction.md`.
+  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`.
 - **What `sim/` runs today**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
@@ -88,15 +88,15 @@ audit the NAMED registry by heading identity after the merge).
 
 - B46: sim.ui --shot 8/8 2aadba087d2ed01d (b46_ui:32).
 - B47: sim.terrain 9/9 35b4451418c28f5f (b47_terrain:39); 20mut NO-OP MU10 (b47_mutate:25).
-- B42: 7/7 d53e4aa1f5cb07a0 (b42_research:10); 11mut NO-OP MU8 (b42_mutate:12).
+- B42: 7/7 d53e4aa1f5cb07a0 (b42_research:10); 11/11; 11mut NO-OP MU8 (b42_mutate:12).
 - B44: 9/9 4c5edb1a92011258 (b44_ai:44); 10mut NO-OP MU10 (b44_mutate:11).
 - B48: 10/10 71c8184032c26df1 (b48_roundtrip:25); 11mut NO-OP MU11 (b48_mutate:12).
-- B50: 7/7 a030db9cfbe73b9b (b50_support:10); 8/8.
-- B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut MU8 (b49_mutate:11).
-- B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 15mut NO-OP MU11 (b45_mutate:16).
-- B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut MU8 (b54_mutate:10).
+- B50: 7/7 a030db9cfbe73b9b (b50_support:10); 8/8; 8mut NO-OP MU8 (b50_mutate:9).
+- B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
+- B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
+- B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
 - B52: 6/6 2269ba678d88a622 (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
-- B56: 8/8 484499232196af3f (b56_se:51); 9mut MU9 (b56_mutate:10).
+- B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
 - B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77); 10mut NO-OP MU9 (b53_mutate:11).
 - B63: sim.board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
 - B62: sim.uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
@@ -158,4 +158,4 @@ audit the NAMED registry by heading identity after the merge).
 - P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
 - B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
-- B112: sim.govchoice 8/8 54a1e5468c91a297 BLOCKED (b112_govchoice:25, b112_mutate:11).
+- B112: sim.govchoice 8/8 84cba8762bdc1283 BLOCKED (b112_govchoice:25, b112_mutate:11).

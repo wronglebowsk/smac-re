@@ -52,7 +52,8 @@ def evaluate(write=True):
 
     # ---- G0 pins + function identity -------------------------------------
     pin_ok = _pins()
-    pass_ok = (prod["pass_line"] or "").strip() == "PASS P58-ANS: 6/6 gates  digest 5eca84b5e553b6ee"
+    pg = prod["pass_gates"] or (0, 0, "")
+    pass_ok = (pg[0] == pg[1] and pg[0] > 0 and pg[2] == C.P58_PASS_PIN)
     g0 = (all(pin_ok.values()) and prod["pin_head"] and pass_ok and d["header_ok"]
           and d["end_ok"] and d["calls_ok"] and d["head_store_ok"] and d["index_ok"])
     Rr.say("B112 sim.govchoice: governor item-choice law probe (FUN_004f6030) - BLOCKED on missing inputs")
@@ -60,9 +61,9 @@ def evaluate(write=True):
            % (pin_ok, pass_ok, d["header_ok"], d["end_ok"], d["calls_ok"],
               d["head_store_ok"], d["index_ok"]))
     Rr.gate("G0 pins + function identity", g0,
-            "pins %s; P58-ANS PASS line; FUN_004f6030 @0x4f6030 size=30475 header/end; "
+            "pins %s; P58-ANS parsed PASS %r (ng==nt, digest pin); FUN_004f6030 @0x4f6030 size=30475 header/end; "
             "exactly %d call sites %r all inside FUN_004e5ae0; FUN_004e5560 head store :%d; "
-            "index row" % (pin_ok, len(d["calls"]), d["calls"], C.FUNC["head_store"]))
+            "index row" % (pin_ok, pg, len(d["calls"]), d["calls"], C.FUNC["head_store"]))
     Rr.say()
 
     # ---- G1 full 216-event corpus + core set ----------------------------
@@ -74,8 +75,8 @@ def evaluate(write=True):
           and c["n_item0"] == 21 and c["n_switch"] == 14
           and len(c["item0_derived"]) == 21
           and sorted(c["item0_line"]) == sorted(c["item0_derived"])
-          and c["core_baseline"] == 7 and c["core_switch_baseline"] == 0
-          and c["policy_items_ok"])
+          and c["events_item0_ok"]
+          and c["core_baseline"] == 7 and c["policy_items_ok"])
     Rr.say("corpus n=%d calendar=%d y2150=%d years=%s..%s hist_eq=%s cal_eq=%s keys=%s joins=%d"
            % (c["n"], c["n_cal"], c["n_y2150"], prod["years"][0]["y"], prod["years"][-1]["y"],
               c["hist_eq"], c["cal_eq"], c["keys_ok"], c["joins"]))
@@ -87,7 +88,8 @@ def evaluate(write=True):
             "(p58_gdb_a.log:51-54) = 216; item histogram == p58_prod.txt:198 (sum 216); calendar == "
             "non-2150 log multiset; 212/212 snapshot joins by (y,x,y); BASESNAP/QUEUE key sets exact; "
             "baseline stay 121/216 == HEADS :201; core item 0 (Colony Pod design id 0) = 21, "
-            "switches (hb!=0) = 14; ITEM0 :199 21 tuples equal; baseline core 7/21, 0/14")
+            "switches (hb!=0) = 14; ITEM0 :199 21 tuples equal; item0 events set == calendar set; "
+            "baseline core 7/21")
     Rr.say("ITEM0 core rows (y,b,owner,(x,y),hb): %r" % (c["item0_derived"],))
     Rr.say()
 
@@ -168,23 +170,24 @@ def evaluate(write=True):
           and len(rows) == 216 and all(p is None for p in law_preds)
           and base_ok == 121 and rts["law_denominator"] == 216
           and rts["baseline_denominator"] == 216 and rts["law_evaluable"] == 0
-          and rts["law_match"] == 0 and rts["baseline_stay"] == 121
+          and rts["law_match"] is None and rts["baseline_stay"] == 121
           and rts["core_item0"] == 21 and rts["core_switch"] == 14
-          and rts["core_baseline"] == 7 and rts["core_switch_baseline"] == 0
+          and rts["core_baseline"] == 7
+          and rts["missing_fields"] and len(rts["missing_fields"]) == len(C.MISSING_REQUIRED)
           and all(r[10] == r[7] for r in rows))
-    Rr.say("rates law_match=%d/%d (evaluable %d/%d) baseline_stay=%d/%d core_item0=%d core_switch=%d "
-           "core_baseline=%d/%d core_switch_baseline=%d/%d"
-           % (rts["law_match"], rts["law_denominator"], rts["law_evaluable"],
-              rts["law_denominator"], rts["baseline_stay"], rts["baseline_denominator"],
-              rts["core_item0"], rts["core_switch"], rts["core_baseline"], rts["core_item0"],
-              rts["core_switch_baseline"], rts["core_switch"]))
+    Rr.say("rates law=n/a (denominator %d, evaluable %d/%d, missing_fields %d) baseline_stay=%d/%d "
+           "core_item0=%d core_switch=%d core_baseline=%d/%d"
+           % (rts["law_denominator"], rts["law_evaluable"], rts["law_denominator"],
+              len(rts["missing_fields"]), rts["baseline_stay"], rts["baseline_denominator"],
+              rts["core_item0"], rts["core_switch"], rts["core_baseline"], rts["core_item0"]))
     Rr.say("artifact smac-govchoice/1 digest %s len %d x2 %s sha %s pin %s"
            % (dg1, len(blob1), det, sha_ok, pin_ok2))
     Rr.gate("G7 per-event predictions + match rates (xx/216) + determinism", g7,
-            "216 rows: law predicted None (unevaluable), baseline predicted head_before; law match "
-            "0/216 (denominator 216), baseline stay 121/216 (56.0%%), core item0 21 switches 14, "
-            "core baseline 7/21 and 0/14; two builds identical digest %s == sha256(blob)[:16] == pin"
-            % dg1)
+            "216 rows: law predicted None (unevaluable: %d required inputs absent from capture keys), "
+            "baseline predicted head_before; law match n/a 0/216 evaluable (denominator 216); "
+            "baseline stay 121/216 (56.0%%), core item0 21 switches 14, core baseline 7/21; two builds "
+            "identical digest %s == sha256(blob)[:16] == pin"
+            % (len(rts["missing_fields"]), dg1))
     Rr.say()
 
     ng = sum(1 for _n, ok in Rr.gates if ok)
@@ -202,9 +205,9 @@ def evaluate(write=True):
                % (r[0], r[1], r[2], r[3], r[4], "-" if r[5] is None else str(r[5]),
                   r[6], r[7], r[8], "None" if r[9] is None else str(r[9]), r[10], r[11]))
     Rr.say()
-    Rr.say("RATES: law_match=0/216 (denominator 216, evaluable 0/216); baseline_stay=121/216 "
-           "(56.0%, denominator 216); core_item0=21; core_switch=14; core_baseline=7/21; "
-           "core_switch_baseline=0/14")
+    Rr.say("RATES: law=n/a (denominator 216, evaluable 0/216, 16 required inputs absent); "
+           "baseline_stay=121/216 (56.0%, denominator 216); core_item0=21; core_switch=14; "
+           "core_baseline=7/21")
     Rr.say("digest %s" % dg1)
 
     if write:

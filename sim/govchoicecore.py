@@ -37,7 +37,8 @@ MISSING_REQUIRED = [0x95da9c, 0x94e7a8, 0x927a68, 0x94d828, 0x94d650,
                     0x984d44, 0x98adb2, 0x933282, 0x8f0d60, 0x94de84, 0x95daa4]
 SNAP_KEYS = ("y", "r", "i", "owner", "pop", "x", "y2", "head", "min")
 QUEUE_KEYS = ("y", "r", "base", "owner", "item", "head_before", "min", "bx", "by")
-DIGEST_PIN = "54a1e5468c91a297"
+DIGEST_PIN = "84cba8762bdc1283"
+P58_PASS_PIN = "5eca84b5e553b6ee"
 
 QUESTION = ("the governor's score reads per-base buildings (0x95da9c), faction "
             "tech/strategy/energy tables (0x94e7a8/0x927a68/0x94d828) and player "
@@ -174,13 +175,15 @@ def parse_prod():
         m = re.search(r"run changed (\d+) unchanged (\d+) \(all (\d+) changed/(\d+) unchanged\)", ln)
         if m:
             heads = tuple(int(x) for x in m.groups())
-    pass_line = None
+    pass_line, pass_gates = None, None
     for ln in lines:
-        if ln.startswith("PASS P58-ANS:"):
+        m = re.match(r"^PASS P58-ANS: (\d+)/(\d+) gates  digest ([0-9a-f]{16})$", ln)
+        if m:
             pass_line = ln
+            pass_gates = (int(m.group(1)), int(m.group(2)), m.group(3))
     return {"lines": lines, "years": year_rows, "cal": cal, "summary": summary,
             "item0": item0, "item0_raw": item0_raw, "heads": heads,
-            "pass_line": pass_line,
+            "pass_line": pass_line, "pass_gates": pass_gates,
             "pin_head": "evidence/p58_gdb_a.log sha16 fcbec079caa07052" in text}
 
 
@@ -236,6 +239,10 @@ def corpus():
     rest_key = sorted((q["y"], q["owner"], q["bx"], q["by"], q["head_before"], q["item"]) for q in rest)
     derived_item0 = sorted((e["y"], e["b"], e["owner"], e["x"], e["y2"], e["hb"])
                            for e in prod["cal"] if e["item"] == 0)
+    ev_item0 = sorted((e["y"], e["owner"], e["x"], e["y2"], e["hb"])
+                      for e in events if e["item"] == 0)
+    cal_item0 = sorted((e["y"], e["owner"], e["x"], e["y2"], e["hb"])
+                       for e in prod["cal"] if e["item"] == 0)
     return {
         "prod": prod, "snaps": snaps, "qlog": qlog, "y2150": y2150, "rest": rest,
         "events": events, "hist": hist, "snap_keys": snap_k, "queue_keys": queue_k,
@@ -247,10 +254,10 @@ def corpus():
         "n_item0": len(item0), "n_switch": len(switches),
         "switches": switches,
         "item0_derived": derived_item0,
+        "events_item0_ok": (ev_item0 == cal_item0 and len(ev_item0) == len(item0)),
         "item0_line": sorted(tuple(t) for t in (prod["item0"] or [])),
         "baseline_stay": sum(1 for e in events if e["item"] == e["hb"]),
         "core_baseline": sum(1 for e in item0 if e["item"] == e["hb"]),
-        "core_switch_baseline": sum(1 for e in switches if e["item"] == e["hb"]),
         "joins": sum(1 for e in events if e["has_snap"]),
         "keys_ok": snap_k == SNAP_KEYS and queue_k == QUEUE_KEYS,
     }
@@ -315,7 +322,11 @@ def build():
         rows.append([e["y"], e["base"], e["owner"], e["x"], e["y2"], e["pop"],
                      e["min"], e["hb"], e["item"], None, e["hb"],
                      int(e["item"] == e["hb"])])
-    evaluable = sum(1 for r in rows if r[9] is not None)
+    cap_keys = set(SNAP_KEYS) | set(QUEUE_KEYS)
+    missing_fields = [hex(a0) for a0 in MISSING_REQUIRED if hex(a0) not in cap_keys]
+    # evaluable = every required scoring input is recorded by the capture schema;
+    # with any required input missing no event can be scored.
+    evaluable = len(c["events"]) if not missing_fields else 0
     blocked = bool(d["missing_present"] and not d["missing_absent"]
                    and len(d["captured_present"]) == len(CAPTURED_ADDRS)
                    and c["keys_ok"] and evaluable == 0)
@@ -341,13 +352,12 @@ def build():
                    "item0": c["n_item0"], "switches": c["n_switch"],
                    "baseline_stay": c["baseline_stay"],
                    "core_baseline": c["core_baseline"],
-                   "core_switch_baseline": c["core_switch_baseline"],
                    "joins": c["joins"]},
-        "rates": {"law_match": 0, "law_denominator": c["n"], "law_evaluable": evaluable,
+        "rates": {"law_match": None, "law_denominator": c["n"],
+                  "law_evaluable": evaluable, "missing_fields": missing_fields,
                   "baseline_stay": c["baseline_stay"], "baseline_denominator": c["n"],
                   "core_item0": c["n_item0"], "core_switch": c["n_switch"],
-                  "core_baseline": c["core_baseline"],
-                  "core_switch_baseline": c["core_switch_baseline"]},
+                  "core_baseline": c["core_baseline"]},
         "events": rows,
     }
     blob = __import__("json").dumps(art, sort_keys=True, separators=(",", ":")).encode()

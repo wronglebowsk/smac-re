@@ -1,10 +1,10 @@
 B112 sim.govchoice: governor item-choice law probe (FUN_004f6030) - BLOCKED on missing inputs
 pins {'p58_prod.txt': True, 'p58_gdb_a.log': True, 'shard_012.c': True} | pass_p58 True | header True end True calls True head_store True index True
-ok   G0 pins + function identity  pins {'p58_prod.txt': True, 'p58_gdb_a.log': True, 'shard_012.c': True}; P58-ANS PASS line; FUN_004f6030 @0x4f6030 size=30475 header/end; exactly 7 call sites [14831, 14849, 14872, 14874, 14880, 14884, 14892] all inside FUN_004e5ae0; FUN_004e5560 head store :14650; index row
+ok   G0 pins + function identity  pins {'p58_prod.txt': True, 'p58_gdb_a.log': True, 'shard_012.c': True}; P58-ANS parsed PASS (6, 6, '5eca84b5e553b6ee') (ng==nt, digest pin); FUN_004f6030 @0x4f6030 size=30475 header/end; exactly 7 call sites [14831, 14849, 14872, 14874, 14880, 14884, 14892] all inside FUN_004e5ae0; FUN_004e5560 head store :14650; index row
 
 corpus n=216 calendar=212 y2150=4 years=2151..2180 hist_eq=True cal_eq=True keys=True joins=212
 core item0=21 switches(hb!=0)=14 baseline_stay=121/216=121 heads=(94, 118, 95, 121)
-ok   G1 full 216-event QUEUE corpus + pinned core set  212 calendar events (y2151..2180, per-year arrows == printed queue_events) + 4 y=2150 (p58_gdb_a.log:51-54) = 216; item histogram == p58_prod.txt:198 (sum 216); calendar == non-2150 log multiset; 212/212 snapshot joins by (y,x,y); BASESNAP/QUEUE key sets exact; baseline stay 121/216 == HEADS :201; core item 0 (Colony Pod design id 0) = 21, switches (hb!=0) = 14; ITEM0 :199 21 tuples equal; baseline core 7/21, 0/14
+ok   G1 full 216-event QUEUE corpus + pinned core set  212 calendar events (y2151..2180, per-year arrows == printed queue_events) + 4 y=2150 (p58_gdb_a.log:51-54) = 216; item histogram == p58_prod.txt:198 (sum 216); calendar == non-2150 log multiset; 212/212 snapshot joins by (y,x,y); BASESNAP/QUEUE key sets exact; baseline stay 121/216 == HEADS :201; core item 0 (Colony Pod design id 0) = 21, switches (hb!=0) = 14; ITEM0 :199 21 tuples equal; item0 events set == calendar set; baseline core 7/21
 ITEM0 core rows (y,b,owner,(x,y),hb): [(2151, 16, 5, 16, 4, 0), (2154, 13, 4, 7, 17, 0), (2154, 15, 6, 1, 61, -6), (2155, 17, 6, 23, 53, -3), (2158, 6, 2, 61, 11, 130), (2158, 17, 6, 23, 53, 0), (2159, 10, 2, 5, 11, 131), (2160, 3, 4, 7, 27, -8), (2161, 4, 5, 4, 4, 324), (2164, 17, 6, 23, 53, 0), (2165, 17, 6, 20, 48, 384), (2166, 15, 6, 1, 61, -27), (2167, 18, 1, 48, 26, 2), (2168, 17, 6, 20, 48, 0), (2170, 18, 1, 48, 26, 2), (2171, 15, 6, 1, 61, 1), (2172, 18, 1, 48, 26, 0), (2173, 5, 6, 10, 56, 1), (2174, 17, 6, 20, 48, 0), (2179, 20, 5, 27, 25, 325), (2180, 21, 1, 46, 30, 2)]
 
 ok   G2 entry + base-state decode anchors  param_1<0 => base = -1-param_1, mode local_c8=1 (1 occurrence); owner 0x95da14 stride 0x130, x/y 0x95da10/0x95da12 stride 0x98, terrain 0x92ae14*0x2c, faction table 0x94eda8, site_score 0x94e5a8; 9 anchors, fails []
@@ -18,11 +18,11 @@ ok   G5 choice fallback, outputs, zero RNG  chosen<0 or unbuildable design-type 
 inputs: globals=163 captured_present=['0x95da10', '0x95da12', '0x95da14', '0x95da16', '0x95da50', '0x95da60'] missing_present=16 missing_refs={'0x95da9c': 21, '0x94e7a8': 21, '0x927a68': 2, '0x94d828': 9, '0x94d650': 3, '0x94d434': 6, '0x94d448': 15, '0x94eda8': 16, '0x94e5a8': 18, '0x984d4c': 2, '0x984d44': 7, '0x98adb2': 28, '0x933282': 4, '0x8f0d60': 173, '0x94de84': 1, '0x95daa4': 3}
 ok   G6 input gap -> BLOCKED derived  163 distinct DAT globals read by FUN_004f6030; capture records exactly 6 base fields (0x95da10/12/14/16/50/60) and 16 required scoring inputs are absent (buildings 0x95da9c, tech/attitude 0x94e7a8, strategy 0x927a68, faction records 0x94d828/0x94d650/0x94d434/0x94d448/0x94eda8/0x94e5a8, item/design/unit tables 0x984d4c/0x984d44/0x98adb2/0x933282, player state 0x8f0d60 x173, 0x94de84, 0x95daa4); evaluable events = 0 -> blocked=True
 
-rates law_match=0/216 (evaluable 0/216) baseline_stay=121/216 core_item0=21 core_switch=14 core_baseline=7/21 core_switch_baseline=0/14
-artifact smac-govchoice/1 digest 54a1e5468c91a297 len 9884 x2 True sha True pin True
-ok   G7 per-event predictions + match rates (xx/216) + determinism  216 rows: law predicted None (unevaluable), baseline predicted head_before; law match 0/216 (denominator 216), baseline stay 121/216 (56.0%), core item0 21 switches 14, core baseline 7/21 and 0/14; two builds identical digest 54a1e5468c91a297 == sha256(blob)[:16] == pin
+rates law=n/a (denominator 216, evaluable 0/216, missing_fields 16) baseline_stay=121/216 core_item0=21 core_switch=14 core_baseline=7/21
+artifact smac-govchoice/1 digest 84cba8762bdc1283 len 10032 x2 True sha True pin True
+ok   G7 per-event predictions + match rates (xx/216) + determinism  216 rows: law predicted None (unevaluable: 16 required inputs absent from capture keys), baseline predicted head_before; law match n/a 0/216 evaluable (denominator 216); baseline stay 121/216 (56.0%), core item0 21 switches 14, core baseline 7/21; two builds identical digest 84cba8762bdc1283 == sha256(blob)[:16] == pin
 
-PASS B112: 8/8 gates  digest 54a1e5468c91a297
+PASS B112: 8/8 gates  digest 84cba8762bdc1283
 BLOCKED B112: the governor's score reads per-base buildings (0x95da9c), faction tech/strategy/energy tables (0x94e7a8/0x927a68/0x94d828) and player state DAT_008f0d60 that the P58 capture does not record (owner/pop/x/y/head/min only) - will a capture that snapshots base buildings + faction tech/energy at each visit be provided?
 
 PER-EVENT PREDICTIONS (216 rows = 212 calendar + 4 y2150; pop from boundary snapshot, min live from QUEUE; law predicted None = missing inputs; baseline predicted head_before; match = predicted==item; denominators stated on every rate line)
@@ -244,5 +244,5 @@ PER-EVENT PREDICTIONS (216 rows = 212 calendar + 4 y2150; pop from boundary snap
   2180 21 1 46 30 1 4 2 0 None 2 0
   2180 2 2 2 18 5 17 133 -42 None 133 0
 
-RATES: law_match=0/216 (denominator 216, evaluable 0/216); baseline_stay=121/216 (56.0%, denominator 216); core_item0=21; core_switch=14; core_baseline=7/21; core_switch_baseline=0/14
-digest 54a1e5468c91a297
+RATES: law=n/a (denominator 216, evaluable 0/216, 16 required inputs absent); baseline_stay=121/216 (56.0%, denominator 216); core_item0=21; core_switch=14; core_baseline=7/21
+digest 84cba8762bdc1283
