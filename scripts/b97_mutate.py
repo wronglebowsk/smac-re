@@ -4,21 +4,23 @@
 Each mutant applies ONE defect in-process to the B97 campaign regression board
 (a corrupted manifest pin, a classifier that ignores the digest or the exit
 code, a self-check expectation flipped, a salted summary line, an emptied
-known-drift ledger, a salted model digest) and runs the same G0-G4 gates; a
-mutant must redden EXACTLY its declared gate set and the NO-OP control must
-redden nothing.
+known-drift ledger, a salted model/live digest, a corrupted counts pin) and
+runs the same G0-G4 gates; a mutant must redden EXACTLY its declared gate set
+and the NO-OP control must redden nothing.
 
-The live board's 48 child-process accepts (~69 s) are exercised by the accept
-itself, not per mutant: here the runner is stubbed with deterministic synthetic
-captures derived from the manifest + known_drift (same 37/9/2 shape as the
-recorded live baseline); the three named self-check commands still run for
-real. No evidence files are rewritten. Zero box, zero /proc, zero gdb.
+The live board's 48 child-process accepts (~70 s) are exercised by the accept
+itself, not per mutant: here the runner REPLAYS the committed capture table
+(the 48 rung lines of evidence/b97_regress.txt) as synthetic child results, so
+the stub reproduces the live 37 OK / 9 CHANGED / 2 FAIL composition and live
+digest exactly; the three named self-check commands still run for real. No
+evidence files are rewritten. Zero box, zero /proc, zero gdb.
 
   python3 -u scripts/b97_mutate.py
 """
 import argparse
 import copy
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,43 +30,59 @@ from sim import regress as B  # noqa: E402
 from sim import regresscore as C  # noqa: E402
 
 EVID = os.path.join(ROOT, "evidence")
+CAP_EVID = os.path.join(EVID, "b97_regress.txt")
+ROW_RE = re.compile(
+    r"^(OK|CHANGED|FAIL)\s+(B\d+) pin=([0-9a-f]{16}) got=(\S+) printed=(\S+) "
+    r"gates=(\S+) rc=(-?\d+)")
+
+
+def load_capture():
+    """The 48 replay rows from the committed accept evidence (rung -> tuple)."""
+    out = {}
+    for ln in open(CAP_EVID, encoding="utf-8"):
+        m = ROW_RE.match(ln)
+        if m:
+            out[m.group(2)] = m.groups()
+    if len(out) != 48:
+        raise SystemExit("capture table %s has %d rows, want 48" % (CAP_EVID, len(out)))
+    return out
+
+
+CAPTURE = load_capture()
 BASE = {
     "MANIFEST_PIN": B.MANIFEST_PIN,
+    "EXPECT_COUNTS": dict(B.EXPECT_COUNTS),
     "classify": C.classify,
     "summary_line": C.summary_line,
     "model_digest": C.model_digest,
+    "live_digest": C.live_digest,
     "load_manifest": C.load_manifest,
     "SELFCHECKS": copy.deepcopy(C.SELFCHECKS),
-    "manifest": copy.deepcopy(C.load_manifest()),
+    "run_one": C.run_one,
 }
 
 
 def reset():
     B.MANIFEST_PIN = BASE["MANIFEST_PIN"]
+    B.EXPECT_COUNTS = dict(BASE["EXPECT_COUNTS"])
     C.classify = BASE["classify"]
     C.summary_line = BASE["summary_line"]
     C.model_digest = BASE["model_digest"]
+    C.live_digest = BASE["live_digest"]
     C.load_manifest = BASE["load_manifest"]
     C.SELFCHECKS = copy.deepcopy(BASE["SELFCHECKS"])
 
 
 def stub_runner(entry, timeout=C.TIMEOUT):
-    """Fast synthetic capture for the 48 manifest rungs; real run for the
-    three named self-check commands (rung B900)."""
+    """Replay the committed capture row for a manifest rung; run the three
+    named self-check commands (rung B900) for real."""
     if entry.get("name"):
         return BASE["run_one"](entry, timeout)
-    rung = entry["rung"]
-    if rung in BASE["manifest"]["known_drift"]:
-        if BASE["manifest"]["known_drift"][rung].startswith("FAIL"):
-            out = "FAIL %s: 3/7 gates  digest %s\n" % (rung, "f" * 16)
-            return {"rc": 1, "stdout": out, "timed_out": False, "sec": 0.01}
-        out = "PASS %s: %s gates  digest %s\n" % (rung, entry["gates"], "e" * 16)
-        return {"rc": 0, "stdout": out, "timed_out": False, "sec": 0.01}
-    out = "PASS %s: %s gates  digest %s\n" % (rung, entry["gates"], entry["pin"])
-    return {"rc": 0, "stdout": out, "timed_out": False, "sec": 0.01}
-
-
-BASE["run_one"] = C.run_one
+    status, rung, _pin, got, printed, gates, rc = CAPTURE[entry["rung"]]
+    word = "FAIL" if status == "FAIL" else "PASS"
+    red = "  red=G2" if rung == "B56" else ""
+    out = "%s %s: %s gates%s  digest %s\n" % (word, printed, gates, red, got)
+    return {"rc": int(rc), "stdout": out, "timed_out": False, "sec": 0.01}
 
 
 def gates():
@@ -140,6 +158,18 @@ def m9():
     pass
 
 
+def m10():
+    orig = BASE["live_digest"]
+
+    def wrap(rows):
+        return C.sha16_bytes((orig(rows) + "salt").encode())
+    C.live_digest = wrap
+
+
+def m11():
+    B.EXPECT_COUNTS["ok"] = B.EXPECT_COUNTS["ok"] + 1
+
+
 MUTANTS = [
     ("MU1", m1, ["G0", "G4"], "manifest pin corrupted: G0 manifest_sha pin and G4 shape fail"),
     ("MU2", m2, ["G1", "G2", "G3", "G4"],
@@ -149,9 +179,11 @@ MUTANTS = [
     ("MU4", m4, ["G2", "G4"], "corrupt-pin self-check expectation flipped to OK: G2 + G4 model digest fail"),
     ("MU5", m5, ["G2", "G4"], "exit-nonzero self-check expectation flipped to OK: G2 + G4 model digest fail"),
     ("MU6", m6, ["G3"], "summary counts salted (+1 ok): G3 summary/tally check fails"),
-    ("MU7", m7, ["G0", "G3", "G4"], "known_drift ledger emptied: G0 manifest sha, G3 non-OK rows outside ledger, G4 model digest fail"),
+    ("MU7", m7, ["G0", "G3", "G4"], "known_drift ledger emptied: G0 manifest sha, G3 ledger equality, G4 model digest fail"),
     ("MU8", m8, ["G4"], "model digest salted: G4 digest pin/x2 fails"),
     ("MU9", m9, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU10", m10, ["G4"], "live digest salted: G4 live pin check fails"),
+    ("MU11", m11, ["G3"], "counts pin corrupted (ok+1): G3 counts_pin check fails"),
 ]
 
 

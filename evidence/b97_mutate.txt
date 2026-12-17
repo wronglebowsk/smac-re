@@ -4,7 +4,9 @@ ok   MU3 reddens ['G1', 'G2', 'G4']   classifier ignores nonzero exit when a PAS
 ok   MU4 reddens ['G2', 'G4']   corrupt-pin self-check expectation flipped to OK: G2 + G4 model digest fail
 ok   MU5 reddens ['G2', 'G4']   exit-nonzero self-check expectation flipped to OK: G2 + G4 model digest fail
 ok   MU6 reddens ['G3']   summary counts salted (+1 ok): G3 summary/tally check fails
-ok   MU7 reddens ['G0', 'G3', 'G4']   known_drift ledger emptied: G0 manifest sha, G3 non-OK rows outside ledger, G4 model digest fail
+ok   MU7 reddens ['G0', 'G3', 'G4']   known_drift ledger emptied: G0 manifest sha, G3 ledger equality, G4 model digest fail
 ok   MU8 reddens ['G4']   model digest salted: G4 digest pin/x2 fails
 ok NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 8 mutants, NO-OP MU9
+ok   MU10 reddens ['G4']   live digest salted: G4 live pin check fails
+ok   MU11 reddens ['G3']   counts pin corrupted (ok+1): G3 counts_pin check fails
+RUN PASS 10 mutants, NO-OP MU9

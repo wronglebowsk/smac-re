@@ -1,11 +1,11 @@
-## B97 (s354-p0, P55, 5/5, 8mut NO-OP MU9) — `sim/regress*` board: `python3 -u -m sim.regress` -> **`PASS B97: 5/5 gates  digest 1bc9caf8dae6b694`** (`evidence/b97_regress.txt:63`); mut `evidence/b97_mutate.txt:10`.
+## B97 (s354-p0, 5/5, 10mut MU9) — `python3 -u -m sim.regress` -> **`PASS B97: 5/5 gates  digest 1bc9caf8dae6b694`** (`evidence/b97_regress.txt:63`); mut `evidence/b97_mutate.txt:12`.
 | claim | ev | conf |
 |---|---|---|
-| G0 manifest 48 rungs B42-B93 sha16 be03a096fc89607f == NEXT_PROMPT; drift 11 | `:58` | V MU1 |
-| G1 classify 8/8: OK/CHANGED(digest|rung)/FAIL(nonzero,no PASS,timeout,malformed) | `:59` | V MU2 MU3 |
-| G2 corrupt pin -> CHANGED, exit-nonzero -> FAIL, control OK | `:60` | V MU2 MU3 MU4 MU5 |
-| G3 live 48: 37 OK/9 CHANGED/2 FAIL, derived 0, ledger, new-red caught | `:57` | V MU6 MU7 |
-| G4 model digest 1bc9caf8dae6b694 x2, live fed0b5deada0e14b | `evidence/b97_regress.txt:62` | V MU8 |
+| G0 manifest 48 rungs B42-B93 sha16 be03a096fc89607f; NEXT_PROMPT digest/gates 46/48; drift 11/11 | `:58` | V MU1 |
+| G1 8/8 OK/CHANGED(digest|rung)/FAIL(nonzero,noPASS,timeout,malformed) | `:59` | V MU2 MU3 |
+| G2 corrupt pin CHANGED, exit-nonzero FAIL, control OK | `:60` | V MU2 MU3 MU4 MU5 |
+| G3 live 48: 37/9/2 OK/CHANGED/FAIL==pin, derived 0, ledger==drift, new-red caught | `:61` | V MU6 MU7 MU11 |
+| G4 model digest 1bc9caf8dae6b694 x2; live pin fed0b5deada0e14b | `evidence/b97_regress.txt:62` | V MU8 MU10 |
 | drift: B49/B56 FAIL autosaves; B45/B53/B58/B64/B65/B67 stale; B60/B62/B63 superseded | `:11` | V MU7 |
 ## B88 (s353-b43, P46, 5/5, 9mut NO-OP MU10) — `sim/seedpin50*.py` forced-seed 50t recording. `python3 -u -m sim.seedpin50` -> **`PASS B88: 5/5 gates  digest 86125120165cd9c7`** (`evidence/b88_seedpin50.txt:31`); mut `evidence/b88_mutate.txt:11`.
 | claim | ev | conf |
@@ -1210,14 +1210,14 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 
 
 ## M381 - ROTATED VERBATIM to `docs/named-archive-b97-m381-rows.md` (sha1 `2be0cd0fd1355e78d1d835aab86313f7df7e8a79`, 2148 B): (s341-c3, 9/9) — bit 13 (`0x2000`) = a PEACE stamp with TWO setters; the strength leg is a strict `>` against the peer's own scalar. **. One line per archived claim:
-- TWO setters, both in FUN_00502cd0, both `push 0x2000` -> `call FUN_00551a20`: 0x50393d and 0x506cf1 (call sites 0x503944 / 0x506cf8; 33 `push 0x2000` [V MU1 MU6 MU14]
-- setter A guard: skip factions [ebp-8]/[ebp-4]; table byte +7 == esi; row([ebp-8],esi) & **0x1 PACT**; row([ebp-4],esi) **0x10 clear, 0x8 set** [V MU11]
-- **the threshold = the peer's live value**: `cmp eax,DWORD PTR [edi]`@0x503936 / `jle 0x50396a`@0x503938 — strict `>`, NO immediate and NO mul/div in [V MU2 MU3 MU12]
-- the left operand is faction ecx's OWN field: chain folds to **2095*ecx with no `add esi`**; of the host's 5 `add eax,esi`, only 0x5038f4/0x50390f [V MU4 MU8]
-- setter B's only guard is `test BYTE [row(edi,esi)],0x10`@0x506cde / `jne`@0x506ce6 (1 jcc in the window) with no 0x94e48c operand: a [V MU13 MU15]
-- both rows written: all 6 dword AND masks in FUN_00551a20 preserve bit 13; the unconditional tail ORs `edx,ebx` at 0x551be6/0x551c09 [V MU16 MU17]
-- follow-on: if stat `+0x94f504+4*[ebp-4]` of esi has `0x800000`, `FUN_00531b0([ebp-4],esi,+3)` = attitude delta (`add ecx,esi`@0x5314dd into [V MU5 MU18]
-- readers (3-instruction load window, 6-instruction cross-check disclosed): **5 byte-form** `test ah,0x20` (0x54820d 0x5555a0 0x55563b 0x55572d [V MU7 MU10 MU19]
+- TWO setters, both in FUN_00502cd0, both `push 0x2000` -> `call FUN_00551a20`: 0x50393d and 0x506cf1 (call sites 0x503944 / 0x506cf8; 33 `push 0x2000` [`:3-12`] [V MU1 MU6 MU14]
+- setter A guard: skip factions [ebp-8]/[ebp-4]; table byte +7 == esi; row([ebp-8],esi) & **0x1 PACT**; row([ebp-4],esi) **0x10 clear, 0x8 set** [`:24-63`] [V MU11]
+- **the threshold = the peer's live value**: `cmp eax,DWORD PTR [edi]`@0x503936 / `jle 0x50396a`@0x503938 — strict `>`, NO immediate and NO mul/div in [`:101-110`] [V MU2 MU3 MU12]
+- the left operand is faction ecx's OWN field: chain folds to **2095*ecx with no `add esi`**; of the host's 5 `add eax,esi`, only 0x5038f4/0x50390f [`:88-98`] [V MU4 MU8]
+- setter B's only guard is `test BYTE [row(edi,esi)],0x10`@0x506cde / `jne`@0x506ce6 (1 jcc in the window) with no 0x94e48c operand: a [`:10-11`] [V MU13 MU15]
+- both rows written: all 6 dword AND masks in FUN_00551a20 preserve bit 13; the unconditional tail ORs `edx,ebx` at 0x551be6/0x551c09 [`:116-119`] [V MU16 MU17]
+- follow-on: if stat `+0x94f504+4*[ebp-4]` of esi has `0x800000`, `FUN_00531b0([ebp-4],esi,+3)` = attitude delta (`add ecx,esi`@0x5314dd into [`:67-72,:123-126`] [V MU5 MU18]
+- readers (3-instruction load window, 6-instruction cross-check disclosed): **5 byte-form** `test ah,0x20` (0x54820d 0x5555a0 0x55563b 0x55572d [`:131-134`] [V MU7 MU10 MU19]
 - path tokens: `evidence/m381_bit13_noun.txt:149` `evidence/m381_mutate.txt:22`
 
 ## M380 (s340-c3, 7/7) — 0x94e48c = MIGHTY/MEEK strength scalar; hub mode-3 refusal; 2/27 rel rewrites DO drop a stamp. **`PASS M380: 7/7`** `5dfd436fe4093015` (`evidence/m380_diplo_power.txt:135`), re-run same; harness 19/19 (`evidence/m380_mutate.txt:23`).

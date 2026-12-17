@@ -22,6 +22,12 @@ from sim import regresscore as C  # noqa: E402
 
 MANIFEST_PIN = "be03a096fc89607f"
 DIGEST_PIN = "1bc9caf8dae6b694"
+LIVE_PIN = "fed0b5deada0e14b"
+EXPECT_COUNTS = {"ok": 37, "changed": 9, "fail": 2}
+EXPECT_DRIFT = 11
+EXPECT_GATES_STATED = 46
+# the 48 settled rungs with a NEXT_PROMPT result line in 42..93 (B43/B57/B70/B78 have none)
+EXPECT_SPAN = tuple("B%d" % n for n in range(42, 94) if n not in (43, 57, 70, 78))
 MANIFEST_PATH = C.MANIFEST
 
 
@@ -40,10 +46,24 @@ def gate_g0(man):
     rungs = man.get("rungs", [])
     ids = [e.get("rung") for e in rungs]
     uniq = len(set(ids)) == len(ids)
-    keys_ok = (set(ids) == set(parsed) and len(rungs) == 48)
+    # the manifest snapshot is the settled span B42..B93 minus the 4 rungs with no
+    # NEXT_PROMPT result line (B43/B57/B70/B78): exactly the 48 EXPECT_SPAN ids
+    span_ok = sorted(ids, key=lambda x: int(x[1:])) == list(EXPECT_SPAN)
+    # NEXT_PROMPT lines OUTSIDE the snapshot: the board's own B97 result line and
+    # any later settled rung (B94+) - declared outside the snapshot, never a manifest gap
+    outside = sorted(set(parsed) - set(ids), key=lambda x: int(x[1:]))
+    out_ok = all(int(r[1:]) > 93 for r in outside) and "B97" in outside
+    self_ok = ("B97" in parsed and parsed["B97"][0] == DIGEST_PIN
+               and parsed["B97"][1] == "5/5")
+    keys_ok = (set(ids) <= set(parsed) and len(rungs) == 48 and span_ok
+               and out_ok and self_ok)
     dig_ok = all(e.get("pin") == parsed.get(e["rung"], (None, None))[0] for e in rungs)
-    gates_ok = all(parsed[e["rung"]][1] in (None, e.get("gates")) for e in rungs)
+    stated = [e["rung"] for e in rungs if parsed.get(e["rung"], (None, None))[1] is not None]
+    gates_ok = (len(stated) == EXPECT_GATES_STATED
+                and all(parsed[r][1] == next(e["gates"] for e in rungs if e["rung"] == r)
+                        for r in stated))
     cmd_ok = True
+    ev_ok = True
     for e in rungs:
         c = e.get("cmd") or []
         if (len(c) < 4 or c[0] != "python3" or c[1] != "-u" or c[2] != "-m"
@@ -51,16 +71,18 @@ def gate_g0(man):
                 or not os.path.isfile(os.path.join(ROOT, c[3].replace(".", "/") + ".py"))):
             cmd_ok = False
         if not os.path.isfile(os.path.join(ROOT, e.get("evidence", ""))):
-            cmd_ok = False
+            ev_ok = False
     drift = man.get("known_drift", {})
-    drift_ok = (isinstance(drift, dict) and all(k in set(ids) and isinstance(v, str) and v
-                                               for k, v in drift.items()))
+    drift_ok = (isinstance(drift, dict) and len(drift) == EXPECT_DRIFT
+                and all(k in set(ids) and isinstance(v, str) and v for k, v in drift.items()))
     ok = (man.get("board") == C.BOARD_TAG and C.manifest_sha(man) == MANIFEST_PIN
-          and uniq and keys_ok and dig_ok and gates_ok and cmd_ok and drift_ok)
-    row = ("g0 manifest_sha=%s pin=%s rungs=%d nextprompt=%d unique=%s digests=%s "
-           "gates=%s cmds_evidence=%s drift=%d drift_ok=%s ok=%s"
-           % (C.manifest_sha(man), MANIFEST_PIN, len(rungs), len(parsed), uniq,
-              dig_ok, gates_ok, cmd_ok, len(drift), drift_ok, ok))
+          and uniq and keys_ok and dig_ok and gates_ok and cmd_ok and ev_ok and drift_ok)
+    row = ("g0 manifest_sha=%s pin=%s rungs=%d span=%s nextprompt=%d outside=%d self=%s "
+           "unique=%s digests=%s gates_stated=%d/%d gates=%s cmd=%s ev=%s drift=%d/%d "
+           "drift_ok=%s ok=%s"
+           % (C.manifest_sha(man), MANIFEST_PIN, len(rungs), span_ok, len(parsed),
+              len(outside), self_ok, uniq, dig_ok, len(stated), len(rungs), gates_ok,
+              cmd_ok, ev_ok, len(drift), EXPECT_DRIFT, drift_ok, ok))
     return ok, row
 
 
@@ -132,19 +154,24 @@ def gate_g3(man, runner):
     sum_ok = (counts == tally and
               sl == "SUMMARY rungs=%d ok=%d changed=%d fail=%d"
               % (len(rows), tally["ok"], tally["changed"], tally["fail"]))
+    counts_ok = (counts == EXPECT_COUNTS and sum_ok)
     ledger = C.ledger_ok(rows, man["known_drift"])
+    non = sorted(r["rung"] for r in rows if r["status"] != "OK")
+    ledger_eq = non == sorted(man["known_drift"])
     floor = counts["ok"] >= len(rows) - len(man["known_drift"])
-    probe_bad = C.ledger_ok(rows + [{"rung": "B999", "status": "FAIL"}],
-                            man["known_drift"])
+    probe_rows = rows + [{"rung": "B999", "status": "FAIL"}]
+    probe_bad = C.ledger_ok(probe_rows, man["known_drift"])
     rows2, counts2 = C.classify_board(man, raws)
     x2 = (rows == rows2 and counts == counts2)
     ok = (len(rows) == len(entries) == 48 and len(raws) == 48 and mism == 0
-          and legal and sum_ok and ledger and floor and not probe_bad and x2)
+          and legal and counts_ok and ledger and ledger_eq and floor
+          and not probe_bad and x2)
     row = ("g3 rungs=%d ok=%d changed=%d fail=%d derived_mism=%d legal=%s "
-           "summary=%s ledger_ok=%s ok_floor=%s new_red_probe=%s x2=%s ok=%s"
+           "counts_pin=%s summary=%s ledger_ok=%s ledger_eq=%s ok_floor=%s "
+           "new_red_probe=%s x2=%s ok=%s"
            % (len(rows), counts["ok"], counts["changed"], counts["fail"], mism,
-              legal, sum_ok, ledger, floor, "caught" if not probe_bad else "MISSED",
-              x2, ok))
+              legal, counts_ok, sum_ok, ledger, ledger_eq, floor,
+              "caught" if not probe_bad else "MISSED", x2, ok))
     return ok, row, rows, counts, raws
 
 
@@ -159,9 +186,10 @@ def gate_g4(man, sc, rows, runner):
              and len(rd.get("rungs", [])) == 48 and len(rd.get("selfchecks", [])) == 3
              and rd.get("known_drift") == man["known_drift"])
     ld = C.live_digest(rows)
-    ok = (d1 == d2 and d1 == DIGEST_PIN and shape and len(ld) == 16)
-    row = ("g4 digest1=%s digest2=%s pin=%s x2=%s shape=%s live_digest=%s ok=%s"
-           % (d1, d2, DIGEST_PIN, d1 == d2, shape, ld, ok))
+    ok = (d1 == d2 and d1 == DIGEST_PIN and shape and ld == LIVE_PIN)
+    row = ("g4 digest1=%s digest2=%s pin=%s x2=%s shape=%s live_digest=%s "
+           "live_pin=%s ok=%s"
+           % (d1, d2, DIGEST_PIN, d1 == d2, shape, ld, LIVE_PIN, ok))
     return ok, row, d1, ld
 
 

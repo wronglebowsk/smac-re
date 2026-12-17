@@ -68,9 +68,11 @@ def make_stub(tag, body, digest):
             claim = cells[0] if cells else ""
             if len(claim) > 150:
                 claim = claim[:150].rsplit(" ", 1)[0]
+            ev = cells[1] if len(cells) >= 3 else ""          # evidence cell (line coords) kept in the stub
             conf = cells[-1] if len(cells) >= 3 else ""      # FULL citation cell, never truncated
             if claim:
-                out.append("- " + claim + (" [" + conf + "]" if conf else ""))
+                out.append("- " + claim + (" [" + ev + "]" if ev else "")
+                           + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
     toks = []
     for t in PATH_RE.findall(body):
@@ -120,6 +122,11 @@ def main(argv):
                       if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
                      if len(c) >= 3]
             lost_cites = [c for c in confs if ("[" + c + "]") not in stub]
+            evs = [c[1].strip() for c in
+                   (ln.strip("|").split("|") for ln in body.splitlines()
+                    if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
+                   if len(c) >= 3]
+            lost_ev = [c for c in evs if c and ("[" + c + "]") not in stub]
             bad_ticks = [ln for ln in stub.splitlines() if ln.count("`") % 2]
             print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d citations lost %d unbounded-ticks %d"
                   % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok), len(lost), len(invented), nclaims, nbul, len(lost_cites), len(bad_ticks)))
@@ -131,8 +138,9 @@ def main(argv):
                 print("   LOST CITES:", lost_cites)
             if bad_ticks:
                 print("   ODD TICKS:", bad_ticks)
+            print("   lost_ev %d" % len(lost_ev))
             ok = (ok and got == want and not lost and not invented and nbul >= nclaims
-                  and not lost_cites and not bad_ticks)
+                  and not lost_cites and not lost_ev and not bad_ticks)
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 
