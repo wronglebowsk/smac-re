@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from . import basescreencore as BC  # noqa: E402
+from . import hud as sohud  # noqa: E402
 from . import terrain as soterr  # noqa: E402
 from . import uiflow as u  # noqa: E402
 
@@ -29,8 +30,10 @@ PLAY = BC.PLAY
 
 SCREEN_W, SCREEN_H = 800, 600
 TURNS = 1
-HUD_TOP_H = 25          # B68 top console bar [0,0,799,24] -> map starts at y 25
-HUD_BOTTOM_Y = 548      # B68 bottom status bar [0,548,799,591]
+# B68 chrome bars (read from sim.hud constants): top bar ends at y 24 -> map
+# starts at y 25; bottom status bar starts at y 548.
+HUD_TOP_H = sohud.HUD_TOP_BAR[3] + 1
+HUD_BOTTOM_Y = sohud.HUD_STATUS_BAR[1]
 # map pane rect (x0, y0, x1, y1): INGAME_HUD 800x600 model inset by the bars
 MAP_PANE_RECT = (0, HUD_TOP_H, u.HUD_W, HUD_BOTTOM_Y)
 HUD_PANES = ("STATUSLABS", "STATUSENERGY", "STATUSCOMM", "ENDYOURTURN",
@@ -123,13 +126,14 @@ def tile_data(world):
 
 
 def overlay_at(x, y, tiles, bases_at, units_at, prec=PRECEDENCE):
-    """Return (class, palette index) for tile (x,y) under overlay precedence."""
+    """Return (class, palette index) for tile (x,y) under overlay precedence.
+    bases_at / units_at map (x,y) -> (lowest_index, owner)."""
     terr, own, mask = tiles[y][x]
     cand = {}
     if (x, y) in bases_at:
-        cand["base"] = 25 + (bases_at[(x, y)] & 7)
+        cand["base"] = 25 + (bases_at[(x, y)][1] & 7)
     if (x, y) in units_at:
-        cand["unit"] = 17 + (units_at[(x, y)] & 7)
+        cand["unit"] = 17 + (units_at[(x, y)][1] & 7)
     if mask & IMASK:
         cand["improvement"] = 16
     cand["terrain"] = terr
@@ -140,16 +144,17 @@ def overlay_at(x, y, tiles, bases_at, units_at, prec=PRECEDENCE):
 
 
 def occupancy(world):
+    """(x,y) -> (i, owner) of the lowest-index base / unit on that tile."""
     bases_at = {}
     for b in world.bases:
         k = (b["x"], b["y"])
-        if k not in bases_at or b["i"] < bases_at[k]:
-            bases_at[k] = b["owner"]
+        if k not in bases_at or b["i"] < bases_at[k][0]:
+            bases_at[k] = (b["i"], b["owner"])
     units_at = {}
     for un in world.units:
         k = (un["x"], un["y"])
-        if k not in units_at or un["i"] < units_at[k]:
-            units_at[k] = un["owner"]
+        if k not in units_at or un["i"] < units_at[k][0]:
+            units_at[k] = (un["i"], un["owner"])
     return bases_at, units_at
 
 
@@ -166,6 +171,7 @@ def build_model(world=None, alpha=None, panes=None, prec=PRECEDENCE):
     bases_at, units_at = occupancy(world)
     classes = [[None] * W for _ in range(H)]
     pal = [[PALETTE_SENTINEL] * W for _ in range(H)]
+    own_rows = []
     codes = []
     counts = {"base": 0, "unit": 0, "improvement": 0, "terrain": 0}
     thist = {}
@@ -190,6 +196,7 @@ def build_model(world=None, alpha=None, panes=None, prec=PRECEDENCE):
             counts[cls] += 1
             thist[str(terr)] = thist.get(str(terr), 0) + 1
         codes.append("".join(CLASS_CODES[c] for c in classes[y]))
+        own_rows.append("".join("%x" % tiles[y][x][1] for x in range(W)))
     pal_rows = ["".join("%02x" % p for p in pal[y]) for y in range(H)]
     model = {
         "schema": "smac-mapscreen/1",
@@ -210,6 +217,7 @@ def build_model(world=None, alpha=None, panes=None, prec=PRECEDENCE):
         "improvements": sum(1 for y in range(H) for x in range(W)
                             if tiles[y][x][2] & IMASK),
         "overlap": overlap,
+        "owner_rows": own_rows,
         "bases": len(world.bases),
         "units": len(world.units),
         "bases_at": [{"i": b["i"], "owner": b["owner"], "x": b["x"],

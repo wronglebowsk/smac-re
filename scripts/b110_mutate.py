@@ -37,6 +37,7 @@ BASE = {
     "MAP_PANE_RECT": MC.MAP_PANE_RECT,
     "PRECEDENCE": MC.PRECEDENCE,
     "REVERSED": MC.REVERSED,
+    "occupancy": MC.occupancy,
 }
 
 
@@ -53,6 +54,7 @@ def reset():
     MC.MAP_PANE_RECT = BASE["MAP_PANE_RECT"]
     MC.PRECEDENCE = BASE["PRECEDENCE"]
     MC.REVERSED = BASE["REVERSED"]
+    MC.occupancy = BASE["occupancy"]
 
 
 def gates():
@@ -128,6 +130,22 @@ def m8():
     pass
 
 
+def m9():
+    def buggy(world):
+        bases_at = {}
+        for b in world.bases:
+            k = (b["x"], b["y"])
+            if k not in bases_at or b["i"] < bases_at[k][0]:
+                bases_at[k] = (b["owner"], b["owner"])
+        units_at = {}
+        for un in world.units:
+            k = (un["x"], un["y"])
+            if k not in units_at or un["i"] < units_at[k][0]:
+                units_at[k] = (un["owner"], un["owner"])
+        return bases_at, units_at
+    MC.occupancy = buggy
+
+
 MUTANTS = [
     ("MU1", m1, ["G0"], "PINS icons pin corrupted: G0 pin check fails"),
     ("MU2", m2, ["G1", "G4"],
@@ -143,6 +161,8 @@ MUTANTS = [
     ("MU7", m7, ["G0", "G1", "G4"],
      "map pane bottom moved (HUD_BOTTOM_Y 540): G0 rect, G1 rect match, G4 digest fail"),
     ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G2"],
+     "occupancy reverts to the owner-vs-index bug: G2 owner-selection probe fails"),
 ]
 
 
