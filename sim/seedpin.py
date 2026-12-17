@@ -1,0 +1,318 @@
+"""sim.seedpin - rung B82 (slice P40): gate the seed-controlled recordings.
+
+Two fresh 30-turn recordings from m54b_clean with the original's clock seeds forced to
+0x12345678 (gdb hook at the five named timeGetTime seed sites on n100) are compared row-for-row
+on the game-state row keys and each trace file is pinned by sha16; the box-read RNG states
+(CRT srand state + LCG 0x999fa0 state) are printed and gated from the committed gdb logs; and
+sim.play's exact score against the pinned forced-seed trace is reported in both modes (never
+ratcheted - the primary m289 30/30 scoreboard stays untouched).
+
+  python3 -u -m sim.seedpin  ->  PASS B82: <n>/<n> gates  digest <hex16>
+  writes evidence/b82_seedpin.txt.  Zero box, zero /proc, zero gdb, zero game-binary load.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+from . import play as sop
+from .golden50core import perturb, sha16
+from .seedpincore import (BLOB_BYTES_PIN, DIGEST_PIN, FIELDS, FIELDS_PIN, FORCED_CLOCK,
+                          FORCED_HEX, GDB_A, GDB_B, HARNESS_KEYS, M289, MODES, NORM_KEYS,
+                          PERTURB, PRIMARY_DIGESTS, SCHEMA, SHA_A, SHA_B, SHA_GDB_A,
+                          SHA_GDB_B, SITES, START, START_FIELDS, TRACE_A, TRACE_B, TURNS,
+                          blob_of, build_table, compare_rows, digest_of, harness_diffs,
+                          load_raw, norm_rows, parse_gdb, primary_score, sim_score,
+                          trace_structure)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EVID = os.path.join(ROOT, "evidence", "b82_seedpin.txt")
+SIM_FORCED = {"new": {"score": 6, "div": {"turn": 7, "field": "n_bases", "sim": 19,
+                                          "golden": 18}},
+              "sav": {"score": 6, "div": {"turn": 7, "field": "n_bases", "sim": 19,
+                                          "golden": 18}}}
+# (artifact scores are {"score": int, "div": dict|None} - JSON-round-trip stable)
+
+
+class Report:
+    def __init__(self):
+        self.lines, self.gates = [], []
+
+    def say(self, s=""):
+        self.lines.append(s)
+        print(s)
+
+    def gate(self, name, ok, detail):
+        self.gates.append((name, bool(ok)))
+        self.say(("ok   " if ok else "BAD  ") + name + "  " + detail)
+
+
+def model_obs(mode, turns=TURNS):
+    r = sop.play(mode, turns=turns)
+    return {"mode": mode, "obs": sop.trace_obs(r["snaps"]), "digest": r["digest"]}
+
+
+def primary_run(mode):
+    r = sop.play(mode)
+    return {"mode": mode, "obs": sop.trace_obs(r["snaps"]), "digest": r["digest"]}
+
+
+def writes_primary_scores(src_paths=None):
+    """Static guard: the B82 modules never assign the primary scoreboard pins."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    paths = src_paths or [os.path.join(here, "seedpin.py"),
+                          os.path.join(here, "seedpincore.py")]
+    hits = 0
+    for p in paths:
+        src = open(p, encoding="utf-8").read()
+        hits += len(re.findall(r"\bSCORE_(?:NEW|SAV)\s*=(?!=)", src))
+    return hits
+
+
+def per_turn_rows(obs_f, sims):
+    rows = []
+    for i, g in enumerate(obs_f):
+        row = {"turn": g["turn"], "year": g["year"],
+               "golden": {k: g[k] for k in ("n_bases", "bases_ours", "units_ours")},
+               "modes": {}}
+        for m in sorted(sims):
+            s = sims[m][i] if i < len(sims[m]) else None
+            row["modes"][m] = (None if s is None else
+                               {k: s[k] for k in ("n_bases", "bases_ours", "units_ours")})
+        rows.append(row)
+    return rows
+
+
+def build_all():
+    """One independent build: fresh gdb-log/trace loads + fresh sim runs -> measured state."""
+    ga, gb = parse_gdb(GDB_A), parse_gdb(GDB_B)
+    raw_a, raw_b = load_raw(TRACE_A), load_raw(TRACE_B)
+    g_a, viol_a = trace_structure(TRACE_A)
+    g_b, viol_b = trace_structure(TRACE_B)
+    na, nb = norm_rows(raw_a["raw"]), norm_rows(raw_b["raw"])
+    mism = compare_rows(na, nb)
+    hd = harness_diffs(raw_a["raw"], raw_b["raw"])
+    from .golden50core import obs_of
+    obs_a, obs_b = obs_of(g_a), obs_of(g_b)
+    g289 = sop.load_golden(sop.GOLDEN)
+    obs289 = sop.golden_obs(g289)
+    sims = {m: model_obs(m) for m in MODES}
+    scores = {}
+    for m in MODES:
+        sc, dv = sim_score(sims[m]["obs"], obs_a)
+        scores["%s_vs_forced" % m] = {"score": sc, "div": dv}
+        psc, pdv = primary_score(sims[m]["obs"], obs289)
+        scores["%s_vs_m289" % m] = {"score": psc, "div": pdv}
+    rows = per_turn_rows(obs_a, {m: sims[m]["obs"] for m in MODES})
+    table = build_table(ga, gb, g_a, g_b, mism, hd, scores, rows)
+    return {"ga": ga, "gb": gb, "raw_a": raw_a, "raw_b": raw_b, "g_a": g_a, "g_b": g_b,
+            "viol_a": viol_a, "viol_b": viol_b, "na": na, "nb": nb, "mism": mism,
+            "hd": hd, "obs_a": obs_a, "obs_b": obs_b, "g289": g289, "obs289": obs289,
+            "sims": sims, "scores": scores, "rows": rows, "table": table,
+            "blob": blob_of(table), "digest": digest_of(table)}
+
+
+def _rowtxt(d):
+    return "%2d/%d/%d" % (d["n_bases"], d["bases_ours"], d["units_ours"])
+
+
+def evaluate():
+    R = Report()
+    R.say("B82  sim.seedpin: seed-controlled recording harness - clock seeds forced at the")
+    R.say("     original's timeGetTime seed sites; two fresh 30-turn recordings from m54b_clean")
+    R.say("     equal row-for-row; pinned traces by sha16; sim's exact score reported.")
+    R.say("UNMODELED: forced trace is a new deterministic sample (not m289 / not b70 50t);")
+    R.say("     wall clock + OCR harness fields (t/dt/handled/screens) excluded from row equality;")
+    R.say("     conditional shard_015.c:11109 srand path not forced (not observed).")
+    st = build_all()
+    ga, gb, g_a, g_b = st["ga"], st["gb"], st["g_a"], st["g_b"]
+    obs_a, obs289, scores = st["obs_a"], st["obs289"], st["scores"]
+    sims, rows, blob, digest = st["sims"], st["rows"], st["blob"], st["digest"]
+
+    # ---------------- G0: forced clock + box-read seeded states + pins ----------------
+    pa, pb = sha16(TRACE_A), sha16(TRACE_B)
+    pga, pgb = sha16(GDB_A), sha16(GDB_B)
+    p289 = sha16(sop.GOLDEN)
+    box_ok = all(
+        g["breakpoints"] == 8 and list(g["sites"]) == list(SITES)
+        and g["forced"] and all(v == FORCED_CLOCK for v in g["forced"])
+        and g["crt"] == [FORCED_CLOCK] and g["lcg_init"] == [FORCED_CLOCK]
+        and g["lcg_climate"] == [FORCED_CLOCK]
+        for g in (ga, gb))
+    def hdr_ok(g, v):
+        h = g["state"]
+        return (g["turns"] == TURNS and g["load"] is None and "--no-orders" in (g["argv"] or [])
+                and all(h[k] == START[k] for k in START_FIELDS) and len(g["rows"]) == TURNS
+                and [r["year_before"] for r in g["rows"]] == list(range(2150, 2180))
+                and [r["year_after"] for r in g["rows"]] == list(range(2151, 2181))
+                and not v)
+    m289_ok = (p289 == M289["sha16"] and len(st["g289"]["rows"]) == M289["turns"]
+               and st["g289"]["seed"] == M289["seed"])
+    fields_ok = tuple(sop.FIELDS) == FIELDS_PIN and tuple(FIELDS) == FIELDS_PIN
+    R.say("")
+    R.say("G0  FORCED clock 0x%s (%d) | gdb A breakpoints %d sites %s crt %s lcg_init %s "
+          "lcg_climate %s | gdb B breakpoints %d sites %s crt %s lcg_init %s lcg_climate %s"
+          % (FORCED_HEX[2:], FORCED_CLOCK, ga["breakpoints"], ga["sites"], ga["crt"],
+             ga["lcg_init"], ga["lcg_climate"], gb["breakpoints"], gb["sites"], gb["crt"],
+             gb["lcg_init"], gb["lcg_climate"]))
+    R.say("    trace A sha16 %s (pin %s) B %s (pin %s) | gdb logs A %s (pin %s) B %s (pin %s) | "
+          "rows %d/%d yrs %d..%d viol %d/%d | m289 pin %s"
+          % (pa, SHA_A, pb, SHA_B, pga, SHA_GDB_A, pgb, SHA_GDB_B, len(g_a["rows"]),
+             len(g_b["rows"]), g_a["rows"][0]["year_before"], g_a["rows"][-1]["year_after"],
+             len(st["viol_a"]), len(st["viol_b"]), p289))
+    R.gate("G0 forced seed + box-read RNG states + pins",
+           box_ok and pa == SHA_A and pb == SHA_B and pga == SHA_GDB_A and pgb == SHA_GDB_B
+           and hdr_ok(g_a, st["viol_a"]) and hdr_ok(g_b, st["viol_b"]) and m289_ok and fields_ok,
+           "forced timeGetTime 0x12345678 (305419896) hit at sites %s in both sessions; box-read "
+           "CRT srand state == 305419896 and LCG 0x999fa0 state == 305419896 (INIT and CLIMATE, "
+           "both logs gated present); trace sha16 %s / %s == pins; 30 rows each, years 2151..2180, "
+           "start 2150/18/pl3/1/6, 0 structure violations; m289 pin unchanged"
+           % (list(SITES), SHA_A, SHA_B))
+
+    # ---------------- G1: normalized row equality ----------------
+    seed_a, seed_b = st["raw_a"]["hdr"]["seed"], st["raw_b"]["hdr"]["seed"]
+    pid_a, pid_b = st["raw_a"]["hdr"]["state"]["pid"], st["raw_b"]["hdr"]["state"]["pid"]
+    indep = (seed_a != seed_b and pid_a != pid_b)
+    syn = [dict(r) for r in st["na"]]
+    syn[0] = dict(syn[0], state_after=dict(syn[0]["state_after"],
+                                           n_bases=syn[0]["state_after"]["n_bases"] + 1))
+    syn_mism = compare_rows(st["na"], syn)
+    syn_ok = (syn_mism == [(0, "state_after")]
+              and compare_rows(st["na"], st["na"]) == [])
+    g1_ok = (len(st["na"]) == TURNS and len(st["nb"]) == TURNS and not st["mism"]
+             and indep and syn_ok
+             and all(set(k for k in r) == set(NORM_KEYS) for r in st["na"]))
+    R.say("")
+    R.say("G1  rows A %d B %d mismatches %d %s | independent sessions seed %d vs %d pid %d vs %d "
+          "| synthetic state_after probe %s"
+          % (len(st["na"]), len(st["nb"]), len(st["mism"]), st["mism"][:4], seed_a, seed_b,
+             pid_a, pid_b, syn_mism))
+    R.say("    compared keys %s | harness diffs (declared unmodeled) %s"
+          % (list(NORM_KEYS), st["hd"]))
+    R.gate("G1 two forced-seed recordings equal row-for-row",
+           g1_ok,
+           "30/30 normalized rows equal between two independent fresh launches (harness seeds "
+           "%d vs %d, pids %d vs %d; game-state keys %s, 0 mismatches) and the same comparator "
+           "flags a synthetic state_after one-cell perturbation (%s); wall-clock/OCR fields "
+           "t/dt/handled/screens excluded as declared harness artifacts (diff counts %s)"
+           % (seed_a, seed_b, pid_a, pid_b, list(NORM_KEYS), syn_mism, st["hd"]))
+
+    # ---------------- G2: comparator identity ----------------
+    n = len(obs_a)
+    sc0, div0 = sop.score(obs_a, obs_a, fields=FIELDS)
+    pert_ok, pert_lines = True, []
+    for field, idx in PERTURB:
+        bad = perturb(obs_a, idx, field)
+        sc, div = sop.score(bad, obs_a, fields=FIELDS)
+        want = {"turn": idx + 1, "field": field, "sim": obs_a[idx][field] + 1,
+                "golden": obs_a[idx][field]}
+        ok = (sc == idx and div == want)
+        pert_ok = pert_ok and ok
+        pert_lines.append("%s@%d->%d" % (field, idx + 1, sc))
+    drop = sop.score(obs_a[1:], obs_a, fields=FIELDS)
+    drop_ok = (drop[0] == 0 and drop[1] == {"turn": 1, "field": "turn", "sim": 1, "golden": 0})
+    extra = sop.score(obs_a + [dict(obs_a[-1], turn=n, year=2181)], obs_a, fields=FIELDS)
+    extra_ok = (extra[0] == n and extra[1] is None)
+    R.say("")
+    R.say("G2  self %d/%s | %s | dropped turn 1 -> %d %s | extra trailing row -> %d/%s"
+          % (sc0, div0, " ".join(pert_lines), drop[0], drop[1], extra[0], extra[1]))
+    R.gate("G2 comparator identity",
+           sc0 == n and div0 is None and pert_ok and drop_ok and extra_ok,
+           "score(forcedA, forcedA) == 30; one-cell +1 at year/n_bases/bases_ours/units_ours "
+           "stops the score at that turn and names the field (%s); dropping row 0 is a turn-1 "
+           "turn-field divergence; an extra trailing row cannot raise the score past 30"
+           % ", ".join(pert_lines))
+
+    # ---------------- G3: measured sim score (reported, not ratcheted) ----------------
+    before_new, before_sav = sop.SCORE_NEW, sop.SCORE_SAV
+    prim = {m: primary_run(m) for m in MODES}
+    prim_ok, prim_lines = True, []
+    for m in MODES:
+        psc, pdiv = primary_score(prim[m]["obs"], obs289)
+        ok = (psc == M289["score_%s" % m] and pdiv is None
+              and prim[m]["digest"] == PRIMARY_DIGESTS[m]
+              and scores["%s_vs_m289" % m] == {"score": psc, "div": pdiv})
+        prim_ok = prim_ok and ok
+        prim_lines.append("%s %s dig %s" % (m, (psc, pdiv), prim[m]["digest"]))
+    after_ok = (before_new == sop.SCORE_NEW == 30 and before_sav == sop.SCORE_SAV == 30)
+    writes = writes_primary_scores()
+    pol = st["table"]["policy"]
+    g3_ok = (scores["new_vs_forced"] == SIM_FORCED["new"]
+             and scores["sav_vs_forced"] == SIM_FORCED["sav"]
+             and sims["new"]["obs"] == sims["sav"]["obs"]
+             and prim_ok and after_ok and writes == 0 and pol["ratchet"] is None)
+    R.say("")
+    R.say("G3  sim vs forced trace new %s sav %s | primary fresh %s | SCORE pins %d/%d -> %d/%d "
+          "| B82 SCORE_ pin text hits %d | policy ratchet %r"
+          % (scores["new_vs_forced"], scores["sav_vs_forced"], "; ".join(prim_lines),
+             before_new, before_sav, sop.SCORE_NEW, sop.SCORE_SAV, writes, pol["ratchet"]))
+    R.gate("G3 measured sim score vs forced-seed trace",
+           g3_ok,
+           "sim --new and --sav exact score == 6/30 vs the pinned forced-seed trace, divergence "
+           "turn 7 n_bases sim 19 golden 18, modes agree on all four comparator fields; primary "
+           "sim.play default entry digests %s / %s score 30/30 vs m289; SCORE_NEW/SCORE_SAV "
+           "stay 30 and 0 textual SCORE_ pin assignments in the B82 modules; forced trace score "
+           "is reported, never ratcheted (ratchet null)"
+           % (PRIMARY_DIGESTS["new"], PRIMARY_DIGESTS["sav"]))
+
+    # ---------------- G4: determinism + artifact ----------------
+    st2 = build_all()
+    rt = json.loads(blob)
+    dec = hashlib.sha256(blob.encode()).hexdigest()[:16]
+    det_ok = (st2["blob"] == blob and st2["digest"] == digest)
+    sha_ok = (digest == dec == DIGEST_PIN and len(blob) == BLOB_BYTES_PIN)
+    shape_ok = (
+        rt == st["table"] and rt.get("schema") == SCHEMA
+        and rt.get("fields") == list(FIELDS_PIN) and rt.get("start") == START
+        and rt.get("forced_clock") == {"value": FORCED_CLOCK, "hex": FORCED_HEX}
+        and rt.get("pins", {}).get("trace_a", {}).get("sha16") == SHA_A
+        and rt.get("pins", {}).get("trace_b", {}).get("sha16") == SHA_B
+        and rt.get("pins", {}).get("m289", {}).get("sha16") == M289["sha16"]
+        and rt.get("rows_equal", {}).get("mismatches") == 0
+        and rt.get("rows_equal", {}).get("rows") == TURNS
+        and rt.get("scores") == scores
+        and rt.get("policy", {}).get("ratchet") is None
+        and len(rows) == TURNS
+        and rows[0]["golden"] == {"n_bases": 18, "bases_ours": 1, "units_ours": 6}
+        and rows[-1]["golden"] == {"n_bases": 22, "bases_ours": 1, "units_ours": 6}
+    )
+    R.say("")
+    R.say("G4  build1 %s build2 %s blob equal %s | sha256(blob)[:16] %s pin %s | %d B (pin %d) "
+          "rows %d shape %s"
+          % (digest, st2["digest"], st2["blob"] == blob, dec, DIGEST_PIN, len(blob),
+             BLOB_BYTES_PIN, len(rows), shape_ok))
+    R.gate("G4 determinism + artifact",
+           det_ok and sha_ok and shape_ok,
+           "two independent builds (fresh gdb/trace loads + fresh sim runs) give the identical "
+           "canonical smac-seedpin/1 blob: digest %s == sha256(blob)[:16] == pin %s, %d B == "
+           "pin %d; blob parses back with pinned shape (forced clock, seeded states, pins, "
+           "30 equal rows, scores, row 0 18/1/6, row 30 22/1/6, ratchet null)"
+           % (digest, DIGEST_PIN, len(blob), BLOB_BYTES_PIN))
+    return st["table"], digest, R
+
+
+def accept(out_path=EVID):
+    table, digest, R = evaluate()
+    n_ok = sum(1 for _n, ok in R.gates if ok)
+    n_all = len(R.gates)
+    if n_ok != n_all:
+        bad = [n for n, ok in R.gates if not ok]
+        R.say("FAIL B82: %d/%d gates  red: %s" % (n_ok, n_all, bad))
+        rc = 1
+    else:
+        R.say("PASS B82: %d/%d gates  digest %s" % (n_ok, n_all, digest))
+        rc = 0
+    header = ["B82  seed-controlled recording harness (seedpin) - evidence",
+              "accept: python3 -u -m sim.seedpin",
+              "box capture: evidence/b82_gdb_a.log + evidence/b82_gdb_b.log (gdb hook on n100, "
+              "n100 Wine terran.exe); traces evidence/trace_b82a.jsonl + trace_b82b.jsonl",
+              "forced clock 0x12345678 (305419896); CRT srand state 305419896; "
+              "LCG 0x999fa0 state 305419896"]
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(header + [""] + R.lines) + "\n")
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(accept())
