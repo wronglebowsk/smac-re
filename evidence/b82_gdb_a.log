@@ -1,0 +1,43 @@
+0xf11a932c in __kernel_vsyscall ()
+Breakpoint 1 at 0x5804b6
+Breakpoint 2 at 0x5804c7
+Breakpoint 3 at 0x5804c1
+Breakpoint 4 at 0x5b0a01
+Breakpoint 5 at 0x5b0a07
+Breakpoint 6 at 0x5907f5
+Breakpoint 7 at 0x591051
+Breakpoint 8 at 0x64c6ee
+[New LWP 33515]
+[New LWP 33516]
+[New LWP 33517]
+[New LWP 33518]
+[New LWP 33519]
+[New LWP 33520]
+[New LWP 33521]
+[New LWP 33522]
+[New LWP 33523]
+[New LWP 33524]
+[New LWP 33525]
+[New LWP 33526]
+[New LWP 33527]
+[New LWP 33528]
+[New LWP 33529]
+[LWP 33527 exited]
+[LWP 33526 exited]
+[LWP 33529 exited]
+[LWP 33528 exited]
+[LWP 33516 exited]
+[LWP 33515 exited]
+[New LWP 33530]
+[New LWP 33531]
+[New LWP 33532]
+[New LWP 33533]
+[New LWP 33534]
+[New LWP 33535]
+[New LWP 33536]
+TIMEHOOK site=5804b6 forced=0x12345678 (305419896)
+CRT_SRAND state=0x12345678 (305419896)
+TIMEHOOK site=5804c1 forced=0x12345678 (305419896)
+LCG_INIT state0x999fa0=0x12345678 (305419896)
+TIMEHOOK site=5b0a01 forced=0x12345678 (305419896)
+LCG_CLIMATE state0x999fa0=0x12345678 (305419896)

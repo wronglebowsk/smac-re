@@ -337,3 +337,13 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
 - **NAMED**: rotated settled full `## M289` (1727 B -> 425 B stub, sha1 14aeed7c100a13638c7b4e23ce719d364cccc940) VERBATIM to `docs/named-archive-b87-m289-rows.md` (`scripts/b87_named_rotate.py --verify` PASS, `evidence/b87_named_rotate.txt:2`); B87 block 848 B; NAMED 249,441 B.
 - **UNMODELED**: OCR/classify itself, pixel geometry (measured coords only), timing/grace windows, game state (year flip is the scripted fixture), order step, memory phase reads, RNG.
 - **NEXT**: P45 DONE; next READY slice on origin/main (P40-P44 B82-B86 lanes in flight).
+
+## Session 352-b43 — B82: seed-controlled recording harness (`sim/seedpin.py`, `sim/seedpincore.py`)
+
+- **PICK**: P40/B82 READY; branch `milestone/b82`; spine §B82 first; box n100 (only b43).
+- **BOX**: gdb hook breaks after seed-site timeGetTime (`0x5804b6`/`0x5804c1` FUN_005804a0, `0x5b0a01` FUN_005b09b0; `0x5907f5`/`0x591051` installed, 0 hits), sets `$eax=0x12345678`; reads CRT state at `0x64c6ee` and LCG `0x999fa0` at `0x5804c7`. Two fresh launches, `m54a_load.py` LOAD m54b_clean, `smac_play.py --turns 30 --no-orders --no-verify --tag b82a|b82b`. `evidence/b82_gdb_a.log:38-43` + `b82_gdb_b.log`: forced 305419896, CRT_SRAND 305419896, LCG_INIT/LCG_CLIMATE 305419896. Box clean.
+- **TRACES**: `evidence/trace_b82a.jsonl` (sha16 e4bf6767cc3168ec, seed 1018183755) + `trace_b82b.jsonl` (f31ddcfcd3f649be, seed 327814152), 30 rows 2151..2180, start 2150/18/pl3/1/6; NORM_KEYS rows equal 30/30, 0 mismatches; harness fields differ (t 30, dt 29, handled 17, screens 17) declared excluded.
+- **ACCEPT**: `python3 -u -m sim.seedpin` -> `PASS B82: 5/5 gates  digest 24aa5a033cd060ac` (`evidence/b82_seedpin.txt:29`); `python3 -u scripts/b82_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b82_mutate.txt:10`): MU1/2/3 G0+G4, MU4 G1, MU5 G2, MU6 G3+G4, MU7 G4, MU8 G2 (score_obs drop probe).
+- **MODEL**: `evidence/b82_hook.gdb` (sha16 6ed3e3bffa37d518, 8 bp addresses + mem-read exprs) pinned; `smac-seedpin/1` blob 7,652 B (observed gdb digests + full start header); G3 sim 6/30 both modes div turn 7 n_bases 19 vs 18; m289 30/30; SCORE pins 30; digest x2.
+- **NAMED**: rotated M302+B33 VERBATIM -> `docs/named-archive-b82-rows.md` (`scripts/b82_named_rotate.py --verify` PASS, `evidence/b82_named_rotate.txt:3`); NAMED 249,989 B.
+- **UNMODELED**: new sample; 11109 srand unforced; t/dt/handled/screens excluded; no RNG law (B83). NEXT: P41/B83.

@@ -1,2 +1,2 @@
-B86 | `python3 -u -m sim.pathfind` -> `PASS B86: 7/7 gates  digest a5b065dbbf679437` (`evidence/b86_pathfind.txt:18`); `scripts/b86_mutate.py` 9/9 NO-OP MU9 | FUN_0058b1b0 pathfinder | next queue
 B87 | `python3 -u -m sim.metaflow` -> `PASS B87: 6/6 gates  digest 04caca13fdfbe27c` (`evidence/b87_metaflow.txt:13`); `scripts/b87_mutate.py` 14/14 NO-OP MU8 (`evidence/b87_mutate.txt:9`) | meta-dialog state machine: 15 kinds routed, 5-turn 2101-2106, unknown rejected | next: see queue
+B82 | `python3 -u -m sim.seedpin` -> `PASS B82: 5/5 gates  digest 24aa5a033cd060ac` (`evidence/b82_seedpin.txt:29`); `scripts/b82_mutate.py` 8mut NO-OP MU9 | seed-pinned recording: forced clock 0x12345678, CRT+LCG 305419896, two 30t traces equal row-for-row, sim 6/30 | next: see queue

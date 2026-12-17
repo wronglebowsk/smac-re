@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0', 'G4']   FORCED_CLOCK changed to 1: the box-read seeded states no longer equal the forced value -> G0 reddens; the artifact forced_clock moves the pinned G4 digest
+ok   MU2 reddens ['G0', 'G4']   parse_gdb zeroes the CRT/LCG state reads: the seeded-state print is gone -> G0 reddens; seeded_states in the artifact move the G4 digest
+ok   MU3 reddens ['G0', 'G4']   SHA_A zeroed: trace A sha16 != pin -> G0 reddens; the artifact pin moves the G4 digest
+ok   MU4 reddens ['G1']   compare_rows ignores state_after: the synthetic state_after probe no longer flags -> G1 reddens (row equality blinded)
+ok   MU5 reddens ['G2']   perturb is a no-op copy: the four one-cell identity probes no longer diverge -> G2 reddens
+ok   MU6 reddens ['G3', 'G4']   sim_score drops the first modeled turn: sim-vs-forced scores move -> G3 reddens; scores in the artifact move the G4 digest
+ok   MU7 reddens ['G4']   digest salted with id(table): build digest != sha256(blob) and two builds disagree -> G4 reddens
+ok   MU8 reddens ['G2']   score_obs returns (0, None) on a short observed list: the dropped-row probe no longer names the turn-field divergence -> G2 reddens
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 8 mutants, NO-OP MU9
