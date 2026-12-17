@@ -1,0 +1,27 @@
+B100 sim.foundtime: founding TIMING law probe - callers, production trigger, turn ordering; forced-seed trace target evidence/trace_b82a.jsonl 30 turns
+OUTCOME: BLOCKED - the per-round AI production choice (governor FUN_004f6030) is not decoded and the traces carry no per-base state
+
+G0  pins_bad [] | trace_a e4bf6767cc3168ec trace_b f31ddcfcd3f649be sav 74d0f44ab9b9290b | rows 30 years 2151..2180 start 18
+    trace oracle (NOT a prediction): founds [12, 16, 19, 25, 28] destroys [14] | state_after keys ['bases_ours', 'cur_player', 'mode_flags', 'n_bases', 'player', 'turn_flags', 'turn_no', 'units_ours', 'year']
+ok   G0 pins + trace oracle (aggregate-only state)  8 input sha16 pins; trace A/B 30 rows years 2151..2180 start 18 A==B n_bases; trace B rows/turns/years/start checked too; trace-derived target founds [12,16,19,25,28] destroys [14]; every state_after key set == the 9 aggregate fields (no per-base/per-unit state)
+
+G1  FUN_0055f650 call sites [('shard_013.c', 2170, 'FUN_0050d140'), ('shard_014.c', 13716, 'FUN_0056cdf0')] | plan8 True founder_call True own_tile True rng []
+ok   G1 founder callers  all 42 shards scanned; exactly two direct call sites of FUN_0055f650: shard_013.c:2170 (FUN_0050d140) and shard_014.c:13716 (FUN_0056cdf0); plan-load/plan-8/ring-loop/tables/own-tile anchors true; b55_rng []; predicate rejects case 2 and esi 9
+
+G2  FUN_005aa030 call sites [('shard_009.c', 9362, 'FUN_0048b9a0'), ('shard_015.c', 14436, 'FUN_0059ce10'), ('shard_015.c', 16401, 'FUN_0059ec90')] | ai_leg True ai_crt True human_lcg True order True | startup caps (3, 4, 5)
+ok   G2 FUN_005aa030 callers + caps  exactly three direct call sites: shard_009.c:9362 (FUN_0048b9a0), shard_015.c:14436 (FUN_0059ce10), shard_015.c:16401 (FUN_0059ec90); AI leg CRT before human leg LCG; startup tuples caps 3/4/5
+
+G3  within-turn ordering {'visit_before_strategy': True, 'c10_per_player_before_ai_turn': True, 'stage_per_player_before_ai_turn': True, 'ai_turn_calls_unit_order': True, 'unit_loop_active_before_order': True}
+ok   G3 within-turn ordering  FUN_005208f0: FUN_00520540 (production visit) before FUN_00556690 (AI strategy) before FUN_005a1ad0 (shard_013.c:11659,11666,11668); FUN_00520c10 per-faction loop: FUN_005208f0 before FUN_0056d0c0 (shard_013.c:11787,11795); FUN_00521070: FUN_005208f0 before FUN_0056d0c0 (shard_013.c:11984,12130); FUN_0056d0c0 calls FUN_0056cdf0(iVar4) (shard_014.c:13811); FUN_0050ef60 FUN_0050d140 before FUN_0056cdf0 (shard_013.c:2663,2734)
+
+G4  visit tokens 6/6 gov tokens 1/1 chain {'5ae0_calls_4f6030': True, '5ae0_calls_4e5560': True} | rng_refs {'FUN_004e5ae0': [], 'FUN_004f6030': [], 'FUN_004e5560': []} | visit_rng sites [(21785, '_rand('), (21873, '_rand('), (21882, '_rand(')] | governor FUN_004f6030 size 30475 | save pending [0] heads stale 18/18 distinct 12
+ok   G4 production trigger + governor (no live queues in the save)  FUN_004ef6d0 has the income add (shard_012.c:20695), governor call FUN_004e5ae0 (:20707), while head != -0x26 pay loop (:20711), FUN_004e40a0/FUN_005ac950 price (:20715,:20720) and storage gate (:20722); FUN_004e5560 writes the head (shard_012.c:14650); FUN_004e5ae0 calls FUN_004f6030 and FUN_004e5560; zero CRT/LCG refs in FUN_004e5ae0/FUN_004f6030/FUN_004e5560 and the visit body's own _rand sites (shard_012.c:21785,21873,21882) all sit after the queue prelude gate at :20722; FUN_004f6030 header size 30475; m54b_clean 18/18 bases pending==0 with non-sentinel stale heads (12 distinct, base0 head 2)
+
+G5  blocked predicted None source 'unavailable' | premise agg_all==9 True pending==0 True | probe source 'state-present' question_len 364
+ok   G5 BLOCKED determination / anti-copy  blocked verdict is derived from measured premises (trace key set == 9 aggregate fields, 18/18 save queues pending 0): source == unavailable and predicted None (a trace-sourced or non-None prediction FAILS); the derivation reacts to synthetic per-base/live-queue inputs (probe source state-present); the question is non-empty and names FUN_004f6030
+
+G6  determinism x2 digest 6ceb163b990935f0 == sha256 6ceb163b990935f0 | len 2578 pin 6ceb163b990935f0/2578
+ok   G6 determinism + smac-foundtime/1 digest  two independent builds give the same canonical smac-foundtime/1 blob digest 6ceb163b990935f0 == sha256(blob)[:16] == pin, 2578 B == pin
+
+PASS B100-PROBE: 7/7 gates  digest 6ceb163b990935f0
+BLOCKED B100: What is the per-turn production state of the forced-seed run - which item each AI base queues (the FUN_004e5ae0 -> FUN_004f6030 governor choice) and its storage/visit outcome each round, or a box capture of the FUN_0056cdf0 -> FUN_0055f650 founder calls by turn - so the founding rounds can be computed from the law instead of read from the trace's n_bases deltas?

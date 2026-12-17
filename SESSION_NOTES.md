@@ -309,3 +309,12 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - **ROTATION** (merge): settled full blocks B66 -> `docs/named-archive-b101-b66-rows.md` and M380 -> `docs/named-archive-b101-m380-rows.md` VERBATIM (`scripts/b101_named_rotate*.py --verify` PASS); NAMED 250,726 -> 249,875 B.
 - **UNMODELED**: only 0x625a0f/0x625a89 entries attributed; pre/post draws; 2-level stack; CRT; step path probe-only; no box in accept.
 - **NEXT**: P59 DONE; next READY slice on origin/main.
+## Session 355-b42 — B100: founding timing law (sim.foundtime, BLOCKED)
+
+- **PICK**: P58/B100 READY on origin/main; branch `milestone/b100`; spine §B100 first.
+- **ACCEPT**: `python3 -u -m sim.foundtime` -> `PASS B100-PROBE: 7/7 gates  digest 6ceb163b990935f0` (`evidence/b100_foundtime.txt:26`), x2 identical; `python3 -u scripts/b100_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b100_mutate.txt:9`): MU1 G0+G6; MU2 G1+G6; MU3 G2+G6; MU4 G3+G6; MU5 G4+G6; MU6 G5+G6; MU7 G6.
+- **DECODED** `sim/foundtime.py`: FUN_0055f650 callers = FUN_0050d140 (`shard_013.c:2170`), FUN_0056cdf0 (`shard_014.c:13716`). FUN_005aa030 callers = FUN_0048b9a0 (`shard_009.c:9362`, tech-pick chain FUN_005ab000), FUN_0059ce10 (`shard_015.c:14436`, caps 3/4/5), FUN_0059ec90 (`shard_015.c:16401`). Ordering: FUN_005208f0 FUN_00520540 (visit) < FUN_00556690 (strategy) < FUN_005a1ad0 (`shard_013.c:11659,11666,11668`); FUN_00520c10 `:11787,11795`; FUN_00521070 `:11984,12130`. Visit FUN_004ef6d0: income add (`shard_012.c:20695`), governor FUN_004e5ae0 (`:20707`) calls FUN_004f6030 (`:14831`, 30,475 B, 0 RNG) and FUN_004e5560 (`:14832`, head store `:14650`), pay loop `:20711`, gate `:20722`; visit `_rand` sites `:21785,21873,21882` all after the prelude. Save 18/18 bases pending 0, 12 distinct stale heads (base0 2).
+- **BLOCKED**: traces carry only the 9 aggregate fields, so Colony Pod completion rounds need the undecoded per-round governor FUN_004f6030 choice; verdict DERIVED from those premises, predicted None; P58 BLOCKED, PASS B100 not claimed.
+- **REVIEW #507** 10 fixed: G4 visit RNG sites + governor call edges (no false zero-ref); G5 derived probe; G0 trace B; G1 42 shards; G4 head distinctness; G6 declared PINS; NAMED full-path; NEXT_PROMPT metrics.
+- **ROTATION** (merge): M375+M359+M356 VERBATIM -> `docs/named-archive-b100-m375-m359-m356-rows.md` (`evidence/b100_named_rotate.txt:4`); NAMED 250,731 -> 249,784 B.
+- **UNMODELED**: governor, 0x94e5a8/0x94eca8 site gates, unit movement, destroy r14; no box//proc/gdb/binary.

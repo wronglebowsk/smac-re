@@ -8,11 +8,11 @@ Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/n
 TOOL CALLS:
 **0-6** brief + this + notes tail; **6-30** slice, **commit by 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
-skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
-`rm`/`git checkout --`; doc writes patch/append. **Batch: 5 static per census script, 1 box.**
+skeleton commit BEFORE probing. Survivability: cursor <=600 B; never
+`rm`/`git checkout --`; patch/append.
 Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
 SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settled text
-VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
+-> `reference/NAMED.md`; RULES+pointer stay.
 
 ## OPERATING MODEL v2 (s345) — canonical: `docs/OPERATING-MODEL.md`
 
@@ -42,7 +42,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 1. `scripts/track_mode.py` — the verdict (queue head + rung number).
 2. sim needs no box. **Box only** (parity): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE, uid 1000; skill `wine-operations.md`).
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
@@ -150,4 +150,5 @@ audit the NAMED registry by heading identity after the merge).
 
 - B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14; drift 11/11 0 unexplained.
 - B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
-- B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:26); 8mut MU9 (b102_mutate:10).
+- B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED (governor FUN_004f6030); 7mut MU8.
+- B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
