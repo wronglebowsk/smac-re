@@ -267,6 +267,17 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 - **SCOPE**: docs only — no sim/ code, NAMED.md untouched (`git diff --name-only origin/main...HEAD`, `evidence/b86_qfix.txt:12-15`), no box. No mutation harness: queue rows are hand-edited per lane protocol.
 - **NEXT**: P44 DONE; next READY slice on origin/main.
 
+## Session 353-B41 — B92: combat batch 4 (FUN_004febe0 modifiers, air-drop, native, secondary rating)
+
+- **SLICE**: P50/B92 — remaining B52/B76 unmodeled arms. New `sim/combat4.py` + `scripts/b92_mutate.py`; BUILD_SPINE B92.
+- **MODELLED**: `febe0()` = FUN_004febe0: all 21 RULES rows 21..41 in byte order (att `local_8`, def `local_c`/`iVar14`; penalties `(100-rule)*x/100`), x3/2 native clause, probe `local_c << 2` early return, msg selector 0x6d4/0x6d8. `airdrop()` = FUN_004cf4c0: DROPRANGE/DROPSEA/DROPUNIT/NONCOMDROP/AIRDEFENSES, success sets `0x93327c |= 0x20`, MP only when weapon strength 0, foreign-base landing +2*reactor damage capped maxHP-1, MADEAIRDROP/MADEORBITAL (range <= DAT_0092a280). Native owner-0: FUN_004fe5b0 thresholds, psi-weapon `type<0x40` raw morale, FUN_004fe720 facility-bit-2 SE subtraction (`se_fe720`: 4 -> 4, not se_spread 3), rows 27/36/41 owner gates, opp-owner-0 +1. `rating_5ac550/650` + FUN_00502cd0 cap.
+- **ACCEPT**: `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest 969adbbcd00cd292` (`evidence/b92_combat4.txt:20`; gates `:3..:17` odd). `python3 -u scripts/b92_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b92_mutate.txt:12`): MU1 G0, MU2/3 G1, MU4/5 G2, MU6 G3, MU7 G4, MU8 G5, MU9 G6, MU10 G7.
+- **PINS**: RULES21..41 `[25,0,0,0,25,0,25,50,25,50,25,50,50,50,100,50,50,100,100,25,10]`; 0x98ada8 = ABILITIES bitmask (bit = alpha row ordinal); CHASSIS col8/9/11; G0 parses 30 febe0 lines + 12 spans.
+- **ZERO-VALUE ROWS**: 22/23/24/26 = 0 in alpha -> predicates via `rules` override 10 (`fired` + 281/280/350); arms gate on rule != 0.
+- **FIXED IN-FLIGHT**: base morale must not use `C.effective_morale(param_5=True)` floor-1 (that clamp is FUN_004fe720's caller arm); two G0 anchors fixed to byte text (`iVar7 = ...`).
+- **REGRESS**: G7 B52 2269ba678d88a622 / B69 5867277359c94474 / B76 e7b2e22816a2750a / B85 6bf7ba511743b5ee all-green.
+- **UNMODELED**: dialog layer, fe310 arms, landing tail, predicate tables, air scramble, local_44 1.5x, PRNG. **NEXT**: P50 DONE.
+
 ## Session 353 — round 8 prep: RNG-driven replay next (queue P46-P51)
 
 - s352 outcome: 6 DONE + repair #488. B82 seedpin PASS 5/5 24aa5a033cd060ac — forced clock 0x12345678

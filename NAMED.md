@@ -1,3 +1,15 @@
+## B92 (s353-b41, P50, 8/8, 10mut NO-OP MU11) — `sim/combat4.py`: `sim.combat4` -> **`PASS B92: 8/8 gates  digest 969adbbcd00cd292`** (`evidence/b92_combat4.txt:20`); mut `evidence/b92_mutate.txt:12`.
+| claim | ev | conf |
+|---|---|---|
+| G0 RULES21..41 values + ABILITIES bit ordinals + CHASSIS speed/triad/missile + 12 spans + 30 febe0 lines | `:3` | V MU1 |
+| G1 att arms: 28/33/29/41/27/25/31 + x3/2 + rows 22/23/24/26 (override) | `:5` | V MU2 MU3 |
+| G2 def arms: 21/32/34/35/36/37/38/39/40 + mirror 30/31 + probe x4 + psi x4 + bf 3 | `:7` | V MU4 MU5 |
+| G3 FUN_004cf4c0 air-drop: 5 refusals, flag 0x20, MP, MADEAIRDROP/ORBITAL, base dmg cap, row 28 | `:9` | V MU6 |
+| G4 rating FUN_005ac550/650 + FUN_00502cd0 cap 256/85/256/0 | `:11` | V MU7 |
+| G5 native owner-0: thresholds, psi raw, se_fe720 bit2 (4/0/2), 27/41 off, opp-0 +1 | `:13` | V MU8 |
+| G6 x2 determinism; G7 B52/B69/B76/B85 regress unchanged | `:15`,`:17` | V MU9 MU10 |
+| OPEN dialog layer, fe310 arms, landing tail, predicate tables, air scramble, PRNG | `:21` | OPEN |
+
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
 |---|---|---|
