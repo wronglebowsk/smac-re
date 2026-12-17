@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""b111_named_rotate.py — rotate two settled FULL NAMED.md blocks VERBATIM to an
-archive to give the `## B111` block (s357 lane b42) registry headroom
-(NAMED origin/main 249,997/250,000 B; B110+B100 saving ~811 B; B111 block ~<=800 B).
+"""b111_named_rotate.py — rotate settled FULL NAMED.md blocks VERBATIM to an
+archive to give the `## B111` block (s357 lane b42) registry headroom after
+B113/B115 landed (NAMED origin/main 249,939/250,000 B).
 
 Moved byte-for-byte (including trailing blank lines) into
-docs/named-archive-b111-b110-b100-rows.md between ~~~TAG sentinels; the sha1
+docs/named-archive-b111-s357-rows.md between ~~~TAG sentinels; the sha1
 is over exactly those bytes. The stub keeps one line per archived claim (claim head
 60 chars, full conf column) plus every evidence/ + scripts/ + sim/ + docs/ path token.
 
@@ -19,10 +19,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b111-b110-b100-rows.md")
-ARCHIVE_REL = "docs/named-archive-b111-b110-b100-rows.md"
-TAGS = ["B110", "B100"]
-HEADER = ("# NAMED.md `## B110`/`## B100` - ROTATED VERBATIM (byte-exact) by "
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b111-s357-rows.md")
+ARCHIVE_REL = "docs/named-archive-b111-s357-rows.md"
+TAGS = ["B67", "B52", "P29-ANS", "B106"]
+HEADER = ("# NAMED.md `## B67`/`## B52`/`## P29-ANS`/`## B106` - ROTATED VERBATIM (byte-exact) by "
           "scripts/b111_named_rotate.py (s357 lane b42, B111 headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
 
