@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-328-329.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-328-329.md` — the chain of older archives continues there.
 
 ## Session 329-chain2 (2026-11-24) — M354: section A's identity = the 0x98ad88 row (M351's OPEN closed; leg NOUNS retracted)
 

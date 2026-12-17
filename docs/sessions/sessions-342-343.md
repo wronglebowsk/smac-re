@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-338-342.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-338-342.md` — the chain of older archives continues there.
 
 ## Session 342-chain3 — M385: nine dynamic-mask sites resolved; no 0xc00, 0x400 at two (M382's sole-0x400 reader RETRACTED)
 

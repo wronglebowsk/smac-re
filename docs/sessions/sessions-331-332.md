@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-330-330.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-330-330.md` — the chain of older archives continues there.
 
 ## Session 331-chain3 (2026-11-24) — M360: the four row-less ids are A/V radio rows + a swapped id in a SEVENTH widget, not a seventh page
 

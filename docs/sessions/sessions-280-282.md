@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-278-279.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-278-279.md` — the chain of older archives continues there.
 
 ## Session 280 (2026-11-18, B23 BUILD, zero box) - the queue's per-turn progress composed through the writer
 - track_mode MODE=BUILD (since_build=3); `milestone.py start B23` from main; this fire AUTHORED the rung into BUILD_SPINE.md (as B14-B22 did).

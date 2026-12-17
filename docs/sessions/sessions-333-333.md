@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-331-332.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-331-332.md` — the chain of older archives continues there.
 
 ## Session 333-chain3 (2026-11-24) — M362: the 0x4db1xx sibling = the FACTION RELATIONS page; its +0x15a0 group = 13 ids that ARE the bits
 
