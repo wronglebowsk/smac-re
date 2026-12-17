@@ -1,0 +1,48 @@
+# B78 click-to-order session transcript (setup 17 + 3 turns)
+# phase step pane region action out ok | label
+setup 01 pane=TOPMENU region=TOPMENU/item:0 action=GOTO:MAPMENU out=goto ok=1 | START GAME
+setup 02 pane=MAPMENU region=MAPMENU/item:0 action=GOTO:WORLDSIZE out=goto ok=1 | MAKE RANDOM MAP
+setup 03 pane=WORLDSIZE region=WORLDSIZE/item:2 action=GOTO:WORLDLAND out=goto ok=1 | Standard planet
+setup 04 pane=WORLDLAND region=WORLDLAND/item:0 action=GOTO:WORLDTIDES out=goto ok=1 | 30-50% of surface
+setup 05 pane=WORLDTIDES region=WORLDTIDES/item:0 action=GOTO:WORLDORBIT out=goto ok=1 | Strong (Rolling and flat terrain)
+setup 06 pane=WORLDORBIT region=WORLDORBIT/item:0 action=GOTO:WORLDCLOUDS out=goto ok=1 | 100 million miles (cool planet)
+setup 07 pane=WORLDCLOUDS region=WORLDCLOUDS/item:0 action=GOTO:WORLDLIFE out=goto ok=1 | Sparse (light rainfall)
+setup 08 pane=WORLDLIFE region=WORLDLIFE/item:0 action=GOTO:DIFFICULTY out=goto ok=1 | Rare
+setup 09 pane=DIFFICULTY region=DIFFICULTY/item:4 action=GOTO:USERULES out=goto ok=1 | Thinker
+setup 10 pane=USERULES region=USERULES/item:2 action=GOTO:RULES out=goto ok=1 | Customize Rules
+setup 11 pane=RULES region=RULES/item:3 action=TOGGLE:3 out=TOGGLE ok=1 | Mine, All Mine: Allow Economic Victory.
+setup 12 pane=RULES region=RULES/button:Standard Rules action=GOTO:USERULES out=goto ok=1 | Standard Rules
+setup 13 pane=USERULES region=USERULES/ok action=GOTO:FACTION out=goto ok=1 | OK
+setup 14 pane=FACTION region=FACTION/listbox:2 action=SELECT:2 out=SELECT ok=1 | UNIV
+setup 15 pane=FACTION region=FACTION/ok action=GOTO:PLANETFALL out=goto ok=1 | OK
+setup 16 pane=PLANETFALL region=PLANETFALL/ok action=GOTO:NEWBASE out=goto ok=1 | OK
+setup 17 pane=NEWBASE region=NEWBASE/ok action=TERMINAL:INGAME_HUD out=terminal ok=1 | OK
+turn1 01 pane=INGAME_HUD region=SESSION/chip:0 action=CMD:BUILD:3 out=CMD ui_turn=1 ok=1 | BUILD item 3 Scout Patrol
+turn1 02 pane=INGAME_HUD region=INGAME_HUD/button:LABS action=GOTO:STATUSLABS out=goto ui_turn=1 ok=1 | LABS
+turn1 03 pane=STATUSLABS region=STATUSLABS/cancel action=TERMINAL:INGAME_HUD out=terminal ui_turn=1 ok=1 | Cancel
+turn1 04 pane=INGAME_HUD region=INGAME_HUD/button:TURN COMPLETE action=GOTO:ENDYOURTURN out=goto ui_turn=1 ok=1 | TURN COMPLETE
+turn1 05 pane=ENDYOURTURN region=ENDYOURTURN/ok action=GOTO:FINISHINGTURN out=goto ui_turn=1 ok=1 | OK
+turn1 06 pane=FINISHINGTURN region=FINISHINGTURN/ok action=TERMINAL:INGAME_HUD out=terminal ui_turn=1 ok=1 | OK
+turn2 01 pane=INGAME_HUD region=SESSION/chip:1 action=CMD:MOVE:0:34,42 out=CMD ui_turn=2 ok=1 | MOVE unit 0 -> 34,42
+turn2 02 pane=INGAME_HUD region=INGAME_HUD/button:ENERGY action=GOTO:STATUSENERGY out=goto ui_turn=2 ok=1 | ENERGY
+turn2 03 pane=STATUSENERGY region=STATUSENERGY/cancel action=TERMINAL:INGAME_HUD out=terminal ui_turn=2 ok=1 | Cancel
+turn2 04 pane=INGAME_HUD region=INGAME_HUD/button:TURN COMPLETE action=GOTO:ENDYOURTURN out=goto ui_turn=2 ok=1 | TURN COMPLETE
+turn2 05 pane=ENDYOURTURN region=ENDYOURTURN/ok action=GOTO:FINISHINGTURN out=goto ui_turn=2 ok=1 | OK
+turn2 06 pane=FINISHINGTURN region=FINISHINGTURN/ok action=TERMINAL:INGAME_HUD out=terminal ui_turn=2 ok=1 | OK
+turn3 01 pane=INGAME_HUD region=INGAME_HUD/button:COMM action=GOTO:STATUSCOMM out=goto ui_turn=3 ok=1 | COMM
+turn3 02 pane=STATUSCOMM region=STATUSCOMM/cancel action=TERMINAL:INGAME_HUD out=terminal ui_turn=3 ok=1 | Cancel
+turn3 03 pane=INGAME_HUD region=INGAME_HUD/button:TURN COMPLETE action=GOTO:ENDYOURTURN out=goto ui_turn=3 ok=1 | TURN COMPLETE
+turn3 04 pane=ENDYOURTURN region=ENDYOURTURN/ok action=GOTO:FINISHINGTURN out=goto ui_turn=3 ok=1 | OK
+turn3 05 pane=FINISHINGTURN region=FINISHINGTURN/ok action=TERMINAL:INGAME_HUD out=terminal ui_turn=3 ok=1 | OK
+hud_after_clicks {'turn': 4, 'year': 2104, 'energy': 11}
+entry {"base": 0, "item": 3, "kind": "build", "turn": 0}
+entry {"dest": [34, 42], "kind": "order", "order": "move_to", "turn": 1, "unit": 0}
+plan sha16 18a49a5e899638a0 orders 1 builds 1
+apply schema smac-playcli-state/1 turns 3 seed 137844099 trace_digest c2dc503ca3a79b82 state_digest c74da6a50f22aa14
+human_order turn=1 ordinal=0 unit=0 order=move_to byte=0x18
+human_exec turn=1 unit=0 order=move_to from=[28, 42] to=[32, 42] moved=[[30, 42], [32, 42]] spent=6 arrived=False
+human_exec turn=2 unit=0 order=move_to from=[32, 42] to=[34, 42] moved=[[34, 42]] spent=3 arrived=True
+human_build turn=0 base='University Base' base_i=0 item=3 duplicate=False pending=0->1 head=2->3 slots=[2, 0, 0, 0]->[3, 2, 0, 0]
+hud t1 turn=1 year=2151 bases=18 units=81 energy=70 techs=0 png 5ff04ef688885f28
+hud t2 turn=2 year=2152 bases=18 units=94 energy=71 techs=0 png 3d27314e400ce393
+hud t3 turn=3 year=2153 bases=18 units=103 energy=72 techs=0 png a0e1eb7671f856ab

@@ -183,9 +183,11 @@ def save_image_bytes(res):
     return sow.build_image(sv, year=eng.year, cur=eng.cur, tf=eng.tf, moves=moves)
 
 
-def play_state(plan=None, turns=TURNS, seed=SEED):
-    """Play one scripted new game and build its state document."""
-    r = soP.play("new", turns=turns, seed=seed, plan=plan)
+def play_state(plan=None, turns=TURNS, seed=SEED, human_hook=None):
+    """Play one scripted new game and build its state document.
+    `human_hook` (rung B78): optional already-built hook passed through to
+    sim.play.play (None keeps the B73 default plan hook / digest byte-identical)."""
+    r = soP.play("new", turns=turns, seed=seed, plan=plan, human_hook=human_hook)
     state, blob, dig = build_state(r, plan, turns, seed)
     return {"state": state, "state_blob": blob, "state_digest": dig,
             "result": r, "hud": state["hud"]}
