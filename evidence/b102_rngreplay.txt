@@ -1,0 +1,26 @@
+B102  sim.rngreplay: replay the game-LCG draws from the B95 boundary states -
+      v = state & 0xffff (range-collapse identity value); counts == B95 lcg_steps.
+UNMODELED: per-call (lo,hi) args / call-site attribution (B101-B96); CRT stream; step-only calls; trailing round-62 seed; no box, no /proc, no gdb, no game binary.
+optional B101 join: evidence/b101_drawcalls.txt not on origin/main - skipped (never a gate)
+
+per-interval draw values (range-collapse identity v), B95 evidence/b95_draws.txt:13-25
+turn year  seed   n  first  last  distinct  sha16(values)
+   0 2151     -   9  10103 30207      9    535aaf68b61eb8f6
+   1 2152     -   6  35666  4557      6    14ff1236faa05b49
+   2 2153     -  12  35016 11545     12    37658b2b56860be0
+   3 2154     -  11  13220 40670     11    4ddb667e5efd3619
+   4 2155     -   7  30885  6083      7    0457335a139dcc7f
+   5 2156 10376  11  12871 65497     11    1278d46d4822fdc2
+   6 2157 10389   5  24816 52004      5    cd40bf0639b84c73
+   7 2158 10402  14  36761 43584     14    bc8d1add0b0a6282
+   8 2159 10415   7  48706 47160      7    e60015e860191eeb
+   9 2160 10428   5  60651 37199      5    1150d9e736790818
+  10 2161 10441  16   7060 13145     16    72dd8aae87c729e8
+  11 2162 10454   4  19005 36458      4    2eca76047d647578
+
+ok   G0 pins + B95 parse  b95 sha16 32e1a29713db9966 pin 32e1a29713db9966; rows 12 True; boundaries 13 True; totals crt 7092 lcg 107 True; seeds [5, 6, 7, 8, 9, 10, 11] ret/arg law True; byte anchors shard_020:15694-15707 shard_021:31-38 shard_013:8179 True; literal ranges 15/15 sites 46 True
+ok   G1 chain reconstruction + counts  12 intervals forward-walk to B95 lcg_state in lcg_steps True; inverse walk to start True; independent inline-constant loop True; unseeded prev_lcg walk misses the boundary for all 7 seeded intervals True; counts 12/12 == B95 lcg_steps True; total 107 == 107
+ok   G2 range-collapse mapping  draws 107 x 16 ranges (15 literal + identity) = 1712 checks, 0 mismatches; identity collapse(v,0,0x10000)==v True; bounds [lo,hi) True; swapped args True; (0,2) buckets [0, 1]; (0,1) buckets [0]; distinct raw 107 -> 2 buckets (collapse)
+ok   G3 per-interval table + pins  table rows 12 counts == B95 lcg_steps True; first/last pins True; first of interval 0 == (0x12345678*0x19660d+0x3c6ef35f)&0xffff = 10103 True; distinct==n True; table sha16 c7723491282380c1 pin c7723491282380c1
+ok   G4 determinism + artifact  build1 digest 9a6a9efdeb249dbd build2 digest 9a6a9efdeb249dbd blob identical True | sha256(blob)[:16] 9a6a9efdeb249dbd pin 9a6a9efdeb249dbd | artifact smac-rngreplay/1 2828 B (pin 2828) intervals 12 boundaries 13 ranges 15 shape True
+PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd
