@@ -268,3 +268,14 @@ reseed events.
 - s357 prep: P58/B111 sim.foundtime (b42, head READY); P69/B112 sim.govchoice (b44); P70/B113 sim.calendar (p0);
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
+
+## Session 357-P0 — B113: calendar model (sim.calendar)
+
+- **PICK**: P70/B113 READY; branch `milestone/b113`; spine §B113 authored first.
+- **ACCEPT**: `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates  digest 7bb0866f08c7011f` (`evidence/b113_calendar.txt:27`), x2 identical (file sha256 ae5212926dbab47a...); `python3 -u scripts/b113_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:9`): MU1 G0; MU2 G1+G6; MU3 G2+G6; MU4 G3+G6; MU5 G4+G6; MU6 G5+G6; MU7 G6; MU8 NO-OP.
+- **MODEL**: `sim/calendarcore.py`+`sim/calendar.py` parse p58_prod.txt (sha16 9e0f1a60694070c7): 30 blocks 2151..2180, 574 base-count sum, 153 listed tile-years / 212 run queue events (21 item0, 14 switches, 17 item2; footer 216 = 212 + items 2x2,-3x2), 59 intra-year pairs, 5 founders r62,66,69,75,79 -> res 18,18,19,20,21 (next-snapshot join 5/5), destroy drop (2166,(16,4),5) = r65, event 2165, live 15.
+- **MAPPING/SERIES**: live turn k<->year 2150+k; live_turn=round-50 (founders 12,16,19,25,29; destroy 15); mapping dg 51d086960e067434 (`evidence/b113_calendar.txt:14`); series dg d301c514c4a1ab59 (`:16`) = [18x12,19x3,18,19x3,20x6,21x4,22] == headers.
+- **TRACE**: trace_b82a (e4bf6767cc3168ec)/b82b (f31ddcfcd3f649be) 30 rows 2151..2180, equal; 28/30 match; turns 14 (2165 18v19) and 28 (2179 22v21) carry next value early (destroy r65/founder r79); deltas 12,14,16,19,25,28 vs live 12,15,16,19,25,29 (`:20-21`).
+- **ROTATION**: NAMED 249,997->249,113 B; B110+B100+B77 VERBATIM -> `docs/named-archive-b113-b110-b100-b77-rows.md` (`scripts/b113_named_rotate.py --verify` PASS, `evidence/b113_named_rotate.txt:4`); B113 850 B -> NAMED 249,963 B.
+- **UNMODELED**: full 574 roster (only 153 event tile-years in text); 4 y2150 events footer-only; governor choice (B112), destroy rules (B114), trace generation.
+- **NEXT**: P70 DONE; next READY slice on origin/main.

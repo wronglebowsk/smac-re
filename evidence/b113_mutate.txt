@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   PROD_PIN zeroed -> G0 red only (artifact pins read the file)
+ok   MU2 reddens ['G1', 'G6']   parsed owner_transfers emptied -> G1 red; artifact G6
+ok   MU3 reddens ['G2', 'G6']   item0 switches = item0 count -> G2 red; artifact G6
+ok   MU4 reddens ['G3', 'G6']   r75 founder unit +1 -> G3 red; artifact G6
+ok   MU5 reddens ['G4', 'G6']   mapping turn-year off by one -> G4 red; artifact G6
+ok   MU6 reddens ['G5', 'G6']   trace A row 0 n_after +1 -> G5 red; artifact G6
+ok   MU7 reddens ['G6']   id() nonce in artifact -> G6 determinism red only
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
