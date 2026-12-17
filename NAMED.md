@@ -1,4 +1,4 @@
-## B96 (s354-b44, P54, 4/4, 4mut MU5) — `sim/rngattr*.py`. `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates  digest 9a4ac988e66311e2`** (`evidence/b96_rngattr.txt:149`); mut `evidence/b96_mutate.txt:6`.
+## B96 (s354-b44, P54, 4/4, 4mut MU5) — `sim/rngattr*.py`. `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates  digest 9a4ac988e66311e2`** (mut `evidence/b96_mutate.txt:6`; `evidence/b96_rngattr.txt:149`).
 | claim | ev | conf |
 |---|---|---|
 | G0 census pins 42 shards/10284/272/91 fns digest ae0194d0912143e7 | `:145` | V MU1 |
