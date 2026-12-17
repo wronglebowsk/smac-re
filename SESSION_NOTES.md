@@ -344,3 +344,15 @@ reseed events.
 - **MAPPING G4**: P58 30t founders re-found at LIVE turns [12,16,19,25,29] (r62,66,69,75,79; first5 == `evidence/p58_prod.txt:9-13`), r65 destroy LIVE turn 15 (2166,(16,4),owner5); mapping digest 010268e08e132711 (sha16 over canonical mapping rows); 50t trace deltas [12,14,16,19,25,28,30,34,35,36,38,39,40,46] == B88 50t list.
 - **QUEUE/REGISTRY**: P73 -> DONE (`SLICE_QUEUE.md`). After merge with origin/main (other lanes rotated B106/B110/B95), rotated B105+B102+B108 VERBATIM to `docs/named-archive-b116-b105-b102-b108-rows.md` (verify PASS); NAMED + B116 block. NEXT_PROMPT trimmed to <=12,000.
 - **PITFALLS**: unchanged p58 hook prints 32 base slots; 50t max 27 bases, so no hook edit needed. Box clean after run B (rc=0).
+
+
+## Session 358 — round 13 prep: answer P69 (richer capture) + honest re-measure with the B111 law (P74-P78)
+
+- s357 outcome: 5 DONE + P69 BLOCKED. B111 foundtime PASS 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:5-25:
+  574 snapshots, timing law predicts founders live turns 12,16,19,25,29 + destroy 15; anti-copy predictor reads
+  production state only). B113 calendar PASS 7/7 88f4713ae2b865af. B114 destroy PASS 7/7 fd8ae4a37bb8affe.
+  B115 screens PASS 7/7 (digest in notes). B116 cal50 PASS 6/6 d92d900d52639612. B112 govchoice BLOCKED:
+  governor score reads per-base buildings 0x95da9c, faction tables 0x94e7a8/0x927a68/0x94d828, DAT_008f0d60 —
+  missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
+- s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
+  sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).

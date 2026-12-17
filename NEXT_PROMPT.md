@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2; highest B116 `d92d900d52639612`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B116 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -156,6 +156,7 @@ audit the NAMED registry by heading identity after the merge).
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
 - B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
 - B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
-- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
-- B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
-- B116: sim.cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27.
+- B113: calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
+- B114: destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
+- B116: cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27.
+- **r13**: P69-ANS, P74/B118, P75/B119, P76/B120, P77/B121, P78/B122
