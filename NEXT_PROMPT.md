@@ -10,9 +10,7 @@ TOOL CALLS:
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B; never
 `rm`/`git checkout --`; patch/append.
-Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
-SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settled text
--> `reference/NAMED.md`; RULES+pointer stay.
+Caps (`evidence.py budget`): NEXT_PROMPT warn 12k/fail 16k; SKILL 55k; NOTES 110k; NAMED fail 250k. Split settled -> `reference/NAMED.md`.
 
 ## OPERATING MODEL v2 (s345) — canonical: `docs/OPERATING-MODEL.md`
 
@@ -100,7 +98,6 @@ audit the NAMED registry by heading identity after the merge).
 - B58: startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26, b58_mutate:11); 9mut NO-OP MU9.
 - B60: humanparity 7/7 0a9c8cbc069474af (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
 - B61: aicombat 7/7 849cb36490d8aa38 (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
-
 - B59: foundparity 7/7 4b67bf7f27584b61 (b59_foundparity:28); 8mut NO-OP MU8 (b59_mutate:9).
 - B67: orderplay ef48ba6df93b94a8 (b67_orderplay:25); 11mut NO-OP MU8 (b67_mutate:12).
 - B64: board 7/7 1069dfa3c5a25bd6 (b64_board:110); 8mut NO-OP MU9 (b64_mutate:10).
@@ -111,7 +108,6 @@ audit the NAMED registry by heading identity after the merge).
 - B74: uiinput 6/6 c3443ba32d057216 (b74_uiinput:13); 6mut MU7 (b74_mutate:8).
 - B73: playcli 6/6 73128ed88c67f8ad (b73_playcli:22); 7mut MU7 (b73_mutate:8).
 - B75: checkpoint 7/7 953df090e2ab3b41 (b75_checkpoint:22); 8mut MU8 (b75_mutate:10).
-
 - B72: orders2 6/6 e3c5f704d867e175 (b72_orders2:51); 15mut MU15 (b72_mutate:16).
 - B71: goldens 7/7 b69d138026a14a02 (b71_goldens:37); 11mut MU12 (b71_mutate:13).
 - B76: combat2 9/9 e7b2e22816a2750a (b76_combat2:23); 8mut MU9 (b76_mutate:11).
@@ -138,26 +134,26 @@ audit the NAMED registry by heading identity after the merge).
 - B97: regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
-- B100-B105.
 - B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
-
-- B103: regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
-- B101: drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
+- B103: regress 6/6 195261c7dac6917b; 25mut NO-OP MU14.
+- B101: drawcalls 6/6 c57ca2bad13f76be; 8mut MU10.
 - B100: foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
-- B102: rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
-- B106: lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
-- B104: combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
-- P64-P68+P58-ANS.
-- B109: diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
+- B102: rngreplay 5/5 9a6a9efdeb249dbd; 8mut MU9 (b102_mutate:10).
+- B106: lcguse 5/5 6be3af3f2bdf58cb; 7mut.
+- B104: combat6 8/8 8c95574833afef75; 11mut MU12 (b104_mutate:14).
+- B110: mapscreen 5/5 e9809e13361fa58f; 8mut NO-OP MU8.
+- B109: diplo2 8/8 5243883b33d00232; 9mut MU10 (b109_mutate:12).
 - B107: prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
 - B108: rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
 - P58-ANS: 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29; destroy 15.
-- r12: P58 P69-P73
-- B111: foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
-- B115: screens 6/6 524938965f524c18 (evidence/b115_screens.txt:29); 7mut NO-OP MU8 (evidence/b115_mutate.txt:9).
-- B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
-- B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
-- B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
-- **r13**: P69-ANS P74-P78
+- B111: foundtime 7/7 123bf955e3225459 (b111_foundtime.txt:28); 8mut NO-OP MU8 (b111_mutate.txt:10).
+- B115: 6/6 524938965f524c18 (b115_screens.txt:29); 7mut MU8 (b115_mutate.txt:9).
+- B113: 7/7 88f4713ae2b865af (b113_calendar.txt:27); 8mut MU8 (b113_mutate.txt:10).
+- B114: 7/7 fd8ae4a37bb8affe (b114_destroy.txt:32); 14mut MU16 (b114_mutate.txt:16).
+- B116: cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27 (b116_mutate.txt:33).
+- B118: playlaw 6/6 cf5dea41c46b64a5 (b118_playlaw.txt:29); 13mut MU14; 9/30 9/50 +6.
+- B119: govstate 8/8 a23b95e994b1434f (b119_govstate.txt:22; b119_mutate.txt:14); 12mut NO-OP MU14.
+- B121: pacts 8/8 f6914ed272891e1b (b121_pacts.txt:104); 20mut+PASS NO-OP MU20 (b121_mutate.txt:23).
+- B122: uiwalk2 7/7 34440123d7078470 (b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - P69-ANS: gov-inputs 6/6 a44edeab7ed42ccd (evidence/p69_inputs.txt:261); 29mut NO-OP MU26 (evidence/p69_mutate.txt:30); P69 READY B123.
+- B120: labels e0d8872a6735d759 (b120_labels.txt:60); 10mut MU10.

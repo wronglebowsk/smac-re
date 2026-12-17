@@ -1,0 +1,16 @@
+B118 sim.playlaw mutant harness: one named defect per gate + NO-OP
+MU1  red G0             expect G0             ok  PINS p58_prod pin zeroed -> G0 red
+MU2  red G1,G2,G5       expect G1,G2,G5       ok  schedule_from_prod fed trace n_bases deltas -> G1 red; runs move G2/G5
+MU3  red G1             expect G1             ok  both derivations return the law output -> perturb probes redden G1
+MU4  red G1             expect G1             ok  snapshot re-derivation off-by-one live turn -> G1 red
+MU5  red G2,G5          expect G2,G5          ok  expansion drops founders -> G2 red; artifact moves G5
+MU6  red G3,G5          expect G3,G5          ok  regression literals (29,30) -> G3 red; artifact moves G5
+MU7  red G4,G5          expect G4,G5          ok  score_obs +1 -> G4 red; artifact scores move G5
+MU8  red G5             expect G5             ok  digest salted with id(table) -> G5 red
+MU9  red G2,G5          expect G2,G5          ok  expansion skips destroy -> G2 red; artifact moves G5
+MU10 red G2,G5          expect G2,G5          ok  expansion skips transfers -> G2 red; artifact moves G5
+MU11 red G1             expect G1             ok  snapshot diff misclassifies transfer as destroy+found -> G1 red
+MU12 red G3,G5          expect G3,G5          ok  regression actual score 29 -> G3 red; artifact moves G5
+MU13 red G4             expect G4             ok  FIRST_DIV literal turn 10->11 -> G4 red
+MU14 red -              expect -              ok  NO-OP: no defect applied, every gate must stay green
+RUN PASS 13 mutants, NO-OP MU14

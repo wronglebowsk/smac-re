@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   PINS icons pin corrupted: G0 pin check fails
+ok   MU2 reddens ['G1']   extra bogus base region: G1 counts + table sha fail
+ok   MU3 reddens ['G1', 'G2', 'G3', 'G4', 'G5', 'G6']   base Back route target swapped to map: table sha, walk, frames, cross-control, strip, artifact red
+ok   MU4 reddens ['G3']   back re-renders a depth-salted frame: G3 back != step frame
+ok   MU5 reddens ['G4']   rejection weakened to OK: G4 off-pane/gap rejects fail
+ok   MU6 reddens ['G4']   NONE-action click advances the stack: G4 non-navigation fails
+ok   MU7 reddens ['G5']   PNG strip image shifted one pixel: G5 columns fail
+ok   MU8 reddens ['G6']   artifact schema dropped: G6 schema shape fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 8 mutants, NO-OP MU9

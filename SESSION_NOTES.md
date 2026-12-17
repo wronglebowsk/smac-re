@@ -301,7 +301,101 @@ reseed events.
   (`evidence/p69_inputs.txt:261`; canonical `smac-p69inputs/1` blob digest 24afd6b99b005234 len 39514, x2 identical);
   `python3 -u scripts/p69-ans_mutate.py` -> `RUN PASS 29 mutants, NO-OP MU26` (`evidence/p69_mutate.txt:30`).
 - **NAMED**: rotated B109+B101+B99+B35 VERBATIM to `docs/named-archive-p69-ans-b109-b101-b99-rows.md` (verify PASS,
-  `evidence/p69_named_rotate.txt:5`); NAMED 247,948 B + P69-ANS block 849 B -> 248,797 B. P69 -> READY B123
+  `evidence/p69_named_rotate.txt:5`); NAMED 247,948 B + P69-ANS block 849 B -> 248,797 B pre-merge (248,918 B after the
+  s358 merge; B101+B99 stubs resolved to b121's identical-sha1 rotation, B109+B35 keep ours). P69 -> READY B123
   (`SLICE_QUEUE.md:101`); `evidence/p69_inputs.txt` pin cited in its accept.
 - **PITFALL**: DAT_008f0d60 is a pointer, not a struct; base record offsets in asm are 2x the pseudocode (+0x38 vs
   +0x1c). Box n100 clean after run B (gdb TERM'd -> detach line appended, terran+wineserver killed).
+## Session 358-b42 — B118: honest-score re-measure with the B111 timing law (P74)
+
+- **PICK/ACCEPT**: P74/B118 READY; branch `milestone/b118`; spine §B118 authored first. `python3 -u -m sim.playlaw` -> `PASS B118: 6/6 gates  digest 41ea6380ad620e95` (`evidence/b118_playlaw.txt:29`); `python3 -u scripts/b118_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b118_mutate.txt:11`).
+- **SCHEDULE (G1)**: derived solely from P58 captured production state: primary B113 calendar model over `evidence/p58_prod.txt` == independent 574-BASENAP snapshot-diff (`evidence/p58_gdb_a.log`) == pinned literal; founders live 12,16,19,25,29 + destroy live 15 (16,4) o5 + transfers 5,13,16,23; schedule digest 0089f51b505692a3 (`evidence/b118_playlaw.txt:12`). Anti-copy: trace delta founders [12,16,19,25,28], destroy [14] rejected; prod-text + synthetic-snapshot perturb probes react; forbidden tokens [].
+- **RUN/SCORE (G2-G4)**: both modes `--new`/`--sav` from golden turn-0; series == 18 + cumulative law events (`evidence/b118_playlaw.txt:14-17`), 30t obs == first 30 of 50t; honest score **9/30 and 9/50 both modes**, first divergence turn 10 (trace turn 9) units_ours 6 vs 7, delta vs B94 (3/30, 3/50) = +6/+6 (`evidence/b118_playlaw.txt:22-24`). m289 30/30 both modes intact (`evidence/b118_playlaw.txt:19-20`); PASS digest x2 == 41ea6380ad620e95, 2351 B (`evidence/b118_playlaw.txt:26-27`).
+- **REGISTRY**: P74 -> DONE (`SLICE_QUEUE.md`). Rotated B113 VERBATIM to `docs/named-archive-b118-b113-rows.md` (`scripts/b118_named_rotate.py --verify` PASS; sha1 7f4330bf4a29467e7bc9aa85b8eacb09da333560); NAMED 249,984 -> 249,566 -> 249,993 B with B118 block. NEXT_PROMPT +B118 line, trimmed caps prose (11,832 -> 11,844 B).
+- **UNMODELED/PITFALLS**: governor/pod predicate, new-base pop/queue contents, transfer dict-only, no RNG, human B66 slot (turn-10 units_ours 6 vs forced 7 is the honest first divergence). G1 independent impl must not import foundtimecore (own BASESNAP regex). NAMED room after rotation only 434 B -> block 425 B.
+
+## Session 358-b42 — B118 review round (PR #525, 10 findings triaged)
+
+- **REVIEW**: `ai_review.py 525` on qwen3.8-flash-next-abliterated-ud-iq3_xxs truncated at 16384 completion tokens (reasoning 12305) but posted 10 findings; all 10 triaged: 8 fixed, 2 clarified/dismissed with reasons in the PR reply.
+- **FIXES**: G4 first divergence recomputed row-by-row independent of `sim.play.score` (`indep_score`) + MU13 tampers `FIRST_DIV`; G2 now compares applied events to independent roster-diff events observed from live `w.bases` via `hooks.round_start`/`on_round` + MU9/MU10 skip destroy/transfers; G1 adds real corpus slices (2162->2163 founder, 2165->2166 destroy, 2155->2156 transfer), 574 unique-row corpus check, transfer index-preservation check, forbidden token `foundtime`, and MU11 misclassifies transfer as destroy+found; G0 pins start base-roster sha `860fb632e50c1386` for both modes; G3 gets actual-score mutant MU12; G1/G2 expectations now derive from the derived schedule (not `EXPECTED_SCHED`); `parse_snaps` rejects duplicate tiles and transfers require same base index; NAMED split to one gate per row with exact mutant mapping.
+- **RE-MEASURE**: `python3 -u -m sim.playlaw` -> `PASS B118: 6/6 gates  digest cf5dea41c46b64a5` (`evidence/b118_playlaw.txt:29`, 2427 B pin; `evidence/b118_playlaw.txt:8` G0 roster, `:12` G1 real slices, `:17` G2 roster diff, `:24` G4 indep div); `python3 -u scripts/b118_mutate.py` -> `RUN PASS 13 mutants, NO-OP MU14` (`evidence/b118_mutate.txt:16`). Score unchanged 9/30 9/50 both modes, div t10 uo 6v7, delta +6/+6 vs B94; schedule digest unchanged 0089f51b505692a3.
+- **DISMISSED/CLARIFIED**: #5 digest is explicitly the canonical `smac-playlaw/1` result-table digest, not the evidence file (docs + gate text say so); #10 docs overpromise fixed (mutant summary now lists 13 + NO-OP, per-row NAMED mapping, `foundtime` token gate).
+- **MERGE WITH B122 (origin/main b837c4f)**: conflicts resolved keeping both sides (B118 + B122 blocks/notes/sections; B122's B113 stub to `docs/named-archive-b122-rows.md` kept, duplicate b118-b113 archive removed). NAMED was 250,413 B after the merge; rotated B115 (704 B, sha1 d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7) + B61 (1022 B, sha1 5d3e471861370702c22e4f8de2682977f27bc191) VERBATIM to `docs/named-archive-b118-b115-b61-rows.md` (`scripts/b118_named_rotate.py --verify` PASS) -> NAMED 249,933 B.
+- **MERGE WITH B120+B121 (origin/main 047a17b)**: second merge, conflicts in BUILD_SPINE/NAMED/NEXT_PROMPT/SESSION_CURSOR/SESSION_NOTES resolved keeping both sides; took B120's B115 stub (`docs/named-archive-b120-rows.md`, sha1 d88730c0) and B121's B61 stub (`docs/named-archive-b121-rows.md`, sha1 5d3e4718) as upstream canonical (b118 archive remains as history); merged NAMED 249,851 B (after B121's 15-block rotation) — under 250,000, no extra rotation; NEXT_PROMPT 11,991 B (-13: dropped stale `- B100-B105.` rollup line); SESSION_CURSOR rewritten 326 B.
+- **MERGE WITH B119 (origin/main efac0ae)**: third merge, conflicts in BUILD_SPINE/NAMED/NEXT_PROMPT/SESSION_CURSOR/SESSION_NOTES/SLICE_QUEUE resolved (P74 DONE + P75 DONE; B118+B119 blocks/sections kept; B119's rotations kept). NAMED was 250,055 B -> compacted the B118 block (431 -> 369 B, same 6 V rows + MU mapping) -> 249,990 B; NEXT_PROMPT 11,983 B; cursor 331 B.
+
+## Session 358-b44 — B119: governor-input structure map (`sim.govstate`)
+
+- **PICK/ACCEPT**: P75/B119 READY; branch `milestone/b119`; spine §B119 authored first. `python3 -u -m sim.govstate` -> `PASS B119: 8/8 gates  digest a23b95e994b1434f` (`evidence/b119_govstate.txt:22`; layout table :23-31); x2 == pin; `python3 -u scripts/b119_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU14` (`evidence/b119_mutate.txt:14`): MU1 G0+G7, MU2 G1+G7, MU3 G2+G7, MU4 G2, MU12 G2+G7, MU5 G3+G7, MU13 G3+G7, MU6 G4+G7, MU7 G5, MU8 G6+G7, MU9 G6, MU10 G7.
+- **LAYOUT** (`sim/govstatecore.py`, shard_012.c d24d8a7353bbfb21): base record 0x95da10 stride 0x130 (short 0x98*2 :24543, byte :24545, int 0x4c*4 :14650) 9 rows: x+0x00 i16, y+0x02 i16, owner+0x04 u8, pop+0x06 i8, flags+0x30 i32 (`&0x100000` :24950), min+0x40 i32, head+0x50 i32, bld+0x8c uint8[8] (21 refs :24690..:27785, resolver FUN_00507410 :34027 fac>>3 / :34028 1<<(fac&7)), cnt+0x94 i32 (0x95daa4, 3 refs). tech/attitude 0x94e7a8 stride 0x105e/faction = 0x82f uint16, 21 refs (13 high-byte *2+1, 8 word); strategy 0x927a68 int32 stride 0x59c, 2 refs; energy 0x94d828 int32 stride 0x20bc via iVar7=(int)pbVar19*0x20bc :24550 (no reassign before :28784), 9 refs, 1 pointer view :26523; player state 0x8f0d60 singleton 25 fields 0x01..0x8c, 156 typed + 11 base-int + 1 word view (:28469) = 168 refs on 160 lines, table digest 5e6156a6aac32550.
+- **CAPTURE SPEC** `smac-govstate-capture/1`: `GV y= r= b= o= x= y2= p= h= m= bld=<16hex> cnt=<i32> tech=<8380hex> strat=<i32> energy=<i32> ps=<288hex>`; validator round-trips a synthetic record, rejects each missing required field by name + bad width/type; P58 keys -> missing 6 fields mapping to 6 of B112's 16 missing globals (0x95da9c, 0x95daa4, 0x94e7a8, 0x927a68, 0x94d828, 0x8f0d60).
+- **ROTATION**: `docs/named-archive-b119-rows.md` owns B83+B114+B84+B122+B120 (B119+b122 60-char stubs, `scripts/b119_named_rotate.py --verify` PASS); B91+B94+M273+M372 overlap B121's merged archive (`docs/named-archive-b121-rows.md`) so b121 stubs kept, b119 TAGS narrowed to 5; B119 block 489 B -> NAMED 249,624 B at merged head.
+- **REVIEW #529** (5 findings fixed): NAMED G7 row cites MU1+MU10 (NO-OP dropped); pop load anchor :24954 (was the :24953 compare); cnt int32 cast asserted at all 3 refs :24960/:24965/:24972; all 21 mask vars' `byte <name> [4];` decls parsed body-local (G2, MU12); tech 13/8 partition split mutant MU13; digest -> a23b95e994b1434f (blob 5483).
+- **UNMODELED**: runtime VALUES of the fields (no extended capture yet -> B112 BLOCKED stands); 10 of B112's 16 globals by class only; bitmap extent 8 B (ids 0..63 only).
+- **NEXT**: P75 DONE; next READY slice (lane b44 stops).
+
+
+## Session 358-b41 — B121: pact execution (`sim.pacts`)
+
+- **PICK/ACCEPT**: P77/B121 READY; branch `milestone/b121`; spine §B121 authored first.
+  `python3 -u -m sim.pacts` -> `PASS B121: 8/8 gates  digest f6914ed272891e1b`
+  (`evidence/b121_pacts.txt:104`, 13025 B), x2 identical; `python3 -u scripts/b121_mutate.py`
+  -> `RUN PASS 20 mutants, NO-OP MU20` (`evidence/b121_mutate.txt:23`). Review #527: all 10
+  findings fixed (G2 evidence schedule/head literal; G3 full-stream + gate-local tag list + slot
+  biconditional; G4 raw-matrix final snapshot; G5 arm cell_post 50 + diff -1; G6 parsed guard;
+  G7 evidence-parsed B57 digests; rotate stubs keep claims; MU21 breaks the PASS contract).
+- **MODEL**: `sim/pactscore.py` + `sim/pacts.py`: synthetic 3-faction world (0,1,2; human -1)
+  50 turns from B109 table + B57 SCHEDULE -> 134 events (45/45/44 per actor; lease 2; contact
+  39, truce 21, treaty 18, pact 18, vendetta 18, expel 18); `plan_for` == `ai_rows` 100/100,
+  actor 2 KeyError declared; 114 scheduled actions replay through the dump byte program, 2
+  leases 0x40/cell 50, 18 expels B|2/A|0x100000; 18 vendettes end 0x80000118 (12 new, 12 ladder,
+  2 slot); 12 ends_war; lease cells 49..0 expire t49; 150 snapshots tally N250 C4 TR28 TY24 P24
+  W120; stream digest 02654765573e6134, snap eec617e3b827daf6, matrix 3ea13cfcaeb15089. G6
+  FUN_004cca50 guard parsed from `ghidra_out/shard_012.c:595-605`: 0x11 / 2 / 0x10, human mask,
+  contact flag; 12/12 cases.
+- **ROTATION**: NAMED 249,984 -> 249,420 B; rotated 15 settled blocks VERBATIM (B61 B88 B99
+  B75 B97 B91 P3-ANS M272 M273 B101 B81 B79 B72 M372 B94) to
+  `docs/named-archive-b121-rows.md`; `scripts/b121_named_rotate.py --verify` PASS (claims kept:
+  40-char table claim prefixes + bullet lines); B121 block 754 B.
+- **UNMODELED**: live AI attitude; slot content seeded 1; no bases/units/pop/energy; B39/B40
+  word-B beyond vectors; query branch named not executed.
+- **NEXT**: P77 DONE; READY P74/B118, P75/B119, P76/B120, P78/B122.
+## Session 358-p0 — B120: trace label-consistency audit (`sim.labels`)
+
+- **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
+- **ACCEPT**: `python3 -u -m sim.labels` -> `PASS B120: 7/7 gates  digest e0d8872a6735d759`
+  (`evidence/b120_labels.txt:60`; file sha16 computed in review), x2 identical; `python3 -u
+  scripts/b120_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b120_mutate.txt:14`): MU1 G0,
+  MU2 G1+G5, MU3 G1, MU4 G2, MU5+MU6 G3, MU7 G4, MU8 G5, MU9 G5 disk readback, MU10 NO-OP.
+- **CRITERION** (year-advance-at-start, BUILD_SPINE §B120): row i boundary year `state_after.year` =
+  2151+i, live turn = year-2151; delta row flagged when capture boundary series `L[state_after.year]
+  != state_after.n_bases`; corrected live turn = first `Y>=label` with `L[Y]==new count`, `Y-2151`.
+  `L` from `evidence/p58_gdb_a.log` (30t, series sha16 1dea96bacbd13203) and `evidence/p58_50t_a.log`
+  (50t, 7438fa64a98d4f98; first 30 == 30t; 31/51 BOUNDARY = header + 30/50 snapshots).
+- **FLAGGED LISTS** (`evidence/b120_labels.txt:15`): 6 capture-oracled traces + 2 self-referential
+  invariant traces (m289, b70_50t -> []). b82a/b/p58a/b `[14,28]`, corrected 14->2166/15,
+  28->2180/29; p58_50t_a/b `[14,28,36,38,40]`, + 36->2188/37, 38->2192/41, 40->2192/41. Continuity
+  anomalies (`:9`): p58_50t_a `[30,32]`, p58_50t_b `[30]`; G4 re-labelled 30t deltas
+  `[12,15,16,19,25,29]` == B111 live set (`:18`).
+- **ROTATION**: 15 settled blocks rotated VERBATIM to `docs/named-archive-b120-rows.md`
+  (`scripts/b120_named_rotate.py --verify` PASS; B115, B111, B61, B75, B88, B79, B99, B73, M287,
+  M286, B72, B97, B81, M309, M364; path + anchor coverage); B113/B101 had already been rotated by
+  merged B122 to `docs/named-archive-b122-rows.md` so that approved stub was kept; B120 block
+  808 B -> NAMED 249,493 B; merge with origin/main (+B122 block 748 B) -> NAMED 249,976 B.
+- **REVIEW #528** (10 findings fixed): per-row year gate independent of anomaly pins (G1, MU2
+  corrupts a year on anomalous row 30); delta recomputed two ways (state chain vs delta dict);
+  G2 asserts 31/51 BOUNDARY events + L window 2151..; digest documented as blob sha16 not evidence
+  text; DISK line now reports body bytes/sha16 with a real readback gate (MU9 truncates the
+  write); rotation stub keeps claims (table rows without space, bullets), anchors (`:5` etc.) and
+  paths, verify checks anchors, `find_block()` returns None when absent; prose 6+2 scope fixed.
+- **UNMODELED**: only `n_bases` audited; m289/b70_50t have no capture so label test
+  self-referential; no box/proc/gdb/binary.
+- **NEXT**: P76 DONE.
+## Session 358-b46 — B122: scripted input walk over rendered screens (`sim.uiwalk2`)
+
+- Slice P78/B122 DONE. Authored `**B122**` in BUILD_SPINE.md first (definition, accept, oracle, gates, mutants, DECLARED UNMODELED).
+- Accept: `python3 -u -m sim.uiwalk2` -> `PASS B122: 7/7 gates  digest 34440123d7078470` (`evidence/b122_uiwalk2.txt:26`), run x2 same txt sha256 1a1f3bd128786e6e..; strip `evidence/b122_strip.png` 76047 B sha16 c01ebe0470e0bbc7 == B115 strip (`:16`, `:27` DISK ok). Mutants: `python3 -u scripts/b122_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b122_mutate.txt:10`): MU1 G0 pin, MU2 G1 bogus region, MU3 G1/G2/G3/G4/G5/G6 route swap, MU4 G3 salted back, MU5 G4 rejection weakened, MU6 G4 NONE advances, MU7 G5 strip shift, MU8 G6 schema, MU9 NO-OP.
+- Model (`sim/uiwalk2core.py`): B74-style region tables from rendered live model geometry — base 20 regions (`menu`5 `tabs`3 `stats`3 `facility`2 `row`2 `button`3 `ok` `cancel`), report 22, map 3 (`hud:top` `pane` `hud:bottom`); pairwise disjoint, centres resolve to self, 8px sweep 0 overlaps; table sha16 32ae8996c183917f / a9a548c0a6ad90c6 / c0a7afb9b3fcfc0a (`:20`). ROUTES: `base.cancel` (Back, `cancel_r` centre 511,569) -> `GOTO:report`; `report.cancel` (511,549) -> `GOTO:map`; all else NONE.
+- Walk: step0 base stack `["base"]` d1 frame fa069aac01a92f57; click -> report `["base","report"]` d2 54c9e8986fdc7556; click -> map `["base","report","map"]` d3 ae6fa2ce5f2f8f78; history `[enter,enter]` (`:21`). G3 `back()` returns step frames identical (digest + PNG); G4 OFF_PANE/GAP rejects, NONE no-op, cross-screen gap; G5 strip columns == frame PNGs; G6 fresh stack x2, sha256(blob)[:16] == digest, schema `smac-uiwalk2/1` (`:10-12`, `:25`).
+- NAMED: rotated B101 (846 B, sha1 124224bae8111a58b8bc3b8981322c7419f93a30), B113 (842 B, 7f4330bf4a29467e7bc9aa85b8eacb09da333560), B112 (597 B, f7bccd1c771e54220e1286ef8d90d5c1bf9f9de9) VERBATIM -> `docs/named-archive-b122-rows.md` (`scripts/b122_named_rotate.py --verify` PASS); B122 block + stub; NAMED 249,985 B.
+- DECLARED UNMODELED: event queue/hover/double-click/keyboard/drag/timing/feedback; B115 stack order taken as-is (Back advances canonical layer); B93/B105/B110 unmodeled rows carry over. No box, /proc, gdb, binary load.
