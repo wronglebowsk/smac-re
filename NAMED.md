@@ -1,3 +1,13 @@
+## B109 (s356-b41, P67, 8/8) — sim.diplo2. PASS B109 8/8 digest 5243883b33d00232 (evidence/b109_mutate.txt:12; evidence/b109_diplo2.txt:70).
+| claim | ev | conf |
+|---|---|---|
+| G0 161i b20f5818dee2d861 pins | `:3` | V MU1 |
+| G1 30/30 dfa17ce451cf8b29==bytes;16/16 | `:36` | V MU2 MU3 |
+| G2 2560w;G3 16ev | `:38`,`:56` | V MU4 MU5 |
+| G4 lease50/expelS1; G5 B57 digest e309f628c0c0e92a 270r | `:60`,`:63` | V MU5 MU6 MU7 |
+| G6 x2 5243883b33d00232; G7 B36/B51/B57 | `:68-69`,`:65` | V MU8 MU9 |
+| OPEN AI=B57; B-bits | `:70` | OPEN |
+
 ## B107 (s356-b42, P65, 8/8, 9mut NO-OP MU10) — sim.prodvisit: static visit phase, digest c58c2c752b8271fe (`evidence/b107_prodvisit.txt:33`).
 |claim|ev|conf|
 |---|---|---|
@@ -559,7 +569,7 @@
 - ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) [V MU1-MU12]
 - path tokens: `sim/aidiplo.py` `sim/ai.py` `evidence/b57_aidiplo.txt:41` `evidence/b57_mutate.txt:13` `evidence/b57_aidiplo.txt:8` `evidence/b57_aidiplo.txt:22` `evidence/b57_aidiplo.txt:25` `evidence/b57_aidiplo.txt:28` `evidence/b57_aidiplo.txt:31` `evidence/b57_aidiplo.txt:34` `evidence/b57_aidiplo.txt:37` `evidence/b57_aidiplo.txt:40` `evidence/b57_aidiplo.txt:4`
 
-## B55 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `6c9d55a51e20984d53de87c9d0ee567edb7a76cb`, 1655 B): (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry. One line per archived claim:
+## B55 - ROTATED VERBATIM to `docs/named-archive-b109-b55-b59-rows.md` (sha1 `6c9d55a51e20984d53de87c9d0ee567edb7a76cb`, 1655 B): (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry (`sim/uiflow.py`). One line per archived claim:
 - G0 corpus 1,357 panes; 19 reachable routed; every target exists [V MU1]
 - G1 hit-test on all 19 panes: row/lb/button centers, header/outside NO-OP, ROW_H=20, disjoint [V MU2 MU3]
 - G2 exe/alpha parity: 6 literals ascending + `FUN_005b2970();` call; model edges; alpha WORLDSIZE/DIFF/FACTIONS [V MU4 MU5 MU8]
