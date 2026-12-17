@@ -341,3 +341,9 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - **REVIEW #502**: 10 findings fixed — MU11/MU12 mutants; seed key + per-boundary + ptd/src; all 9 seeds law-checked; trace sha16/TIMEHOOK printed; window 0..12; post-state + 5b0a01 UNMODELED.
 - **UNMODELED**: boundary states only (no call attribution — B96); ptd from startup CRT_SRAND; round reseeds post-state not re-read; boot+load in turn 0; no replay; no box in accept.
 - **NEXT**: P53 DONE; next READY slice on origin/main.
+
+
+## Session 355 — round 10 prep: founding TIMING law + draw-call attribution (P58-P63)
+
+- s354 outcome: 6 DONE. B94 playai PASS 6/6 08b19713d110adbf (evidence/b94_playai.txt:15,21,24: law foundings in loop; honest score vs forced30 3/30 & forced50 3/50, div turn 4 n_bases 20 vs 18; m289 30/30 intact at :18). B95 drawsched PASS 5/5 4969e47eb6ed5dd7 (evidence/b95_draws.txt:12-25: 13 boundary states, 12 intervals, two gdb runs; CRT 570-820 steps/turn, LCG 4-16). B96 rngattr PASS 4/4 9a4ac988e66311e2 (evidence/b96_rngattr.txt:4-9: roots turn_loop/main/ai_hub/ai_strategy; 91 consumers = 84 reachable + 7 unreachable). B97 regress PASS 5/5 1bc9caf8dae6b694 (evidence/b97_regress.txt:58-63: 48 rungs 37 OK/9 CHANGED/2 FAIL; drift 11/11 explained). B98 combat5 PASS 8/8 2f7904f935ffe721 (evidence/b98_combat5.txt:20). B99 unitscreen PASS 6/6 e97a6b4caf4dd977 (evidence/b99_unitscreen.txt:28). P0-P57 all DONE.
+- s355 prep: P58/B100 sim.foundtime (b42), P59/B101 drawcalls box (b43), P60/B102 sim.rngreplay (b44), P61/B103 regress drift triage (p0), P62/B104 combat6 (b41), P63/B105 reportscreen (b46).
