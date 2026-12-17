@@ -6,7 +6,7 @@ Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/n
 ## BUDGET — read first (compression CANNOT be relied on)
 
 TOOL CALLS:
-**0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
+**0-6** brief + this + notes tail; **6-30** slice, **commit by 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
 `rm`/`git checkout --`; doc writes patch/append. **Batch: 5 static per census script, 1 box.**
@@ -22,8 +22,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 - **`python3 scripts/track_mode.py`** reads the queue: malformed line -> `MODE=ERROR`; pending
   `## DECISION` -> `MODE=DECISION slice=P0` (before any slice); head slice READY -> `MODE=BUILD
   next_rung=B<n> slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default
-  every fire** (no 3:1 ratio). Queue order is breadth-first. P1-P4 are capability slices; the
-  SLICE SCORE (`sim.play`) is computable from P5 and pinned by P5's accept.
+  every fire** (no 3:1 ratio). Queue order breadth-first. P1-P4: accept = own oracle; SLICE SCORE from P5.
 - BUILD fire: **author the slice's rung in `BUILD_SPINE.md` FIRST** (definition, runnable accept,
   parity oracle, DECLARED UNMODELED), then implement in `sim/`, PR titled `B<n>`, no box/`/proc`/gdb.
   A slice whose accept needs a Wine recording names the recording command in its spec.
@@ -86,11 +85,9 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
-1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
-number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
+1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, numbers WITH command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
 V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B (additions paired with deletions; result line for the slice); 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
-with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add
-<explicit paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
+with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add <paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
 `milestone.py submit --title ...` -> `ai_review.py <n>` -> read EVERY finding body, fix or dismiss
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
@@ -148,3 +145,4 @@ audit the NAMED registry by heading identity after the merge).
 - B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
 - B96: `sim.rngattr` 4/4 `9a4ac988e66311e2` (`b96_rngattr:149`); 4mut MU5.
 - B99: `sim.unitscreen` 6/6 `e97a6b4caf4dd977` (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
