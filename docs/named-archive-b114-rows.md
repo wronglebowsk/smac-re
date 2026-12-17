@@ -1,4 +1,4 @@
-# NAMED.md blocks P29-ANS/B70/B98/B93/B110/B52/B85/B80/B77/M335/B106/B92 - ROTATED VERBATIM (byte-exact) by scripts/b114_named_rotate.py (s357 lane b41, B114 merge headroom rotation)
+# NAMED.md blocks P29-ANS/B70/B98/B93/B110/B52/B85/B80/B77/M335/B106/B92/B104/B96 - ROTATED VERBATIM (byte-exact) by scripts/b114_named_rotate.py (s357 lane b41, B114 merge headroom rotation)
 
 ~~~P29-ANS
 ## P29-ANS (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. `python3 -u scripts/p29-ans_probe.py` -> **`PASS P29-ANS: 6/6 gates  digest 2b8d5d0f72f90a9d`** (`evidence/p29-ans.txt:8`); `scripts/p29-ans_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/p29-ans_mutate.txt:8`).
@@ -158,3 +158,14 @@
 | OPEN DAT_00920434 label; 0x8f7944 lists | `:21` | OPEN |
 
 ~~~B104
+~~~B96
+## B96 (s354-b44, P54, 4/4, 4mut MU5) — `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates  digest 9a4ac988e66311e2`** (mut `evidence/b96_mutate.txt:6`; `evidence/b96_rngattr.txt:149`).
+| claim | ev | conf |
+|---|---|---|
+| G0 census pins 42 shards/10284/272/91 fns digest ae0194d0912143e7 | `:145` | V MU1 |
+| G1 graph bytes 10284/10268 names/25645 edges/8927 out, edge digest 44da037321a3e574; anchors roots posctrl | `:146` | V MU2 |
+| G2 roots 2436/77, 2666/84, 2371/69, 2358/67; reach 2666; 91=84+7; roles 170/92/9/1 | `:9,11-15,147` | V MU3 |
+| G2 unr 7: 4da2c0 4e1280 4e12f0 583c70 5aa310 5b1f80 625ae7; CRT 56df40 22, 59ec90 19; LCG 546800 22, 519b00 11 | `:16-30,135-142` | V MU3 |
+| G3 digest 9a4ac988e66311e2 x2, blob 24917 B | `:148` | V MU4 |
+| B95 optional skipped (not merged) | `evidence/b96_b95_optional.txt:1-2` | OPEN |
+~~~B96

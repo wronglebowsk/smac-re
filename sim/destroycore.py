@@ -7,8 +7,9 @@ fcbec079caa07052; oracle evidence/p58_prod.txt pin 9e0f1a60694070c7).
 Branches (bytes):
   FUN_00507ef0 "Capture_Base" (shard_012.c:34389):
     guard :34692-34697 -> pop-- ; pop==0 -> FUN_004e4e10(base) [:34698]
-    else  :34704 owner := new_owner; :34712 rec+0x18 = 0; :34713-34718
-          prev := old_owner, g7 := 0x32  (recapture: g7 := 0, prev kept)
+    else (capture/blocked :34702-34718) owner := new_owner; :34712 rec+0x18 = 0;
+          :34713-34718 prev := old_owner, g7 := 0x32  (recapture: g7 := 0, prev kept)
+    the destroy arm (:34698) does NOT reach the :34712 store.
   FUN_004e4e10 destroy core (shard_012.c:14334):
     :14396 owner sentinel 0xff; :14453-14455 shift-left memmove
     FUN_0064bf70(&rec[k], &rec[k+1], (count-k-1)*0x130); :14461 count -= 1
@@ -43,7 +44,8 @@ GUARD_SPAN = (34692, 34698)       # FUN_00507ef0 guard .. destroy call (1-based)
 GUARD_TERMS = (
     "param_3 == 0", "local_2c == 0", "& 0x40000", "FUN_0059a3e0(param_1)",
     r"'\x01' < (char)(&DAT_0095da16)", "(DAT_00985b10 & (&DAT_0095da1a)",
-    "DAT_00920434 != 0", "(&DAT_0095da16)[iVar14] = cVar3", r"cVar3 == '\0'",
+    "DAT_00920434 != 0", "(&DAT_0095da16)[iVar14] + -1",
+    "(&DAT_0095da16)[iVar14] = cVar3", r"cVar3 == '\0'",
     "FUN_004e4e10(param_1)",
 )
 EXPECT_ARMS = {
@@ -76,6 +78,7 @@ ANCHORS = (
      r"(cVar3 = (&DAT_0095da16)[iVar14] + -1, (&DAT_0095da16)[iVar14] = cVar3, cVar3 == '\0')) {"),
     ("cap_destroy", "shard_012.c", "FUN_00507ef0", 34698, "FUN_004e4e10(param_1);"),
     ("cap_owner", "shard_012.c", "FUN_00507ef0", 34704, "(&DAT_0095da14)[iVar14] = bVar10;"),
+    ("cap_g18", "shard_012.c", "FUN_00507ef0", 34712, "(&DAT_0095da18)[iVar14] = 0;"),
     ("cap_g7_zero", "shard_012.c", "FUN_00507ef0", 34714, "(&DAT_0095da17)[iVar14] = 0;"),
     ("cap_prev", "shard_012.c", "FUN_00507ef0", 34717, "(&DAT_0095da15)[iVar14] = (char)local_8;"),
     ("cap_g7_50", "shard_012.c", "FUN_00507ef0", 34718, "(&DAT_0095da17)[iVar14] = 0x32;"),
@@ -219,6 +222,39 @@ def destroy_census():
                     and "void FUN_004e4e10" not in ln):
                 sites.append((rel, i, enclosing(rel, i)))
     return sites
+
+
+def census_lines_ok():
+    """Re-read every EXPECT_CENSUS line from its shard: it must be a live
+    FUN_004e4e10( call inside the named function (no pinned line number is
+    taken on trust)."""
+    for rel, line, fn in EXPECT_CENSUS:
+        _h, lines = _load(rel)
+        if not (1 <= line <= len(lines)
+                and "FUN_004e4e10(" in lines[line - 1]
+                and not lines[line - 1].lstrip().startswith("//")
+                and enclosing(rel, line) == fn):
+            return False
+    return True
+
+
+def cede_no_pop():
+    """FUN_005437d0 body (header .. next header): count references to the pop
+    array DAT_0095da16; the cede path must contain none (no pop change)."""
+    hdrs, lines = _load("shard_013.c")
+    start = next((i for i, n, _s in hdrs if n == "FUN_005437d0"), None)
+    end = next((i for i, _n, _s in hdrs if start and i > start), len(lines) + 1)
+    refs = [i for i in range(start or 0, end) if "DAT_0095da16" in lines[i - 1]]
+    return {"span": [start, end - 1], "pop_refs": refs, "ok": start is not None and not refs}
+
+
+def cede_record(rec, new_owner):
+    """FUN_005437d0 :30410 owner := param_2, prev := old, g7 := 0x32, pop kept."""
+    new = dict(rec)
+    new["prev"] = rec["owner"]
+    new["owner"] = new_owner
+    new["g7"] = 0x32
+    return new
 
 
 # --- the decoded law -------------------------------------------------------

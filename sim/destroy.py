@@ -18,8 +18,8 @@ from . import destroycore as dc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b114_destroy.txt")
-DIGEST_PIN = "03c9d6f05819f99a"
-BLOB_LEN_PIN = 4284
+DIGEST_PIN = "fd8ae4a37bb8affe"
+BLOB_LEN_PIN = 4591
 
 EXPECT_ADDS = [(2163, 20, 48, 6), (2167, 48, 26, 1), (2170, 43, 25, 1),
                (2176, 27, 25, 5), (2180, 46, 30, 1)]
@@ -71,7 +71,13 @@ def truth_table():
                                                   protected=bool(p),
                                                   human_seen=bool(h),
                                                   net=bool(n))
-                            out.append([pop, r, f, p, h, n, o, q])
+                            rec = {"owner": 2, "prev": 9 if r else 2,
+                                   "pop": pop, "g7": 1, "g18": 9}
+                            res, new = dc.capture_record(
+                                rec, 9, flag_40000=bool(f), protected=bool(p),
+                                human_seen=bool(h), net=bool(n))
+                            g18 = None if res == "destroy" else new["g18"]
+                            out.append([pop, r, f, p, h, n, o, q, g18])
     return out
 
 
@@ -87,7 +93,7 @@ def replay(snap, apply_destroy=True):
     by_y_tr = {}
     for t in transf_m:
         by_y_tr.setdefault(t["y"], []).append(t)
-    mism, pop_rows = [], []
+    mism, pop_rows, drift = [], [], {}
     for y in ys[1:]:
         if y in by_y_add:
             a = by_y_add[y]
@@ -112,9 +118,13 @@ def replay(snap, apply_destroy=True):
         for e, r in zip(snap[y], recs):
             if (e["x"], e["y2"]) in [(t["x"], t["y2"]) for t in by_y_tr.get(y, [])]:
                 continue
-            if r["pop"] != e["pop"]:
-                r["pop"] = e["pop"]      # non-event growth/pop arm not owned here
-    return {"mismatches": mism, "pop_rows": pop_rows,
+            d = e["pop"] - r["pop"]          # non-event pop delta
+            drift[str(d)] = drift.get(str(d), 0) + 1
+            if d:
+                r["pop"] = e["pop"]          # growth/other pop arm not owned here
+    pd = {"hist": drift, "n": sum(drift.values()),
+          "bound_ok": all(int(k) in (-1, 0, 1) for k in drift)}
+    return {"mismatches": mism, "pop_rows": pop_rows, "pop_drift": pd,
             "final_len": len(recs), "rows": sum(len(snap[y]) for y in ys)}
 
 
@@ -137,7 +147,8 @@ def evaluate(out_path=EVID, write=True):
 
     gt = dc.guard_terms()
     tt = truth_table()
-    tt_bad = [r for r in tt if (r[6], r[7]) != truth_expected(*r[:6])]
+    tt_bad = [r for r in tt if (r[6], r[7], r[8]) !=
+              (truth_expected(*r[:6]) + (None if r[6] == "destroy" else 0,))]
     g1_ok = all(gt.values()) and not tt_bad
     R.say("")
     R.say("G1  guard terms %d/%d | truth table %d rows, bad %d"
@@ -145,8 +156,9 @@ def evaluate(out_path=EVID, write=True):
     R.gate("G1 Capture_Base guard decode + truth table", g1_ok,
            "guard :34692-34698 carries param_3/local_2c/0x40000/FUN_0059a3e0/"
            "pop>1/0x985b10&rec+0xa/0x920434/pop-1/==0/FUN_004e4e10; 96-row"
-           " truth table matches (destroy only pop==1 & !recapture & !flag &"
-           " !protected & (human_seen|net); pop>1 -> capture pop-1)")
+           " truth table incl g18 (capture 0, destroy None) matches (destroy"
+           " only pop==1 & !recapture & !flag & !protected & (human_seen|net);"
+           " pop>1 -> capture pop-1)")
 
     len_ok = all(dc.destroy_len(c, k) == (c - k - 1) * 0x130
                  for c in range(1, 20) for k in range(c))
@@ -163,11 +175,12 @@ def evaluate(out_path=EVID, write=True):
            " last-record reading differs")
 
     cen = dc.destroy_census()
-    g3_ok = cen == dc.EXPECT_CENSUS
+    g3_ok = (cen == dc.EXPECT_CENSUS and dc.census_lines_ok())
     arms_ok = all(a in cen for a in dc.EXPECT_ARMS.values())
     R.say("")
-    R.say("G3  census %d sites / %d functions; arms tagged %s"
-          % (len(cen), len(set(c[2] for c in cen)), arms_ok))
+    R.say("G3  census %d sites / %d functions; arms tagged %s | lines re-read %s"
+          % (len(cen), len(set(c[2] for c in cen)), arms_ok,
+             dc.census_lines_ok()))
     R.gate("G3 FUN_004e4e10 caller census", g3_ok and arms_ok,
            "15 call sites in 13 functions over 42 shards == exact list;"
            " pop-1-capable arms: capture FUN_00507ef0, starve FUN_004ee410,"
@@ -189,22 +202,29 @@ def evaluate(out_path=EVID, write=True):
     q = dc.queue_rows(os.path.join(ROOT, "evidence", "p58_gdb_a.log"))
     q2168 = {(r["base"]): (r["x"], r["y2"]) for r in q.get(2168, [])}
     q_ok = q2168.get(16) == (23, 53) and q2168.get(17) == (20, 48)
+    cede = dc.cede_no_pop()
+    crec = dc.cede_record({"owner": 1, "prev": 1, "g7": 0, "pop": 3}, 2)
+    cede_ok = (cede["ok"] and not cede["pop_refs"] and crec["pop"] == 3
+               and crec["owner"] == 2 and crec["prev"] == 1
+               and crec["g7"] == 0x32)
     g4_ok = (rows == dc.EXPECT_ROWS and ys == list(range(dc.BOUNDS[0], dc.BOUNDS[1] + 1))
              and idx_ok and adds == EXPECT_ADDS and tr_t == EXPECT_TRANSFERS
              and dl == EXPECT_DELTAS and des_t == EXPECT_DESTROY
              and d0.get("shiftleft") and not d0.get("movelast")
-             and prod_ok and q_ok)
+             and prod_ok and q_ok and cede_ok)
     R.say("")
     R.say("G4  rows %d boundaries %d i==pos %s | adds %s | transfers %s deltas %s"
           % (rows, len(ys), idx_ok, adds, tr_t, dl))
     R.say("    destroy %s shiftleft %s movelast %s | prod line %s | Q2168"
           " b16=%s b17=%s" % (des_t, d0.get("shiftleft"), d0.get("movelast"),
                               prod_ok, q2168.get(16), q2168.get(17)))
+    R.say("    cede FUN_005437d0 span %s pop_refs %s ok %s | model pop %d"
+          % (cede["span"], cede["pop_refs"], cede["ok"], crec["pop"]))
     R.gate("G4 corpus parse + events + shift-left", g4_ok,
            "574 BASESNAP rows / 30 boundaries; 5 appends; 4 transfers exact;"
            " destroy (2166,16,4,5,pop1) at slot 16 shift-left True, move-last"
            " False; == p58_prod.txt SNAPSHOT TRANSITIONS; 2168 QUEUE b16=(23,53)"
-           " b17=(20,48)")
+           " b17=(20,48); cede span pop_refs 0 & pop kept")
 
     # --- G5 law reproduces the events from base state
     trc = dc.trace_state()
@@ -256,12 +276,16 @@ def evaluate(out_path=EVID, write=True):
     rep = replay(snap)
     pop_ok = all(pred == obs or (y, x, yy) == (2174, 4, 4)
                  for (y, x, yy, pred, obs) in rep["pop_rows"])
-    g6a = (not rep["mismatches"] and pop_ok and rep["final_len"] == 22
+    drift_ok = rep["pop_drift"]["bound_ok"]
+    g6a = (not rep["mismatches"] and pop_ok and drift_ok
+           and rep["final_len"] == 22
            and rep["rows"] == dc.EXPECT_ROWS)
     R.say("")
     R.say("G6  replay: rows %d final %d mismatches %s pop_rows %s"
           % (rep["rows"], rep["final_len"], rep["mismatches"],
              [(r[0], r[1], r[2], r[3], r[4]) for r in rep["pop_rows"]]))
+    R.say("    pop_drift (non-event rows) %s n=%d bound{-1,0,+1}=%s"
+          % (rep["pop_drift"]["hist"], rep["pop_drift"]["n"], drift_ok))
 
     art = {"schema": "smac-destroy/1", "pins": p, "guard_terms": gt,
            "truth": tt, "census": [list(c) for c in cen],
@@ -277,8 +301,9 @@ def evaluate(out_path=EVID, write=True):
     g6 = g6a and blob == blob2 and dig == DIGEST_PIN and len(blob) == BLOB_LEN_PIN
     R.gate("G6 full 574-row replay + determinism + digest", g6,
            "model array == all 30 boundary snapshots (574 rows, final 22);"
-           " pop law holds at 4 capture bases; artifact digest %s (%d B) x2"
-           % (dig, len(blob)))
+           " pop law holds at 4 capture bases; non-event pop drift bound"
+           " {-1,0,+1} holds; reserialize round-trip == blob; digest %s"
+           " (%d B) pinned" % (dig, len(blob)))
 
     ok = all(v for _n, v in R.gates)
     tail = ("PASS B114: %d/%d gates  digest %s" % (len(R.gates), len(R.gates), dig)

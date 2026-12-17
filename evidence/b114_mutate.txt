@@ -1,4 +1,4 @@
-ok   MU1 reddens ['G0']   PINS shard_012.c zeroed -> G0 red (pins re-hashed in artifact)
+ok   MU1 reddens ['G0']   PINS shard_012.c zeroed -> G0 red only (artifact pins are computed sha16, not PINS)
 ok   MU2 reddens ['G1', 'G6']   human-seen guard term dropped -> G1 red; G6
 ok   MU3 reddens ['G1', 'G6']   capture_law kills pop 2 -> truth table G1 red; artifact G6
 ok   MU4 reddens ['G2', 'G5', 'G6']   destroy_array move-last -> G2 synthetic, G5 array, G6
@@ -9,5 +9,8 @@ ok   MU8 reddens ['G5', 'G6']   human_seen forced True at (16,4) -> G5 red; G6
 ok   MU9 reddens ['G5', 'G6']   starve arm returns capture -> G5 red; artifact G6
 ok   MU10 reddens ['G6']   replay drops 2166 destroy -> G6 red only
 ok   MU11 reddens ['G6']   digest salted with id(blob) -> G6 red only
+ok   MU13 reddens ['G1', 'G6']   guard pop-- token dropped -> G1 red; G6
+ok   MU14 reddens ['G4']   cede pop-array ref -> G4 red only
+ok   MU15 reddens ['G3']   census-line re-read false -> G3 red only
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 11 mutants, NO-OP MU12
+RUN PASS 14 mutants, NO-OP MU16

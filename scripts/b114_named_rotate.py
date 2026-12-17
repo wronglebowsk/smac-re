@@ -23,8 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b114-rows.md")
 ARCHIVE_REL = "docs/named-archive-b114-rows.md"
-TAGS = ["P29-ANS", "B70", "B98", "B93", "B110", "B52", "B85", "B80", "B77", "M335", "B106", "B92", "B104"]
-HEADER = ("# NAMED.md blocks P29-ANS/B70/B98/B93/B110/B52/B85/B80/B77/M335/B106/B92 - "
+TAGS = ["P29-ANS", "B70", "B98", "B93", "B110", "B52", "B85", "B80", "B77", "M335", "B106", "B92", "B104", "B96"]
+HEADER = ("# NAMED.md blocks P29-ANS/B70/B98/B93/B110/B52/B85/B80/B77/M335/B106/B92/B104/B96 - "
           "ROTATED VERBATIM (byte-exact) by scripts/b114_named_rotate.py "
           "(s357 lane b41, B114 merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
@@ -53,9 +53,15 @@ def _claims(body):
         l = ln.rstrip()
         if (l.startswith("|") and not l.startswith("| claim")
                 and not l.startswith("|---")):
-            cells = [c.strip() for c in l.strip("|").split("|")]
-            if cells and cells[0]:
-                out.append((cells[0], cells[-1] if len(cells) >= 2 else ""))
+            parts = l.strip().strip("|").split("|")
+            if len(parts) >= 3:
+                claim = "|".join(parts[:-2]).strip()
+                conf = parts[-1].strip()
+            else:
+                claim = parts[0].strip() if parts else ""
+                conf = parts[-1].strip() if len(parts) >= 2 else ""
+            if claim:
+                out.append((claim, conf))
         elif l.startswith("- "):
             out.append((l[2:].strip(), ""))
     return out
@@ -71,11 +77,15 @@ def _balance(head):
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
     head = re.sub(r"\s+", " ", head)
-    if len(head) > 150:
-        head = head[:150].rsplit(" ", 1)[0]
+    if len(head) > 115:
+        head = head[:115].rsplit(" ", 1)[0]
     head = re.sub(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]*$", "", head).rstrip(" ,;:`")
-    head = _balance(head).rstrip(" ,;:-.>")
-    out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s. One line per archived claim:"
+    head = _balance(head).rstrip(" ,;:-.")
+    head = re.sub(r"\s*->\s*\**$", "", head).rstrip(" ,;:-.")
+    mp = re.search(r"PASS ([^:`]+): (\d+/\d+) gates\s+digest ([0-9a-f]{16})", body)
+    if mp and "digest" not in head:
+        head += " [PASS %s %s]" % (mp.group(2), mp.group(3))
+    out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s; claims:"
            % (tag, ARCHIVE_REL, digest, len(body.encode()), head)]
     for claim, conf in _claims(body):
         if len(claim) > 150:

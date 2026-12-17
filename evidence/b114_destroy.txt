@@ -1,20 +1,21 @@
 B114 sim.destroy: destroy + owner-transfer law (FUN_00507ef0 arms + FUN_004e4e10 shift-left + FUN_005437d0 cede), 574-row P58 corpus
 
-G0  pins {'shard_012.c': 'd24d8a7353bbfb21', 'shard_013.c': '96c24279b0fe7a31', 'shard_015.c': 'fcfcc641560d1d64', 'p58_gdb_a.log': 'fcbec079caa07052', 'p58_prod.txt': '9e0f1a60694070c7', 'trace_p58a.jsonl': '53d98f53832f6b44'} | shards 42 | anchors 44/44 | bad []
-ok   G0 pins + decoded anchor lines  6 sha16 pins match; 44 anchors exact at their cited lines (34393,34444,34445,34447,34692,34693,34694,34695,34696,34697,34698,34704,34714,34717,34718,14336,14384,14396,14453,14454,14455,14461,30298,30324,30410,30428,30438,30445,2181,2723,8597,20839,19989,19991,19992,19994,20991,20995,2598,2600,2612,12529,12538,12542)
+G0  pins {'shard_012.c': 'd24d8a7353bbfb21', 'shard_013.c': '96c24279b0fe7a31', 'shard_015.c': 'fcfcc641560d1d64', 'p58_gdb_a.log': 'fcbec079caa07052', 'p58_prod.txt': '9e0f1a60694070c7', 'trace_p58a.jsonl': '53d98f53832f6b44'} | shards 42 | anchors 45/45 | bad []
+ok   G0 pins + decoded anchor lines  6 sha16 pins match; 45 anchors exact at their cited lines (34393,34444,34445,34447,34692,34693,34694,34695,34696,34697,34698,34704,34712,34714,34717,34718,14336,14384,14396,14453,14454,14455,14461,30298,30324,30410,30428,30438,30445,2181,2723,8597,20839,19989,19991,19992,19994,20991,20995,2598,2600,2612,12529,12538,12542)
 
-G1  guard terms 10/10 | truth table 96 rows, bad 0
-ok   G1 Capture_Base guard decode + truth table  guard :34692-34698 carries param_3/local_2c/0x40000/FUN_0059a3e0/pop>1/0x985b10&rec+0xa/0x920434/pop-1/==0/FUN_004e4e10; 96-row truth table matches (destroy only pop==1 & !recapture & !flag & !protected & (human_seen|net); pop>1 -> capture pop-1)
+G1  guard terms 11/11 | truth table 96 rows, bad 0
+ok   G1 Capture_Base guard decode + truth table  guard :34692-34698 carries param_3/local_2c/0x40000/FUN_0059a3e0/pop>1/0x985b10&rec+0xa/0x920434/pop-1/==0/FUN_004e4e10; 96-row truth table incl g18 (capture 0, destroy None) matches (destroy only pop==1 & !recapture & !flag & !protected & (human_seen|net); pop>1 -> capture pop-1)
 
 G2  length formula (count-k-1)*0x130 grid ok=True | shift-left True | move-last differs True
 ok   G2 FUN_004e4e10 destroy core (shift-left)  :14453-14455 memmove(&rec[k],&rec[k+1],(count-k-1)*0x130) + :14461 count-1; model shift-left matches synthetic array; B10/basefound last-record reading differs
 
-G3  census 15 sites / 13 functions; arms tagged True
+G3  census 15 sites / 13 functions; arms tagged True | lines re-read True
 ok   G3 FUN_004e4e10 caller census  15 call sites in 13 functions over 42 shards == exact list; pop-1-capable arms: capture FUN_00507ef0, starve FUN_004ee410, visit-starve FUN_004ef6d0, worm FUN_00585720
 
 G4  rows 574 boundaries 30 i==pos True | adds [(2163, 20, 48, 6), (2167, 48, 26, 1), (2170, 43, 25, 1), (2176, 27, 25, 5), (2180, 46, 30, 1)] | transfers [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2), (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)] deltas [-1, 0, -1, -2]
     destroy (2166, 16, 16, 4, 5, 1) shiftleft True movelast False | prod line True | Q2168 b16=(23, 53) b17=(20, 48)
-ok   G4 corpus parse + events + shift-left  574 BASESNAP rows / 30 boundaries; 5 appends; 4 transfers exact; destroy (2166,16,4,5,pop1) at slot 16 shift-left True, move-last False; == p58_prod.txt SNAPSHOT TRANSITIONS; 2168 QUEUE b16=(23,53) b17=(20,48)
+    cede FUN_005437d0 span [30298, 30468] pop_refs [] ok True | model pop 3
+ok   G4 corpus parse + events + shift-left  574 BASESNAP rows / 30 boundaries; 5 appends; 4 transfers exact; destroy (2166,16,4,5,pop1) at slot 16 shift-left True, move-last False; == p58_prod.txt SNAPSHOT TRANSITIONS; 2168 QUEUE b16=(23,53) b17=(20,48); cede span pop_refs 0 & pop kept
 
 G5  human p3 mask 0x08 moves 0 | units 6 | tile4 {'16,4': 32, '20,10': 3, '12,6': 32, '4,4': 32, '15,11': 38} | seen {'16,4': False, '20,10': False, '12,6': False, '4,4': False, '15,11': False}
     dists {'16,4': 50, '20,10': 40, '12,6': 52, '4,4': 62, '15,11': 44}
@@ -26,5 +27,6 @@ G5  human p3 mask 0x08 moves 0 | units 6 | tile4 {'16,4': 32, '20,10': 3, '12,6'
 ok   G5 law reproduces captured destroy + transfers  4 transfers capture arm pop==observed (3 exact; (2174,4,4) resid -1 declared); destroy capture arm ineligible (pop1, human_seen False from save tile4/human mask) -> starve arm destroy; 2166 array == shift-left(2165) != move-last
 
 G6  replay: rows 574 final 22 mismatches [] pop_rows [(2156, 15, 11, 4, 4), (2164, 20, 10, 1, 1), (2167, 12, 6, 2, 2), (2174, 4, 4, 2, 1)]
-ok   G6 full 574-row replay + determinism + digest  model array == all 30 boundary snapshots (574 rows, final 22); pop law holds at 4 capture bases; artifact digest 03c9d6f05819f99a (4284 B) x2
-PASS B114: 7/7 gates  digest 03c9d6f05819f99a
+    pop_drift (non-event rows) {'0': 516, '1': 24, '-1': 12} n=552 bound{-1,0,+1}=True
+ok   G6 full 574-row replay + determinism + digest  model array == all 30 boundary snapshots (574 rows, final 22); pop law holds at 4 capture bases; non-event pop drift bound {-1,0,+1} holds; reserialize round-trip == blob; digest fd8ae4a37bb8affe (4591 B) pinned
+PASS B114: 7/7 gates  digest fd8ae4a37bb8affe

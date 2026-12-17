@@ -22,7 +22,7 @@ from sim import destroycore as dc  # noqa: E402
 
 DC_NAMES = ("PINS", "ANCHORS", "capture_law", "starve_law", "destroy_array",
             "destroy_len", "corpus_events", "save_inputs", "guard_terms",
-            "destroy_census")
+            "destroy_census", "census_lines_ok", "cede_no_pop", "cede_record")
 DV_NAMES = ("digest_of", "replay")
 BASE_DC = {n: getattr(dc, n) for n in DC_NAMES}
 BASE_DV = {n: getattr(dv, n) for n in DV_NAMES}
@@ -142,12 +142,34 @@ def m11():
     dv.digest_of = fake
 
 
-def m12():
+def m13():
+    """Guard defect: the pop-- token is dropped from the term set."""
+    base = BASE_DC["guard_terms"]
+
+    def fake():
+        g = dict(base())
+        g["(&DAT_0095da16)[iVar14] + -1"] = False
+        return g
+    dc.guard_terms = fake
+
+
+def m14():
+    """Cede defect: FUN_005437d0 body reported as touching the pop array."""
+    dc.cede_no_pop = lambda: {"span": [30298, 30468], "pop_refs": [30500],
+                              "ok": False}
+
+
+def m15():
+    """Census-line defect: a pinned census line is reported unreadable."""
+    dc.census_lines_ok = lambda: False
+
+
+def m16():
     pass
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0"], "PINS shard_012.c zeroed -> G0 red (pins re-hashed in artifact)"),
+    ("MU1", m1, ["G0"], "PINS shard_012.c zeroed -> G0 red only (artifact pins are computed sha16, not PINS)"),
     ("MU2", m2, ["G1", "G6"], "human-seen guard term dropped -> G1 red; G6"),
     ("MU3", m3, ["G1", "G6"], "capture_law kills pop 2 -> truth table G1 red; artifact G6"),
     ("MU4", m4, ["G2", "G5", "G6"], "destroy_array move-last -> G2 synthetic, G5 array, G6"),
@@ -158,7 +180,10 @@ MUTANTS = [
     ("MU9", m9, ["G5", "G6"], "starve arm returns capture -> G5 red; artifact G6"),
     ("MU10", m10, ["G6"], "replay drops 2166 destroy -> G6 red only"),
     ("MU11", m11, ["G6"], "digest salted with id(blob) -> G6 red only"),
-    ("MU12", m12, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU13", m13, ["G1", "G6"], "guard pop-- token dropped -> G1 red; G6"),
+    ("MU14", m14, ["G4"], "cede pop-array ref -> G4 red only"),
+    ("MU15", m15, ["G3"], "census-line re-read false -> G3 red only"),
+    ("MU16", m16, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -180,7 +205,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU12":
+        if not want:
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -191,7 +216,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU12" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP %s" % (len(MUTANTS) - 1, MUTANTS[-1][0]))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b114_mutate.txt"), "w") as fh:
         fh.write("\n".join(rows) + "\n")

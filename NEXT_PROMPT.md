@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2; highest B114 `03c9d6f05819f99a`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -157,4 +157,4 @@ audit the NAMED registry by heading identity after the merge).
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123, b108_mutate:9); 7mut NO-OP MU8.
 - P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
-- B114: sim.destroy 7/7 03c9d6f05819f99a (b114_destroy:30); 11mut NO-OP MU12.
+- B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
