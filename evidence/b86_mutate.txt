@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   save sha16 pin zeroed: G0 reddens
+ok   MU2 reddens ['G1']   sea special water cost 2 not 3: G1 sea_special reddens
+ok   MU3 reddens ['G2', 'G3']   tail tie-break flips cardinal/diagonal preference: G2 and G3 route digests redden
+ok   MU4 reddens ['G3']   real-grid route digest pin zeroed: G3 reddens
+ok   MU5 reddens ['G4']   base entry 1000 replaced by 999: G4 base_entry reddens
+ok   MU6 reddens ['G4']   friendly-ring 2500 becomes 2501: G4 friendly_pen reddens
+ok   MU7 reddens ['G5']   snapshot salted with time_ns: G5 determinism reddens
+ok   MU8 reddens ['G6']   B77 regression digest pin wrong: G6 reddens
+ok   MU9 NO-OP   NO-OP: a docstring space changes nothing, so every gate stays green
+RUN PASS 9 mutants, NO-OP MU9
