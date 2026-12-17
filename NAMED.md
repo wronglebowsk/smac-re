@@ -19,6 +19,14 @@
 | G6 B69 parity 47/47; A 8/47 D 17/47; 0 probe/missile fights | `evidence/b76_combat2.txt:16` | V MU7 |
 | G7 determinism x2; G8 live re-measure B52 2269ba678d88a622, B69 5867277359c94474 | `evidence/b76_combat2.txt:18`, `:20` | V MU8 |
 | OPEN: modifier triggers, dialog flow, facility morale, stack cleanup, PRNG, messages | `evidence/b76_combat2.txt:24` | OPEN |
+## B80 (s351-b41, P39, 8/8, 12mut NO-OP MU12) — mid-run SAV save/reload (`sim/savemid.py`, `sim/savemidcore.py`; `savewriter.build_image` +`unit_records=`). `python3 -u -m sim.savemid` -> **`PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90`** (`evidence/b80_savemid.txt:26`); 12mut NO-OP MU12 (`evidence/b80_mutate.txt:14`); rot B71 (`evidence/b80_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins; G1 live @20 y2170 nb22 nu116 uo3 | `evidence/b80_savemid.txt:3`, `:7` | V MU1 MU2 |
+| G2 re-parse field-for-field | `evidence/b80_savemid.txt:10` | V MU3 MU4 MU5 MU6 |
+| G3 reload==live; G4 continue 33e0d9c0c51a0d90 | `evidence/b80_savemid.txt:13-16` | V MU7 MU8 |
+| G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:19-25` | V MU9 MU10 MU11 |
+| OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:4` | OPEN |
 ## B78 (s351-b46, P37) — **`PASS B78: 7/7 gates  digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`.
 |G0 pins 1357 panes, HUD+chip sha; G1 setup fac 2 UNIV t1 2101|`evidence/b78_session.txt:8`, `:9`|V MU1 MU2|
 |G2 17 clicks; BUILD:3 t1, MOVE t2; 3 bounds|`evidence/b78_session.txt:10`|V MU3|
@@ -55,13 +63,12 @@
 | G4 image 242539 B 2156 cid0/7 moved, 3 diffs x2 | `evidence/b73_playcli.txt:17` | V MU5 |
 | G5 state digest d1381b300aba68a5 x2 == sha16 file | `evidence/b73_playcli.txt:20` | V MU6 |
 | OPEN: UI issuer; image pass-through grid/bases/block-A; HUD text; AI pos | `evidence/b73_playcli.txt:21` | OPEN |
-## B71 (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11 mutants NO-OP MU12 (`evidence/b71_mutate.txt:13`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start 2151/18, 2162/19, 2188/26) | `evidence/b71_goldens.txt:14` | V MU1 MU2 |
-| G1 structure 0 viol, distinct; G2 comparator identity | `evidence/b71_goldens.txt:17`, `:20` | V MU3 MU9 |
-| G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo +1): 3 probes UNMODELED-START fail table gate | `evidence/b71_goldens.txt:23-27` | V MU4 MU5 MU10 |
-| G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 | `evidence/b71_goldens.txt:6,8,10`, `:33`, `:36` | V MU6 MU7 MU8 MU9 MU11 |
+## B71 - ROTATED VERBATIM to `docs/named-archive-b80-b71-rows.md` (sha1 `c281421df2805a279bb2e47051e0f27bb939367a`, 1018 B): (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u. One line per archived claim:
+- G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start [V MU1 MU2]
+- G1 structure 0 viol, distinct; G2 comparator identity [V MU3 MU9]
+- G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo [V MU4 MU5 MU]
+- G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 [V MU6 MU7 MU]
+- path tokens: `evidence/b71_goldens.txt:37` `evidence/b71_mutate.txt:13` `evidence/b71_goldens.txt:14` `evidence/b71_goldens.txt:17` `evidence/b71_goldens.txt:23-27` `evidence/b71_goldens.txt:6,8,10`
 
 ## B72 (s350-b42, P31, 6/6, 15mut NO-OP MU15) — orders batch 2 (`sim/orders2.py`). `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 | claim | ev | conf |
@@ -722,26 +729,8 @@ change; grown image re-parses n_units 68, written_sha256 259bd5ab.  Command:
 - BOX: m289_founder_vector.py restores yama to the PRE-toggle value (the box's
   working default is ptrace_scope=0; 1 blocks n100's own /proc/pid/mem reads).
 
-## B13 (s237, BUILD 12/12) - the pod-driven founding-dispatch leg: sim/hubfound.py turns the M290 law executable
-- `dispatch(pod_rec, target, auto_build_flag=False)` (s240-corrected legs,
-  sim/hubfound.py:94): distant target -> ("distant",) - the 0x563dfa leg,
-  NEVER founds AND NEVER msgs (the old "distant -> msg 0x2408" claim is
-  RETRACTED per M293); own tile + flag True -> ("msg", 0x2408); own tile +
-  flag False -> ("found", owner, x, y) read FROM THE POD RECORD (the live
-  vector's owner+14/y+10/x+8 loads are M290's byte facts, gated in
-  scripts/m290_hub_decision.py). Pods compose via B12's create_record, read
-  back at the save-view fields x@0 y@2 owner@14.
-- Parity = the M289 record: 7 FOUND (all ret 0x4ccbe2) + 2 DESTROY rows in
-  evidence/m289_gdb_raw.log; ALL 9 pre-op ledger cnts agree with the replay;
-  end 23 peak 24 == the trace_m289_20261110_071759.jsonl curve; legality in
-  the 44-B record view (all 7 land cat 3, none a base tile). RIVALS: ungated
-  distant dispatch invents 7 tuples, 0 in the record; B10 placeholder
-  reproduces 0/7. Written image: bases_override grows the ledger +5, prefix
-  diff is ONLY dword 72, tail byte-identical, re-parses n_bases 23. Destroy
-  slot ASSUMED last (rows carry cnt only). The pod WALK (score law
-  0x563c00-0x563d40) stays DECLARED - the next ANALYSE frontier.
-- Acceptance: `python3 -m sim.selftest --b13 programs/saves/m54b_clean.SAV`
-  -> PASS B13: 12/12 (`evidence/b13_hubfound.txt`).
+## B13 - ROTATED VERBATIM to `docs/named-archive-b80-b13-rows.md` (sha1 `ac374ae4ed75142423cb1765682d893d55691983`, 1463 B): (s237, BUILD 12/12) - the pod-driven founding-dispatch leg: sim/hubfound.py turns the M290 law executable. One line per archived claim:
+- path tokens: `sim/hubfound.py:94` `scripts/m290_hub_decision.py` `evidence/m289_gdb_raw.log` `evidence/b13_hubfound.txt`
 
 ## M291 - ROTATED VERBATIM to `docs/named-archive-s349-b68-rows.md` (sha1 `c167e5827d019cdc6ded5e115c87ea39b8ba44ef`, 975 B): - the hub founding SCAN law (s238, 10/10, no box). One line per archived claim:
 
