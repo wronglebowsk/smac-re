@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B105 `7833abaa032e0863`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B105 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B107 `c58c2c752b8271fe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B107 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -6,7 +6,7 @@ Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/n
 ## BUDGET — read first (compression CANNOT be relied on)
 
 TOOL CALLS:
-**0-6** brief + this + notes tail; **6-30** slice, **commit by 15**; **30-40** STOP
+**0-6** brief+this+notes tail; **6-30** slice, **commit by 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B; never
 `rm`/`git checkout --`; patch/append.
@@ -136,7 +136,7 @@ audit the NAMED registry by heading identity after the merge).
 - B93: sim.basescreen 4057d1dc377af633 (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+.
 - B92: sim.combat4 8/8 ca850e1e579de04b (b92_combat4:20); 10mut MU11 (b92_mutate:13).
-- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 50t; 9mut MU10 (b88_mutate:11).
+- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 9mut MU10 (b88_mutate:11).
 - B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
 - B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
@@ -154,4 +154,5 @@ audit the NAMED registry by heading identity after the merge).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23); 8mut NO-OP MU8 (b110_mutate:10).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
+- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33); 9mut MU10.
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); R-ORD1 recon; 7mut NO-OP MU8 (b108_mutate:9).
