@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B81; last merged build B81 `37f295086f36d554`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B81 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B84; last merged build B84 `34c1de2152ea57ee`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B84 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -140,4 +140,5 @@ audit the NAMED registry by heading identity after the merge).
 - B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (b80_savemid.txt:26); 12mut MU12.
 - B77: sim.orders3 PASS 6/6 603e23280967a1e3 (b77_orders3.txt:40) 20mut MU20
 - P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
-- B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
+- B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6.
+- B84 (P42): `sim.bandwork` PASS 7/7 `34c1de2152ea57ee` (`b84_bandwork.txt:47`); 7mut NO-OP MU8 (`b84_mutate.txt:8`).

@@ -1,0 +1,47 @@
+B84  sim.bandwork: divergence classification over the B79 same-start band (recomputed from the B79 artifact blob)
+     B79 blob schema smac-goldenband/1 digest 858fc50b0870dd2b (pin 858fc50b0870dd2b) band 50 turns cells 200 sum_n 352 n profile 3 t0-7 / 2 t8-29 / 1 t30-49  sim digests new 953df090e2ab3b41 sav cacf0e33cf43875d
+
+DETERMINISM MAP  from the B79 blob determinism (banded runs identical on n>=2 turns)
+    year       deterministic det 30 var  0 n1 20  var_turns(1-based) []
+    n_bases    run-varying   det 12 var 18 n1 20  var_turns(1-based) [6, 7, 8, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30]
+    bases_ours deterministic det 30 var  0 n1 20  var_turns(1-based) []
+    units_ours run-varying   det 17 var 13 n1 20  var_turns(1-based) [10, 11, 12, 16, 17, 19, 20, 21, 22, 23, 28, 29, 30]
+    deterministic fields ['year', 'bases_ours']  run-varying fields ['n_bases', 'units_ours']
+
+CLASSIFICATION  sim vs B79 band cells: agreement (lo==hi==v) / in-band divergence (lo<=v<=hi, lo<hi) / out-of-band (v<lo or v>hi, model gap)
+    new agree 129  in_band_divergence 31  out_of_band 40  cells 200  leading_in_band 30  in_band_clean False
+    new in-band_divergence turns  year []  n_bases [6, 7, 8, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30]  bases_ours []  units_ours [10, 11, 12, 16, 17, 19, 20, 21, 22, 23, 28, 29, 30]
+    new first_out {'turn': 31, 'field': 'n_bases', 'value': 23, 'lo': 24, 'hi': 24, 'n': 1, 'direction': 'below', 'gap': 1, 'boundary': 24}  last_out {'turn': 50, 'field': 'units_ours', 'value': 9, 'lo': 5, 'hi': 5, 'n': 1, 'direction': 'above', 'gap': 4, 'boundary': 5}  out_fields {'year': 0, 'n_bases': 20, 'bases_ours': 0, 'units_ours': 20}
+    sav agree 129  in_band_divergence 31  out_of_band 40  cells 200  leading_in_band 30  in_band_clean False
+    sav in-band_divergence turns  year []  n_bases [6, 7, 8, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25, 26, 27, 30]  bases_ours []  units_ours [10, 11, 12, 16, 17, 19, 20, 21, 22, 23, 28, 29, 30]
+    sav first_out {'turn': 31, 'field': 'n_bases', 'value': 23, 'lo': 24, 'hi': 24, 'n': 1, 'direction': 'below', 'gap': 1, 'boundary': 24}  last_out {'turn': 50, 'field': 'units_ours', 'value': 9, 'lo': 5, 'hi': 5, 'n': 1, 'direction': 'above', 'gap': 4, 'boundary': 5}  out_fields {'year': 0, 'n_bases': 20, 'bases_ours': 0, 'units_ours': 20}
+
+RANKED OUT-OF-BAND WORKLIST  (contiguous gaps per field; rank total_gap desc, cells desc, first_turn asc, field)
+    #1 n_bases    turns 31..50 cells 20 below first t31 23 vs [24,24] gap 1  last t50 23 vs [32,32] gap 9  max_gap 9 total_gap 79
+    #2 units_ours turns 31..50 cells 20 above first t31 5 vs [3,3] gap 2  last t50 9 vs [5,5] gap 4  max_gap 4 total_gap 57
+
+PROBES  synthetic rejection controls (above-max / below-min, boundaries accepted, clean trace in-band-clean then one flipped out-of-band cell fails)
+    above-max            cell [6, 'n_bases'] value 20 expect out_of_band  got out_of_band  ok True
+    below-min            cell [10, 'units_ours'] value 5 expect out_of_band  got out_of_band  ok True
+    boundary-min         cell [6, 'n_bases'] value 18 expect in_band      got in_band      ok True
+    boundary-max         cell [6, 'n_bases'] value 19 expect in_band      got in_band      ok True
+    single-value-in      cell [1, 'year'] value 2151 expect agreement    got agreement    ok True
+    single-value-out     cell [1, 'year'] value 2152 expect out_of_band  got out_of_band  ok True
+    clean-trace-clean    cell None value None expect in_band      got in_band      ok True out_of_band 0 in_band_clean True
+    clean-trace-one-out  cell [6, 'n_bases'] value 20 expect out_of_band  got out_of_band  ok True out_of_band 1 in_band_clean False
+
+G0  recomputed digest 858fc50b0870dd2b sha(blob) 858fc50b0870dd2b pin 858fc50b0870dd2b schema smac-goldenband/1 n_ok True sum_n 352 cells 200 sim_ok True memb_ok True
+ok   G0 B79 blob pins  B79 goldenband blob recomputed live: digest and sha256(blob)[:16] == pinned 858fc50b0870dd2b; schema smac-goldenband/1, 50 band turns, n profile 3/2/1, 200 cells, sum_n 352, min<=max, sim digests pinned (new 953df090e2ab3b41, sav cacf0e33cf43875d), band tags ['m289', 'b70', 'retry'] / unbanded ['m294adv', 'm292', 'm294'] disjoint, determinism keys == 4 fields
+G1  counts new {'agreement': 129, 'in_band': 31, 'out_of_band': 40} sav {'agreement': 129, 'in_band': 31, 'out_of_band': 40} same_modes True bad []
+ok   G1 classification partition  every cell of the 200 classified into exactly one class per mode: agreement 129, in-band divergence 31 (n_bases 18, units_ours 13, year 0, bases_ours 0), out-of-band 40 (n_bases 20, units_ours 20); by_field pinned; in-band divergence turns pinned per field; out-of-band turns 31..50, leading in-band 30, in_band_clean False; first out t31 n_bases 23 vs [24,24] below gap 1, last out t50 units_ours 9 vs [5,5] above gap 4; new and sav classifications identical
+G2  det_bad [] det_cls True cross_ok True red_ok True
+ok   G2 determinism map  determinism map from the B79 blob: year deterministic det 30 var 0 n1 20; bases_ours deterministic 30/0/20; n_bases run-varying 12/18 n1 20 var turns [6,7,8,10,11,12,13,14,19,20,21,22,23,24,25,26,27,30]; units_ours run-varying 17/13 n1 20 var turns [10,11,12,16,17,19,20,21,22,23,28,29,30]; deterministic fields [year,bases_ours] vs run-varying [n_bases,units_ours]; cross-check: in-band divergence turns == varying turns exactly, deterministic fields agree 50/50, every out-of-band cell equals an independent re-derivation from the blob band + sim value and lies on a run-varying field
+G3  work gaps 2 ranks [1, 2] sha 7a76f59f496edeee (pin 7a76f59f496edeee) text_sha 63797243e4ea2e0d (pin 63797243e4ea2e0d) ranked True
+ok   G3 ranked out-of-band worklist  2 contiguous gaps ranked total_gap desc: #1 n_bases turns 31..50, 20 cells, below, first t31 23 vs [24,24] gap 1, last t50 23 vs [32,32] gap 9, max_gap 9 total_gap 79; #2 units_ours turns 31..50, 20 cells, above, first t31 5 vs [3,3] gap 2, last t50 9 vs [5,5] gap 4, max_gap 4 total_gap 57; worklist sha16 7a76f59f496edeee == pin, text sha16 63797243e4ea2e0d == pin; strictly descending total_gap
+G4  probes_ok True clean_out 0 clean_verdict True one_out 1 one_verdict False fail_ok True
+ok   G4 synthetic rejection  above-max cell (turn 6 n_bases hi+1 = 20) and below-min (turn 10 units_ours lo-1 = 5) classified out-of-band with direction+gap at that exact cell; boundary min/max classified in-band divergence; single-value year 2151 agreement / 2152 out-of-band above gap 1; a clean synthetic trace (v=lo every cell) is in-band-clean (out_of_band 0) and one flipped out-of-band cell (turn 6 n_bases 20) makes the verdict fail (out_of_band 1, in_band_clean False) at its exact cell
+G5  artifact smac-bandwork/1 round-trip True digest 34c1de2152ea57ee == pin 34c1de2152ea57ee (15338 B) modes 2 worklist 2 probes 8
+ok   G5 artifact blob  canonical JSON blob 15338 B (schema smac-bandwork/1, b79_digest 858fc50b0870dd2b, determinism map 4 fields, modes new/sav with counts + by_field + 31 in-band cells + 40 out-of-band cells + out turns, ranked worklist 2 gaps, 8 probes) parses back equal to the table; digest = sha256(blob)[:16] == pinned 34c1de2152ea57ee
+G6  determinism: second build blob identical True digest 34c1de2152ea57ee / 34c1de2152ea57ee (pin 34c1de2152ea57ee); class lines 4 sha 091dd604042cbfa1 (pin 091dd604042cbfa1), work lines 2 sha 63797243e4ea2e0d (pin 63797243e4ea2e0d), shape True
+ok   G6 determinism + rendered shape  two in-process builds (fresh B79 blob + fresh sim runs + fresh classification) give the identical blob and pinned digest 34c1de2152ea57ee; rendered classification block 4 lines sha16 091dd604042cbfa1 == pin and worklist block 2 lines sha16 63797243e4ea2e0d == pin; no unbanded tag in either block
+PASS B84: 7/7 gates  digest 34c1de2152ea57ee
