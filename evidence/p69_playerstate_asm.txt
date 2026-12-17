@@ -1,0 +1,52 @@
+P69-ANS player-state address-vs-offset trap: objdump -d -M intel --start-address=0x4f6030 --stop-address=0x4fd6eb programs/terran.exe (FUN_004f6030 governor)
+DAT_008f0d60 is a POINTER: asm loads eax = DWORD PTR ds:0x8f0d60; fields are [ptr + 2*pseudocode_offset] (pseudo +0x1c -> asm [eax+0x38], pseudo +0x18 -> [edx+0x30], pseudo [3] -> [eax+0x6]).
+Strategy stride check: eax = 359*faction (lea/shl/sub chain), then DWORD PTR [eax*4+0x927a68] -> byte stride 359*4=0x59c.
+--- 0x004f612f..0x004f6138 ---
+  4f612f:	a1 60 0d 8f 00       	mov    eax,ds:0x8f0d60
+  4f6134:	8b 40 38             	mov    eax,DWORD PTR [eax+0x38]
+  4f6137:	a9 00 00 00 80       	test   eax,0x80000000
+--- 0x004f66ce..0x004f66ec ---
+  4f66ce:	8b 15 60 0d 8f 00    	mov    edx,DWORD PTR ds:0x8f0d60
+  4f66d4:	8b 3d 70 a3 92 00    	mov    edi,DWORD PTR ds:0x92a370
+  4f66da:	33 f6                	xor    esi,esi
+  4f66dc:	8b 82 18 01 00 00    	mov    eax,DWORD PTR [edx+0x118]
+  4f66e2:	89 75 90             	mov    DWORD PTR [ebp-0x70],esi
+  4f66e5:	85 c0                	test   eax,eax
+  4f66e7:	74 3f                	je     0x4f6728
+  4f66e9:	3b 82 14 01 00 00    	cmp    eax,DWORD PTR [edx+0x114]
+--- 0x004f6705..0x004f6724 ---
+  4f6705:	39 7a 40             	cmp    DWORD PTR [edx+0x40],edi
+  4f6708:	7f 1e                	jg     0x4f6728
+  4f670a:	f6 42 30 02          	test   BYTE PTR [edx+0x30],0x2
+  4f670e:	75 14                	jne    0x4f6724
+  4f6710:	85 f6                	test   esi,esi
+  4f6712:	74 14                	je     0x4f6728
+  4f6714:	8b 42 7c             	mov    eax,DWORD PTR [edx+0x7c]
+  4f6717:	8b 8a 80 00 00 00    	mov    ecx,DWORD PTR [edx+0x80]
+  4f671d:	2b c1                	sub    eax,ecx
+  4f671f:	83 f8 01             	cmp    eax,0x1
+  4f6722:	7e 04                	jle    0x4f6728
+  4f6724:	46                   	inc    esi
+--- 0x004f96a1..0x004f96ac ---
+  4f96a1:	8b 15 60 0d 8f 00    	mov    edx,DWORD PTR ds:0x8f0d60
+  4f96a7:	0f be 4a 06          	movsx  ecx,BYTE PTR [edx+0x6]
+  4f96ab:	3b 8d a0 fe ff ff    	cmp    ecx,DWORD PTR [ebp-0x160]
+--- 0x004f6c2d..0x004f6c3c ---
+  4f6c2d:	8b 0d 60 0d 8f 00    	mov    ecx,DWORD PTR ds:0x8f0d60
+  4f6c33:	8b 97 60 da 95 00    	mov    edx,DWORD PTR [edi+0x95da60]
+  4f6c39:	8b 41 50             	mov    eax,DWORD PTR [ecx+0x50]
+  4f6c3c:	3b d0                	cmp    edx,eax
+--- 0x004f7aba..0x004f7ac2 ---
+  4f7aba:	80 79 06 03          	cmp    BYTE PTR [ecx+0x6],0x3
+  4f7abe:	0f 8d 2d 01 00 00    	jge    0x4f7bf1
+--- 0x004fcd4a..0x004fcd6c ---
+  4fcd4a:	8b 4d fc             	mov    ecx,DWORD PTR [ebp-0x4]
+  4fcd4d:	8d 04 89             	lea    eax,[ecx+ecx*4]
+  4fcd50:	8d 04 c0             	lea    eax,[eax+eax*8]
+  4fcd53:	c1 e0 03             	shl    eax,0x3
+  4fcd56:	2b c1                	sub    eax,ecx
+  4fcd58:	8b 14 85 68 7a 92 00 	mov    edx,DWORD PTR [eax*4+0x927a68]
+  4fcd5f:	8b 45 f8             	mov    eax,DWORD PTR [ebp-0x8]
+  4fcd62:	8b 80 8c d6 94 00    	mov    eax,DWORD PTR [eax+0x94d68c]
+  4fcd68:	8d 44 02 08          	lea    eax,[edx+eax*1+0x8]
+  4fcd6c:	0f af c3             	imul   eax,ebx

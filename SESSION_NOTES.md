@@ -280,3 +280,28 @@ reseed events.
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
+
+## Session 358-b43 — P69-ANS: per-visit governor-input capture (box n100, extends P58)
+
+- **Q** (P69 blocked_on): will a capture snapshot base buildings + faction tech/energy at each visit? **ANSWER PROVIDED**:
+  `evidence/p69_hook.gdb` sha16 3f878986a838392c (P58 15 bps + gdb-python emitters, forced clock 0x12345678) snapshots
+  at each QUEUE visit (0x4e5560) the visited base record 0x130 B (0x95da10+b*0x130; buildings bitset 0x95da9c, flags
+  0x95da40, int 0x95daa4), owner faction record 0x20bc (0x94d434+o*0x20bc; tech 128x16 @+0x1374, energy @+0x3f4),
+  owner strategy block 0x59c (0x927a68+o*0x59c, asm 4fcd58), 8-faction cross-read slices, and the DAT_008f0d60 player
+  state struct 0x140 B; at each BOUNDARY (0x51f554) player state + all 8 faction records + unit table (0x933278);
+  once at y=2151 static item table 0x984d38 + design table 0x98ada8.
+- **TRAP CAUGHT**: DAT_008f0d60 is a POINTER VARIABLE whose value IS the visited base record address 0x95da10+b*0x130
+  (asm 4f612f/4f6134/4f96a7 vs Ghidra pseudo: field offsets = 2x pseudocode, `evidence/p69_playerstate_asm.txt:5-6`);
+  ps[:0x130]==brec for 216/216 events.
+- **CAPTURES**: `run_p69.sh a 30` / `b 30` from m54b_clean: `evidence/p69_gdb_a.log` sha16 624e86b3f3594c76,
+  `evidence/p69_gdb_b.log` sha16 cb422e7a22ab51d7 (1451 lines each; A==B 1406 events ordered, only ASLR/LWP pid header
+  lines differ; 216 QUEUE/P69, 31 BOUNDARY, 574 BASESNAP, 30 P69S, 1 P69T; owners {1:29,2:59,4:21,5:34,6:58,7:15};
+  building ids [1,2,3,10,27,28,29,30,31,32,33]; strategy nonzero 15 events; energy 7..30; tech nonzero 247 words).
+- **ACCEPT**: `python3 -u scripts/p69-ans_probe.py` -> `PASS P69-ANS: 6/6 gates  digest a44edeab7ed42ccd`
+  (`evidence/p69_inputs.txt:261`; canonical `smac-p69inputs/1` blob digest 24afd6b99b005234 len 39514, x2 identical);
+  `python3 -u scripts/p69-ans_mutate.py` -> `RUN PASS 29 mutants, NO-OP MU26` (`evidence/p69_mutate.txt:30`).
+- **NAMED**: rotated B109+B101+B99+B35 VERBATIM to `docs/named-archive-p69-ans-b109-b101-b99-rows.md` (verify PASS,
+  `evidence/p69_named_rotate.txt:5`); NAMED 247,948 B + P69-ANS block 849 B -> 248,797 B. P69 -> READY B123
+  (`SLICE_QUEUE.md:101`); `evidence/p69_inputs.txt` pin cited in its accept.
+- **PITFALL**: DAT_008f0d60 is a pointer, not a struct; base record offsets in asm are 2x the pseudocode (+0x38 vs
+  +0x1c). Box n100 clean after run B (gdb TERM'd -> detach line appended, terran+wineserver killed).
