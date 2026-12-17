@@ -36,6 +36,7 @@ SCHEMA = "smac-rngledger/1"
 SHA_B95_PIN = "32e1a29713db9966"
 HIST_SHA16_PIN = "3ceab8711f8105d7"
 B102_DIGEST_PIN = "9a6a9efdeb249dbd"
+VALUES_DIGEST_PIN = "3b4ecbbdf8a73101"
 N_HIST_ROWS = 23
 N_SITES = 6
 N_INTERVALS = 12
@@ -60,8 +61,8 @@ def rd(rel):
 
 
 def blocks_for(hist, turn):
-    """R-ORD1 block order for one interval: ascending (site, caller, count)."""
-    return sorted((r["site"], r["caller"], r["count"]) for r in hist if r["turn"] == turn)
+    """R-ORD1 block order for one interval (owner: rngledgercore.r_ord1_blocks)."""
+    return c.r_ord1_blocks(hist, turn)
 
 
 def values_of(ch):
@@ -87,7 +88,7 @@ def build_all():
     art = {
         "schema": SCHEMA,
         "order_rule": c.R_ORD1,
-        "sources": {"b95_sha16": c.sha16(t95),
+        "sources": {"b95_sha16": sha16(B95),
                     "b101_hist_sha16": c.hist_sha16(hist),
                     "b102_digest": rr["digest"]},
         "intervals": [{"turn": iv["turn"], "year": iv["year"], "n": len(iv["values"]),
@@ -116,7 +117,7 @@ class Report:
 def gate_g0(st):
     rows, bounds, hist, tab102, rr = (st["rows95"], st["bounds"], st["hist"],
                                       st["tab102"], st["rr"])
-    sha_ok = c.sha16(st["t95"]) == SHA_B95_PIN
+    sha_ok = sha16(B95) == SHA_B95_PIN
     rows_ok = (len(rows) == 12 and [r["turn"] for r in rows] == list(range(12))
                and [r["year"] for r in rows] == list(range(2151, 2163))
                and all(r["lcg_steps"] > 0 for r in rows))
@@ -141,7 +142,7 @@ def gate_g0(st):
     detail = ("b95 sha16 %s pin %s; rows 12 %s; boundaries 13 %s; totals crt %s lcg %s %s; "
               "B101 hist rows %d %s; sites %d mapped to ghidra_out fns %s; per-turn hist "
               "counts == B95 lcg_steps %s; B102 digest %s pin %s + 12 values sha16 rows %s"
-              % (c.sha16(st["t95"]), SHA_B95_PIN, rows_ok, bnd_ok, tcrt, tlcg, tot_ok,
+              % (sha16(B95), SHA_B95_PIN, rows_ok, bnd_ok, tcrt, tlcg, tot_ok,
                  len(hist), hist_ok, len(callers), map_ok, per_ok, rr["digest"],
                  B102_DIGEST_PIN, b102_ok))
     return ok, detail
@@ -189,12 +190,15 @@ def gate_g2(st):
     pin_ok = st["rr"]["digest"] == B102_DIGEST_PIN
     vd = c.values_digest([{"turn": ch["turn"], "values": chains[ch["turn"]]}
                           for ch in st["rr"]["chains"]])
+    vd_ok = vd == VALUES_DIGEST_PIN
     ev_ok = (all(e["value"] == chains[e["interval"]][e["position"]]
                  for e in st["events"]) and checked == TOTAL_EVENTS)
-    ok = bad == 0 and checked == TOTAL_EVENTS and sha_ok and pin_ok and ev_ok
+    ok = bad == 0 and checked == TOTAL_EVENTS and sha_ok and pin_ok and vd_ok and ev_ok
     detail = ("ledger events checked %d, value mismatches vs B102 %d; per-interval values "
-              "sha16 == B102 evidence rows %s; B102 build digest == pin %s %s; values digest %s"
-              % (checked, bad, sha_ok, st["rr"]["digest"], pin_ok, vd))
+              "sha16 == B102 evidence rows %s; B102 build digest == pin %s %s; values digest "
+              "%s pin %s %s"
+              % (checked, bad, sha_ok, st["rr"]["digest"], pin_ok, vd, VALUES_DIGEST_PIN,
+                 vd_ok))
     return ok, detail
 
 

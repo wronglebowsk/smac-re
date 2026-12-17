@@ -84,8 +84,18 @@ def per_interval_blocks(rows):
     return {k: sorted(v) for k, v in by.items()}
 
 
+def r_ord1_blocks(hist_rows, turn):
+    """R-ORD1 block order for one interval: ascending (site, caller, count)."""
+    return sorted((r["site"], r["caller"], r["count"]) for r in hist_rows
+                  if r["turn"] == turn)
+
+
 def build_events(hist_rows, values, turn):
-    """R-ORD1 event list for one interval: [(position, site, caller, value)]."""
+    """Event list for one interval from blocks in the GIVEN order.
+
+    R-ORD1 ordering is owned by r_ord1_blocks(); callers pass its output.
+    Returns [{"interval", "position", "site", "caller", "value"}].
+    """
     blocks = [(r["site"], r["caller"], r["count"]) for r in hist_rows
               if r["turn"] == turn]
     seq = []

@@ -117,7 +117,7 @@ int year pos site       caller          value
 
 ok   G0 pins + three-source parse  b95 sha16 32e1a29713db9966 pin 32e1a29713db9966; rows 12 True; boundaries 13 True; totals crt 7092 lcg 107 True; B101 hist rows 23 True; sites 6 mapped to ghidra_out fns True; per-turn hist counts == B95 lcg_steps True; B102 digest 9a6a9efdeb249dbd pin 9a6a9efdeb249dbd + 12 values sha16 rows True
 ok   G1 per-interval per-site counts == B101  per-interval per-site counts == B101 hist rows True; blocks 23 (pin 23); total 107 == 107 == events 107 True; intervals 12 True; recomputed hist sha16 3ceab8711f8105d7 pin 3ceab8711f8105d7 True
-ok   G2 values == B102 pin  ledger events checked 107, value mismatches vs B102 0; per-interval values sha16 == B102 evidence rows True; B102 build digest == pin 9a6a9efdeb249dbd True; values digest 3b4ecbbdf8a73101
+ok   G2 values == B102 pin  ledger events checked 107, value mismatches vs B102 0; per-interval values sha16 == B102 evidence rows True; B102 build digest == pin 9a6a9efdeb249dbd True; values digest 3b4ecbbdf8a73101 pin 3b4ecbbdf8a73101 True
 ok   G3 ledger structure + R-ORD1  12 intervals, 107 events; (interval, position) unique sorted True; fields True; positions contiguous 0..n-1 True; site blocks == ascending-site R-ORD1 True; order rule declared True; counts [9, 6, 12, 11, 7, 11, 5, 14, 7, 5, 16, 4]
 ok   G4 determinism + artifact  build1 digest e7b72ac44cf32bde build2 digest e7b72ac44cf32bde blob identical True | sha256(blob)[:16] e7b72ac44cf32bde pin e7b72ac44cf32bde | artifact smac-rngledger/1 10116 B (pin 10116) intervals 12 events 107 shape True
 PASS B108: 5/5 gates  digest e7b72ac44cf32bde

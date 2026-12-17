@@ -24,10 +24,10 @@ from sim import rngledgercore as c  # noqa: E402
 
 NAMES = ("SHA_B95_PIN", "HIST_SHA16_PIN", "B102_DIGEST_PIN", "N_HIST_ROWS", "N_SITES",
          "N_INTERVALS", "TOTAL_EVENTS", "TOTAL_LCG", "TOTAL_CRT", "SITE_FN_PIN",
-         "DIGEST_PIN", "BLOB_BYTES_PIN", "SCHEMA", "blocks_for", "values_of")
+         "DIGEST_PIN", "BLOB_BYTES_PIN", "SCHEMA", "blocks_for", "values_of", "VALUES_DIGEST_PIN")
 CORE_NAMES = ("parse_b101_hist", "parse_b102_table", "hist_sha16", "site_callers",
               "build_events", "value_sha16", "values_digest", "blob_of", "digest_of",
-              "sha16", "R_ORD1")
+              "sha16", "R_ORD1", "r_ord1_blocks")
 BASE = {n: (copy.deepcopy(getattr(b, n)) if isinstance(getattr(b, n), (dict, list, tuple))
             else getattr(b, n)) for n in NAMES}
 CBASE = {n: getattr(c, n) for n in CORE_NAMES}
@@ -90,8 +90,8 @@ def m5():
 
 def m6():
     """R-ORD1 order reversed: blocks by descending site address."""
-    base = BASE["blocks_for"]
-    b.blocks_for = lambda hist, turn: sorted(base(hist, turn), reverse=True)
+    base = CBASE["r_ord1_blocks"]
+    c.r_ord1_blocks = lambda hist_rows, turn: list(reversed(base(hist_rows, turn)))
 
 
 def m7():
