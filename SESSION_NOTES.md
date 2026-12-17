@@ -280,3 +280,12 @@ reseed events.
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
+
+## Session 358-b44 — B119: governor-input structure map (`sim.govstate`)
+
+- **PICK/ACCEPT**: P75/B119 READY; branch `milestone/b119`; spine §B119 authored first. `python3 -u -m sim.govstate` -> `PASS B119: 8/8 gates  digest 04c37775345935e1` (`evidence/b119_govstate.txt:22`; layout table :23-31); x2 == pin; `python3 -u scripts/b119_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b119_mutate.txt:12`): MU1 G0+G7, MU2 G1+G7, MU3 G2+G7, MU4 G2, MU5 G3+G7, MU6 G4+G7, MU7 G5, MU8 G6+G7, MU9 G6, MU10 G7.
+- **LAYOUT** (`sim/govstatecore.py`, shard_012.c d24d8a7353bbfb21): base record 0x95da10 stride 0x130 (short 0x98*2 :24543, byte :24545, int 0x4c*4 :14650) 9 rows: x+0x00 i16, y+0x02 i16, owner+0x04 u8, pop+0x06 i8, flags+0x30 i32 (`&0x100000` :24950), min+0x40 i32, head+0x50 i32, bld+0x8c uint8[8] (21 refs :24690..:27785, resolver FUN_00507410 :34027 fac>>3 / :34028 1<<(fac&7)), cnt+0x94 i32 (0x95daa4, 3 refs). tech/attitude 0x94e7a8 stride 0x105e/faction = 0x82f uint16, 21 refs (13 high-byte *2+1, 8 word); strategy 0x927a68 int32 stride 0x59c, 2 refs; energy 0x94d828 int32 stride 0x20bc via iVar7=(int)pbVar19*0x20bc :24550 (no reassign before :28784), 9 refs, 1 pointer view :26523; player state 0x8f0d60 singleton 25 fields 0x01..0x8c, 156 typed + 11 base-int + 1 word view (:28469) = 168 refs on 160 lines, table digest 5e6156a6aac32550.
+- **CAPTURE SPEC** `smac-govstate-capture/1`: `GV y= r= b= o= x= y2= p= h= m= bld=<16hex> cnt=<i32> tech=<8380hex> strat=<i32> energy=<i32> ps=<288hex>`; validator round-trips a synthetic record, rejects each missing required field by name + bad width/type; P58 keys -> missing 6 fields mapping to 6 of B112's 16 missing globals (0x95da9c, 0x95daa4, 0x94e7a8, 0x927a68, 0x94d828, 0x8f0d60).
+- **ROTATION**: NAMED 249,984 -> 249,969 B; rotated B61+B75+B115+B88+B91+B99 VERBATIM -> `docs/named-archive-b119-rows.md` (`scripts/b119_named_rotate.py --verify` PASS; claim-preserving 60-char stubs); B119 block 628 B.
+- **UNMODELED**: runtime VALUES of the fields (no extended capture yet -> B112 BLOCKED stands); 10 of B112's 16 globals by class only; bitmap extent 8 B (ids 0..63 only).
+- **NEXT**: P75 DONE; next READY slice (lane b44 stops).
