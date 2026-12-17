@@ -1,0 +1,648 @@
+{
+ "board": "smac-regress-manifest/1",
+ "known_drift": {
+  "B45": "CHANGED: sim.play accept digest moved by later rungs (B58/B59/B60/B65/B90); now 953df090e2ab3b41",
+  "B49": "FAIL: programs/saves/auto autosaves overwritten by box runs (2026-12-16 22:17-22:23); 2208..2212 chain gone",
+  "B53": "CHANGED: pipeline digest moved (e29afba1c1377442)",
+  "B56": "FAIL: same clobbered autosaves; 13 saves scanned vs 17 recorded (G2 red)",
+  "B58": "CHANGED: startparity digest moved (953df090e2ab3b41)",
+  "B60": "CHANGED: superseded by B66 (module prints PASS B66 f6d3159e570d500d)",
+  "B62": "CHANGED: superseded by B68 (module prints PASS B68 ddc72b9598435a01)",
+  "B63": "CHANGED: superseded by B64 (module prints PASS B64 8fb8e0cc36e7c2c7)",
+  "B64": "CHANGED: board now 30/30 after B90; digest 8fb8e0cc36e7c2c7 vs pin 1069dfa3c5a25bd6 (gates 7/7)",
+  "B65": "CHANGED: newfound digest moved (7d8e2f6c7f85c3d9)",
+  "B67": "CHANGED: orderplay digest moved (e7b1f713f964c02d)"
+ },
+ "rungs": [
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.research"
+   ],
+   "evidence": "evidence/b42_research.txt",
+   "gates": "7/7",
+   "module": "sim.research",
+   "pin": "d53e4aa1f5cb07a0",
+   "rung": "B42"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.ai"
+   ],
+   "evidence": "evidence/b44_ai.txt",
+   "gates": "9/9",
+   "module": "sim.ai",
+   "pin": "4c5edb1a92011258",
+   "rung": "B44"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.play",
+    "--new",
+    "--turns",
+    "50",
+    "--seed",
+    "137844099"
+   ],
+   "evidence": "evidence/b45_play.txt",
+   "gates": "9/9",
+   "module": "sim.play",
+   "pin": "c3d0bb8416f0f16f",
+   "rung": "B45"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.ui",
+    "--shot"
+   ],
+   "evidence": "evidence/b46_ui.txt",
+   "gates": "8/8",
+   "module": "sim.ui",
+   "pin": "2aadba087d2ed01d",
+   "rung": "B46"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.terrain"
+   ],
+   "evidence": "evidence/b47_terrain.txt",
+   "gates": "9/9",
+   "module": "sim.terrain",
+   "pin": "35b4451418c28f5f",
+   "rung": "B47"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.roundtrip"
+   ],
+   "evidence": "evidence/b48_roundtrip.txt",
+   "gates": "10/10",
+   "module": "sim.roundtrip",
+   "pin": "71c8184032c26df1",
+   "rung": "B48"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.growth"
+   ],
+   "evidence": "evidence/b49_growth.txt",
+   "gates": "7/7",
+   "module": "sim.growth",
+   "pin": "edd7dba239cd5db7",
+   "rung": "B49"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.support"
+   ],
+   "evidence": "evidence/b50_support.txt",
+   "gates": "7/7",
+   "module": "sim.support",
+   "pin": "a030db9cfbe73b9b",
+   "rung": "B50"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.diplo"
+   ],
+   "evidence": "evidence/b51_diplo.txt",
+   "gates": "7/7",
+   "module": "sim.diplo",
+   "pin": "5ead80dcdc5f76f7",
+   "rung": "B51"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.combat"
+   ],
+   "evidence": "evidence/b52_combat.txt",
+   "gates": "6/6",
+   "module": "sim.combat",
+   "pin": "2269ba678d88a622",
+   "rung": "B52"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.pipeline"
+   ],
+   "evidence": "evidence/b53_pipeline.txt",
+   "gates": "8/8",
+   "module": "sim.pipeline",
+   "pin": "1bc8ac41eb2bdf7c",
+   "rung": "B53"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.orders"
+   ],
+   "evidence": "evidence/b54_orders.txt",
+   "gates": "6/6",
+   "module": "sim.orders",
+   "pin": "275acfd0f4fd3856",
+   "rung": "B54"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.uiflow"
+   ],
+   "evidence": "evidence/b55_uiflow.txt",
+   "gates": "7/7",
+   "module": "sim.uiflow",
+   "pin": "9693c58b6cc92f6a",
+   "rung": "B55"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.se"
+   ],
+   "evidence": "evidence/b56_se.txt",
+   "gates": "8/8",
+   "module": "sim.se",
+   "pin": "484499232196af3f",
+   "rung": "B56"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.startparity"
+   ],
+   "evidence": "evidence/b58_startparity.txt",
+   "gates": "7/7",
+   "module": "sim.startparity",
+   "pin": "c3d0bb8416f0f16f",
+   "rung": "B58"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.foundparity"
+   ],
+   "evidence": "evidence/b59_foundparity.txt",
+   "gates": "7/7",
+   "module": "sim.foundparity",
+   "pin": "4b67bf7f27584b61",
+   "rung": "B59"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.humanparity"
+   ],
+   "evidence": "evidence/b60_humanparity.txt",
+   "gates": "7/7",
+   "module": "sim.humanparity",
+   "pin": "0a9c8cbc069474af",
+   "rung": "B60"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.aicombat"
+   ],
+   "evidence": "evidence/b61_aicombat.txt",
+   "gates": "7/7",
+   "module": "sim.aicombat",
+   "pin": "849cb36490d8aa38",
+   "rung": "B61"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.uiwalk"
+   ],
+   "evidence": "evidence/b62_uiwalk.txt",
+   "gates": "7/7",
+   "module": "sim.uiwalk",
+   "pin": "a9f7770701159c28",
+   "rung": "B62"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.board"
+   ],
+   "evidence": "evidence/b63_board.txt",
+   "gates": "7/7",
+   "module": "sim.board",
+   "pin": "0f45f952cd24ddef",
+   "rung": "B63"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.board"
+   ],
+   "evidence": "evidence/b64_board.txt",
+   "gates": "7/7",
+   "module": "sim.board",
+   "pin": "1069dfa3c5a25bd6",
+   "rung": "B64"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.newfound"
+   ],
+   "evidence": "evidence/b65_newfound.txt",
+   "gates": "7/7",
+   "module": "sim.newfound",
+   "pin": "05d26b780c6ecb14",
+   "rung": "B65"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.humanparity"
+   ],
+   "evidence": "evidence/b66_humanparity.txt",
+   "gates": "8/8",
+   "module": "sim.humanparity",
+   "pin": "f6d3159e570d500d",
+   "rung": "B66"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.orderplay"
+   ],
+   "evidence": "evidence/b67_orderplay.txt",
+   "gates": "7/7",
+   "module": "sim.orderplay",
+   "pin": "ef48ba6df93b94a8",
+   "rung": "B67"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.uiwalk"
+   ],
+   "evidence": "evidence/b68_uiwalk.txt",
+   "gates": "7/7",
+   "module": "sim.uiwalk",
+   "pin": "ddc72b9598435a01",
+   "rung": "B68"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.combatrecord"
+   ],
+   "evidence": "evidence/b69_combatrecord.txt",
+   "gates": "5/5",
+   "module": "sim.combatrecord",
+   "pin": "5867277359c94474",
+   "rung": "B69"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.goldens"
+   ],
+   "evidence": "evidence/b71_goldens.txt",
+   "gates": "7/7",
+   "module": "sim.goldens",
+   "pin": "b69d138026a14a02",
+   "rung": "B71"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.orders2"
+   ],
+   "evidence": "evidence/b72_orders2.txt",
+   "gates": "6/6",
+   "module": "sim.orders2",
+   "pin": "e3c5f704d867e175",
+   "rung": "B72"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.playcli"
+   ],
+   "evidence": "evidence/b73_playcli.txt",
+   "gates": "6/6",
+   "module": "sim.playcli",
+   "pin": "73128ed88c67f8ad",
+   "rung": "B73"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.uiinput"
+   ],
+   "evidence": "evidence/b74_uiinput.txt",
+   "gates": "6/6",
+   "module": "sim.uiinput",
+   "pin": "c3443ba32d057216",
+   "rung": "B74"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.checkpoint"
+   ],
+   "evidence": "evidence/b75_checkpoint.txt",
+   "gates": "7/7",
+   "module": "sim.checkpoint",
+   "pin": "953df090e2ab3b41",
+   "rung": "B75"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.combat2"
+   ],
+   "evidence": "evidence/b76_combat2.txt",
+   "gates": "9/9",
+   "module": "sim.combat2",
+   "pin": "e7b2e22816a2750a",
+   "rung": "B76"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.orders3"
+   ],
+   "evidence": "evidence/b77_orders3.txt",
+   "gates": "6/6",
+   "module": "sim.orders3",
+   "pin": "603e23280967a1e3",
+   "rung": "B77"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.goldenband"
+   ],
+   "evidence": "evidence/b79_goldenband.txt",
+   "gates": "7/7",
+   "module": "sim.goldenband",
+   "pin": "858fc50b0870dd2b",
+   "rung": "B79"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.savemid"
+   ],
+   "evidence": "evidence/b80_savemid.txt",
+   "gates": "8/8",
+   "module": "sim.savemid",
+   "pin": "33e0d9c0c51a0d90",
+   "rung": "B80"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.golden50"
+   ],
+   "evidence": "evidence/b81_golden50.txt",
+   "gates": "5/5",
+   "module": "sim.golden50",
+   "pin": "37f295086f36d554",
+   "rung": "B81"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.seedpin"
+   ],
+   "evidence": "evidence/b82_seedpin.txt",
+   "gates": "5/5",
+   "module": "sim.seedpin",
+   "pin": "24aa5a033cd060ac",
+   "rung": "B82"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.rng"
+   ],
+   "evidence": "evidence/b83_rng.txt",
+   "gates": "7/7",
+   "module": "sim.rng",
+   "pin": "3d66ad0dffa70970",
+   "rung": "B83"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.bandwork"
+   ],
+   "evidence": "evidence/b84_bandwork.txt",
+   "gates": "7/7",
+   "module": "sim.bandwork",
+   "pin": "34c1de2152ea57ee",
+   "rung": "B84"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.combat3"
+   ],
+   "evidence": "evidence/b85_combat3.txt",
+   "gates": "9/9",
+   "module": "sim.combat3",
+   "pin": "6bf7ba511743b5ee",
+   "rung": "B85"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.pathfind"
+   ],
+   "evidence": "evidence/b86_pathfind.txt",
+   "gates": "7/7",
+   "module": "sim.pathfind",
+   "pin": "a5b065dbbf679437",
+   "rung": "B86"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.metaflow"
+   ],
+   "evidence": "evidence/b87_metaflow.txt",
+   "gates": "6/6",
+   "module": "sim.metaflow",
+   "pin": "04caca13fdfbe27c",
+   "rung": "B87"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.seedpin50"
+   ],
+   "evidence": "evidence/b88_seedpin50.txt",
+   "gates": "5/5",
+   "module": "sim.seedpin50",
+   "pin": "86125120165cd9c7",
+   "rung": "B88"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.rngcensus"
+   ],
+   "evidence": "evidence/b89_rngcensus.txt",
+   "gates": "6/6",
+   "module": "sim.rngcensus",
+   "pin": "ae0194d0912143e7",
+   "rung": "B89"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.aifound"
+   ],
+   "evidence": "evidence/b90_aifound.txt",
+   "gates": "6/6",
+   "module": "sim.aifound",
+   "pin": "ac9f2ef69a4b6e72",
+   "rung": "B90"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.board2"
+   ],
+   "evidence": "evidence/b91_board2.txt",
+   "gates": "6/6",
+   "module": "sim.board2",
+   "pin": "4bf04dc2a609cf41",
+   "rung": "B91"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.combat4"
+   ],
+   "evidence": "evidence/b92_combat4.txt",
+   "gates": "8/8",
+   "module": "sim.combat4",
+   "pin": "ca850e1e579de04b",
+   "rung": "B92"
+  },
+  {
+   "cmd": [
+    "python3",
+    "-u",
+    "-m",
+    "sim.basescreen"
+   ],
+   "evidence": "evidence/b93_basescreen.txt",
+   "gates": "6/6",
+   "module": "sim.basescreen",
+   "pin": "4057d1dc377af633",
+   "rung": "B93"
+  }
+ ]
+}

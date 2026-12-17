@@ -30,7 +30,6 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if needed.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s354 round 9**: B94 playai, B95 drawsched(box), B96 rngattr, B97 regress, B98 combat5, B99 unitscreen.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -146,3 +145,4 @@ audit the NAMED registry by heading identity after the merge).
 - B96: `sim.rngattr` 4/4 `9a4ac988e66311e2` (`b96_rngattr:149`); 4mut MU5.
 - B99: `sim.unitscreen` 6/6 `e97a6b4caf4dd977` (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
+- B97: `sim.regress` 5/5 `1bc9caf8dae6b694` (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
