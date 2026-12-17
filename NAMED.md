@@ -43,6 +43,15 @@
 | G4 ZOC 100/500/2500/1000, base-entry 1000/3000 + doubling, friendly ring 100/500/2500, end-to-end | `:10` | V MU5 MU6 |
 | G5 determinism x2; G6 B77 artifact==live digest 603e23280967a1e3 | `:12` `:14` | V MU7 MU8 |
 | OPEN param flags 0x200/400/800/1000/2000, 0x2/0x4, spend, relation, AI/UI, RNG | `:19` | OPEN |
+## B87 (s352-b46, P45, 6/6 14mut) — meta-dialog (`sim/metaflow.py`). `sim.metaflow` -> **`PASS B87: 6/6 gates  digest 04caca13fdfbe27c`** (`evidence/b87_metaflow.txt:13`); 14mut NO-OP MU8 (`evidence/b87_mutate.txt:16`); rot M289 (`evidence/b87_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 15 kinds==ROUTES; anchors | `evidence/b87_metaflow.txt:7` | V MU1 MU9 |
+| G1 23 routes: hud 650,410; confirm 400,222+sel 400,196; comm 400,347 | `evidence/b87_metaflow.txt:8` | V MU2 MU4 MU10 MU11 MU12 MU15 |
+| G2 unknown bars/no-chrome/unrouted rejected; inject t3 y2103 | `evidence/b87_metaflow.txt:9` | V MU3 MU13 MU14 |
+| G3 5 turns 2101->2106; 5 presses; 3 ai no press; sel pin | `evidence/b87_metaflow.txt:10` | V MU5 MU10 MU11 MU12 |
+| G4 kinds 12==SESSION; 15 split; panes 3 | `evidence/b87_metaflow.txt:11` | V MU6 MU9 MU15 |
+| G5 digest x2 pin; pressed ctl no re-click | `evidence/b87_metaflow.txt:12` | V MU5 MU7 MU10 MU11 MU12 |
 
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |
@@ -769,27 +778,8 @@ chooser/menu path (untestable in this save: empty queue opens no chooser).
 ## M290 - ROTATED VERBATIM to `docs/named-archive-s347-b52-rows.md` (sha1 `b6b1f45c906ba259e138aeea5a4e24f8660dac5f`, 1802 B): (s236, ANALYSE 9/9, MERGED #242) - the hub's founding DECISION: own-tile-gated dispatch, founder args = pod record coords. One line per archived claim:
 - path tokens: `scripts/m290_hub_decision.py:160` `evidence/m290_hub_decision.txt:33` `scripts/m290_hub_decision.py` `evidence/m290_hub_decision.txt`
 
-## M289 (s235, LIVE 7/7, PASS 6/6, MERGED #241) - the recorded AI founds through the AI HUB: FUN_0055f650 -> FUN_004cca50 -> founder FUN_004e47d0; the 0x4408 action-dispatch leg and the 5a0aa0 faction-create chain complete ZERO foundings in the same window
-- One silent bp per vector at the call site UNIQUE to it: hotkey 0x4d1d9c
-  (FUN_004d1280), v4408 0x52e0cc (FUN_0052bce0 case 0x4408), hub 0x563d86
-  (FUN_0055f650), chain 0x5a0b39 (FUN_005a0aa0 -> FUN_0059ec90), place
-  0x5a123e/0x5a1277 (FUN_005a0fa0); founder entry 0x4e47d0 (ret addr on stack
-  = 0x4ccbe2 via CC50 / 0x5a01fd via EC90 / 0x59d899 via 59ce10).
-- RESULT (30-turn m54b_clean window, --no-orders, year 2150->2180): 7 founder
-  hits, EVERY one vec=hub; fac 6x4/5/7/1 at (20,48)(63,51)(12,48)(27,19)(23,33)
-  (27,29)(1,43); count 18->23 with 2 destroys, every FOUND/DESTROY printed
-  count == the expected walk (late=0); 1627 control sweep rows.
-- The chain (5a0aa0) was ENTERED 3x but its EC90 path completed no founding
-  (bailed inside) - reachable-but-inert in this window; v4408 and the player
-  hotkey: 0 entries.  M282's G5 static thesis (AI rides the 0x4408 dispatch
-  leg) is REFUTED live; the founder's live caller is the hub's DIRECT call.
-- SIM IMPACT: basefound.py (B10) assumed faction/coords; the m289 trace
-  (evidence/trace_m289_20261110_071759.jsonl) now gives 7 REAL (fac,x,y)
-  foundings to fit a hub-decision rule against.
-- ACCEPTANCE: python3 scripts/m289_founder_vector.py 30 (rc 0, MEASURED) and
-  the independent re-walk python3 scripts/m289_accept.py -> PASS M289: 6/6.
-- BOX: m289_founder_vector.py restores yama to the PRE-toggle value (the box's
-  working default is ptrace_scope=0; 1 blocks n100's own /proc/pid/mem reads).
+## M289 - ROTATED VERBATIM to `docs/named-archive-b87-m289-rows.md` (sha1 `14aeed7c100a13638c7b4e23ce719d364cccc940`, 1727 B): (s235, LIVE 7/7, PASS 6/6, MERGED #241) - the recorded AI founds through the AI HUB: FUN_0055f650 -> FUN_004cca50 -> founder FUN_004e47d0; the 0x4408. One line per archived claim:
+- path tokens: `evidence/trace_m289_20261110_071759.jsonl` `scripts/m289_founder_vector.py` `scripts/m289_accept.py`
 
 ## B13 - ROTATED VERBATIM to `docs/named-archive-b80-b13-rows.md` (sha1 `ac374ae4ed75142423cb1765682d893d55691983`, 1463 B): (s237, BUILD 12/12) - the pod-driven founding-dispatch leg: sim/hubfound.py turns the M290 law executable. One line per archived claim:
 - path tokens: `sim/hubfound.py:94` `scripts/m290_hub_decision.py` `evidence/m289_gdb_raw.log` `evidence/b13_hubfound.txt`

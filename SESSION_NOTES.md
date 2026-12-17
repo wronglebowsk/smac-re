@@ -328,3 +328,12 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
 - **PITFALL**: mutant harness must clear `sim/__pycache__/pathfind*.pyc` + PYTHONDONTWRITEBYTECODE (same-second same-size restore reused stale pyc).
 - **UNMODELED**: plan-specific friendly-zone full flag matrix; flags 0x200/400/800/1000/2000 + param_5 type-0 rewrite; relation-bit derivation; AI/UI; RNG.
 - **NEXT**: P44 DONE; next READY slice on origin/main.
+## Session 352-b46 — B87: meta-dialog flow state machine (sim.metaflow)
+
+- **PICK**: P45/B87 READY on origin/main; branch `milestone/b87`; spine §B87 authored first.
+- **ACCEPT**: `python3 -u -m sim.metaflow` -> `PASS B87: 6/6 gates  digest 04caca13fdfbe27c` (`evidence/b87_metaflow.txt:13`), x2 identical; `python3 -u scripts/b87_mutate.py` -> `RUN PASS 14 mutants, NO-OP MU8` (`evidence/b87_mutate.txt:16`).
+- **MODEL** `sim/metaflow.py`: `MetaFlow` states HUD_OUR/WAIT_CONFIRM/AI_PHASE/STOP/REJECTED; `ROUTES` maps all 15 `classify()` kinds -> (handler, semantics) + `PANE_ROUTES` vote/council/hive; `step(frame)` -> deterministic action (press 650,410; confirm row (400,196) + OK (400,222); comm OK (400,347); help EXIT (525,344); dest-chooser (497,162); artwork-close (690,577); quit-prompt Escape never OK; title STOP; clean-HUD unknown blind TURN BTN; AI phase no press). Unknown pane (modal_bars / no hud_chrome / unrouted kind) -> reject, state REJECTED.
+- **NUMBERS**: G0 15 classify kinds == ROUTES, driver anchors, trace hist 24 kinds; G1 23 route checks; G2 reject bars/no-chrome/bogus + inject turn 3 stops at year 2103; G3 5 turns 2101->2106, 5 presses, 3 AI frames no press, confirm@(400,222)+sel (400,196) in transcript; G4 session kinds 12 == SESSION_KINDS split 15/3; G5 digest x2 04caca13fdfbe27c == pin. **REVIEW #484** 10 findings fixed: AI-phase unknown = AI gate (prose); MU9-MU15; spine list; confirm select in transcript+digest; T5 prose; rotate docstring.
+- **NAMED**: rotated settled full `## M289` (1727 B -> 425 B stub, sha1 14aeed7c100a13638c7b4e23ce719d364cccc940) VERBATIM to `docs/named-archive-b87-m289-rows.md` (`scripts/b87_named_rotate.py --verify` PASS, `evidence/b87_named_rotate.txt:2`); B87 block 848 B; NAMED 249,441 B.
+- **UNMODELED**: OCR/classify itself, pixel geometry (measured coords only), timing/grace windows, game state (year flip is the scripted fixture), order step, memory phase reads, RNG.
+- **NEXT**: P45 DONE; next READY slice on origin/main (P40-P44 B82-B86 lanes in flight).

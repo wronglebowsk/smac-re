@@ -1,0 +1,2 @@
+M289: archived 1727 B  sha1 computed 14aeed7c100a13638c7b4e23ce719d364cccc940 stub 14aeed7c100a13638c7b4e23ce719d364cccc940 match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 0 stub-bullets 1 citations lost 0 unbounded-ticks 0
+VERIFY PASS
