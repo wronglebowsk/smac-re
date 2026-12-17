@@ -340,3 +340,15 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 - **SCORE**: `sim.play` vs forced 50t trace = 6/50 both modes, div turn 7 `n_bases` 19 vs 18 (`evidence/b88_seedpin50.txt:26`), reported not ratcheted; m289 stays 30/30 both modes (dig `953df090e2ab3b41`/`cacf0e33cf43875d`), SCORE pins 30, ratchet null.
 - **UNMODELED**: forced traces are a new deterministic sample (not m289/b70/B82); only timeGetTime sites forced; harness t/dt/handled/screens excluded; no RNG order modeled; no box in accept.
 - **NEXT**: P46 DONE; next READY slice on origin/main.
+
+
+## Session 354 — round 9 prep: wire the founding law into the loop + RNG draw schedule (P52-P57)
+
+- s353 outcome: 6 DONE. B88 seedpin50 PASS 5/5 86125120165cd9c7 (two 50t forced-seed traces equal 50/50;
+  sim 6/50 both modes, div turn 7 n_bases 19 vs 18). B89 rngcensus PASS 6/6 ae0194d0912143e7 (272 sites,
+  91 fns: 92 lcg_draw, 170 crt_rand, 9 lcg_seed, 1 lcg_state). B90 aifound PASS 6/6 ac9f2ef69a4b6e72
+  (predicate+chooser FUN_0055f650 zero RNG refs; forced trace n_bases 30/30 turns 7-30; m289 30/30 intact).
+  B91 board2 PASS 6/6 4bf04dc2a609cf41. B92 combat4 PASS 8/8 ca850e1e579de04b. B93 basescreen PASS 6/6
+  4057d1dc377af633 (PNG sha16 876aab3935fa5453). P0-P51 all DONE.
+- s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
+  sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).

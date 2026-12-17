@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OM v2 s345; highest B87 `04caca13fdfbe27c`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B87 + M54A-M393; M241 #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B93 `4057d1dc377af633`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B93 + M54A-M393; #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -31,7 +31,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s353 round 8**: b43 B88 seed50 (box); b44 B89 `sim.rngcensus`; b42 B90 `sim.aifound`; p0 B91 `sim.board2`; b41 B92 combat4; b46 B93 `sim.basescreen`. NAMED: rotate a FULL block first.
+- **s354 round 9 (lane-<lane>.md)**: b42 P52/B94 playai; b43 P53/B95 drawsched (box); b44 P54/B96 rngattr; p0 P55/B97 regress; b41 P56/B98 combat5; b46 P57/B99 unitscreen. NAMED: rotate first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
