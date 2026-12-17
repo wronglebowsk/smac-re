@@ -10,15 +10,15 @@ TOOL CALLS:
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse. JSON only, no XML; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
 `rm`/`git checkout --`; doc writes patch/append. **Batch: 5 static per census script, 1 box.**
-Caps (`evidence.py budget` prints): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
-SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split rule: settled text
-VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
+Caps (`evidence.py budget`): NEXT_PROMPT warn 12,000/fail 16,000 - CLOSE under 12,000;
+SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settled text
+VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 ## OPERATING MODEL v2 (s345) — canonical: `docs/OPERATING-MODEL.md`
 
 - **THE PICK = `SLICE_QUEUE.md` — the only pick source.** A slice is a vertical capability that raises
   the **SLICE SCORE**: `python3 -m sim.play --new|--sav [--turns N]` vs the original's golden trace
-  (per-turn observables: year, per-faction energy/base count/unit count/techs/queue, event log).
+  (per-turn: year, per-faction energy/base count/unit count/techs/queue, event log).
 - **`python3 scripts/track_mode.py`** reads the queue: malformed line -> `MODE=ERROR`; pending
   `## DECISION` -> `MODE=DECISION slice=P0` (before any slice); head slice READY -> `MODE=BUILD
   next_rung=B<n> slice=<id>`; head BLOCKED -> `MODE=ANALYSE question="..."`. **BUILD is the default
@@ -37,14 +37,14 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
   with >=1 discriminating assertion, mutants only for V rows. Tier C docs/tooling = gate GREEN +
   self-test if it branches.
-- **PARKED** (reopen only as a BLOCKED slice naming the need): bit archaeology M364-M393 family;
-  netcode completion; UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
+- **PARKED** (reopen only as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
+  UI polish beyond a renderable screen; M241 #180 stays a documented FAIL.
 
 ## THE INSTRUMENTS (run FIRST)
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
-2. sim needs no box. **Box only** (parity recordings): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (restore yama PRE, uid 1000; skill `wine-operations.md`).
+2. sim needs no box. **Box only** (parity): 
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE, uid 1000; skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
@@ -67,8 +67,8 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
    bp prints the OLD eax; ZERO CALLS can be the GAME — scan /proc for the vptr.
 3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps —
    a hw watchpoint on the FIELD answers "who writes it").
-4-11. VERBATIM `docs/pick-archive.md` §trim-s256 (gdb printf/script + call-frame; >90 s census never
-   foreground; a PASS on a non-discriminating shape is no PASS; hw-watchpoint read-back).
+4-11. VERBATIM `docs/pick-archive.md` §trim-s256 (gdb printf/call-frame; >90 s census never
+   foreground; non-discriminating PASS is no PASS; hw-watchpoint read-back).
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
 14-23. VERBATIM `§trim-s262` / `§trim-s245`: queue-tail STALE ids + id-0 sentinel + negatives-belong-to-
@@ -89,8 +89,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 
 1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
 number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
-V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION to <=12,000 B (additions paired with
-deletions; write the result line for the slice); 5 `SLICE_QUEUE.md`: set the slice DONE (or BLOCKED
+V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B (additions paired with deletions; result line for the slice); 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
 with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add
 <explicit paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
 `milestone.py submit --title ...` -> `ai_review.py <n>` -> read EVERY finding body, fix or dismiss
@@ -147,3 +146,4 @@ audit the NAMED registry by heading identity after the merge).
 - B93: `sim.basescreen` `4057d1dc377af633` (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
+- B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).

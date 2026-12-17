@@ -330,3 +330,13 @@ Older sessions: `docs/sessions/sessions-348-349.md` (8 sessions: Session 348-B43
 - **ROTATION**: none (NAMED had room; B90 block added at top).
 - **UNMODELED**: forced trace event TIMING comes from its recorded n_bases deltas (B59/B65 schedule pattern); sites chosen by decoded chooser (no forced founder log); startup placement statically decoded not run; hub per-site gate tables remain B15/B17/B18. No box, /proc, gdb, game-binary load.
 - **NEXT**: P48 DONE; next READY slice on origin/main.
+
+## Session 353-b43 — B88: forced-seed 50-turn recording (sim.seedpin50)
+
+- **PICK**: P46/B88 READY on origin/main; branch `milestone/b88`; spine §B88 first (B82 hook reused, sha16 `6ed3e3bffa37d518`).
+- **ACCEPT**: `python3 -u -m sim.seedpin50` -> `PASS B88: 5/5 gates  digest 86125120165cd9c7` (`evidence/b88_seedpin50.txt:31`), x2 same digest (blob `smac-seedpin50/1` 11,586 B); `python3 -u scripts/b88_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b88_mutate.txt:11`): MU1-3 G0+G4, MU4 G1, MU5 G2, MU6 G3+G4, MU7 G4, MU8 G2, MU9 G0+G1+G4.
+- **BOX (n100 Wine+gdb)**: two fresh 50t sessions from `m54b_clean` (clock 0x12345678=305419896) -> `evidence/trace_b88a.jsonl` sha16 `53605b446190f342` (seed 2142850936, pid 133404), `evidence/trace_b88b.jsonl` `812c486a6280db34` (seed 196462586, pid 166893); gdb logs `evidence/b88_gdb_a.log` (`8d7d0732a09e72ae`) / `b88_gdb_b.log` (`95183eccfeb2e578`) show CRT+LCG states 305419896 (CLIMATE x3). 50/50 rows equal on B82 NORM_KEYS (9 keys asserted); raw 13 keys = NORM+4 harness; harness t/dt/handled/screens differ (50/50/12/12, unmodeled); viol 0; yrs 2151..2200.
+- **DRIVER FIX** (`scripts/smac_play.py` `handle_pane`): first attempt stalled turns 31-32 (353.5/350.1 s): `unknown` bar rule clicked HUD `DATALINKS` (333,560), `answer_help_page` missed EXIT (525,344) (`evidence/b88_stall.txt:1-14`, `evidence/b88_stall_a33.jsonl` sha16 `1166ea22febd142f`); y>=560 -> y>=570 (replay Close 575/587 kept); both captures used fixed driver `d0d2579a0abc8141`; box clean.
+- **SCORE**: `sim.play` vs forced 50t trace = 6/50 both modes, div turn 7 `n_bases` 19 vs 18 (`evidence/b88_seedpin50.txt:26`), reported not ratcheted; m289 stays 30/30 both modes (dig `953df090e2ab3b41`/`cacf0e33cf43875d`), SCORE pins 30, ratchet null.
+- **UNMODELED**: forced traces are a new deterministic sample (not m289/b70/B82); only timeGetTime sites forced; harness t/dt/handled/screens excluded; no RNG order modeled; no box in accept.
+- **NEXT**: P46 DONE; next READY slice on origin/main.
