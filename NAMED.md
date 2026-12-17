@@ -1,3 +1,28 @@
+## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
+| claim | ev | conf |
+|---|---|---|
+| G0 B79 blob 858fc50b0870dd2b 50t n3/2/1 200c sum352 pins | `:34` | V MU1 |
+| G1 129 agree/31 in-band/40 out (nb18/20 uo13/20); t31 nb23!=24 | `:36` | V MU2 |
+| G2 det year/bases_ours 30/0; n_bases 12/18 uo 17/13; band=var | `:38` | V MU3 |
+| G3 worklist #1 n_bases gap79; #2 units_ours gap57 | `:40` | V MU4 |
+| G4 synth out rejected at cell; boundary in; clean->one fails | `:42` | V MU5 |
+| G5 digest 34c1de2152ea57ee 15338 B; G6 x2 sha 091dd604042cbfa1 | `:44`,`:46` | V MU6 MU7 |
+| OPEN band-only, no RNG, t30+ n=1 | `:1` | OPEN |
+
+## B85 (s352-b42, P43, 9/9, 9mut MU10) — `sim/combat3.py`: `sim.combat3` -> **`PASS B85: 9/9 gates  digest 6bf7ba511743b5ee`** (`evidence/b85_combat3.txt:22`); mut `evidence/b85_mutate.txt:12`; rot M307/M325/B12 (`evidence/b85_named_rotate.txt:2`, rotate2/rotate3 same `.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 alpha+anchors+spans+B69 | `:3` | V MU1 |
+| G1 probe 0x0b parsed 0x5a6cd0/fe5b0 | `:5` | V MU2 |
+| G2 facility 0x927a68/trunc/0x8000 | `:7` | V MU3 |
+| G3 FUN_00501fc0 capture/flags/score | `:9` | V MU4 |
+| G4 retreat 0x40000/0x1000/notify | `:11` | V MU5 |
+| G5 overrun flags|=8 pop-1 nerve//2 | `:13` | V MU6 |
+| G6 SURVIVE/WIN/LOSS/RETREAT 6 args | `:15` | V MU7 |
+| G7 determinism rows+digest | `:17` | V MU9 |
+| G8 B52/B69/B76 regress unchanged | `:19` | V MU8 |
+| OPEN text/tables/FUN_0047fa90/chooser | `:23` | OPEN |
+
 ## B86 (s352-b41, P44, 7/7, 9mut NO-OP MU9) — movement pathfinder (`sim/pathfindcore.py`, `sim/pathfind.py`). `python3 -u -m sim.pathfind` -> **`PASS B86: 7/7 gates  digest a5b065dbbf679437`** (`evidence/b86_pathfind.txt:18`); 9mut NO-OP MU9 (`evidence/b86_mutate.txt:10`); rot B38+B29 (`evidence/b86_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
@@ -621,16 +646,15 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - method law (s214): an objdump `--start-address` that lands INSIDE an instruction silently misaligns the whole window [V (instrumen]
 - path tokens: `scripts/m274_rowcap_census.py` `evidence/m274_census.txt`
 
-## M275 (s215, PASS 8/8) - the row slot's only reaching def at the read site IS the fold - and the live cursor CONTRADICTS the fold's arithmetic
-
-| fact | evidence | status |
-|---|---|---|
-| CFG of FUN_00556690 (4,235 insns) is sound: ZERO indirect jumps - reaching-defs is decidable statically | `scripts/m275_rowslot_defuse.py` G1, `evidence/m275_defuse.txt` | V (bytes) |
-| the slot [ebp-0x18]: 15 direct defs, 19 loads; at the read-site feeder load 0x55844b the **reaching-def set = {0x558038}** (the fold) - M274's "15 writers, unattributable" is narrowed to ONE on the CFG | G2-G4 | V (bytes) |
-| the fold's multiplier: `mov eax,edi; shl 6; add eax,edi` = 65{m}edi; `lea eax,[edi+eax*2]` = 131{m}edi; `shl 4; sub eax,edi` = **2095{m}edi**; `lea esi,[ecx+eax*2]; shl esi,1` = **esi = 2{m}ecx + 8380{m}edi**. **M276 CORRECTION (s217)**: this gate's `130{m}edi` was a hand-written expression at the chain's MIDPOINT (65{m}2) that never evaluated the tail; edi = the FUNCTION ARGUMENT stands | G6-G7 | SUPERSEDED by M276 G3 |
-| ~~THE FINDING~~ -> **M276 CORRECTION (s217): no contradiction.** The corrected form `slot = 2{m}region + 8380{m}arg` fits M273's recorded live rows **7/7** with the multiplier == `cur_player` (cp 1..7), and neither 130 nor 188 divides a single one of them. The s215 verdict was this instrument's arithmetic, not the game's | `scripts/m276_fold_stride.py` G3/G6/G7 + `evidence/m273w3.gdblog` | V (bytes + live log), CORRECTS M275 |
-| alias census: 14 dword stores through a block base [reg+0x94dXXX] exist in the body; ZERO at the slot's absolute faces (0x94d6e8 / 0x92dcd0) - the missing writer is not a displacement form this class sees | G8 | V (bytes) |
-| resolution pick (queued): hw-watchpoint the FRAME SLOT while the auto-manager runs | - | **CLOSED UNRUNNED by M276** (a decode slip, not a missing writer - no box time needed) |
+## M275 - ROTATED VERBATIM to `docs/named-archive-b84-rows.md` (sha1 `d85d238f68ba51c1c86767bd947d879fb28e4c7f`, 1868 B): (s215, PASS 8/8) - the row slot's only reaching def at the read site IS the fold - and the live cursor CONTRADICTS the fold's arithmetic. One line per archived claim:
+- fact [status]
+- CFG of FUN_00556690 (4,235 insns) is sound: ZERO indirect jumps - reaching-defs is decidable statically [V (bytes)]
+- the slot [ebp-0x18]: 15 direct defs, 19 loads; at the read-site feeder load 0x55844b the **reaching-def set = {0x558038}** (the fo [V (bytes)]
+- the fold's multiplier: `mov eax,edi; shl 6; add eax,edi` = 65{m}edi; `lea eax,[edi+eax*2]` = 131{m}edi; `shl 4; sub eax,edi` = **2 [SUPERSEDED by M2]
+- ~~THE FINDING~~ -> **M276 CORRECTION (s217): no contradiction.** The corrected form `slot = 2{m}region + 8380{m}arg` fits M273's r [V (bytes + live ]
+- alias census: 14 dword stores through a block base [reg+0x94dXXX] exist in the body; ZERO at the slot's absolute faces (0x94d6e8 / [V (bytes)]
+- resolution pick (queued): hw-watchpoint the FRAME SLOT while the auto-manager runs [**CLOSED UNRUNNE]
+- path tokens: `scripts/m275_rowslot_defuse.py` `evidence/m275_defuse.txt` `scripts/m276_fold_stride.py` `evidence/m273w3.gdblog`
 
 ## B7 - ROTATED VERBATIM to `docs/named-archive-b75-b7-rows.md` (sha1 `4a2beb386a0331e5f54f445d2cbf86c5bd8ed225`, 2206 B): (s216, PASS 6/6) - `sim/movesim.py`: the move slice - save-loaded units walk the recorded M27 gesture. One line per archived claim:
 - fact [status]
@@ -730,19 +754,7 @@ chooser/menu path (untestable in this save: empty queue opens no chooser).
 - Return-key: WM_KEYDOWN(0x100) -> FUN_005d1576 -> vtable +0x12c (all 5
 - Key-chain slots dispatch +0x12c/+0x60; the row callback lives INLINE in 
 
-## B12
-COMPLETION CREATE LEG (s234, BUILD, 12/12, MERGED #240): `sim/production.py` - the
-M56/M59/M61 completion law executable: GATE storage+income >= price (income add
-inside the visit) -> PAY storage -= price -> CREATE a NEW 52-B unit record
-APPENDED at units_off + n_units*52 (x@0 u16, y@2 u16, flag@4 u32=0, type@10 u16
-= queue head, owner@14 u8 = base faction, order@17 u8 = 0, nlegs@18 u8 = 0; rest
-declared unmodeled) -> POP one (B11 law, stale tail). Parity vs the ORIGINAL
-game's own m56 trace (trace_m56_build_20261026_145157.jsonl): +1 (29,42,2,3,0)
-at r0 only, record at idx n_units-1, storage 8+1-9=0 + queue [2,2,2,2,0] pend 0
-== recorded r1; rivals (wrong tile, order 2, no income term) all fail.
-savewriter.append_units= grows the array: only prefix byte [68] + the record
-change; grown image re-parses n_units 68, written_sha256 259bd5ab.  Command:
-`python3 -m sim.selftest --b12 <sav> <trace>`.
+## B12 - ROTATED VERBATIM to `docs/named-archive-b85-b12-rows.md` (sha1 `8808165d587454270a965fc36af13115cc21a227`, 915 B): COMPLETION CREATE LEG (s234, BUILD, 12/12, MERGED #240): `sim/production.py` - the. One line per archived claim:
 
 ## M290 - ROTATED VERBATIM to `docs/named-archive-s347-b52-rows.md` (sha1 `b6b1f45c906ba259e138aeea5a4e24f8660dac5f`, 1802 B): (s236, ANALYSE 9/9, MERGED #242) - the hub's founding DECISION: own-tile-gated dispatch, founder args = pod record coords. One line per archived claim:
 - path tokens: `scripts/m290_hub_decision.py:160` `evidence/m290_hub_decision.txt:33` `scripts/m290_hub_decision.py` `evidence/m290_hub_decision.txt`
@@ -944,16 +956,15 @@ s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered h
 - UNKNOWN: live execution of the entry (zero box); body per-branch semantics; Ghidra's exact fold rule. ~~0x54-cap [lead -> V (M]
 - path tokens: `evidence/m306_owner.txt:2-8` `evidence/m306_owner.txt:41-49` `evidence/m306_owner.txt:50-54` `evidence/m306_owner.txt:55-63` `evidence/m306_owner.txt:93` `evidence/m306_owner.txt:88-92` `evidence/m307_folded_body.txt:19-44`
 
-## M307 (s266, STATIC, zero box) - the 0x4f35e0 body's 21x loop = two 21-pair even-parity neighborhood tables; triad args = (record-index, bit-index); _rand x3 = 2 gates + 1 draw
-| claim | evidence | conf |
-|---|---|---|
-| LOOP: cap is immediate 0x54 (1 site), index [ebp-0xc] zeroed per entry @0x4f3bf1, sole back-edge -> exactly 21 passes; reads T_x=[idx+0x67850c], T_y=[idx+0x678990]; tile conv 44 B over ds:0x92ae14; row-walk 0x34 over 0x933282 (count ds:0x985af0) | `evidence/m307_folded_body.txt:4-17` (parsed inc/cap/jl + idx/tables/chain), A1-A7 | V |
-| TABLES (file-backed .rdata 0x27850c/0x278990): 21 (dx,dy) = even-parity Cheb3-box minus 4 (+-3,+-3) corners; D4-closed; order center->8-ring->(2,2)-corners->8 far (1,3)/(3,1); NOT Moore 3x3/5x5 | `evidence/m307_folded_body.txt:19-31` (full 21-pair dump), A8-A11 | V |
-| TRIAD @0x4f3e00: FUN_005a2ae0(rec_idx=[ebp-0x14], bit_idx=[ebp-0x4]); callee uses only [ebp+0x8]/[ebp+0xc], scales arg1 *304 into 0x95da10 slots, bounds-checks the RECORD's WORD coords; [ebp-0x14] producers never a coordinate; [ebp-0x4]=BYTE[ds:0x8f0d60+4] single store @0x4f3604 | `evidence/m307_folded_body.txt:32-44` (incl. push sites :33-34), A12-A15 | V (static); game meaning INFERRED |
-| FUN_00507410 = div-8 decomposition, out1 = n/8 ROUNDED TOWARD ZERO ((n+(n>>31&7))>>3; n=-1 -> 0), out2 = 1<<(n&7); dump-wide triad shape at exactly 3/11 FUN_0051dcb0 sites (0x4f3e08/0x508b48/0x543bc6) | `evidence/m307_folded_body.txt:46-47,78`, A16/A20 | V |
-| _rand x3 @0x4f36df/0x4f3750/0x4f379f = GATE mod [8380*idx+0x94d690]+7 + GATE mod 3 + VALUE rand%39 (esi, range (1,0x22]) | `evidence/m307_folded_body.txt:50-55`, A17-A19 | V |
-| ACCEPTANCE `python3 scripts/m307_folded_body.py` -> **20/20 OK**, exit 0; rerun diff 0 | `evidence/m307_folded_body.txt:87` (post-Greptile 20/20) | V |
-| UNKNOWN: branch-A/B seed semantics ([ebp-0x1c]/[ebp-0x18] write sites 0x4f3771/0x4f3863 vs 0x4f3a48/54); what the 52-B row-walk records are; live execution | `evidence/m307_folded_body.txt:64-77` (asserts list all sites) | lead |
+## M307 - ROTATED VERBATIM to `docs/named-archive-b85-m307-rows.md` (sha1 `4ce421200aafabe94854f09a9102c75092b75ce5`, 2051 B): (s266, STATIC, zero box) - the 0x4f35e0 body's 21x loop = two 21-pair even-parity neighborhood tables; triad args = (record-index, bit-index); _rand. One line per archived claim:
+- LOOP: cap is immediate 0x54 (1 site), index [ebp-0xc] zeroed per entry @0x4f3bf1, sole back-edge -> exactly 21 passes; reads T_x=[idx+0x67850c], [V]
+- TABLES (file-backed .rdata 0x27850c/0x278990): 21 (dx,dy) = even-parity Cheb3-box minus 4 (+-3,+-3) corners; D4-closed; order [V]
+- TRIAD @0x4f3e00: FUN_005a2ae0(rec_idx=[ebp-0x14], bit_idx=[ebp-0x4]); callee uses only [ebp+0x8]/[ebp+0xc], scales arg1 *304 into 0x95da10 slots, [V (static); game meaning INFERRED]
+- FUN_00507410 = div-8 decomposition, out1 = n/8 ROUNDED TOWARD ZERO ((n+(n>>31&7))>>3; n=-1 -> 0), out2 = 1<<(n&7); dump-wide triad shape at exactly [V]
+- _rand x3 @0x4f36df/0x4f3750/0x4f379f = GATE mod [8380*idx+0x94d690]+7 + GATE mod 3 + VALUE rand%39 (esi, range (1,0x22]) [V]
+- ACCEPTANCE `python3 scripts/m307_folded_body.py` -> **20/20 OK**, exit 0; rerun diff 0 [V]
+- UNKNOWN: branch-A/B seed semantics ([ebp-0x1c]/[ebp-0x18] write sites 0x4f3771/0x4f3863 vs 0x4f3a48/54); what the 52-B row-walk records are; live [lead]
+- path tokens: `evidence/m307_folded_body.txt:4-17` `evidence/m307_folded_body.txt:19-31` `evidence/m307_folded_body.txt:32-44` `evidence/m307_folded_body.txt:46-47,78` `evidence/m307_folded_body.txt:50-55` `evidence/m307_folded_body.txt:87` `evidence/m307_folded_body.txt:64-77`
 
 ## B21 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `2c6a524ec985825efa6cc34c26cb6b65899343f0`, 2367 B): (s267, BUILD 12/12) - the m289 run as ONE composed state object: written, reloaded, RESUMED (sim/composedrun.py). One line per archived claim:
 - COMPOSED RUN EXECUTES: 30 B3 presses + the 9-op founder/destroyer ledger applied BETWEEN presses; year_before == save_year+turn 30 [V]
@@ -1197,17 +1208,15 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 
 ## M330 — VERBATIM at `docs/named-archive-m388-rows.md` (sha1 `8d7e818c0ec09da5`, 1134 B); this stub governs.
 ## M326 — VERBATIM at `docs/named-archive-m362-rows.md` (sha1 `b35a213c4a689285`, 550 B)
-## M325 (s299-chain2) - block+220=faction ENERGY; turnfn writes none; MIN feed (M324 MAX retracted)
-
-| claim | evidence | conf |
-|---|---|---|
-| 234 disp hits (54W/180R; 0 ABS/+220/sub) +30seeds->20regW/7regR; 74sites/34owners; 45P/29U | G1-G3 `evidence/m325_block220_census.txt:289-291` | V MU2-4/14-17/20/22/29/30; M326 subreg-fix: 29 labels BLKCONST->STRIDE, pins/totals unchanged (`evidence/m326_block224_census.txt:32`, `evidence/m326_m325_seedcheck.txt:4`) |
-| 51f320: 16 st/0 str/0 blk; ROUND@51f53c YEAR@51f54f | G4 `:292` | V MU1/20/21 |
-| ENERGY: EDITORENERGY@68c938: field<-g999fa4@4e0336; caps 9999999/999999999/99999, -1000@5085c0, reset0@59eef3 | G3/G5 `:291,293` | V MU5-8/23/26/27 |
-| MIN derived (jle-skip@44262b); g999fa4=cheat-chain value (parse INFERRED); EDITORYEAR 4e0350 round=max(1,·-2100); **g999fa4 is element 0 of a 10-dword band whose only INDEXED writer is 0x626597 (M353: `evidence/m353_numeric_band.txt:76`)** | G6 `:294`; M353 G2 `evidence/m353_numeric_band.txt:76` | V MU9-13/18/22/25/28; M353 MU2/MU10 |
-| save blkA@32c [10,28,112,69,229,60,102,37] <2100; R1-3 DEAD | G7/G8 `:295-296` | V MU18/19/20/25 |
-| ACCEPT 8/8 digest a623181d7fb68263 x2 (`:297`); 30/30 (1 NO-OP) digest 97c193e12593c95e (`evidence/m325_mutate.txt:34`); ST 4/4 | cite | V |
-| OPEN: ~~+224~~ ANSWERED M326; ~~+300~~ ANSWERED M330; MIN consumers; 920774; 519b00; 673b60; T9 | - | lead |
+## M325 - ROTATED VERBATIM to `docs/named-archive-b85-m325-rows.md` (sha1 `1c76bf73396a6c996eed85e9829a706219a3b38c`, 1395 B): (s299-chain2) - block+220=faction ENERGY; turnfn writes none; MIN feed (M324 MAX retracted). One line per archived claim:
+- 234 disp hits (54W/180R; 0 ABS/+220/sub) +30seeds->20regW/7regR; 74sites/34owners; 45P/29U [V MU2-4/14-17/20/22/29/30; M326 subreg-fix: 29 labels BLKCONST->STRIDE, pins/totals unchanged (`evidence/m326_block224_census.txt:32`, `evidence/m326_m325_seedcheck.txt:4`)]
+- 51f320: 16 st/0 str/0 blk; ROUND@51f53c YEAR@51f54f [V MU1/20/21]
+- ENERGY: EDITORENERGY@68c938: field<-g999fa4@4e0336; caps 9999999/999999999/99999, -1000@5085c0, reset0@59eef3 [V MU5-8/23/26/27]
+- MIN derived (jle-skip@44262b); g999fa4=cheat-chain value (parse INFERRED); EDITORYEAR 4e0350 round=max(1,·-2100); **g999fa4 is element 0 of a [V MU9-13/18/22/25/28; M353 MU2/MU10]
+- save blkA@32c [10,28,112,69,229,60,102,37] <2100; R1-3 DEAD [V MU18/19/20/25]
+- ACCEPT 8/8 digest a623181d7fb68263 x2 (`:297`); 30/30 (1 NO-OP) digest 97c193e12593c95e (`evidence/m325_mutate.txt:34`); ST 4/4 [V]
+- OPEN: ~~+224~~ ANSWERED M326; ~~+300~~ ANSWERED M330; MIN consumers; 920774; 519b00; 673b60; T9 [lead]
+- path tokens: `evidence/m325_block220_census.txt:289-291` `evidence/m353_numeric_band.txt:76`
 
 ## M324 (s296-chain2, STATIC 8/8) - ROUND RAW-carry; re-derive DEAD
 
