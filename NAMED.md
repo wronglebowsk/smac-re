@@ -1,3 +1,13 @@
+## B116 (s357-b43, P73, 6/6, 27mut NO-OP MU27) — `sim.cal50` 50t prod/founder capture. `python3 -u -m sim.cal50` -> **`PASS B116: 6/6 gates  digest 56dcf0aebad4baaa`** (`evidence/b116_cal50.txt:434`; mut `evidence/b116_mutate.txt:28`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins 5 sha16s+clock; A==B 2428 ev, 51 bounds|`evidence/b116_cal50.txt:2`|V MU1 MU2 MU3 MU4 MU5 MU6 MU9|
+|G1 50r traces A==B; deltas 14|`evidence/b116_cal50.txt:3`|V MU10|
+|G2 12 founders; 326/273 AIPOD/PODCALL chain|`evidence/b116_cal50.txt:4`|V MU11 MU12|
+|G3 1089 snap/554 QUEUE; 30 Colony/22 switch; 3 drops|`evidence/b116_cal50.txt:5`|V MU7 MU8 MU13 MU14 MU15 MU16 MU17 MU18 MU19 MU20 MU26|
+|G4 live 12,16,19,25,29 + destroy 15; map 3799aeaf0bd2c86d|`evidence/b116_cal50.txt:6`|V MU21 MU22 MU23 MU24|
+|G5 blob d74f0d49ffff2ee1 2824B|`evidence/b116_cal50.txt:7`|V MU25|
+
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|
 |---|---|---|
@@ -8,15 +18,9 @@
 |G4 live founders 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
 |G5 A/B blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
 
-## B110 (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into pane (0,25,800,548)=HUD inset, overlay base>unit>imp>terrain, no selection. `python3 -u -m sim.mapscreen` -> **`PASS B110: 5/5 gates  digest e9809e13361fa58f`** (`evidence/b110_mapscreen.txt:23`; mut `evidence/b110_mutate.txt:10`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins 1357 panes, 14 MAP ids no view pane, bars->rect, 64x64/18b/81u|`evidence/b110_mapscreen.txt:18`|V MU1 MU7|
-|G1 scale 8 grid 144,30,656,542 512x512, 4096 centres, hidden (63,63)|`:19`|V MU2 MU7|
-|G2 order, probes, owner lowest-index+rows, counts 18/27/926/3125, rev 971|`:20`|V MU3 MU9|
-|G3 selection None, hi pixels 0|`:21`|V MU4|
-|G4 x2 digest e9809e13361fa58f, PNG d8817ae009439c37, text 782a44c0890af59c|`:22`|V MU5 MU6|
-|OPEN no map pane in Script; flat tiles, no art/fog/cursor|§B110|OPEN|
+## B110 - ROTATED VERBATIM to `docs/named-archive-b116-b110-rows.md` (sha1 `7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e`, 896 B): (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into p. One line per archived claim:
+- path tokens: `evidence/b110_mapscreen.txt:23` `evidence/b110_mutate.txt:10` `evidence/b110_mapscreen.txt:18`
+
 ## B109 (s356-b41, P67, 8/8) — sim.diplo2. PASS B109 8/8 digest 5243883b33d00232 (evidence/b109_mutate.txt:12; evidence/b109_diplo2.txt:70).
 | claim | ev | conf |
 |---|---|---|
@@ -35,15 +39,14 @@
 |G4 2 callers 0050d140/0056cdf0; G5 5 trace cases|`:16-25`|V MU5 MU6 MU9|
 |G6 x2 digest c58c2c752b8271fe 6403B; G7 gov UNMODELED|`:27-31`|V MU7 MU8|
 |OPEN governor choice/founder capture (P58-ANS/B111)|§B107|OPEN|
-## B106 (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites byte-decoded. `python3 -u -m sim.lcguse` -> **`PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb`** (`evidence/b106_lcguse.txt:47`; mut `evidence/b106_mutate.txt:9`; rot B55/M314/M343/B26).
-| claim | ev | conf |
-|---|---|---|
-| G0 bytes b106_sites sha16 dcce6143a65b5280; 6/6 call+5->625af1; B101/B102 pins | `:42` | V MU1 MU6 |
-| G1 args/range raw push + def-chain: 588577 slot -0x50<-call 0x584640; 519d54 max(0x985af4,100); 5aa212 slot -4+1<-call 0x5a90a0; literals | `evidence/b106_lcguse.txt:17-22,:43` | V MU2 MU7 |
-| G2 loops/consumers (per-site rows) + 36 exact body anchors: reject-zero 0x400; switch 22; ring fallback 9; argmax 0..0x58 | `:17-22,:44` | V MU3 |
-| G3 per-interval per-site 12x6 == B101 evidence hist 3ceab8711f8105d7/B95/B102; table b077ad705c71e392 | `:24-40,:45` | V MU4 MU6 |
-| G4 x2 digest 6be3af3f2bdf58cb 3762 B smac-lcguse/1 | `:46` | V MU5 |
-| OPEN static-only; computed bound runtime values; non-live sites | `:11-14` | OPEN |
+## B106 - ROTATED VERBATIM to `docs/named-archive-b116-b106-b105-b95-rows.md` (sha1 `b741568dc512695ecc7b0b2f4402cea5a27156ff`, 1045 B): (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites byte-decoded. `python3 -u -m sim.lcguse` ->. One line per archived claim:
+- G0 bytes b106_sites sha16 dcce6143a65b5280; 6/6 call+5->625a [V MU1 MU6]
+- G1 args/range raw push + def-chain: 588577 slot -0x50<-call [V MU2 MU7]
+- G2 loops/consumers (per-site rows) + 36 exact body anchors: [V MU3]
+- G3 per-interval per-site 12x6 == B101 evidence hist 3ceab871 [V MU4 MU6]
+- G4 x2 digest 6be3af3f2bdf58cb 3762 B smac-lcguse/1 [V MU5]
+- OPEN static-only; computed bound runtime values; non-live si [OPEN]
+- path tokens: `evidence/b106_lcguse.txt:47` `evidence/b106_mutate.txt:9` `evidence/b106_lcguse.txt:17-22,:43`
 
 ## B108 (s356-p0, P66, 5/5, 7mut NO-OP MU8) — `sim.rngledger`: `python3 -u -m sim.rngledger` -> **`PASS B108: 5/5 gates  digest e7b72ac44cf32bde`** (`evidence/b108_rngledger.txt:123`; mut `evidence/b108_mutate.txt:9`).
 | claim | ev | conf |
@@ -76,15 +79,14 @@
 | G4 x2 digest 9a6a9efdeb249dbd blob 2828 B shape smac-rngreplay/1 | `evidence/b102_rngreplay.txt:38` | V MU8 |
 | OPEN per-call args/attribution (B101), CRT, step-only calls; optional B101 join line | §B102 | OPEN |
 
-## B105 (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates  digest 7833abaa032e0863`** (`evidence/b105_reportscreen.txt:24`; mut `evidence/b105_mutate.txt:11`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins script/alpha/fixture/Icons/sav, PRODQUEUE xs500 listbox, OCR, BASE_WORDS | `:18` | V MU1 |
-| G1 18b/81u/2150/own3: base0 University Base size3 queue2 Scout Patrol 28,42 == decode; owner2 4 rows | `:19` | V MU2 MU10 |
-| G2 PRODQUEUE pane rect 139,402,639,568 caption `City Report UNIV - 1 base` | `:20` | V MU2 MU3 |
-| G3 menu/tabs, stats, CITY REPORT panel+5 rects, ROW UNIVERSITY BASE size 3 prod | `:21` | V MU4 MU7 MU8 MU9 |
-| G4 PNG 800x600 x2!=Icons, 5 regions painted, png sensitive, png 9d6048fdec54048f; G5 x2 | `:22-24` | V MU5 |
-| OPEN no Script.txt report pane (PRODQUEUE geometry, declared header); CPane not copied | §B105 | OPEN |
+## B105 - ROTATED VERBATIM to `docs/named-archive-b116-b106-b105-b95-rows.md` (sha1 `f8de081c795465d568ea0fed37fb0d2bce483d06`, 924 B): (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates d. One line per archived claim:
+- G0 pins script/alpha/fixture/Icons/sav, PRODQUEUE xs500 list [V MU1]
+- G1 18b/81u/2150/own3: base0 University Base size3 queue2 Sco [V MU2 MU10]
+- G2 PRODQUEUE pane rect 139,402,639,568 caption `City Report [V MU2 MU3]
+- G3 menu/tabs, stats, CITY REPORT panel+5 rects, ROW UNIVERSI [V MU4 MU7 MU8 MU9]
+- G4 PNG 800x600 x2!=Icons, 5 regions painted, png sensitive, [V MU5]
+- OPEN no Script.txt report pane (PRODQUEUE geometry, declared [OPEN]
+- path tokens: `evidence/b105_reportscreen.txt:24` `evidence/b105_mutate.txt:11`
 
 ## B103 (s355-p0, P61, 6/6, 25mut NO-OP MU14) — `sim.regress` drift triage: 11/11 dispositions from frozen B97; rot B65 (`evidence/b103_named_rotate.txt:1`). `python3 -u -m sim.regress` -> **`PASS B103: 6/6 gates  digest 195261c7dac6917b`** (`evidence/b103_drift.txt:80`); mut `evidence/b103_mutate.txt:27`.
 | claim | ev | conf |
@@ -170,15 +172,14 @@
 | G3 live 48: 37/9/2 OK/CHANGED/FAIL==pin, derived 0, ledger==drift, new-red caught | `:61` | V MU6 MU7 MU11 |
 | G4 model digest 1bc9caf8dae6b694 x2; live pin fed0b5deada0e14b | `evidence/b97_regress.txt:62` | V MU8 MU10 |
 | drift: B49/B56 FAIL autosaves; B45/B53/B58/B64/B65/B67 stale; B60/B62/B63 superseded | `:11` | V MU7 |
-## B95 (s354-b43, P53, 5/5, 12mut NO-OP MU13) — `sim/drawsched*.py` `python3 -u -m sim.drawsched` -> **`PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7`** (`evidence/b95_draws.txt:34`); mut `evidence/b95_mutate.txt:14`.
-| claim | ev | conf |
-|---|---|---|
-| G0 clock 0x12345678; CRT+LCG 305419896; hook bd3e8ac8332019ce 10 bps; logs b16b8b2d44b1348a/f35dcbda1800b887; traces dc9fea0436b09f97/81f3801123f2cbd5 | `evidence/b95_draws.txt:29` | V MU1 MU2 MU3 MU9 MU12 |
-| G1 13 boundary states (incl. ptd/src) + 9 LCG_SEED events (lcg_before key, per-boundary) equal 2 runs | `:30` | V MU4 MU11 |
-| G2 12/12 intervals invert+re-derive; all 9 seeds law-checked (boot arg=clock ret 0x5804c7; reseed 9661+round*13 r>=55 ret 0x519d3a) | `:31` | V MU1 MU5 MU8 MU10 MU11 |
-| G3 crt/lcg t0..11: 171/9 449/6 529/12 583/11 579/7 745/11 572/5 663/14 620/7 709/5 656/16 816/4 | `:14-25` | V MU6 |
-| G4 blob 4969e47eb6ed5dd7 8264B | `:33` | V MU7 |
-| OPEN boundaries only; boot+load turn 0; reseed post-state not re-read; TIMEHOOK 2 of 5 seed bps hit; no replay | `:10` | OPEN |
+## B95 - ROTATED VERBATIM to `docs/named-archive-b116-b106-b105-b95-rows.md` (sha1 `c83aedeaf45a1e0fb36840283ca2c1b9e2b5ce4f`, 1063 B): (s354-b43, P53, 5/5, 12mut NO-OP MU13) — `sim/drawsched*.py` `python3 -u -m sim.drawsched` -> **`PASS B95: 5/5 gates dig. One line per archived claim:
+- G0 clock 0x12345678; CRT+LCG 305419896; hook bd3e8ac8332019c [V MU1 MU2 MU3 MU9 MU12]
+- G1 13 boundary states (incl. ptd/src) + 9 LCG_SEED events (l [V MU4 MU11]
+- G2 12/12 intervals invert+re-derive; all 9 seeds law-checked [V MU1 MU5 MU8 MU10 MU11]
+- G3 crt/lcg t0..11: 171/9 449/6 529/12 583/11 579/7 745/11 57 [V MU6]
+- G4 blob 4969e47eb6ed5dd7 8264B [V MU7]
+- OPEN boundaries only; boot+load turn 0; reseed post-state no [OPEN]
+- path tokens: `evidence/b95_draws.txt:34` `evidence/b95_mutate.txt:14` `evidence/b95_draws.txt:29`
 
 ## B88 (s353-b43, P46, 5/5, 9mut NO-OP MU10) — `sim/seedpin50*.py` forced-seed 50t recording. `python3 -u -m sim.seedpin50` -> **`PASS B88: 5/5 gates  digest 86125120165cd9c7`** (`evidence/b88_seedpin50.txt:31`); mut `evidence/b88_mutate.txt:11`.
 | claim | ev | conf |
