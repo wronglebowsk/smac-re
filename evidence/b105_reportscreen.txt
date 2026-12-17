@@ -1,0 +1,24 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+TEXT DIGEST
+CITY REPORT owner=3 faction=UNIV bases=1 population=3 production=Scout Patrol energy=2
+BASE 0 University Base size=3 production=Scout Patrol x=28 y=42
+MENU EXPLORE DISCOVER GOVERNOR BUILD CONQUER
+TABS RESOURCE SUPPORT PSYCH
+STATS NUTRIENTS=- MINERALS=0 ENERGY=2
+PANEL CITY REPORT | OWNER 3 UNIV | BASES 1 | POPULATION 3 | PRODUCTION Scout Patrol | ENERGY 2
+PANE PRODQUEUE xs=500 caption='City Report UNIV - 1 base' rect=139,402,639,568 buttons=Help,Workshop,Design Unit
+ROW UNIVERSITY BASE size 3 production Scout Patrol
+MODEL DIGEST 7833abaa032e0863
+PNG SHA16 9d6048fdec54048f
+g0 panes=1357 prodqueue=True alpha=True pins=True sizes=True ocr_labels=True base_words=('governor', 'nutrients', 'conquer', 'discover') ok=True
+g1 bases=18 units=81 year=2150 owner=3 own_bases=(0,) base0=University Base size=3 queue=2 prod=Scout Patrol xy=28,42 faction=UNIV alt2=4 alt5=(4, 12, 16) alt_diff=True ok=True
+g2 caption='City Report UNIV - 1 base' xs=500 rect=[139, 402, 639, 568] buttons=['Help', 'Workshop', 'Design Unit'] okcancel=True children_in=True alt_caption=True alt_rows_changes_height=True alt_plural=True ok=True
+g3 menu=True tabs=True stats=True panel=True rows=True rects_in=24 alt_digest_differs=True ok=True
+g4 png_bytes=40628 png_sha=9d6048fdec54048f pin=9d6048fdec54048f size=(800, 600) mode=RGB differs_from_icons=True digest=7833abaa032e0863 pin=7833abaa032e0863 text_lines=8 ok=True
+g5 same_model=True digest1=7833abaa032e0863 digest2=7833abaa032e0863 x2=True png_same=True lines=8 ok=True
+digest 7833abaa032e0863
