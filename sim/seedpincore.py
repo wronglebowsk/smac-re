@@ -21,16 +21,28 @@ FIELDS_PIN = ("year", "n_bases", "bases_ours", "units_ours")
 SCHEMA = "smac-seedpin/1"
 FORCED_CLOCK = 305419896            # 0x12345678, the fixed timeGetTime() value forced in gdb
 FORCED_HEX = "0x12345678"
-SITES = ("5804b6", "5804c1", "5b0a01")   # FUN_005804a0 x2 + FUN_005b09b0 climate reseed
+SITES = ("5804b6", "5804c1", "5b0a01")   # sites observed firing in both sessions
+SEED_SITES = ("5804b6", "5804c1", "5b0a01", "5907f5", "591051")  # all hooked timeGetTime seed sites
+HOOK_BPS = ("0x5804b6", "0x5804c7", "0x5804c1", "0x5b0a01", "0x5b0a07", "0x5907f5",
+            "0x591051", "0x64c6ee")     # 5 seed-post-call + 3 memory-read breakpoints
+HOOK_GDB = "evidence/b82_hook.gdb"
 TRACE_A, TRACE_B = "evidence/trace_b82a.jsonl", "evidence/trace_b82b.jsonl"
 GDB_A, GDB_B = "evidence/b82_gdb_a.log", "evidence/b82_gdb_b.log"
 SHA_A = "e4bf6767cc3168ec"
 SHA_B = "f31ddcfcd3f649be"
 SHA_GDB_A = "e3a4acf31ec331f1"
 SHA_GDB_B = "fbc3b6fe44978641"
+SHA_HOOK = "6ed3e3bffa37d518"
 TURNS = 30
 START = {"year": 2150, "n_bases": 18, "bases_ours": 1, "units_ours": 6, "player": 3}
 START_FIELDS = ("year", "n_bases", "bases_ours", "units_ours", "player")
+START_FULL = {"year": 2150, "year_start": 2100, "year_limit": 2600, "turn_no": 0,
+              "player": 3, "cur_player": 3, "player_mask": 65288, "mode_flags": 0,
+              "turn_flags": 0, "sema_done": 0, "sema_mp": 0, "n_bases": 18,
+              "bases_ours": 1, "units_ours": 6}
+# commands the committed gdb hook must contain: the state prints are MEMORY READS, not the
+# forced $eax echo (CRT_SRAND reads *(ptd+0x14); LCG reads *(unsigned int*)0x999fa0)
+HOOK_MEM_READS = ("*(unsigned int*)($eax+0x14)", "*(unsigned int*)0x999fa0")
 M289 = {"sha16": "0af0c4bdce180038", "turns": 30, "seed": 137844099, "score_new": 30,
         "score_sav": 30}
 PRIMARY_DIGESTS = {"new": "953df090e2ab3b41", "sav": "cacf0e33cf43875d"}
@@ -42,8 +54,8 @@ NORM_KEYS = ("turn", "year_before", "year_after", "state_before", "state_after",
 HARNESS_KEYS = ("t", "dt", "handled", "screens")
 MODES = ("new", "sav")
 PERTURB = (("year", 3), ("n_bases", 9), ("bases_ours", 14), ("units_ours", 20))
-DIGEST_PIN = "01ea0fbe9a01b242"
-BLOB_BYTES_PIN = 7159
+DIGEST_PIN = "24aa5a033cd060ac"
+BLOB_BYTES_PIN = 7652
 
 RE_TIMEHOOK = re.compile(r"TIMEHOOK site=([0-9a-f]+) forced=0x([0-9a-f]+) \((\d+)\)")
 RE_CRT = re.compile(r"CRT_SRAND state=0x([0-9a-f]+) \((\d+)\)")
@@ -57,14 +69,20 @@ def _path(rel):
 
 
 def parse_gdb(path):
-    """Parse one gdb raw log: breakpoint count, forced site hits, CRT + LCG states read."""
-    out = {"breakpoints": 0, "sites": [], "forced": [], "crt": [], "lcg_init": [],
+    """Parse one gdb raw log: breakpoint addresses installed, forced site hits, box reads.
+
+    Breakpoint lines are bound to their exact addresses (``Breakpoint N at 0xADDR``), and the
+    seeded-state lines are the output of the gdb printf commands in evidence/b82_hook.gdb that
+    dereference process memory (CRT state at ptd+0x14, LCG at 0x999fa0) - not a register echo."""
+    out = {"breakpoints": 0, "bps": [], "sites": [], "forced": [], "crt": [], "lcg_init": [],
            "lcg_climate": [], "lines": []}
     with open(path, encoding="utf-8") as fh:
         for ln in fh:
             out["lines"].append(ln.rstrip("\n"))
-            if ln.startswith("Breakpoint ") and " at " in ln:
+            m = re.match(r"Breakpoint \d+ at (0x[0-9a-fA-F]+)", ln)
+            if m:
                 out["breakpoints"] += 1
+                out["bps"].append(m.group(1).lower())
             m = RE_TIMEHOOK.search(ln)
             if m:
                 out["sites"].append(m.group(1))
@@ -121,6 +139,11 @@ def sim_score(sim_obs, gold_obs):
     return sop.score(sim_obs, gold_obs, fields=FIELDS)
 
 
+def score_obs(sim_obs, gold_obs):
+    """Direct comparator call (G2 identity probes use this binding so a mutant can target it)."""
+    return sop.score(sim_obs, gold_obs, fields=FIELDS)
+
+
 def primary_score(sim_obs, gold_obs):
     return sop.score(sim_obs, gold_obs, fields=FIELDS)
 
@@ -133,22 +156,27 @@ def digest_of(table):
     return hashlib.sha256(blob_of(table).encode()).hexdigest()[:16]
 
 
-def build_table(gdb_a, gdb_b, g_a, g_b, mism, hdiffs, scores, rows):
-    """The smac-seedpin/1 canonical artifact."""
+def build_table(gdb_a, gdb_b, g_a, g_b, mism, hdiffs, scores, rows, obs_gdb=None):
+    """The smac-seedpin/1 canonical artifact (observed gdb digests included, not just pins)."""
+    obs_gdb = obs_gdb or {}
     return {
         "schema": SCHEMA,
         "fields": list(FIELDS_PIN),
-        "start": dict(START),
+        "start": dict(START_FULL),
         "forced_clock": {"value": FORCED_CLOCK, "hex": FORCED_HEX},
         "seeded_states": {"crt_srand": gdb_a["crt"], "lcg_init": gdb_a["lcg_init"],
                           "lcg_climate": gdb_a["lcg_climate"],
                           "b_crt_srand": gdb_b["crt"], "b_lcg_init": gdb_b["lcg_init"],
                           "b_lcg_climate": gdb_b["lcg_climate"],
                           "sites": gdb_a["sites"], "b_sites": gdb_b["sites"]},
+        "hook": {"path": HOOK_GDB, "sha16": SHA_HOOK, "bps": list(HOOK_BPS),
+                 "seed_sites": list(SEED_SITES), "mem_reads": list(HOOK_MEM_READS)},
         "pins": {"trace_a": {"path": TRACE_A, "sha16": SHA_A},
                  "trace_b": {"path": TRACE_B, "sha16": SHA_B},
-                 "gdb_a": {"path": GDB_A, "sha16": SHA_GDB_A},
-                 "gdb_b": {"path": GDB_B, "sha16": SHA_GDB_B},
+                 "gdb_a": {"path": GDB_A, "sha16": SHA_GDB_A,
+                           "observed": obs_gdb.get("a")},
+                 "gdb_b": {"path": GDB_B, "sha16": SHA_GDB_B,
+                           "observed": obs_gdb.get("b")},
                  "m289": dict(M289)},
         "rows_equal": {"rows": len(g_a["rows"]), "mismatches": len(mism),
                        "compared_keys": list(NORM_KEYS),

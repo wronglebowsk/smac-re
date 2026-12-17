@@ -22,9 +22,17 @@ from sim import seedpin as b  # noqa: E402
 from sim import seedpincore as c  # noqa: E402
 
 NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_A", "SHA_B", "SHA_GDB_A", "SHA_GDB_B",
-         "NORM_KEYS", "parse_gdb", "compare_rows", "norm_rows", "perturb", "sim_score",
-         "primary_score", "digest_of", "blob_of")
-CORE_NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_A", "SHA_B", "SHA_GDB_A", "SHA_GDB_B")
+         "SHA_HOOK", "SITES", "SEED_SITES", "HOOK_BPS", "HOOK_MEM_READS", "HOOK_GDB",
+         "TRACE_A", "TRACE_B", "GDB_A", "GDB_B", "TURNS", "START", "START_FIELDS",
+         "START_FULL", "M289", "PRIMARY_DIGESTS", "NORM_KEYS", "HARNESS_KEYS", "SCHEMA",
+         "PERTURB", "SIM_FORCED", "DIGEST_PIN", "BLOB_BYTES_PIN", "FIELDS", "FIELDS_PIN",
+         "MODES", "parse_gdb", "compare_rows", "norm_rows", "perturb", "sim_score",
+         "primary_score", "score_obs", "digest_of", "blob_of")
+CORE_NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_A", "SHA_B", "SHA_GDB_A", "SHA_GDB_B",
+              "SHA_HOOK", "SITES", "SEED_SITES", "HOOK_BPS", "HOOK_MEM_READS", "HOOK_GDB",
+              "TRACE_A", "TRACE_B", "GDB_A", "GDB_B", "TURNS", "START", "START_FIELDS",
+              "START_FULL", "M289", "PRIMARY_DIGESTS", "HARNESS_KEYS", "SCHEMA", "PERTURB",
+              "MODES", "FIELDS", "FIELDS_PIN", "DIGEST_PIN", "BLOB_BYTES_PIN")
 BASE = {n: (copy.deepcopy(getattr(b, n)) if isinstance(getattr(b, n), (dict, list))
             else getattr(b, n)) for n in NAMES}
 CBASE = {n: getattr(c, n) for n in CORE_NAMES}
@@ -102,6 +110,13 @@ def m7():
 
 
 def m8():
+    """Comparator drop/extra defect: score_obs returns (0, None) on a short observed list."""
+    base = BASE["score_obs"]
+    b.score_obs = lambda sim_obs, gold_obs: ((0, None) if len(sim_obs) < len(gold_obs)
+                                            else base(sim_obs, gold_obs))
+
+
+def m9():
     pass
 
 
@@ -122,7 +137,9 @@ MUTANTS = [
                               "-> G3 reddens; scores in the artifact move the G4 digest"),
     ("MU7", m7, ["G4"], "digest salted with id(table): build digest != sha256(blob) and two "
                         "builds disagree -> G4 reddens"),
-    ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU8", m8, ["G2"], "score_obs returns (0, None) on a short observed list: the dropped-row "
+                        "probe no longer names the turn-field divergence -> G2 reddens"),
+    ("MU9", m9, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -144,7 +161,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU8":
+        if mid == "MU9":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -155,7 +172,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU8" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU9" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b82_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")

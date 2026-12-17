@@ -19,11 +19,12 @@ import sys
 from . import play as sop
 from .golden50core import perturb, sha16
 from .seedpincore import (BLOB_BYTES_PIN, DIGEST_PIN, FIELDS, FIELDS_PIN, FORCED_CLOCK,
-                          FORCED_HEX, GDB_A, GDB_B, HARNESS_KEYS, M289, MODES, NORM_KEYS,
-                          PERTURB, PRIMARY_DIGESTS, SCHEMA, SHA_A, SHA_B, SHA_GDB_A,
-                          SHA_GDB_B, SITES, START, START_FIELDS, TRACE_A, TRACE_B, TURNS,
+                          FORCED_HEX, GDB_A, GDB_B, HARNESS_KEYS, HOOK_BPS, HOOK_GDB,
+                          HOOK_MEM_READS, M289, MODES, NORM_KEYS, PERTURB, PRIMARY_DIGESTS,
+                          SCHEMA, SEED_SITES, SHA_A, SHA_B, SHA_GDB_A, SHA_GDB_B, SHA_HOOK,
+                          SITES, START, START_FIELDS, START_FULL, TRACE_A, TRACE_B, TURNS,
                           blob_of, build_table, compare_rows, digest_of, harness_diffs,
-                          load_raw, norm_rows, parse_gdb, primary_score, sim_score,
+                          load_raw, norm_rows, parse_gdb, primary_score, score_obs, sim_score,
                           trace_structure)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -105,11 +106,14 @@ def build_all():
         psc, pdv = primary_score(sims[m]["obs"], obs289)
         scores["%s_vs_m289" % m] = {"score": psc, "div": pdv}
     rows = per_turn_rows(obs_a, {m: sims[m]["obs"] for m in MODES})
-    table = build_table(ga, gb, g_a, g_b, mism, hd, scores, rows)
+    pga, pgb = sha16(GDB_A), sha16(GDB_B)
+    table = build_table(ga, gb, g_a, g_b, mism, hd, scores, rows,
+                        obs_gdb={"a": pga, "b": pgb})
     return {"ga": ga, "gb": gb, "raw_a": raw_a, "raw_b": raw_b, "g_a": g_a, "g_b": g_b,
             "viol_a": viol_a, "viol_b": viol_b, "na": na, "nb": nb, "mism": mism,
             "hd": hd, "obs_a": obs_a, "obs_b": obs_b, "g289": g289, "obs289": obs289,
             "sims": sims, "scores": scores, "rows": rows, "table": table,
+            "pga": pga, "pgb": pgb,
             "blob": blob_of(table), "digest": digest_of(table)}
 
 
@@ -133,17 +137,28 @@ def evaluate():
     # ---------------- G0: forced clock + box-read seeded states + pins ----------------
     pa, pb = sha16(TRACE_A), sha16(TRACE_B)
     pga, pgb = sha16(GDB_A), sha16(GDB_B)
+    phook = sha16(HOOK_GDB)
     p289 = sha16(sop.GOLDEN)
-    box_ok = all(
-        g["breakpoints"] == 8 and list(g["sites"]) == list(SITES)
+    hook_src = open(os.path.join(ROOT, HOOK_GDB), encoding="utf-8").read()
+    hook_ok = (phook == SHA_HOOK
+               and all(("break *%s" % a) in hook_src for a in HOOK_BPS)
+               and all(x in hook_src for x in HOOK_MEM_READS)
+               and "set $eax = 0x12345678" in hook_src)
+    box_ok = hook_ok and all(
+        list(g["bps"]) == list(HOOK_BPS)
+        and set(SITES) <= set(g["sites"]) <= set(SEED_SITES)
         and g["forced"] and all(v == FORCED_CLOCK for v in g["forced"])
         and g["crt"] == [FORCED_CLOCK] and g["lcg_init"] == [FORCED_CLOCK]
         and g["lcg_climate"] == [FORCED_CLOCK]
         for g in (ga, gb))
+
     def hdr_ok(g, v):
         h = g["state"]
-        return (g["turns"] == TURNS and g["load"] is None and "--no-orders" in (g["argv"] or [])
-                and all(h[k] == START[k] for k in START_FIELDS) and len(g["rows"]) == TURNS
+        av = g["argv"] or []
+        av_ok = ("--no-orders" in av and "--no-verify" in av and "--turns" in av
+                 and av[av.index("--turns") + 1] == str(TURNS))
+        return (g["turns"] == TURNS and g["load"] is None and av_ok
+                and all(h[k] == START_FULL[k] for k in START_FULL) and len(g["rows"]) == TURNS
                 and [r["year_before"] for r in g["rows"]] == list(range(2150, 2180))
                 and [r["year_after"] for r in g["rows"]] == list(range(2151, 2181))
                 and not v)
@@ -151,11 +166,13 @@ def evaluate():
                and st["g289"]["seed"] == M289["seed"])
     fields_ok = tuple(sop.FIELDS) == FIELDS_PIN and tuple(FIELDS) == FIELDS_PIN
     R.say("")
-    R.say("G0  FORCED clock 0x%s (%d) | gdb A breakpoints %d sites %s crt %s lcg_init %s "
-          "lcg_climate %s | gdb B breakpoints %d sites %s crt %s lcg_init %s lcg_climate %s"
-          % (FORCED_HEX[2:], FORCED_CLOCK, ga["breakpoints"], ga["sites"], ga["crt"],
-             ga["lcg_init"], ga["lcg_climate"], gb["breakpoints"], gb["sites"], gb["crt"],
-             gb["lcg_init"], gb["lcg_climate"]))
+    R.say("G0  FORCED clock 0x%s (%d) | hook %s sha16 %s (pin %s) bps %d mem-reads %s | "
+          "gdb A bps %s sites %s crt %s lcg_init %s lcg_climate %s | gdb B bps %s sites %s "
+          "crt %s lcg_init %s lcg_climate %s"
+          % (FORCED_HEX[2:], FORCED_CLOCK, HOOK_GDB, phook, SHA_HOOK, len(ga["bps"]),
+             list(HOOK_MEM_READS), [a for a in ga["bps"]], ga["sites"], ga["crt"],
+             ga["lcg_init"], ga["lcg_climate"], [a for a in gb["bps"]], gb["sites"],
+             gb["crt"], gb["lcg_init"], gb["lcg_climate"]))
     R.say("    trace A sha16 %s (pin %s) B %s (pin %s) | gdb logs A %s (pin %s) B %s (pin %s) | "
           "rows %d/%d yrs %d..%d viol %d/%d | m289 pin %s"
           % (pa, SHA_A, pb, SHA_B, pga, SHA_GDB_A, pgb, SHA_GDB_B, len(g_a["rows"]),
@@ -164,11 +181,15 @@ def evaluate():
     R.gate("G0 forced seed + box-read RNG states + pins",
            box_ok and pa == SHA_A and pb == SHA_B and pga == SHA_GDB_A and pgb == SHA_GDB_B
            and hdr_ok(g_a, st["viol_a"]) and hdr_ok(g_b, st["viol_b"]) and m289_ok and fields_ok,
-           "forced timeGetTime 0x12345678 (305419896) hit at sites %s in both sessions; box-read "
-           "CRT srand state == 305419896 and LCG 0x999fa0 state == 305419896 (INIT and CLIMATE, "
-           "both logs gated present); trace sha16 %s / %s == pins; 30 rows each, years 2151..2180, "
-           "start 2150/18/pl3/1/6, 0 structure violations; m289 pin unchanged"
-           % (list(SITES), SHA_A, SHA_B))
+           "hook evidence/b82_hook.gdb sha16 %s pinned: breaks at all %d addresses %s and the "
+           "state prints dereference process memory (%s), not the forced $eax; both logs bind "
+           "the 8 breakpoint addresses, hit seed sites %s (subset of %s), and print box-read CRT "
+           "srand state == 305419896 and LCG 0x999fa0 state == 305419896 (INIT + CLIMATE); trace "
+           "sha16 %s / %s == pins; 30 rows each, full header start 2150/18/pl3/1/6 (year_start "
+           "2100, limit 2600, turn_no 0, mask 65288, flags 0), argv --no-orders --no-verify "
+           "--turns 30, 0 structure violations; m289 pin unchanged"
+           % (phook, len(HOOK_BPS), list(HOOK_BPS), list(HOOK_MEM_READS), list(SITES),
+              list(SEED_SITES), SHA_A, SHA_B))
 
     # ---------------- G1: normalized row equality ----------------
     seed_a, seed_b = st["raw_a"]["hdr"]["seed"], st["raw_b"]["hdr"]["seed"]
@@ -200,19 +221,19 @@ def evaluate():
 
     # ---------------- G2: comparator identity ----------------
     n = len(obs_a)
-    sc0, div0 = sop.score(obs_a, obs_a, fields=FIELDS)
+    sc0, div0 = score_obs(obs_a, obs_a)
     pert_ok, pert_lines = True, []
     for field, idx in PERTURB:
         bad = perturb(obs_a, idx, field)
-        sc, div = sop.score(bad, obs_a, fields=FIELDS)
+        sc, div = score_obs(bad, obs_a)
         want = {"turn": idx + 1, "field": field, "sim": obs_a[idx][field] + 1,
                 "golden": obs_a[idx][field]}
         ok = (sc == idx and div == want)
         pert_ok = pert_ok and ok
         pert_lines.append("%s@%d->%d" % (field, idx + 1, sc))
-    drop = sop.score(obs_a[1:], obs_a, fields=FIELDS)
+    drop = score_obs(obs_a[1:], obs_a)
     drop_ok = (drop[0] == 0 and drop[1] == {"turn": 1, "field": "turn", "sim": 1, "golden": 0})
-    extra = sop.score(obs_a + [dict(obs_a[-1], turn=n, year=2181)], obs_a, fields=FIELDS)
+    extra = score_obs(obs_a + [dict(obs_a[-1], turn=n, year=2181)], obs_a)
     extra_ok = (extra[0] == n and extra[1] is None)
     R.say("")
     R.say("G2  self %d/%s | %s | dropped turn 1 -> %d %s | extra trailing row -> %d/%s"
@@ -264,10 +285,17 @@ def evaluate():
     sha_ok = (digest == dec == DIGEST_PIN and len(blob) == BLOB_BYTES_PIN)
     shape_ok = (
         rt == st["table"] and rt.get("schema") == SCHEMA
-        and rt.get("fields") == list(FIELDS_PIN) and rt.get("start") == START
+        and rt.get("fields") == list(FIELDS_PIN) and rt.get("start") == START_FULL
         and rt.get("forced_clock") == {"value": FORCED_CLOCK, "hex": FORCED_HEX}
+        and rt.get("hook") == {"path": HOOK_GDB, "sha16": SHA_HOOK, "bps": list(HOOK_BPS),
+                               "seed_sites": list(SEED_SITES),
+                               "mem_reads": list(HOOK_MEM_READS)}
         and rt.get("pins", {}).get("trace_a", {}).get("sha16") == SHA_A
         and rt.get("pins", {}).get("trace_b", {}).get("sha16") == SHA_B
+        and rt.get("pins", {}).get("gdb_a", {}).get("sha16") == SHA_GDB_A
+        and rt.get("pins", {}).get("gdb_b", {}).get("sha16") == SHA_GDB_B
+        and rt.get("pins", {}).get("gdb_a", {}).get("observed") == st["pga"]
+        and rt.get("pins", {}).get("gdb_b", {}).get("observed") == st["pgb"]
         and rt.get("pins", {}).get("m289", {}).get("sha16") == M289["sha16"]
         and rt.get("rows_equal", {}).get("mismatches") == 0
         and rt.get("rows_equal", {}).get("rows") == TURNS

@@ -1,12 +1,12 @@
-## B82 (s346-b43, P40, 5/5, 7mut NO-OP MU8) — seed-pin recording (`sim/seedpin*.py`). **`PASS B82: 5/5 gates  digest 01ea0fbe9a01b242`** (`evidence/b82_seedpin.txt:29`), 7mut NO-OP MU8 (`evidence/b82_mutate.txt:9`); rot M302+B33 (`evidence/b82_named_rotate.txt:3`).
+## B82 (s346-b43, P40, 5/5, 8mut NO-OP MU9) — seed-pin recording (`sim/seedpin*.py`). **`PASS B82: 5/5 gates  digest 24aa5a033cd060ac`** (`evidence/b82_seedpin.txt:29`), 8mut NO-OP MU9 (`evidence/b82_mutate.txt:10`); rot M302+B33 (`evidence/b82_named_rotate.txt:3`).
 | claim | ev | conf |
 |---|---|---|
-| G0 forced 0x12345678 (305419896) sites 5804b6/5804c1/5b0a01; CRT srand+LCG 0x999fa0 305419896; traces e4bf6767cc3168ec/f31ddcfcd3f649be | `evidence/b82_seedpin.txt:15`, `evidence/b82_gdb_a.log:38` | V MU1 MU2 MU3 |
-| G1 2 launches (seeds 1018183755/327814152) 30/30 rows equal; probe | `:19` | V MU4 |
-| G2 identity 30; 4 perts; drop/extra | `:22` | V MU5 |
-| G3 sim 6/30 both modes t7 nb 19!=18; m289 30/30 pins 30 | `:25` | V MU6 |
-| G4 digest 01ea0fbe9a01b242, 7159 B pin | `evidence/b82_seedpin.txt:27` | V MU7 |
-| OPEN new sample; t/dt/handled/screens excluded; 11109 unforced | `:9` | OPEN |
+| G0 forced 0x12345678 (305419896) sites 5804b6/5804c1/5b0a01; CRT srand+LCG 0x999fa0 305419896; traces e4bf6767cc3168ec/f31ddcfcd3f649be | `evidence/b82_seedpin.txt:15`, `evidence/b82_gdb_a.log:38-43`, `evidence/b82_hook.gdb:16` | V MU1 MU2 MU3 |
+| G1 2 launches (seeds 1018183755/327814152) 30/30 rows equal; probe | `evidence/b82_seedpin.txt:19` | V MU4 |
+| G2 identity 30; 4 perts; drop/extra | `evidence/b82_seedpin.txt:22` | V MU5 MU8 |
+| G3 sim 6/30 both modes t7 nb 19!=18; m289 30/30 pins 30 | `evidence/b82_seedpin.txt:25` | V MU6 |
+| G4 digest 24aa5a033cd060ac, 7652 B pin | `evidence/b82_seedpin.txt:27` | V MU7 |
+| OPEN new sample; t/dt/handled/screens excluded; 11109 unforced | `evidence/b82_seedpin.txt:9` | OPEN |
 
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |

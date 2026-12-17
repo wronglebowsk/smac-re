@@ -5,5 +5,6 @@ ok   MU4 reddens ['G1']   compare_rows ignores state_after: the synthetic state_
 ok   MU5 reddens ['G2']   perturb is a no-op copy: the four one-cell identity probes no longer diverge -> G2 reddens
 ok   MU6 reddens ['G3', 'G4']   sim_score drops the first modeled turn: sim-vs-forced scores move -> G3 reddens; scores in the artifact move the G4 digest
 ok   MU7 reddens ['G4']   digest salted with id(table): build digest != sha256(blob) and two builds disagree -> G4 reddens
+ok   MU8 reddens ['G2']   score_obs returns (0, None) on a short observed list: the dropped-row probe no longer names the turn-field divergence -> G2 reddens
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 7 mutants, NO-OP MU8
+RUN PASS 8 mutants, NO-OP MU9
