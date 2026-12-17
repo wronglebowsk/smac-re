@@ -1,2 +1,2 @@
 B81 | `python3 -u -m sim.golden50` -> `PASS B81: 5/5 gates  digest 37f295086f36d554` (`evidence/b81_golden50.txt:72`); `scripts/b81_mutate.py` 5/5 NO-OP MU6 (`evidence/b81_mutate.txt:7`) | 50-turn golden mode: trace_b70_50t secondary golden, sim 5 both modes, m289 30/30 primary | next: see queue
-B83 | `python3 -u -m sim.rng` -> `PASS B83: 7/7 gates  digest 3d66ad0dffa70970` (`evidence/b83_rng.txt:12`); `scripts/b83_mutate.py` 7/7 NO-OP MU8 (`evidence/b83_mutate.txt:8`) | RNG law (`sim/rng.py`) | next: queue
+B83 | `python3 -u -m sim.rng` -> `PASS B83: 7/7 gates  digest 3d66ad0dffa70970` (`evidence/b83_rng.txt:12`); `scripts/b83_mutate.py` 9/9 NO-OP MU10 (`evidence/b83_mutate.txt:11`) | RNG law (`sim/rng.py`) | next: queue

@@ -30,6 +30,7 @@ BASE = {
     "POLICY_CLAIMS": b.POLICY_CLAIMS,
     "digest_of": b.digest_of,
     "rd": b.rd,
+    "_save_spans": b._save_spans,
 }
 
 
@@ -44,6 +45,7 @@ def reset():
     b.POLICY_CLAIMS = BASE["POLICY_CLAIMS"]
     b.digest_of = BASE["digest_of"]
     b.rd = BASE["rd"]
+    b._save_spans = BASE["_save_spans"]
 
 
 def gates():
@@ -53,8 +55,8 @@ def gates():
 
 
 def m1():
-    """CRT constant defect: CRT_MUL off by one against the byte formula."""
-    rc.CRT_MUL = 0x343fe
+    """CRT constant defect: CRT_MUL off by two against the byte formula (still odd/invertible)."""
+    rc.CRT_MUL = 0x343ff
 
 
 def m2():
@@ -87,7 +89,7 @@ def m4():
 
 def m5():
     """LCG inverse defect: uses the CRT modular inverse instead of the LCG inverse."""
-    rc.lcg_inverse = lambda state: ((state - rc.LCG_ADD) * rc.INV_CRT) & rc.MASK32
+    rc.lcg_inverse = lambda state: ((state - rc.LCG_ADD) * rc.inv_crt()) & rc.MASK32
 
 
 def m6():
@@ -109,12 +111,30 @@ def m7():
 
 
 def m8():
+    """Save-span defect: the parsed SAVE_FORMAT span table is empty (0 rows, no spans)."""
+    b._save_spans = lambda: (0, [])
+
+
+def m9():
+    """Static-guard defect: the rngcore source read carries a forbidden token."""
+    tok = "/pro" + "c"
+    rd0 = BASE["rd"]
+
+    def bad_rd(rel):
+        text = rd0(rel)
+        if rel == "sim/rngcore.py":
+            text = text + "\n# " + tok
+        return text
+    b.rd = bad_rd
+
+
+def m10():
     pass
 
 
 MUTANTS = [
     ("MU1", m1, ["G0", "G1", "G6"],
-     "CRT_MUL = 0x343fe: G0 parsed-constant pin reddens, G1 CRT vectors diverge, the artifact "
+     "CRT_MUL = 0x343ff: G0 parsed-constant pin reddens, G1 CRT vectors diverge, the artifact "
      "constants/vectors move the pinned G6 digest"),
     ("MU2", m2, ["G1", "G6"],
      "CrtRand.rand returns (state >> 16) & 0xffff without stepping: G1 vectors/range fail, the "
@@ -132,7 +152,11 @@ MUTANTS = [
      "the policy doc loses DECLARED UNMODELED: G5 policy claim missing (only G5 reads the doc)"),
     ("MU7", m7, ["G6"],
      "digest salted with id(art): build digest != sha256(blob) and G6 reddens"),
-    ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU8", m8, ["G5"],
+     "the parsed SAVE_FORMAT span table is empty: G5 save-span subclaim reddens (only G5 reads it)"),
+    ("MU9", m9, ["G5"],
+     "rngcore source carries a forbidden token: G5 static guard reddens (only G5 scans sources)"),
+    ("MU10", m10, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -154,7 +178,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU8":
+        if mid == "MU10":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -165,7 +189,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU8" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU10" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b83_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")

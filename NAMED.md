@@ -1,11 +1,11 @@
-## B83 (s352-b44, P41, 7/7, 7mut NO-OP MU8) — RNG law `sim/rng*.py`; `sim.rng` -> **`PASS B83: 7/7 gates  digest 3d66ad0dffa70970`** (`evidence/b83_rng.txt:12`); `evidence/b83_mutate.txt:8`; rot B28 (`evidence/b83_named_rotate.txt:2`).
+## B83 (s352-b44, P41, 7/7, 9mut NO-OP MU10) — RNG law `sim/rng*.py`; `sim.rng` -> **`PASS B83: 7/7 gates  digest 3d66ad0dffa70970`** (`evidence/b83_rng.txt:12`); `evidence/b83_mutate.txt:11`; rot B28 `evidence/b83_named_rotate.txt:2`.
 | claim | ev | conf |
 |---|---|---|
 | G0 anchors+constants 0x343fd/0x269ec3, 0x19660d/0x3c6ef35f | `evidence/b83_rng.txt:5` | V MU1 |
 | G1+G2 vectors 41/18467/6334, srand, swap/low16, inverse | `:6-7` | V MU2 MU3 MU5 |
-| G3 clock flow reads->CRT/LCG, reseed, 92a380, bracket | `:8` | V MU4 |
+| G3 clock flow + decompiled call-sequence bracket | `:8` | V MU4 |
 | G4 live 3613281997/2381211618 ->6 inv 3882359551/3882405436, 35879/40864ms | `:9` | V MU5 |
-| G5 policy+save spans lack 0x999fa0/0x92a380; G6 digest 4142 B shape | `:10-11` | V MU6 MU7 |
+| G5 policy+save spans(52*119,304*37) lack 0x999fa0/0x92a380; G6 digest 4142 B | `:10-11` | V MU6 MU7 MU8 MU9 |
 | OPEN decision args, CRT TLS, 92a380 uses, RNG order, seed replay | `:4` | OPEN |
 
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).

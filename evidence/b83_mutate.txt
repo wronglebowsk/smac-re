@@ -1,9 +1,11 @@
-ok   MU1 reddens ['G0', 'G1', 'G6']   CRT_MUL = 0x343fe: G0 parsed-constant pin reddens, G1 CRT vectors diverge, the artifact constants/vectors move the pinned G6 digest
+ok   MU1 reddens ['G0', 'G1', 'G6']   CRT_MUL = 0x343ff: G0 parsed-constant pin reddens, G1 CRT vectors diverge, the artifact constants/vectors move the pinned G6 digest
 ok   MU2 reddens ['G1', 'G6']   CrtRand.rand returns (state >> 16) & 0xffff without stepping: G1 vectors/range fail, the artifact vectors move the pinned G6 digest
 ok   MU3 reddens ['G2', 'G3', 'G6']   lcg_draw takes the updated state's high 16 bits: G2 draws/low16 fail, G3 dat_92a380 + decision draw diverge, artifact moves the pinned G6 digest
 ok   MU4 reddens ['G3', 'G6']   RngPair.seed_scene swaps the two timeGetTime reads: G3 scene states swap (crt 1007, lcg 1000), G6 seed_flow in the artifact moves the pinned digest
 ok   MU5 reddens ['G2', 'G4', 'G6']   lcg_inverse uses the CRT inverse: G2 inverse roundtrip fails, G4 probe clock diverges, G6 probe in the artifact moves the pinned digest
 ok   MU6 reddens ['G5']   the policy doc loses DECLARED UNMODELED: G5 policy claim missing (only G5 reads the doc)
 ok   MU7 reddens ['G6']   digest salted with id(art): build digest != sha256(blob) and G6 reddens
+ok   MU8 reddens ['G5']   the parsed SAVE_FORMAT span table is empty: G5 save-span subclaim reddens (only G5 reads it)
+ok   MU9 reddens ['G5']   rngcore source carries a forbidden token: G5 static guard reddens (only G5 scans sources)
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 7 mutants, NO-OP MU8
+RUN PASS 9 mutants, NO-OP MU10

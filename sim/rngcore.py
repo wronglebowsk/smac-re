@@ -22,8 +22,16 @@ CRT_OUT_MASK = 0x7fff
 CRT_DEFAULT = 1
 LCG_MUL = 0x19660d
 LCG_ADD = 0x3c6ef35f
-INV_CRT = pow(CRT_MUL, -1, 1 << 32)
-INV_LCG = pow(LCG_MUL, -1, 1 << 32)
+
+
+def inv_crt():
+    """Modular inverse of the current CRT multiplier (tied to CRT_MUL)."""
+    return pow(CRT_MUL, -1, 1 << 32)
+
+
+def inv_lcg():
+    """Modular inverse of the current LCG multiplier (tied to LCG_MUL)."""
+    return pow(LCG_MUL, -1, 1 << 32)
 
 
 def crt_step(state):
@@ -34,7 +42,7 @@ def crt_step(state):
 
 def crt_inverse(state):
     """Inverse of one _rand step: recover the state before it."""
-    return ((state - CRT_ADD) * INV_CRT) & MASK32
+    return ((state - CRT_ADD) * inv_crt()) & MASK32
 
 
 def lcg_step(state):
@@ -52,7 +60,7 @@ def lcg_draw(state, lo, hi):
 
 def lcg_inverse(state):
     """Inverse of one LCG step."""
-    return ((state - LCG_ADD) * INV_LCG) & MASK32
+    return ((state - LCG_ADD) * inv_lcg()) & MASK32
 
 
 def lcg_forward_n(state, n):

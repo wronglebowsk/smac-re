@@ -1,2 +1,2 @@
-B28: archived 2354 B  sha1 computed 151d01022765ab8868bf9e7ce322718b11a883c6 stub 151d01022765ab8868bf9e7ce322718b11a883c6 match=True  tokens body 7 stub 8 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
+B28: archived 2354 B  sha1 computed 151d01022765ab8868bf9e7ce322718b11a883c6 stub 151d01022765ab8868bf9e7ce322718b11a883c6 pinned 151d01022765ab8868bf9e7ce322718b11a883c6 matches=True/True  tokens body 7 stub 8 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
 VERIFY PASS

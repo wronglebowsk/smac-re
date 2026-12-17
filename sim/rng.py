@@ -122,20 +122,27 @@ def probe_measure():
     for tag in ("loadA", "loadB"):
         m = re.search(r"^[ \t]*%s: year (\d+) n_bases (\d+) turn (\d+)\s+lcg_999fa0 (\d+)\s+"
                       r"dat_92a380 (\d+)\s+uptime_ms (\d+) \(\+3s same (\d+)\)" % tag, ev, re.M)
-        mi = re.search(r"%s: 6 inverse steps from (\d+) -> (\d+) ms, ([\d,]+) ms before "
+        mi = re.search(r"%s: (\d+) inverse steps from (\d+) -> (\d+) ms, ([\d,]+) ms before "
                        r"the HUD read \(uptime (\d+)\)" % tag, ev)
         row = {}
         if m:
-            state, uptime = int(m.group(4)), int(m.group(6))
-            clock = rc.lcg_inverse_n(state, 6)
-            row = {"year": int(m.group(1)), "n_bases": int(m.group(2)), "turn": int(m.group(3)),
-                   "state": state, "dat": int(m.group(5)), "uptime": uptime,
-                   "same3s": int(m.group(7)), "steps": 6, "clock": clock,
-                   "forward": rc.lcg_forward_n(clock, 6), "before_ms": uptime - clock}
+            row.update({"year": int(m.group(1)), "n_bases": int(m.group(2)),
+                        "turn": int(m.group(3)), "state": int(m.group(4)),
+                        "dat": int(m.group(5)), "uptime": int(m.group(6)),
+                        "same3s": int(m.group(7))})
         if mi:
-            row.update({"printed_state": int(mi.group(1)), "printed_clock": int(mi.group(2)),
-                        "printed_before": int(mi.group(3).replace(",", "")),
-                        "printed_uptime": int(mi.group(4))})
+            steps = int(mi.group(1))
+            row["steps"] = steps
+            row["printed_state"] = int(mi.group(2))
+            row["printed_clock"] = int(mi.group(3))
+            row["printed_before"] = int(mi.group(4).replace(",", ""))
+            row["printed_uptime"] = int(mi.group(5))
+            if m:
+                state, uptime = row["state"], row["uptime"]
+                clock = rc.lcg_inverse_n(state, steps)
+                row["clock"] = clock
+                row["forward"] = rc.lcg_forward_n(clock, steps)
+                row["before_ms"] = uptime - clock
         loads[tag] = row
     return loads
 
@@ -179,7 +186,7 @@ def build_all():
         "constants": {"crt_mul": rc.CRT_MUL, "crt_add": rc.CRT_ADD,
                       "crt_shift": rc.CRT_SHIFT, "crt_out_mask": rc.CRT_OUT_MASK,
                       "crt_default": rc.CRT_DEFAULT, "lcg_mul": rc.LCG_MUL,
-                      "lcg_add": rc.LCG_ADD, "inv_crt": rc.INV_CRT, "inv_lcg": rc.INV_LCG},
+                      "lcg_add": rc.LCG_ADD, "inv_crt": rc.inv_crt(), "inv_lcg": rc.inv_lcg()},
         "crt_vectors": crt, "lcg_vectors": lcg, "probe": probe, "seed_flow": seed,
     }
     return {"crt": crt, "lcg": lcg, "probe": probe, "seed": seed,
@@ -192,11 +199,11 @@ def gate_g0():
         "rand": _sh("shard_023.c", 213, 220),
         "default": _sh("shard_023.c", 4795, 4800),
         "xor": _sh("shard_020.c", 15677, 15690),
-        "fn": _sh("shard_020.c", 15694, 15707),
+        "fn": _sh("shard_020.c", 15694, 15708),
         "step": _sh("shard_021.c", 1, 10),
-        "wseed": _sh("shard_021.c", 13, 20),
-        "wread": _sh("shard_021.c", 23, 29),
-        "wdraw": _sh("shard_021.c", 32, 39),
+        "wseed": _sh("shard_021.c", 13, 18),
+        "wread": _sh("shard_021.c", 20, 28),
+        "wdraw": _sh("shard_021.c", 31, 38),
     }
     anchors_ok = (
         "void FUN_0064c6e0(undefined4 param_1)" in t["srand"]
@@ -234,13 +241,13 @@ def gate_g0():
                and rc.LCG_MUL == 0x19660d and rc.LCG_ADD == 0x3c6ef35f)
     ok = anchors_ok and parsed_ok and pins_ok
     detail = ("anchors shard_023:195-202,213-220,4795-4800 shard_020:15677-15690,"
-              "15694-15707 shard_021:1-39 %s; parsed CRT(%#x,%#x,>>%d & %#x) LCG(%#x,%#x) %s; "
-              "pins %s" % (anchors_ok, int(m1.group(1), 16) if m1 else 0,
-                           int(m1.group(2), 16) if m1 else 0,
-                           int(m2.group(1), 16) if m2 else 0,
-                           int(m2.group(2), 16) if m2 else 0,
-                           int(m3.group(1), 16) if m3 else 0,
-                           int(m3.group(2), 16) if m3 else 0, parsed_ok, pins_ok))
+              "15694-15708 shard_021:1-10,13-18,20-28,31-38 %s; parsed CRT(%#x,%#x,>>%d & %#x) "
+              "LCG(%#x,%#x) %s; pins %s" % (anchors_ok, int(m1.group(1), 16) if m1 else 0,
+                                            int(m1.group(2), 16) if m1 else 0,
+                                            int(m2.group(1), 16) if m2 else 0,
+                                            int(m2.group(2), 16) if m2 else 0,
+                                            int(m3.group(1), 16) if m3 else 0,
+                                            int(m3.group(2), 16) if m3 else 0, parsed_ok, pins_ok))
     return ok, detail
 
 
@@ -271,7 +278,7 @@ def gate_g1(st):
                 inv_ok = False
     pin_ok = (rows[0]["seed"] == 1 and [x["out"] for x in rows[0]["steps"]] == [41, 18467, 6334]
               and rows[1]["steps"][0]["out"] == 38
-              and rc.INV_CRT == pow(B_CRT_MUL, -1, 1 << 32) == 0xb9b33155)
+              and rc.inv_crt() == pow(B_CRT_MUL, -1, 1 << 32) == 0xb9b33155)
     ok = vec_ok and d_ok and srand_ok and range_ok and inv_ok and pin_ok
     detail = ("default state %d first %d/18467/6334; %d seeds x3 vectors %s bad %s; srand %s; "
               "range 1000 draws %s; inverse %s; pin %s"
@@ -303,7 +310,7 @@ def gate_g2(st):
     g = rc.GameLcg(0xaaaa)
     old = g.seed(0x1234)
     seed_ok = (old == 0xaaaa and g.state == 0x1234)
-    inv_ok = (rc.INV_LCG == pow(B_LCG_MUL, -1, 1 << 32) == 0xfee058c5)
+    inv_ok = (rc.inv_lcg() == pow(B_LCG_MUL, -1, 1 << 32) == 0xfee058c5)
     for row in lv["seeds"]:
         for k in range(3):
             if _exp_lcg_inverse(row["states"][k]) != (row["seed"] if k == 0 else row["states"][k - 1]):
@@ -339,7 +346,7 @@ def gate_g3(st):
     a1 = _sh("shard_012.c", 11710, 11711)
     a2 = _sh("shard_012.c", 11769, 11770)
     sres = lines("ghidra_out/shard_013.c", 12539, 12539)
-    wrap = _sh("shard_013.c", 20523, 20528)
+    wrap = _sh("shard_013.c", 20521, 20528)
     i_t1 = sf.find("DVar1 = timeGetTime();")
     i_crt = sf.find("FUN_00530510(DVar1);")
     i_t2 = sf.rfind("DVar1 = timeGetTime();")
@@ -358,7 +365,9 @@ def gate_g3(st):
         and "FUN_00625af1(0,0x7fff);" in a1 and "DAT_0092a380 = iVar1 + 1;" in a1
         and "FUN_00625af1(0,0x7fff);" in a2 and "DAT_0092a380 = iVar5 + 1;" in a2
         and "FUN_00530510(DAT_0092a380);" in sres
-        and "s_Reseed_to_0069014c" in wrap and "FUN_0064c6e0(param_1);" in wrap
+        and "void FUN_00530510(undefined4 param_1)" in wrap
+        and "FUN_0062732a(s_Reseed_to_0069014c,param_1,0,0);" in wrap
+        and "FUN_0064c6e0(param_1);" in wrap
     )
     s1, s2, rs, dt, dc = (st["seed"]["scene1"], st["seed"]["scene2"], st["seed"]["reseed"],
                           st["seed"]["dat_92a380"], st["seed"]["decision"])
@@ -374,9 +383,10 @@ def gate_g3(st):
         and dc["t1"] == 111 and dc["t2"] == 222 and dc["out"] == exp_d and dc["lcg_state"] == 222
     )
     ok = anchors_ok and model_ok
-    detail = ("FUN_005804a0 order %s; callers 5, reseed 26568 + brackets 6817/7490, 92a380 x2, "
-              "12539, 30510 %s; scene1 clock %s -> crt %d lcg %d; scene2 crt %d lcg %d; reseed "
-              "lcg %d; dat_92a380 %d (exp %d) crt %d; decision %d (exp %d) t %d/%d lcg %d; %s"
+    detail = ("FUN_005804a0 order %s; callers 5, reseed 26568 + brackets 6817/7490 (call "
+              "sequence only), 92a380 x2, 12539, 30510 full fn %s; scene1 clock %s -> crt %d "
+              "lcg %d; scene2 crt %d lcg %d; reseed lcg %d; dat_92a380 %d (exp %d) crt %d; "
+              "decision %d (exp %d) t %d/%d lcg %d; %s"
               % (anchors_ok, anchors_ok, s1["calls"], s1["crt_state"], s1["lcg_state"],
                  s2["crt_state"], s2["lcg_state"], rs["lcg_state"], dt["value"], exp_v,
                  dt["crt_state"], dc["out"], exp_d, dc["t1"], dc["t2"], dc["lcg_state"],
@@ -423,10 +433,22 @@ def gate_g4(st):
     return ok, detail
 
 
+def _save_counts():
+    """Record counts for the variable save sections, read from evidence/p29_rng.txt:43."""
+    ev = rd(PROBE_EV)
+    l43 = ev.splitlines()[42]
+    m1 = re.search(r"units 0x[0-9a-f]+\+52\*(\d+)", l43)
+    m2 = re.search(r"bases 0x[0-9a-f]+\+304\*(\d+)", l43)
+    n_units = int(m1.group(1)) if m1 else 0
+    n_bases = int(m2.group(1)) if m2 else 0
+    return n_units, n_bases
+
+
 def _save_spans():
     tbl = lines("SAVE_FORMAT.md", 103, 127)
     if "| offset | size | section | destination |" not in tbl:
         return 0, []
+    n_units, n_bases = _save_counts()
     rows, spans = 0, []
     for ln in tbl.splitlines():
         if not ln.startswith("|"):
@@ -437,9 +459,9 @@ def _save_spans():
         rows += 1
         sz, dst = cells[1], cells[3]
         if sz == "52·n":
-            n = 119
+            n = 52 * n_units
         elif sz == "304·m":
-            n = 37
+            n = 304 * n_bases
         elif re.fullmatch(r"[\d,]+", sz):
             n = int(sz.replace(",", ""))
         else:
@@ -464,18 +486,22 @@ def _static_hits():
 def gate_g5():
     pol = rd(POLICY_MD)
     missing = [c for c in POLICY_CLAIMS if c not in pol]
+    n_units, n_bases = _save_counts()
     rows, spans = _save_spans()
     cover = lambda x: any(a <= x < b for a, b in spans)
     ends = [b for a, b in spans if a == 0x927590]
     save_ok = (rows == 23 and len(spans) >= 14 and cover(0x985ab8)
-               and not cover(0x999fa0) and not cover(0x92a380) and ends == [0x92a270])
+               and not cover(0x999fa0) and not cover(0x92a380) and ends == [0x92a270]
+               and n_units == 119 and n_bases == 37
+               and (0x933278, 0x934aa4) in spans and (0x95da10, 0x960600) in spans)
     hits = _static_hits()
     ok = not missing and save_ok and not hits
-    detail = ("policy claims %d/%d missing %s; SAVE_FORMAT rows %d spans %d covers "
-              "985ab8/999fa0/92a380 %s/%s/%s blockB end %s; static hits %s"
+    detail = ("policy claims %d/%d missing %s; SAVE_FORMAT rows %d spans %d counts 52*%d/304*%d "
+              "from p29_rng.txt:43 (unit end 0x934aa4 base end 0x960600); covers "
+              "985ab8/999fa0/92a380 %s/%s/%s blockB end %s; static token hits %s"
               % (len(POLICY_CLAIMS) - len(missing), len(POLICY_CLAIMS), missing, rows,
-                 len(spans), cover(0x985ab8), cover(0x999fa0), cover(0x92a380),
-                 hex(ends[0]) if ends else "?", hits))
+                 len(spans), n_units, n_bases, cover(0x985ab8), cover(0x999fa0),
+                 cover(0x92a380), hex(ends[0]) if ends else "?", hits))
     return ok, detail
 
 
@@ -493,17 +519,35 @@ def gate_g6(st, st2):
             "crt_out_mask": 0x7fff, "crt_default": 1, "lcg_mul": 0x19660d,
             "lcg_add": 0x3c6ef35f, "inv_crt": 0xb9b33155, "inv_lcg": 0xfee058c5}
         and len(rt["crt_vectors"]) == 5
-        and len(rt["crt_vectors"][0]["steps"]) == 3
+        and all(set(x) == {"seed", "steps"} and len(x["steps"]) == 3
+                and all(set(st_) == {"state", "out"} for st_ in x["steps"])
+                for x in rt["crt_vectors"])
         and rt["crt_vectors"][0]["steps"][0] == {"state": 0x29e2c0, "out": 41}
         and len(rt["lcg_vectors"]["seeds"]) == 5
+        and all(set(x) == {"seed", "states"} and len(x["states"]) == 3
+                for x in rt["lcg_vectors"]["seeds"])
         and rt["lcg_vectors"]["seeds"][0]["states"] == [0x3c88596c, 0x5e8885db, 0x8116017e]
         and len(rt["lcg_vectors"]["draws"]) == 35
+        and all(set(x) == {"seed", "lo", "hi", "state", "out"}
+                for x in rt["lcg_vectors"]["draws"])
         and set(rt["probe"]) == {"loadA", "loadB"}
+        and all({"year", "n_bases", "turn", "state", "dat", "uptime", "same3s", "steps",
+                 "clock", "forward", "before_ms", "printed_state", "printed_clock",
+                 "printed_before", "printed_uptime"} == set(rt["probe"][t]) for t in ("loadA", "loadB"))
+        and rt["probe"]["loadA"]["steps"] == 6 and rt["probe"]["loadB"]["steps"] == 6
         and rt["probe"]["loadA"]["clock"] == 3882359551
         and rt["probe"]["loadB"]["clock"] == 3882405436
+        and set(rt["seed_flow"]) == {"scene1", "scene2", "reseed", "dat_92a380", "decision"}
         and rt["seed_flow"]["scene1"] == {"calls": [1000, 1007], "crt_state": 1000,
                                           "lcg_state": 1007}
+        and rt["seed_flow"]["scene2"] == {"calls": [2000, 2050], "crt_state": 2000,
+                                          "lcg_state": 2050}
         and rt["seed_flow"]["reseed"] == {"clock": 3000, "lcg_state": 3000}
+        and set(rt["seed_flow"]["dat_92a380"]) == {"value", "crt_state", "lcg_after"}
+        and rt["seed_flow"]["dat_92a380"]["value"] == 12353
+        and rt["seed_flow"]["dat_92a380"]["crt_state"] == 12353
+        and set(rt["seed_flow"]["decision"]) == {"out", "t1", "t2", "lcg_state"}
+        and rt["seed_flow"]["decision"] == {"out": 1, "t1": 111, "t2": 222, "lcg_state": 222}
     )
     ok = det_ok and sha_ok and shape_ok
     detail = ("build1 digest %s build2 digest %s blob identical %s | sha256(blob)[:16] %s pin %s | "
@@ -536,7 +580,8 @@ def evaluate():
           "srand/reseeds and the")
     R.say("     timeGetTime() seed flow; live probe evidence/p29_rng.txt:50-54 reproduced.")
     R.say("UNMODELED: decision-site arg registers, CRT TLS block, DAT_0092a380 other uses, RNG")
-    R.say("consumption order; seed-controlled replay (P40/B82 sim.seedpin). No box, external process.")
+    R.say("consumption order; seed-controlled replay (P40/B82 sim.seedpin). No box, no game binary; "
+          "static token guard.")
     st = build_all()
     st2 = build_all()
     checks = [
