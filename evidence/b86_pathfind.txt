@@ -1,19 +1,19 @@
 B86  movement pathfinder law - FUN_0058b1b0 cost field, MP multi-step rounds, ZOC/base entry, alpha terrain costs
-    alpha RULES[0]=3 Terrain rows=20 Road[5]=work 1 MagTube[6]=work 3 tech Magnets Fungus[10,11] True; save sha16 74d0f44ab9b9290b==74d0f44ab9b9290b; anchors 43/43 all
-ok   G0 alpha #RULES[0]=3 + #TERRAIN Road/MagTube/Fungus rows; 43 decoded-body anchors of FUN_0058b1b0/584640/5832b0/58aff0/58c890/5ac550; m54b_clean sha16 pin
+    alpha RULES[0]=3 Terrain rows=20 Road[5]=work 1 MagTube[6]=work 3 tech Magnets Fungus[10,11] True; save sha16 74d0f44ab9b9290b==74d0f44ab9b9290b; ranges shard_015.c:3710-4496,3652-3707,4499-4687,23519-23565 shard_014.c:29127-29217,28046-28080 True; anchors 45/45 all
+ok   G0 alpha #RULES[0]=3 + #TERRAIN Road/MagTube/Fungus rows; 45 decoded-body anchors inside pinned shard line ranges of FUN_0058b1b0/584640/5832b0/58aff0/58c890/5ac550; m54b_clean sha16 pin
     FUN_00584640 table: plain|3 water_src|3 land_to_water|3 sea_special|9 road|1 tube|0 base|0 forest|6 rough|6 forest_rough|9 fungus_ai|9 fungus_human|1 fungus_terraform|6; digest 17fbc1631cbbb90a == pin 17fbc1631cbbb90a; cases 13/13
 ok   G1 terrain movement-cost law: plain/water 3, land->water 3, sea special 9, road 1, tube/base 0, forest/rough 6, forest+rough 9, fungus (AI 9, human 1, terraform max(cost,mp)=6)
-    parity rows: flat|0,0,225|[(4, 1), (6, 1), (8, 1), (10, 1)]|[2, 2] ; wrap|[(22, 1), (0, 1), (2, 1)]|[2, 1] ; road_pref|plain 337|road 321|[(2, 3), (0, 3), (22, 3), (20, 3), (18, 3), (16, 3), (14, 3), (14, 1)] ; reverse|no_last 5|last1 1 ; parity_mismatch|arrived False|end (10, 3) ; flags|tube 33|clamp8 161|uniform 5; digest ac5eb6a7d3da9e3a == pin ac5eb6a7d3da9e3a
-ok   G2 cost-field parity FIFO port vs independent heap Dijkstra (0 mismatches); multi-step 2 steps/round; wrap seam 20->2; road corridor cheaper than plain; reverse last_dir penalty; parity-mismatch dest never arrives; flags 0x1/0x8
+    parity rows: flat|0,0,225|[(4, 1), (6, 1), (8, 1), (10, 1)]|[2, 2] ; wrap|[(22, 1), (0, 1), (2, 1)]|[2, 1] ; road_pref|plain 337|road 321|[(2, 3), (0, 3), (22, 3), (20, 3), (18, 3), (16, 3), (14, 3), (14, 1)] ; reverse|no_last 5|last1 1 ; parity_mismatch|arrived False|steps 12|end (10, 3)|reached_dest False ; flags|tube 33|clamp8 161|uniform 5; digest 17405fa298411e95 == pin 17405fa298411e95
+ok   G2 cost-field parity FIFO port vs independent priority-queue reference over the same step law (0 mismatches); multi-step 2 steps/round; wrap seam 20->2; road corridor cheaper than plain; reverse last_dir penalty; parity-mismatch dest never arrives (steps>0, never reaches dest); flags 0x1/0x8
     real grid w=64 h=64 tiles=2048; (36, 42)|bad 0,0|b 161|rounds 3|steps 6|end (36, 42)|[(30, 42), (32, 42), (32, 44), (34, 44), (36, 44), (36, 42)] ; (24, 42)|bad 0,0|b 161|rounds 1|steps 2|end (24, 42)|[(26, 42), (24, 42)] ; (40, 44)|bad 0,0|b 231|rounds 5|steps 9|end (40, 44)|[(30, 42), (31, 43), (32, 44), (34, 44), (36, 44), (37, 45), (37, 43), (39, 43), (40, 44)] ; (28, 46)|bad 0,0|b 152|rounds 2|steps 4|end (28, 46)|[(30, 42), (30, 44), (30, 46), (28, 46)]; route (28,42)->(36,42) [(30, 42), (32, 42), (32, 44), (34, 44), (36, 44), (36, 42)] True; digest 728c40cbc9156e66 == pin 728c40cbc9156e66
-ok   G3 m54b_clean terrain grid: FIFO field == heap reference on 4 destinations (0 mismatches), multi-step routes arrive with 2 steps/round, parity preserved, pinned (28,42)->(36,42) route
-    weights: sets|['0b100', '0b10000', '0b100000'] ; zoc_owner|2500,1000,1,100,0 ; adj_mult|2,1 ; base_entry|near 3 far 0|d1000 1000|d3000 3000 ; friendly_cls|1,2,0 ; friendly_pen|2500,500,100; digest 508a3d2e6af341ab == pin 508a3d2e6af341ab
+ok   G3 m54b_clean terrain grid: FIFO field == priority-queue reference on 4 destinations (0 mismatches), multi-step routes arrive with 2 steps/round, parity preserved, pinned (28,42)->(36,42) route
+    weights: sets|['0b100', '0b10000', '0b100000'] ; zoc_owner|2500,1000,1,100,0 ; adj_mult|2,1 ; base_entry|near 3 far 0|d1000 1000|d3000 3000 ; friendly_cls|1,2,0 ; friendly_pen|2500,500,100 ; endtoend_baseentry|flag0 449 dir 1|flag40 505 dir 0; digest 41075c21b2e10c40 == pin 41075c21b2e10c40
 ok   G4 ZOC owner classes 2500/1000/100/1/0, adjacent-base doubling x2, base-entry +1000/+3000 with flag-off control, friendly-ring 2500/500/100
     two in-process snapshots c379f64666fa5ee0 / c379f64666fa5ee0 equal True
 ok   G5 determinism: route+field snapshot identical x2
-    sim.orders3 measure gates True digest 603e23280967a1e3 == 603e23280967a1e3; B47 terrain rows Alpha Road/MagTube ('Road', 'Mag Tube')
-ok   G6 regression: B77 orders3 all-green digest unchanged; B47 alpha terrain rows still parse
-DIGEST 5deebd55d3fe04f6
-PREVIOUS DIGEST 5deebd55d3fe04f6
-PASS B86: 7/7 gates  digest 5deebd55d3fe04f6
-DECLARED UNMODELED: plan-specific colonize/terraform friendly-zone flag matrix beyond the explicit 100/500/2500 constants; flags 0x200/0x400/0x800/0x1000/0x2000 and param_5 type-0 rewrite; FIFO queue wrap beyond the start bound cutoff; relation-bit derivation beyond caller-supplied relation table; AI/UI order choice; RNG/seed
+    sim.orders3 measure gates True; artifact evidence/b77_orders3.txt:40 digest artifact 603e23280967a1e3 live 603e23280967a1e3; True; B47 terrain rows Alpha Road/MagTube ('Road', 'Mag Tube')
+ok   G6 regression: B77 orders3 all-green, shipped artifact digest == live digest == 603e23280967a1e3; B47 alpha terrain rows still parse
+DIGEST a5b065dbbf679437
+PREVIOUS DIGEST a5b065dbbf679437
+PASS B86: 7/7 gates  digest a5b065dbbf679437
+DECLARED UNMODELED: plan-specific colonize/terraform friendly-zone flag matrix beyond the explicit 100/500/2500 constants; flags 0x200/0x400/0x800/0x1000/0x2000 and param_5 type-0 rewrite; passability flags 0x2/0x4 not exercised; per-terrain MP spend in execution (round_walk spends B25 3 MP/step 6 MP/round; terrain cost is the pathfinder route weight); FIFO queue wrap beyond the start bound cutoff; relation-bit derivation beyond caller-supplied relation table; AI/UI order choice; RNG/seed

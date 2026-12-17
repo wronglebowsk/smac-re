@@ -27,9 +27,9 @@ TERRAIN = [r["fields"] if isinstance(r, dict) else r for r in ALPHA_DOC["TERRAIN
 
 PIN_SAV = "74d0f44ab9b9290b"
 PIN_G1 = "17fbc1631cbbb90a"
-PIN_G2 = "ac5eb6a7d3da9e3a"
+PIN_G2 = "17405fa298411e95"
 PIN_G3 = "728c40cbc9156e66"
-PIN_G4 = "508a3d2e6af341ab"
+PIN_G4 = "41075c21b2e10c40"
 
 
 def _digest(rows):
@@ -61,6 +61,24 @@ def sha16(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
 
 
+def _fn_range(src, addr):
+    lines = src.splitlines()
+    start = None
+    for i, ln in enumerate(lines):
+        if ln.startswith("// ==== ") and ("@ 0x%x " % addr) in ln:
+            start = i
+            break
+    if start is None:
+        return None
+    j = start + 1
+    while j < len(lines) and not lines[j].startswith("// ==== FUN_"):
+        j += 1
+    k = j - 1
+    while k > start and not lines[k].strip():
+        k -= 1
+    return start + 1, k + 1
+
+
 def gate_g0():
     s15 = open(S15, encoding="utf-8", errors="replace").read()
     s14 = open(S14, encoding="utf-8", errors="replace").read()
@@ -70,6 +88,14 @@ def gate_g0():
     b_near = _fn_body(s15, 0x58aff0)
     b_call = _fn_body(s15, 0x58c890)
     b_mp = _fn_body(s15, 0x5ac550)
+    rng = {
+        "FUN_0058b1b0": _fn_range(s15, 0x58b1b0) == (3710, 4496),
+        "FUN_00584640": _fn_range(s14, 0x584640) == (29127, 29217),
+        "FUN_005832b0": _fn_range(s14, 0x5832b0) == (28046, 28080),
+        "FUN_0058aff0": _fn_range(s15, 0x58aff0) == (3652, 3707),
+        "FUN_0058c890": _fn_range(s15, 0x58c890) == (4499, 4687),
+        "FUN_005ac550": _fn_range(s15, 0x5ac550) == (23519, 23565),
+    }
     anchors = {
         "path fn": "FUN_0058b1b0 @ 0x58b1b0 size=5844" in s15,
         "mc fn": "FUN_00584640 @ 0x584640 size=786" in s14,
@@ -108,6 +134,8 @@ def gate_g0():
         "mc rough2": "iVar7 = DAT_0092a278 * 2;" in b_mc,
         "mc forest": "if (((uVar3 & 0x200000) != 0) && (param_7 == 0))" in b_mc,
         "mc fungus": "return iVar7 + DAT_0092a278 * 2;" in b_mc,
+        "mc zero": "return 0;" in b_mc,
+        "mc one": "return 1;" in b_mc,
         "road bits": "if ((uVar2 & 0x102000) != 0)" in b_road,
         "road 0x10": "if ((uVar2 & 0x10000000) != 0)" in b_road,
         "near arm": "if (((pbVar1[8] & 1) == 0) || (7 < (pbVar1[2] & 0xf)))" in b_near,
@@ -122,13 +150,14 @@ def gate_g0():
                 and TERRAIN[6][1] == "Magnets"
                 and TERRAIN[10][0] == "Fungus" and TERRAIN[11][0] == "Fungus")
     sav_ok = sha16(SAV) == PIN_SAV
-    ok = alpha_ok and sav_ok and not bad and len(anchors) == 43
+    ok = alpha_ok and sav_ok and not bad and len(anchors) == 45 and all(rng.values())
     rows = [
-        "    alpha RULES[0]=%s Terrain rows=20 Road[5]=work %s MagTube[6]=work %s tech %s Fungus[10,11] %s; save sha16 %s==%s; anchors %d/%d %s"
+        "    alpha RULES[0]=%s Terrain rows=20 Road[5]=work %s MagTube[6]=work %s tech %s Fungus[10,11] %s; save sha16 %s==%s; ranges shard_015.c:3710-4496,3652-3707,4499-4687,23519-23565 shard_014.c:29127-29217,28046-28080 %s; anchors %d/%d %s"
         % (RULES[0][0], TERRAIN[5][4], TERRAIN[6][4], TERRAIN[6][1], alpha_ok,
-           sha16(SAV), PIN_SAV, sum(1 for v in anchors.values() if v), len(anchors),
+           sha16(SAV), PIN_SAV, all(rng.values()),
+           sum(1 for v in anchors.values() if v), len(anchors),
            ",".join(bad) or "all"),
-        _line(ok, "G0", "alpha #RULES[0]=3 + #TERRAIN Road/MagTube/Fungus rows; %d decoded-body anchors of FUN_0058b1b0/584640/5832b0/58aff0/58c890/5ac550; m54b_clean sha16 pin"
+        _line(ok, "G0", "alpha #RULES[0]=3 + #TERRAIN Road/MagTube/Fungus rows; %d decoded-body anchors inside pinned shard line ranges of FUN_0058b1b0/584640/5832b0/58aff0/58c890/5ac550; m54b_clean sha16 pin"
               % len(anchors)),
     ]
     return ok, rows
@@ -227,8 +256,10 @@ def gate_g2():
     ok4 = d0 == 5 and d1 == 1
     rows.append("reverse|no_last %d|last1 %d" % (d0, d1))
     gm = C.round_walk(g, u, 3, (2, 1), (11, 1), max_rounds=6)
-    ok5 = (not gm["arrived"]) and gm["end"] != (11, 1)
-    rows.append("parity_mismatch|arrived %s|end %s" % (gm["arrived"], gm["end"]))
+    gsteps = [(x, y) for _d, x, y in gm["steps"]]
+    ok5 = (not gm["arrived"]) and (11, 1) not in gsteps and len(gsteps) > 0
+    rows.append("parity_mismatch|arrived %s|steps %d|end %s|reached_dest %s"
+                % (gm["arrived"], len(gsteps), gm["end"], (11, 1) in gsteps))
     gt = _open_grid(32, 4, tube_row=1)
     b_t0 = C.cost_field(gt, u, 3, (2, 1), (10, 1))[2]
     b_t8 = C.cost_field(gt, u, 3, (2, 1), (10, 1), flags=C.FLAG_CLAMP)[2]
@@ -239,7 +270,7 @@ def gate_g2():
     ok = all((ok1, ok2, ok3, ok4, ok5, ok6)) and dig == PIN_G2
     out = [
         "    parity rows: %s; digest %s == pin %s" % (" ; ".join(rows), dig, PIN_G2),
-        _line(ok, "G2", "cost-field parity FIFO port vs independent heap Dijkstra (0 mismatches); multi-step 2 steps/round; wrap seam 20->2; road corridor cheaper than plain; reverse last_dir penalty; parity-mismatch dest never arrives; flags 0x1/0x8"),
+        _line(ok, "G2", "cost-field parity FIFO port vs independent priority-queue reference over the same step law (0 mismatches); multi-step 2 steps/round; wrap seam 20->2; road corridor cheaper than plain; reverse last_dir penalty; parity-mismatch dest never arrives (steps>0, never reaches dest); flags 0x1/0x8"),
     ]
     return ok, out
 
@@ -269,7 +300,7 @@ def gate_g3():
     out = [
         "    real grid w=%d h=%d tiles=%d; %s; route (28,42)->(36,42) %s %s; digest %s == pin %s"
         % (g.width, g.height, g.cap, " ; ".join(rows), route36, ok36, dig, PIN_G3),
-        _line(ok, "G3", "m54b_clean terrain grid: FIFO field == heap reference on 4 destinations (0 mismatches), multi-step routes arrive with 2 steps/round, parity preserved, pinned (28,42)->(36,42) route"),
+        _line(ok, "G3", "m54b_clean terrain grid: FIFO field == priority-queue reference on 4 destinations (0 mismatches), multi-step routes arrive with 2 steps/round, parity preserved, pinned (28,42)->(36,42) route"),
     ]
     return ok, out
 
@@ -340,8 +371,17 @@ def gate_g4():
     seven = C._step_add(g1, up, 3, 6, 2, 8, 2, C.FLAG_ZOC, rel, setsf, 3, 0xFF, 1, (4, 2, 0), (14, 2))
     ok6 = (sf - s0, sodd - s0, seven - s0) == (2500, 500, 100)
     rows.append("friendly_pen|%d,%d,%d" % (sf - s0, sodd - s0, seven - s0))
+    gbe = C.Grid(48, 8)
+    gbe.rec(16, 4).mask = C.BASE_BIT | C.BASE_OWNED_BIT
+    gbe.rec(16, 4).owner = 2
+    gbe.rec(16, 4).b7 = 2
+    d0 = C.cost_field(gbe, u, 3, (4, 2), (20, 2), flags=0, relations=fr_rel)
+    d1 = C.cost_field(gbe, u, 3, (4, 2), (20, 2), flags=C.FLAG_BASEENTRY, relations=fr_rel)
+    ok7 = d0[2] == 449 and d1[2] == 505 and d1[0] != d0[0]
+    rows.append("endtoend_baseentry|flag0 %d dir %d|flag40 %d dir %d"
+                % (d0[2], d0[0], d1[2], d1[0]))
     dig = _digest(rows)
-    ok = all((ok1, ok2, ok3, ok4, ok5, ok6)) and dig == PIN_G4
+    ok = all((ok1, ok2, ok3, ok4, ok5, ok6, ok7)) and dig == PIN_G4
     out = [
         "    weights: %s; digest %s == pin %s" % (" ; ".join(rows), dig, PIN_G4),
         _line(ok, "G4", "ZOC owner classes 2500/1000/100/1/0, adjacent-base doubling x2, base-entry +1000/+3000 with flag-off control, friendly-ring 2500/500/100"),
@@ -370,21 +410,27 @@ def gate_g6():
         from . import orders3
         g, rows = orders3.measure()
         dig = orders3._digest(rows)
-        ok = all(o for _, o in g) and dig == "603e23280967a1e3"
+        art = open(os.path.join(EVID, "b77_orders3.txt"), encoding="utf-8").read()
+        art_line = [ln for ln in art.splitlines() if ln.startswith("PASS B77:")][0]
+        art_dig = art_line.split("digest ")[1].split()[0]
+        ok = all(o for _, o in g) and dig == art_dig == "603e23280967a1e3"
+        extra = "artifact %s live %s" % (art_dig, dig)
     except Exception as e:                              # pragma: no cover
-        ok, dig, g = False, "ERR:" + str(e)[:20], []
+        ok, extra, g = False, "ERR:" + str(e)[:40], []
     out = [
-        "    sim.orders3 measure gates %s digest %s == 603e23280967a1e3; B47 terrain rows Alpha Road/MagTube %s"
-        % (all(o for _, o in g), dig, (TERRAIN[5][0], TERRAIN[6][0])),
-        _line(ok, "G6", "regression: B77 orders3 all-green digest unchanged; B47 alpha terrain rows still parse"),
+        "    sim.orders3 measure gates %s; artifact evidence/b77_orders3.txt:40 digest %s; %s; B47 terrain rows Alpha Road/MagTube %s"
+        % (all(o for _, o in g), extra, ok, (TERRAIN[5][0], TERRAIN[6][0])),
+        _line(ok, "G6", "regression: B77 orders3 all-green, shipped artifact digest == live digest == 603e23280967a1e3; B47 alpha terrain rows still parse"),
     ]
     return ok, out
 
 
 HEAD = ["B86  movement pathfinder law - FUN_0058b1b0 cost field, MP multi-step rounds, ZOC/base entry, alpha terrain costs"]
 DECLARED = ("DECLARED UNMODELED: plan-specific colonize/terraform friendly-zone flag matrix beyond the explicit 100/500/2500 "
-            "constants; flags 0x200/0x400/0x800/0x1000/0x2000 and param_5 type-0 rewrite; FIFO queue wrap beyond the start "
-            "bound cutoff; relation-bit derivation beyond caller-supplied relation table; AI/UI order choice; RNG/seed")
+            "constants; flags 0x200/0x400/0x800/0x1000/0x2000 and param_5 type-0 rewrite; passability flags 0x2/0x4 "
+            "not exercised; per-terrain MP spend in execution (round_walk spends B25 3 MP/step 6 MP/round; terrain cost is "
+            "the pathfinder route weight); FIFO queue wrap beyond the start bound cutoff; relation-bit derivation beyond "
+            "caller-supplied relation table; AI/UI order choice; RNG/seed")
 GATES = (("G0", gate_g0), ("G1", gate_g1), ("G2", gate_g2), ("G3", gate_g3),
          ("G4", gate_g4), ("G5", gate_g5), ("G6", gate_g6))
 

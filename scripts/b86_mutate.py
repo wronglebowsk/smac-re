@@ -27,7 +27,7 @@ MUTANTS = [
      ["G1"], "sea special water cost 2 not 3: G1 sea_special reddens"),
     ("MU3", "core", "        key = total * 2 + (d & 1)",
      "        key = total * 2 + ((d & 1) ^ 1)",
-     ["G2", "G3"], "tail tie-break flips cardinal/diagonal preference: G2 and G3 route digests redden"),
+     ["G2", "G3", "G4"], "tail tie-break flips cardinal/diagonal preference: G2, G3 and G4 end-to-end route redden"),
     ("MU4", "main", 'PIN_G3 = "728c40cbc9156e66"', 'PIN_G3 = "0000000000000000"',
      ["G3"], "real-grid route digest pin zeroed: G3 reddens"),
     ("MU5", "core", "else BASE_ENTRY_1000", "else 999",
