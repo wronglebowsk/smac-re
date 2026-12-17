@@ -27,6 +27,7 @@ TAGS = ["M338", "M339"]
 HEADER = ("# NAMED.md blocks M338 + M339 - ROTATED VERBATIM (byte-exact) by scripts/b104_named_rotate.py "
           "(s355 lane b41, B104 merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")
+TOK_RE = re.compile(r"\b(?:MU\d+[A-Za-z]*|ALG[A-Za-z0-9_]+)\b")
 
 
 def sha1(s):
@@ -55,8 +56,8 @@ def make_stub(tag, body, digest):
         l = ln.rstrip()
         if l.startswith("|") and not l.strip().startswith("|---") and not l.strip().startswith("| claim") and not l.strip().startswith("|claim"):
             cells = [c.strip() for c in l.strip("|").split("|")]
-            claim = cells[0][:130] if cells else ""
-            conf = cells[-1][:16] if len(cells) >= 3 else ""
+            claim = cells[0][:150] if cells else ""
+            conf = cells[-1][:80] if len(cells) >= 3 else ""
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
@@ -99,15 +100,19 @@ def main(argv):
             stok = set(PATH_RE.findall(stub))
             lost = sorted(btok - stok)
             invented = sorted(stok - btok)
+            btok2, stok2 = set(TOK_RE.findall(body)), set(TOK_RE.findall(stub))
+            lost2 = sorted(btok2 - stok2)
             nclaims = sum(1 for ln in body.splitlines() if ln.startswith("|") and not ln.strip().startswith("|---") and not ln.strip().startswith("| claim") and not ln.strip().startswith("|claim"))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
-            print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d"
-                  % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok), len(lost), len(invented), nclaims, nbul))
+            print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d  mutant-tokens body %d stub %d lost %s"
+                  % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok), len(lost), len(invented), nclaims, nbul, len(btok2), len(stok2), lost2))
             if lost:
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
-            ok = ok and got == want and not lost and not invented
+            if lost2:
+                print("   LOST-MUTANT-TOKENS:", lost2)
+            ok = ok and got == want and not lost and not invented and not lost2
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
 

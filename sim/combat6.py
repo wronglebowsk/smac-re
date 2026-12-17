@@ -136,7 +136,8 @@ class World6(C5.World5):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self.flag_920434 = 0    # DAT_00920434 (solo live value 0)
-        self.human = 0          # DAT_0091b5b4
+        # world own_player IS DAT_0091b5b4 (combat5.World5 line 38); no
+        # separate human slot is modelled.
 
 
 def _w6(rng_drop=20, thr=3, own=1, **kw):
@@ -295,10 +296,18 @@ def gate_g2():
         exp = CAP_EXPECT[tok]
         if exp and set(m["slots"]) != exp[0]:
             bad.append((tok, "slots", m["slots"], exp[0]))
-    # MADEAIRDROP / MADEORBITAL call site uses the pcVar13 selector
-    sel_ok = ("pcVar13 = s_MADEORBITAL_0068bcf8;" in src12
-              and "pcVar13 = s_MADEAIRDROP_0068bd04;" in src12
-              and "if (iVar8 <= DAT_0092a280)" in src12)
+    # MADEAIRDROP / MADEORBITAL call site uses the pcVar13 selector: the
+    # contiguous source block binds default MADEORBITAL, then branch-ordered
+    # `if (iVar8 <= DAT_0092a280) -> MADEAIRDROP` (a branch swap would redden).
+    sel_block = ("      pcVar13 = s_MADEORBITAL_0068bcf8;\n"
+                 "      if (iVar8 <= DAT_0092a280) {\n"
+                 "        pcVar13 = s_MADEAIRDROP_0068bd04;\n"
+                 "      }\n")
+    sel_ok = (sel_block in src12
+              and len(CALLS) == 17
+              and [t for t, line in CALLS
+                   if line.startswith("FUN_0048ee00(")] ==
+              ["MADEAIRDROP", "MADEORBITAL"])
     # duplicate COMBATSURVIVE captions; COMBATRETREATED absent in script_parsed
     dup_ok = (len(caps.get("COMBATSURVIVE", [])) == 2
               and len(caps.get("COMBATRETREATED", [])) == 0)
