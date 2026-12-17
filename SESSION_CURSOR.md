@@ -1,2 +1,1 @@
 B98 | `python3 -u -m sim.combat5` -> `PASS B98: 8/8 gates  digest 2f7904f935ffe721` (`evidence/b98_combat5.txt:20`); `scripts/b98_mutate.py` RUN PASS 12 mutants, NO-OP MU13 (`evidence/b98_mutate.txt:15`) | FUN_004fe310 full 2/3/4 base factor + FUN_004cf4c0 0x6784a0-ring drop landing tail; corrected B92 foreign-base damage branch | next: queue head on origin/main.
-B99 | `python3 -u -m sim.unitscreen` -> `PASS B99: 6/6 gates  digest e97a6b4caf4dd977` (`evidence/b99_unitscreen.txt:28`); 8mut MU6 (`evidence/b99_mutate.txt:10`) | unit screen | P57 DONE
