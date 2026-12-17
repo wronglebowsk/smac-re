@@ -19,8 +19,8 @@ from .aifoundcore import (LOG, PINS, SAV, SHARD14, SHARD15, STARTUP_TUPLES, TRAC
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b90_aifound.txt")
 SCORE_LITERALS = (30, 30)
-DIGEST_PIN = "466d5061df8be87b"
-BLOB_BYTES_PIN = 2058
+DIGEST_PIN = "ac9f2ef69a4b6e72"
+BLOB_BYTES_PIN = 2240
 TURNS = 30
 EXPECTED_FOUND_ROUNDS = [12, 16, 19, 25, 28]
 EXPECTED_DESTROY_ROUNDS = [14]
@@ -114,41 +114,51 @@ def evaluate(out_path=EVID, write=True):
               and [r["year_after"] for r in rows] == list(range(2151, 2181))
               and rows[0]["state_after"]["n_bases"] == 18
               and st["forced_b"]["nb"] == forced["nb"])
+    led = st["led"]
+    ledger_ok = (len(led["bases"]) == 18 and led["sv"].n_bases == 18
+                 and led["human"] == 3 and len(set((b["x"], b["y"]) for b in led["bases"])) == 18)
     R.say("")
-    R.say("G0  pins %s | trace_a %s trace_b %s sav %s shards %s/%s | rows %d years %d..%d start nb %d"
+    R.say("G0  pins %s | trace_a %s trace_b %s sav %s shards %s/%s | rows %d years %d..%d start nb %d | "
+          "m54b ledger %d bases human %d"
           % (bad, pins["trace_a"], pins["trace_b"], pins["sav"], pins["shard14"],
              pins["shard15"], len(rows), rows[0]["year_after"], rows[-1]["year_after"],
-             rows[0]["state_after"]["n_bases"]))
-    R.gate("G0 pins + forced trace structure", not bad and hdr_ok,
+             rows[0]["state_after"]["n_bases"], len(led["bases"]), led["human"]))
+    R.gate("G0 pins + forced trace structure", not bad and hdr_ok and ledger_ok,
            "6 input sha256[:16] pinned; trace A/B 30 rows, years 2151..2180, start n_bases 18, "
-           "trace B n_bases series == trace A")
+           "trace B n_bases series == trace A; m54b_clean ledger parses to 18 unique base tiles, "
+           "human player 3")
 
     # ---------------- G1: decoded predicate/chooser bytes ----------------
     req = ("plan_load", "plan8_pred", "ring_loop", "ring_tables", "founder_call", "own_tile",
            "rand_mod3", "slot8", "score", "scan_420", "start_founder", "startup_tuples",
-           "hc_caps", "aa_ai_leg", "aa_crt", "aa_lcg")
+           "hc_caps", "aa_ai_leg", "aa_crt", "aa_lcg", "aa_order")
     false_keys = [k for k in req if not p.get(k)]
     g1_ok = (not false_keys and p["b55_rng"] == [] and p["startup_tuple_ok"]
-             and [t[3] for t in STARTUP_TUPLES] == [3, 4, 5]
+             and tuple(tuple(x) for x in p["startup_parsed"]) == STARTUP_TUPLES
+             and [t[3] for t in p["startup_parsed"]] == [3, 4, 5]
              and weighted_rng_leg(False) == "crt" and weighted_rng_leg(True) == "lcg"
+             and p.get("aa_order")
              and scan_rng("body _rand( x") == ["_rand("]
+             and scan_rng("body _rand (x)") == ["_rand ("]
+             and scan_rng("FUN_00625af1(0,2)") == ["FUN_00625af1"]
              and scan_rng("clean body") == []
              and "uVar14 == 5 && (local_8 == 2)" in func_body(SHARD15, "FUN_0059ce10"))
     R.say("")
     R.say("G1  FUN_0055f650 len %d plan_load %s plan8 %s ring_loop %s tables %s founder %s own_tile %s rng_refs %s"
           % (p["b55_len"], p["plan_load"], p["plan8_pred"], p["ring_loop"], p["ring_tables"],
              p["founder_call"], p["own_tile"], p["b55_rng"]))
-    R.say("    FUN_0059ce10 len %d _rand%%3 %s slot%%8 %s score %s loop420 %s founder %s tuples %s caps %s"
+    R.say("    FUN_0059ce10 len %d _rand%%3 %s slot%%8 %s score %s loop420 %s founder %s parsed %s caps %s"
           % (p["b59_len"], p["rand_mod3"], p["slot8"], p["score"], p["scan_420"],
-             p["start_founder"], p["startup_tuples"], p["hc_caps"]))
-    R.say("    FUN_005aa030 len %d AI_leg(bit clear)->CRT %s/%s human_leg->LCG %s/%s | false %s"
+             p["start_founder"], p["startup_parsed"], p["hc_caps"]))
+    R.say("    FUN_005aa030 len %d AI_leg(bit clear)->CRT %s/%s human_leg->LCG %s/%s order %s | false %s"
           % (p["baa_len"], p["aa_ai_leg"], p["aa_crt"], p["aa_lcg"],
-             weighted_rng_leg(True), false_keys))
+             weighted_rng_leg(True), p["aa_order"], false_keys))
     R.gate("G1 decoded predicate/chooser bytes", g1_ok,
            "FUN_0055f650 has plan-byte load, case-8 predicate, 25-ring tables/loop, own-tile founder "
-           "call and ZERO CRT/LCG refs (scan_rng non-vacuous); FUN_0059ce10 has _rand()%3 tuple with "
-           "base caps 3/4/5, %8 slot skip, score ((base+val)*0x20), 0x420 scan and founder call; "
-           "FUN_005aa030 AI leg CRT, human leg LCG")
+           "call and ZERO CRT/LCG refs (regex scanner, non-vacuous on spaced forms); FUN_0059ce10 "
+           "bytes parse to tuples (0x1e,6,2,3,5)/(0x3c,c,3,4,6)/(0x50,10,4,5,6) with caps 3/4/5, "
+           "%8 slot skip, score ((base+val)*0x20), 0x420 scan and founder call; FUN_005aa030 AI leg "
+           "CRT before the else human leg LCG (order gated)")
 
     # ---------------- G2: executable predicate + site chooser ----------------
     fits, probe = st["fits"], st["probe"]
@@ -158,17 +168,19 @@ def evaluate(out_path=EVID, write=True):
                and decision(8, 1) == ("continue",) and decision(2, 0) == ("non_colony",))
     g2_ok = (fits["hits"] == 7 and fits["total"] == 7 and fits["ungated_hits"] == 6
              and fits["ungated_misses"] == [(1, 27, 29)] and pred_ok
-             and probe["mism"] == [] and probe["diff"] is not None)
+             and probe["mism"] == [] and probe["diff"] is not None
+             and probe["diff_ok"])
     R.say("")
     R.say("G2  m289 scan self-argmax %d/%d ungated %d/7 (loses %s) | predicate tests %s | chooser parity "
-          "sample %d mism %d diff-tile %s ok %s"
+          "(evolving occ) sample %d mism %d diff-tile %s ok %s"
           % (fits["hits"], fits["total"], fits["ungated_hits"], fits["ungated_misses"],
              pred_ok, probe["sample"], len(probe["mism"]), probe["diff"], probe["diff_ok"]))
     R.gate("G2 executable predicate + site chooser", g2_ok,
            "7/7 recorded m289 foundings self-argmax (own-tile esi==0) on the grown occupancy; owner-gate "
            "rival loses fac1(27,29) (6/7); predicate rejects non-colony case 2 and non-own esi; decoded "
-           "chooser matches an independent brute argmax on %d tiles AND differs from a first-better "
-           "rival at %s" % (probe["sample"], probe["diff"]))
+           "chooser matches an independent brute argmax on %d tiles (base tiles at start occupancy + "
+           "m289 sites on the grown occupancy + diff tile) AND differs from a first-better rival at %s"
+           % (probe["sample"], probe["diff"]))
     # ---------------- G3: forced-seed n_bases series past turn 6 ----------------
     fnb = forced["nb"]
     ser_ok = (len(rep["series"]) == TURNS and rep["series"] == fnb
@@ -176,24 +188,26 @@ def evaluate(out_path=EVID, write=True):
     rep_ok = (rep["found_rounds"] == EXPECTED_FOUND_ROUNDS
               and rep["destroy_rounds"] == EXPECTED_DESTROY_ROUNDS
               and rep["founds"] == 5 and rep["destroys"] == 1
-              and rep["all_legal"] and rep["end_bases"] == fnb[-1] == 22)
+              and rep["all_legal"] and rep["all_predicate"] and rep["complete"]
+              and rep["end_bases"] == fnb[-1] == 22)
     old_ok = all(old[m]["idx"] == 6 and old[m]["div"] ==
                  {"turn": 7, "sim": 19, "golden": 18} for m in ("new", "sav"))
     probe_old = old_first_div([18, 18, 20, 19], [18, 18, 18, 18])
     old_probe_ok = probe_old == (2, {"turn": 3, "sim": 20, "golden": 18})
     R.say("")
     R.say("G3  forced nb %s" % fnb)
-    R.say("    replay series %s | founds %s destroys %s legal %s end %d"
+    R.say("    replay series %s | founds %s destroys %s legal %s predicate %s complete %s end %d"
           % (rep["series"], rep["found_rounds"], rep["destroy_rounds"], rep["all_legal"],
-             rep["end_bases"]))
+             rep["all_predicate"], rep["complete"], rep["end_bases"]))
     R.say("    old m289-fixture first divergence new %s sav %s | synthetic probe %s"
           % (old["new"], old["sav"], probe_old))
     R.gate("G3 forced-seed n_bases series past turn 6", ser_ok and rep_ok and old_ok
            and old_probe_ok,
            "decoded replay from the m54b_clean 18-base ledger follows forced trace n_bases 30/30 "
-           "(turns 7..30 exact); founds at rounds 12,16,19,25,28 (5), destroy round 14 (1), every "
-           "site legal via the decoded chooser (end 22); the old recorded-m289 fixture diverges at "
-           "1-based turn 7 n_bases 19 vs 18 (both modes), and the divergence probe bites")
+           "(turns 7..30 exact); founds at rounds 12,16,19,25,28 (5), destroy round 14 (1); every "
+           "founding site passes the decoded predicate (case==8, esi==0 self-argmax) and legality via "
+           "the decoded chooser (end 22); the old recorded-m289 fixture diverges at 1-based turn 7 "
+           "n_bases 19 vs 18 (both modes), and the divergence probe bites")
 
     # ---------------- G4: sim.play m289 stays 30/30 both modes ----------------
     g4_ok = (tuple(reg["literals"]) == SCORE_LITERALS == (30, 30)

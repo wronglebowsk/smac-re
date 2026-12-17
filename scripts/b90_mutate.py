@@ -27,6 +27,7 @@ NAMES = ("PINS", "STARTUP_TUPLES", "anchor_report", "scan_rng", "found_predicate
          "digest_of", "DIGEST_PIN", "SCORE_LITERALS")
 BASE = {n: (copy.deepcopy(getattr(a, n)) if isinstance(getattr(a, n), (dict, list, tuple))
             else getattr(a, n)) for n in NAMES}
+CBASE = {"func_body": c.func_body}
 
 
 def reset():
@@ -40,6 +41,19 @@ def reset():
             cur[:] = copy.deepcopy(v)
         else:
             setattr(a, n, v)
+    for n, v in CBASE.items():
+        setattr(c, n, v)
+
+
+def _mutate_body(fn_name, old, new, count=1):
+    base = CBASE["func_body"]
+
+    def fake(path, name):
+        b = base(path, name)
+        if name == fn_name:
+            b = b.replace(old, new, count) if count > 0 else b.replace(old, new)
+        return b
+    c.func_body = fake
 
 
 def gates():
@@ -69,30 +83,18 @@ def m1():
 
 
 def m2():
-    """Decode defect: the case-8 predicate anchor is reported absent."""
-    base = BASE["anchor_report"]
-
-    def fake():
-        p = dict(base())
-        p["plan8_pred"] = False
-        return p
-    a.anchor_report = fake
+    """Decode defect (bytes instrument reads): plan predicate mutated 8 -> 9."""
+    _mutate_body("FUN_0055f650", "(local_48 == 8)", "(local_48 == 9)", count=-1)
 
 
 def m3():
-    """RNG guard blinded: scan_rng reports a spurious LCG ref in FUN_0055f650."""
-    base = BASE["anchor_report"]
-
-    def fake():
-        p = dict(base())
-        p["b55_rng"] = ["_rand("]
-        return p
-    a.anchor_report = fake
+    """RNG guard (bytes instrument reads): inject a spaced _rand( into FUN_0055f650."""
+    _mutate_body("FUN_0055f650", "(local_48 == 8)", "(local_48 == 8) /* _rand( */")
 
 
 def m4():
-    """Startup tuple defect: local_24 base caps changed to 4/5/6."""
-    a.STARTUP_TUPLES = ((0x1e, 6, 2, 4, 5), (0x3c, 0xc, 3, 5, 6), (0x50, 0x10, 4, 6, 6))
+    """Startup tuple defect (bytes instrument reads): local_24 = 3 -> 4 in FUN_0059ce10."""
+    _mutate_body("FUN_0059ce10", "local_24 = 3;", "local_24 = 4;")
 
 
 def m5():
@@ -156,7 +158,7 @@ MUTANTS = [
     ("MU1", m1, ["G0"], "PINS trace_a zeroed: trace pin check fails -> G0 red"),
     ("MU2", m2, ["G1", "G5"], "plan8 predicate anchor reported absent -> G1 red; artifact anchors move G5"),
     ("MU3", m3, ["G1", "G5"], "scan_rng reports a spurious LCG ref -> G1 red; artifact anchors move G5"),
-    ("MU4", m4, ["G1"], "startup local_24 caps changed 3/4/5 -> 4/5/6 -> G1 red"),
+    ("MU4", m4, ["G1", "G5"], "startup local_24 caps changed 3/4/5 -> 4/5/6 -> G1 red; artifact tuples move G5"),
     ("MU5", m5, ["G2"], "found_predicate accepts every case/esi -> G2 red"),
     ("MU6", m6, ["G2", "G5"], "chooser probe mismatches brute argmax -> G2 red; artifact probe moves G5"),
     ("MU7", m7, ["G3", "G5"], "replay drops the round-14 destroy from the series -> G3 red; artifact moves G5"),

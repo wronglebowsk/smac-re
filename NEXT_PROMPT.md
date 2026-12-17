@@ -144,4 +144,4 @@ audit the NAMED registry by heading identity after the merge).
 - B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9m; qfix; 9mut NO-OP MU9 (b86_mutate:10).
 - B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 15 kinds, unknown rej; 14mut NO-OP MU8 (b87_mutate:16).
 - B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 => CRT+LCG 305419896; 2x30t equal; sim 6/30 both modes; 8mut NO-OP MU9 (b82_mutate:10).
-- B90: `sim.aifound` 6/6 `466d5061df8be87b` (b90_aifound:30); 11mut NO-OP MU11 (b90_mutate:12); forced nb 30/30 past t6; AI path 0 LCG.
+- B90: `sim.aifound` 6/6 `ac9f2ef69a4b6e72` (b90_aifound:30); 10mut NO-OP MU11 (b90_mutate:12); forced nb 30/30 past t6; AI path 0 LCG.

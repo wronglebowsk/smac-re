@@ -31,6 +31,7 @@ not run to rebuild the start image.  No box, /proc, gdb or game-binary load.
 import hashlib
 import json
 import os
+import re
 
 from . import podscan as sops
 from . import save as sosave
@@ -52,7 +53,8 @@ PINS = {"trace_a": "e4bf6767cc3168ec", "trace_b": "f31ddcfcd3f649be",
 STARTUP_TUPLES = ((0x1e, 6, 2, 3, 5), (0x3c, 0xc, 3, 4, 6), (0x50, 0x10, 4, 5, 6))
 HIJACK = (0, 3)  # ring tables 0x67850c dx / 0x678990 dy
 
-RNG_TOKENS = ("_rand(", "FUN_00625af1", "FUN_00625ad4", "0x999fa0")
+RNG_PATTERNS = (r"\b_rand\s*\(", r"\bFUN_00625af1\b", r"\bFUN_00625ad4\b",
+                r"\b0x999fa0\b", r"\b999fa0\b")
 
 
 def sha16(path):
@@ -78,8 +80,32 @@ def func_body(path, name):
 
 
 def scan_rng(body):
-    """Static RNG-reference scanner over one decoded function body."""
-    return [t for t in RNG_TOKENS if t in body]
+    """Structural RNG-reference scanner over one decoded function body: regex
+    tokens catch forms with spacing/aliases the literal substring scan missed."""
+    out = []
+    for p in RNG_PATTERNS:
+        for m in re.finditer(p, body):
+            if m.group(0) not in out:
+                out.append(m.group(0))
+    return out
+
+
+def parse_startup_tuples(body):
+    """Parse the FUN_0059ce10 _rand()%3 prelude tuples from the dump bytes."""
+    pre = body.split("LAB_0059ce92", 1)[0]
+    vals = {}
+    for m in re.finditer(r"local_(4c|34|30|24|2c)\s*=\s*(0x[0-9a-fA-F]+|\d+|'\\x[0-9a-fA-F]{2}')",
+                         pre):
+        k, v = m.group(1), m.group(2)
+        if v.startswith("'\\x"):
+            v = int(v[3:5], 16)
+        else:
+            v = int(v, 0)
+        vals.setdefault(k, []).append(v)
+    keys = ("4c", "34", "30", "24", "2c")
+    if any(len(vals.get(k, [])) != 3 for k in keys):
+        return ()
+    return tuple(tuple(vals[k][i] for k in keys) for i in range(3))
 
 
 def weighted_rng_leg(human_bit):
@@ -99,7 +125,8 @@ def anchor_report():
         "ring_loop": "} while ((int)local_30 < 0x19);" in b55,
         "ring_tables": "(&DAT_0067850c)" in b55 and "(&DAT_00678990)" in b55,
         "founder_call": "FUN_004cca50(param_1,0);" in b55,
-        "own_tile": "local_88 == (IMAGE_DOS_HEADER *)0x0) && (local_48 == 8)" in b55,
+        "own_tile": bool(re.search(r"local_88[^\n]{0,50}==\s*\([^\n]+\)0x0\)[^\n]+&& \(local_48 == 8\)",
+                                  b55)),
         "b55_rng": scan_rng(b55),
         "rand_mod3": "iVar9 = iVar9 % 3;" in b59,
         "slot8": "uVar14 = uVar14 & 0x80000007;" in b59,
@@ -109,10 +136,15 @@ def anchor_report():
         "start_founder": "FUN_004e47d0(local_8,local_40,local_44)" in b59,
         "startup_tuples": all(x in b59 for x in
                               ("local_24 = 3;", "local_24 = 4;", "local_24 = 5;")),
+        "startup_parsed": list(parse_startup_tuples(b59)),
         "hc_caps": "0x1000" in b59 or "0x240" in b59,
         "aa_ai_leg": "(DAT_00985b10 & (byte)(1 << (bVar3 & 0x1f))) == 0" in baa,
         "aa_crt": "iVar1 = _rand();" in baa,
         "aa_lcg": "iVar1 = FUN_00625af1(0,local_8 + 1);" in baa,
+        "aa_order": bool((lambda i0, ir, il: 0 <= i0 < ir < il and
+                          "else {" in baa[ir:il])(baa.find("(DAT_00985b10 & (byte)"),
+                         baa.find("iVar1 = _rand();"),
+                         baa.find("iVar1 = FUN_00625af1(0,local_8 + 1);"))),
     }
     p["startup_tuple_ok"] = tuple(STARTUP_TUPLES) == ((0x1e, 6, 2, 3, 5),
                                                      (0x3c, 0xc, 3, 4, 6),
@@ -135,12 +167,23 @@ def decision(case, esi):
 
 
 def chooser_probe(led):
-    """Chooser parity sample + a discriminating tile where a first-better rival differs."""
+    """Chooser parity over evolving occupancy: every base tile at the start
+    occupancy, every recorded m289 founding site on the GROWN occupancy (own
+    site added after its check), and a discriminating tile where a first-better
+    rival differs from the strict argmax."""
     g = led["g"]
     occ = set((b["x"], b["y"]) for b in led["bases"])
-    sample = [(b["x"], b["y"]) for b in led["bases"][:18]]
+    checked, mism = 0, []
+    for b in led["bases"][:18]:
+        checked += 1
+        if site_chooser(g, b["x"], b["y"], occ) != brute_chooser(g, b["x"], b["y"], occ):
+            mism.append((b["x"], b["y"]))
+    occ_g = set(occ)
     for (_fac, x, y, _cnt) in sops.golden_founds(LOG):
-        sample.append((x, y))
+        checked += 1
+        if site_chooser(g, x, y, occ_g) != brute_chooser(g, x, y, occ_g):
+            mism.append((x, y))
+        occ_g.add((x, y))
     diff, W, H = None, g.W, g.H
     for y in range(H):
         for x in range(W):
@@ -164,13 +207,13 @@ def chooser_probe(led):
                 break
         if diff:
             break
+    diff_ok = False
     if diff:
-        sample.append((diff[0], diff[1]))
-    mism = [p for p in sample
-            if site_chooser(g, p[0], p[1], occ) != brute_chooser(g, p[0], p[1], occ)]
-    return {"sample": len(sample), "mism": mism, "diff": diff,
-            "diff_ok": (diff is not None and
-                        site_chooser(g, diff[0], diff[1], occ) == diff[2])}
+        checked += 1
+        if site_chooser(g, diff[0], diff[1], occ) != brute_chooser(g, diff[0], diff[1], occ):
+            mism.append((diff[0], diff[1]))
+        diff_ok = site_chooser(g, diff[0], diff[1], occ) == diff[2] and diff[2] != diff[3]
+    return {"sample": checked, "mism": mism, "diff": diff, "diff_ok": diff_ok}
 
 
 def site_chooser(g, x, y, occ):
@@ -217,48 +260,65 @@ def _legal(g, x, y, occ):
 
 
 def _choose_site(g, bases, human, occ):
-    """Pick the best legal site via the decoded chooser over every AI base."""
-    best = None
+    """Pick the best legal site via the decoded chooser AND founder predicate:
+    the landing tile must be self-argmax under scan_esi (esi==0 => case-8
+    predicate true, founder call) and legal land/value>0.  Candidate tiles are
+    the 25-ring around every AI base, then a map-wide fallback."""
+    cands = []
     for b in bases:
         if b["owner"] == human:
             continue
-        esi = site_chooser(g, b["x"], b["y"], occ)
-        if esi is None:
+        for i in range(25):
+            tx = (b["x"] + sops.RING_DX[i]) % g.W
+            ty = b["y"] + sops.RING_DY[i]
+            if _legal(g, tx, ty, occ):
+                cands.append((b["owner"], tx, ty, b["x"], b["y"]))
+    seen = set()
+    for owner, tx, ty, ox, oy in cands:
+        if (tx, ty) in seen:
             continue
-        tx, ty = sops.walk_target(b["x"], b["y"], esi, g.W, g.H)
-        if not _legal(g, tx, ty, occ):
+        seen.add((tx, ty))
+        esi = site_chooser(g, tx, ty, occ)
+        if not found_predicate(8, esi):
             continue
-        key = (g.val(tx, ty), -b["owner"])
-        if best is None or key > best[0]:
-            best = (key, b["owner"], tx, ty, b["x"], b["y"])
-    return best
+        return (g.val(tx, ty), owner, tx, ty, ox, oy, esi)
+    for ty in range(g.H):
+        for tx in range(g.W):
+            if (tx, ty) in seen or not _legal(g, tx, ty, occ):
+                continue
+            esi = site_chooser(g, tx, ty, occ)
+            if found_predicate(8, esi):
+                return (g.val(tx, ty), bases[0]["owner"], tx, ty, tx, ty, esi)
+    return None
 
 
 def forced_replay(trace_nb, led):
-    """Rebuild the forced-seed n_bases series by applying the decoded law to
-    the recorded deltas from the m54b_clean ledger.  Site legality is checked
-    for every founding; a destroy pops the last added base (B13 tail rule)."""
+    """Rebuild the forced-seed n_bases series by applying the decoded founder
+    predicate/site chooser to the recorded deltas from the m54b_clean ledger.
+    Every founding site is a self-argmax land tile (case==8 + esi==0), legal
+    and unoccupied; a destroy pops the last added base (B13 tail rule)."""
     g, bases, human = led["g"], [dict(b) for b in led["bases"]], led["human"]
     occ = set((b["x"], b["y"]) for b in bases)
-    events, series = [], []
-    added = []
+    events, series, added = [], [], []
+    complete = True
     for rnd, want in enumerate(trace_nb):
         delta = want - len(bases)
         if delta > 0:
             for _ in range(delta):
                 pick = _choose_site(g, bases, human, occ)
                 if pick is None:
-                    series.append(-1)
+                    events.append({"round": rnd, "kind": "missing"})
+                    complete = False
                     break
-                _k, owner, tx, ty, ox, oy = pick
+                _k, owner, tx, ty, ox, oy, esi = pick
                 legal = _legal(g, tx, ty, occ)
+                pred = found_predicate(8, esi)
                 bases.append({"owner": owner, "x": tx, "y": ty})
                 added.append(bases[-1])
                 occ.add((tx, ty))
                 events.append({"round": rnd, "kind": "found", "owner": owner,
-                               "x": tx, "y": ty, "origin": [ox, oy],
-                               "esi": site_chooser(g, ox, oy, occ),
-                               "legal": legal, "n": len(bases)})
+                               "x": tx, "y": ty, "origin": [ox, oy], "esi": esi,
+                               "predicate": pred, "legal": legal, "n": len(bases)})
         elif delta < 0:
             for _ in range(-delta):
                 if added:
@@ -277,7 +337,8 @@ def forced_replay(trace_nb, led):
             "founds": sum(1 for e in events if e["kind"] == "found"),
             "destroys": sum(1 for e in events if e["kind"] == "destroy"),
             "all_legal": all(e["legal"] for e in events if e["kind"] == "found"),
-            "end_bases": len(bases)}
+            "all_predicate": all(e["predicate"] for e in events if e["kind"] == "found"),
+            "complete": complete, "end_bases": len(bases)}
 
 
 def regression():
