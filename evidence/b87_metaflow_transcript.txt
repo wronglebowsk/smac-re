@@ -1,0 +1,25 @@
+{"action": "press", "kind": "hud", "note": "our-phase hud: click TURN COMPLETE -> WAIT_CONFIRM", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [650, 410], "turn": 1, "year": 2101}
+{"action": "click", "kind": "confirm", "note": "confirm: Yes row then OK bar", "pane": null, "phase": "our", "select": [400, 196], "state": "WAIT_CONFIRM", "target": [400, 222], "turn": 1, "year": 2101}
+{"action": "wait", "flipped": true, "kind": "hud", "note": "year flipped -> next turn", "pane": null, "phase": "our", "state": "HUD_OUR", "target": null, "turn": 2, "year": 2102}
+{"action": "press", "kind": "hud", "note": "our-phase hud: click TURN COMPLETE -> WAIT_CONFIRM", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [650, 410], "turn": 2, "year": 2102}
+{"action": "click", "kind": "comm", "note": "comm: click midpoint of OK bar row y~347", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [400, 347], "turn": 2, "year": 2102}
+{"action": "key", "kind": "dialog", "note": "dialog: Return (default OK)", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": "Return", "turn": 2, "year": 2102}
+{"action": "click", "kind": "confirm", "note": "confirm: Yes row then OK bar", "pane": null, "phase": "our", "select": [400, 196], "state": "WAIT_CONFIRM", "target": [400, 222], "turn": 2, "year": 2102}
+{"action": "wait", "flipped": true, "kind": "hud", "note": "year flipped -> next turn", "pane": null, "phase": "our", "state": "HUD_OUR", "target": null, "turn": 3, "year": 2103}
+{"action": "press", "kind": "hud", "note": "our-phase hud: click TURN COMPLETE -> WAIT_CONFIRM", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [650, 410], "turn": 3, "year": 2103}
+{"action": "key", "kind": "movie", "note": "movie: Return", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": "Return", "turn": 3, "year": 2103}
+{"action": "key", "kind": "quit-prompt", "note": "quit-prompt: Escape = Oops no wait; never OK", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": "Escape", "turn": 3, "year": 2103}
+{"action": "click", "kind": "help", "note": "help: click EXIT bar", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [525, 344], "turn": 3, "year": 2103}
+{"action": "wait", "flipped": true, "kind": "hud", "note": "year flipped -> next turn", "pane": null, "phase": "our", "state": "HUD_OUR", "target": null, "turn": 4, "year": 2104}
+{"action": "press", "kind": "hud", "note": "our-phase hud: click TURN COMPLETE -> WAIT_CONFIRM", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [650, 410], "turn": 4, "year": 2104}
+{"action": "key", "kind": "base", "note": "base screen: Escape", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": "Escape", "turn": 4, "year": 2104}
+{"action": "click", "kind": "dest-chooser", "note": "dest-chooser: OK bar y~162", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [497, 162], "turn": 4, "year": 2104}
+{"action": "click", "kind": "artwork-close", "note": "artwork-close: click red CLOSE bar", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [690, 577], "turn": 4, "year": 2104}
+{"action": "wait", "flipped": true, "kind": "hud", "note": "year flipped -> next turn", "pane": null, "phase": "our", "state": "HUD_OUR", "target": null, "turn": 5, "year": 2105}
+{"action": "wait", "kind": "hud", "note": "ai-phase hud: wait for our phase, no press", "pane": null, "phase": "ai", "state": "AI_PHASE", "target": null, "turn": 5, "year": 2105}
+{"action": "key", "kind": "dialog", "note": "ai-phase dialog: Return, no press", "pane": null, "phase": "ai", "state": "AI_PHASE", "target": "Return", "turn": 5, "year": 2105}
+{"action": "key", "kind": "unknown", "note": "ai-phase unknown: Return, no press", "pane": null, "phase": "ai", "state": "AI_PHASE", "target": "Return", "turn": 5, "year": 2105}
+{"action": "key", "kind": "name-pane", "note": "name-pane: Return accepts generated name", "pane": null, "phase": "our", "state": "AI_PHASE", "target": "Return", "turn": 5, "year": 2105}
+{"action": "press", "kind": "unknown", "note": "unknown clean HUD our-phase: blind TURN BTN click", "pane": null, "phase": "our", "state": "WAIT_CONFIRM", "target": [650, 410], "turn": 5, "year": 2105}
+{"action": "click", "kind": "confirm", "note": "confirm: Yes row then OK bar", "pane": null, "phase": "our", "select": [400, 196], "state": "WAIT_CONFIRM", "target": [400, 222], "turn": 5, "year": 2105}
+{"action": "wait", "flipped": true, "kind": "hud", "note": "year flipped -> next turn", "pane": null, "phase": "our", "state": "HUD_OUR", "target": null, "turn": 6, "year": 2106}

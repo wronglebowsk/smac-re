@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B82; last merged build B82 `01ea0fbe9a01b242`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B82 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B84; last merged build B84 `34c1de2152ea57ee`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B84 + M54A-M393; M241 (#180) pre-existing FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s352 round 7 (kickoff lane-<lane>.md IS the round)**: b43 P40/B82 seed-pinned recording (force timeGetTime at seed sites, box n100; `sim.seedpin`); b44 P41/B83 `sim.rng` LCG law; p0 P42/B84 `sim.bandwork`; b42 P43/B85 combat3; b41 P44/B86 pathfinder MP; b46 P45/B87 `sim.metaflow`.
+- **s352 round 7**: B82-B87 all DONE; next round = lane kickoff files.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -99,10 +99,8 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-- B41 (P1): PASS 10/10 `77d48caeb9fe3213` (`b41_newgame.txt:49`); mutants 12/12 (`b41_mutate.txt:13`).
 - B46: `sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (b46_ui.txt:32).
 - B47 (P7): `sim.terrain` PASS 9/9 `35b4451418c28f5f` (b47_terrain.txt:39); 20 mutants.
-- B57 (P16): `sim.aidiplo` PASS 8/8 `53c80686f54baf50` (b57_aidiplo.txt:41); mutants 12/12 NO-OP MU10.
 - B42: PASS 7/7 `d53e4aa1f5cb07a0` (b42_research.txt:10); 11/11.
 - B44: PASS 9/9 `4c5edb1a92011258` (b44_ai.txt:44); 10/10 (b44_mutate.txt:11).
 - B48: PASS 10/10 `71c8184032c26df1` (b48_roundtrip.txt:25); 11/11 NO-OP MU11 (b48_mutate.txt:12).
@@ -131,7 +129,6 @@ audit the NAMED registry by heading identity after the merge).
 - B74 (P33): `sim.uiinput` PASS 6/6 `c3443ba32d057216` (b74_uiinput.txt:13); 6mut NO-OP MU7 (b74_mutate.txt:8).
 - B73: `sim.playcli` PASS 6/6 `73128ed88c67f8ad` (b73_playcli.txt:22); 7mut NO-OP MU7 (b73_mutate.txt:8).
 - B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (b75_checkpoint.txt:22); 8mut NO-OP MU8 (b75_mutate.txt:10).
-- B78 (P37): `sim.session` 7/7 `1638da348cc1b66e` (`b78_session.txt:15`).
 
 - B72 (P31): `sim.orders2` PASS 6/6 `e3c5f704d867e175` (b72_orders2.txt:51); 15mut NO-OP MU15 (b72_mutate.txt:16).
 - B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (b71_goldens.txt:37); 11mut NO-OP MU12 (b71_mutate.txt:13).
@@ -141,4 +138,9 @@ audit the NAMED registry by heading identity after the merge).
 - B77: sim.orders3 PASS 6/6 603e23280967a1e3 (b77_orders3.txt:40) 20mut MU20
 - P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
 - B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
+- B84 (P42): `sim.bandwork` PASS 7/7 `34c1de2152ea57ee` (`b84_bandwork.txt:47`); 7mut NO-OP MU8 (`b84_mutate.txt:8`).
+- B85 (P43): `sim.combat3` PASS 9/9 `6bf7ba511743b5ee` (`b85_combat3.txt:22`); 9mut MU10
+- B83 (P41): `sim.rng` PASS 7/7 `3d66ad0dffa70970` (`b83_rng.txt:12`); 9mut NO-OP MU10 (`b83_mutate.txt:11`); B28 rot.
+- B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9m.
+- B87: `sim.metaflow` PASS 6/6 `04caca13fdfbe27c` (`b87_metaflow.txt:13`); 14mut MU8; 15 kinds, unknown rej.
 - B82 (P40): `sim.seedpin` PASS 5/5 `24aa5a033cd060ac` (`b82_seedpin.txt:29`); 8mut NO-OP MU9; forced 0x12345678 CRT+LCG 305419896; 2x30t equal; sim 6.

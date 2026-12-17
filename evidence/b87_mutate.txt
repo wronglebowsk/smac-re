@@ -1,0 +1,16 @@
+ok   MU1 reddens ['G0']   ROUTES title handler pin wrong: G0 title_stop pin fails
+ok   MU2 reddens ['G1']   loaded-game route waits instead of clicking OK: G1 loaded fails
+ok   MU3 reddens ['G2']   unknown pane with modal bars blind-clicked, not rejected: G2 fails
+ok   MU4 reddens ['G1']   vote pane click at x=400 not leftmost YEA 310: G1 vote fails
+ok   MU5 reddens ['G3', 'G5']   T1 confirm-after-press frame dropped: G3 sig + G5 pin fail
+ok   MU6 reddens ['G4']   SESSION_KINDS drops help: G4 kind cover fails
+ok   MU7 reddens ['G5']   transcript text salted with id(): G5 digest x2/pin fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+ok   MU9 reddens ['G0', 'G1', 'G4']   ROUTES drops cdrom: G0 kind set, G1 cdrom, G4 split fail
+ok   MU10 reddens ['G1', 'G3', 'G5']   hud press at (651,410): G1 hud, G3 sig, G5 digest fail
+ok   MU11 reddens ['G1', 'G3', 'G5']   confirm OK offset +27: G1 confirm, G3 sig, G5 fail
+ok   MU12 reddens ['G1', 'G3', 'G5']   comm click (400,348): G1 comm, G3 sig, G5 digest fail
+ok   MU13 reddens ['G2']   unknown no-chrome blind-clicked: G2 rej_no_chrome fails
+ok   MU14 reddens ['G2']   unrouted bogus kind returned wait not reject: G2 rej_unrouted_kind fails
+ok   MU15 reddens ['G1', 'G4']   PANE_ROUTES drops hive: G1 hive route, G4 panes count fail
+RUN PASS 14 mutants, NO-OP MU8
