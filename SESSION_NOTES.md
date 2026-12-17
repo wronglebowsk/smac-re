@@ -272,8 +272,10 @@ reseed events.
 
 - s357 outcome: 5 DONE + P69 BLOCKED. B111 foundtime PASS 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:5-25:
   574 snapshots, timing law predicts founders live turns 12,16,19,25,29 + destroy 15; anti-copy predictor reads
-  production state only). B113 calendar PASS 7/7 88f4713ae2b865af. B114 destroy PASS 7/7 fd8ae4a37bb8affe.
-  B115 screens PASS 7/7 (digest in notes). B116 cal50 PASS 6/6 d92d900d52639612. B112 govchoice BLOCKED:
+  production state only). B113 calendar PASS 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27). B114 destroy
+  PASS 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32). B115 screens PASS 6/6 524938965f524c18
+  (evidence/b115_screens.txt:29). B116 cal50 PASS 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434).
+  B112 govchoice BLOCKED (evidence/b112_govchoice.txt:26):
   governor score reads per-base buildings 0x95da9c, faction tables 0x94e7a8/0x927a68/0x94d828, DAT_008f0d60 —
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
