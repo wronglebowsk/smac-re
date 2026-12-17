@@ -1,0 +1,48 @@
+0xef7b332c in __kernel_vsyscall ()
+Breakpoint 1 at 0x5804b6
+Breakpoint 2 at 0x5804c7
+Breakpoint 3 at 0x5804c1
+Breakpoint 4 at 0x5b0a01
+Breakpoint 5 at 0x5b0a07
+Breakpoint 6 at 0x5907f5
+Breakpoint 7 at 0x591051
+Breakpoint 8 at 0x64c6ee
+[New LWP 166904]
+[New LWP 166905]
+[New LWP 166906]
+[New LWP 166907]
+[New LWP 166908]
+[New LWP 166909]
+[New LWP 166910]
+[New LWP 166911]
+[New LWP 166912]
+[New LWP 166913]
+[New LWP 166914]
+[New LWP 166915]
+[New LWP 166916]
+[New LWP 166917]
+[New LWP 166918]
+[LWP 166916 exited]
+[LWP 166915 exited]
+[LWP 166918 exited]
+[LWP 166917 exited]
+[LWP 166905 exited]
+[LWP 166904 exited]
+[New LWP 166919]
+[New LWP 166920]
+[New LWP 166921]
+[New LWP 166922]
+[New LWP 166923]
+[New LWP 166924]
+[New LWP 166925]
+TIMEHOOK site=5804b6 forced=0x12345678 (305419896)
+CRT_SRAND state=0x12345678 (305419896)
+TIMEHOOK site=5804c1 forced=0x12345678 (305419896)
+LCG_INIT state0x999fa0=0x12345678 (305419896)
+TIMEHOOK site=5b0a01 forced=0x12345678 (305419896)
+LCG_CLIMATE state0x999fa0=0x12345678 (305419896)
+TIMEHOOK site=5b0a01 forced=0x12345678 (305419896)
+LCG_CLIMATE state0x999fa0=0x12345678 (305419896)
+TIMEHOOK site=5b0a01 forced=0x12345678 (305419896)
+LCG_CLIMATE state0x999fa0=0x12345678 (305419896)
+[Inferior 1 (process 166893) detached]
