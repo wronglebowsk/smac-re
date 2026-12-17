@@ -1,0 +1,12 @@
+B83  sim.rng: the original's RNG law - CRT _rand + game LCG byte-anchored, srand/reseeds and the
+     timeGetTime() seed flow; live probe evidence/p29_rng.txt:50-54 reproduced.
+UNMODELED: decision-site arg registers, CRT TLS block, DAT_0092a380 other uses, RNG
+consumption order; seed-controlled replay (P40/B82 sim.seedpin). No box, no game binary; static token guard.
+ok   G0 byte anchors + constants  anchors shard_023:195-202,213-220,4795-4800 shard_020:15677-15690,15694-15708 shard_021:1-10,13-18,20-28,31-38 True; parsed CRT(0x343fd,0x269ec3,>>16 & 0x7fff) LCG(0x19660d,0x3c6ef35f) True; pins True
+ok   G1 CRT _rand vectors  default state 1 first 41/18467/6334; 5 seeds x3 vectors True bad []; srand True; range 1000 draws True; inverse True; pin True
+ok   G2 game LCG vectors + inverse  seeds 5 x3 True bad []; draws 35 ranges True bounds True swap True deg True low16 True; step-only True; seed-old True; inverse ng20x2 + inv True
+ok   G3 timeGetTime seed flow + reseeds  FUN_005804a0 order True; callers 5, reseed 26568 + brackets 6817/7490 (call sequence only), 92a380 x2, 12539, 30510 full fn True; scene1 clock [1000, 1007] -> crt 1000 lcg 1007; scene2 crt 2000 lcg 2050; reseed lcg 3000; dat_92a380 12353 (exp 12353) crt 12353; decision 1 (exp 1) t 111/222 lcg 222; True
+ok   G4 live probe parity  lines 50/51/53/54 True; loadA 3613281997 -> 3882359551 (6 steps, 35879 ms before HUD 3882395430, forward 3613281997); loadB 2381211618 -> 3882405436 (6 steps, 40864 ms before HUD 3882446300, forward 2381211618); two loads differ True
+ok   G5 golden policy + save spans + static guard  policy claims 6/6 missing []; SAVE_FORMAT rows 23 spans 16 counts 52*119/304*37 from p29_rng.txt:43 (unit end 0x934aa4 base end 0x960600); covers 985ab8/999fa0/92a380 True/False/False blockB end 0x92a270; static token hits []
+ok   G6 determinism + artifact  build1 digest 3d66ad0dffa70970 build2 digest 3d66ad0dffa70970 blob identical True | sha256(blob)[:16] 3d66ad0dffa70970 pin 3d66ad0dffa70970 | artifact smac-rng/1 4142 B (pin 4142) crt 5 lcg 5/35 probe 2 shape True
+PASS B83: 7/7 gates  digest 3d66ad0dffa70970
