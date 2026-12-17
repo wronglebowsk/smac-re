@@ -352,3 +352,17 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
 - **REVIEW #480**: G4 literal digest/byte pins+shape; G3 fresh default-entry sim.play; G2 tail+4-field wording; "never scored" corrected; G0 field pin+m289 structure; rotate stub full V cites+balanced ticks.
 - **UNMODELED**: seed replay (timeGetTime); band B79; no target pin for turns 31-50.
 - **NEXT**: P29 DONE; queue all DONE (head none) -> add the next slice.
+
+
+## Session 352 — round 7 prep: seed-controlled replay + the remaining laws (queue P40-P45)
+
+- s351 outcome: 7 merged PRs. P29-ANS (#479): the original's two LCGs are clock-seeded from
+  timeGetTime() (docs/golden-policy.md), trace-header seed is harness-only; B81 golden50 (#480)
+  PASS 5/5 37f295086f36d554 (50-turn secondary golden trace_b70_50t 7e9a0c60b2b30c43; sim 5/50 both
+  modes, div turn 6 n_bases 18 vs 19; primary m289 30/30 untouched). B76 combat2 PASS 9/9
+  e7b2e22816a2750a, B77 orders3 PASS 6/6 603e23280967a1e3, B78 session DONE, B79 goldenband PASS 7/7
+  858fc50b0870dd2b, B80 savemid PASS 8/8 33e0d9c0c51a0d90. P0-P39 all DONE.
+- s352 prep queue (rungs B82-B87): P40/B82 seed-controlled recording harness (pin timeGetTime at
+  FUN_005804a0 shard_014.c:25938-25941 + shard_015 sites, two equal traces, sim.seedpin); P41/B83
+  sim.rng LCG law + live-probe parity; P42/B84 sim.bandwork in-band vs out-of-band worklist;
+  P43/B85 combat3; P44/B86 pathfinder MP/multi-step law; P45/B87 sim.metaflow dialog flow.
