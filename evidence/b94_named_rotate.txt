@@ -1,3 +1,4 @@
-B94 NAMED rotation (s354-b42): NAMED.md 249495 B -> 248539 B; rotated settled full block `## M377` (1339 B) VERBATIM to docs/named-archive-b94-m377-rows.md (sha1 435c63dad138b94b2686a5cc6419387e057dc7e9) as a 383 B stub; scripts/b94_named_rotate.py --verify PASS; B94 block added at top (956 B); NAMED.md now 249495 B.
-M377: archived 1339 B  sha1 computed 435c63dad138b94b2686a5cc6419387e057dc7e9 stub 435c63dad138b94b2686a5cc6419387e057dc7e9 match=True  tokens body 2 stub 3 lost 0 invented 0  claims archived 0 stub-bullets 1 citations lost 0 unbounded-ticks 0
+B94 NAMED rotation (s354-b42): NAMED.md 249495 B -> 249839 B before the B94 block; rotated settled full block `## M381` (2148 B) VERBATIM to docs/named-archive-b94-m381-rows.md (sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79) as a 1643 B stub keeping all 8 claims; scripts/b94_named_rotate.py --verify PASS; B94 block added at top (850 B); NAMED.md now 249840 B.
+NOTE: an earlier attempt rotated M377; review #499 finding 7 (stub dropped its bullet claims / retraction wording) -> reverted with --rebuild and M381 rotated instead (table stub, 8/8 claims).
+M381: archived 2148 B  sha1 computed 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 stub 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 match=True  tokens body 2 stub 3 lost 0 invented 0  claims archived 8 stub-bullets 9 citations lost 0 unbounded-ticks 0
 VERIFY PASS

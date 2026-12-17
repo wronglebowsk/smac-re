@@ -50,8 +50,8 @@ class Report:
 def div_str(div):
     if div is None:
         return "none"
-    return "turn %d %s sim %s != golden %s" % (div["turn"], div["field"], div["sim"],
-                                               div["golden"])
+    return "turn %d (1-based; trace turn %d) %s sim %s != golden %s" % (
+        div["turn"], div["turn"] - 1, div["field"], div["sim"], div["golden"])
 
 
 def report_mode(mode, turns=pc.TURNS50):
@@ -82,11 +82,11 @@ def evaluate(out_path=EVID, write=True):
     h30 = f30["hdr"]
     struct30 = (len(f30["obs"]) == 30 and [o["turn"] for o in f30["obs"]] == list(range(30))
                 and [o["year"] for o in f30["obs"]] == list(range(2151, 2181))
-                and f30["nb"] == f30b["nb"] and f30["nb"][0] == 18
+                and f30["obs"] == f30b["obs"] and f30["nb"][0] == 18
                 and h30["state"]["player"] == 3 and h30["state"]["n_bases"] == 18)
     struct50 = (len(f50["obs"]) == 50 and [o["turn"] for o in f50["obs"]] == list(range(50))
                 and [o["year"] for o in f50["obs"]] == list(range(2151, 2201))
-                and f50["nb"] == f50b["nb"] and f50["nb"][0] == 18
+                and f50["obs"] == f50b["obs"] and f50["nb"][0] == 18
                 and f50["hdr"]["state"]["player"] == 3)
     starts = {}
     for mode in pc.MODES:
@@ -113,9 +113,10 @@ def evaluate(out_path=EVID, write=True):
     R.gate("G0 pins + trace structure + golden turn-0 start", not bad and struct30 and struct50
            and start_ok and img_ok,
            "8 input sha256[:16] pinned (forced30 A/B, forced50 A/B, m289, sav, shard14/15); "
-           "forced30 30 rows years 2151..2180 nb0 18 traceB equal; forced50 50 rows years "
-           "2151..2200 nb0 18 traceB equal; both modes start year 2150 nb 18 player 3 (B58 "
-           "start image sha == sav pin %s); snapshots 30/50 turns" % pc.PINS["sav"])
+           "forced30 30 rows years 2151..2180 nb0 18 traceB rows equal on all 4 fields; "
+           "forced50 50 rows years 2151..2200 nb0 18 traceB rows equal on all 4 fields; both "
+           "modes start year 2150 nb 18 player 3 (B58 start image sha == sav pin %s); snapshots "
+           "30/50 turns" % pc.PINS["sav"])
 
     # ---------------- G1: decoded B90 law table ----------------
     false_keys = [k for k in LAW_KEYS if not lt.get(k)]
@@ -163,25 +164,25 @@ def evaluate(out_path=EVID, write=True):
               and r30["calls"].get("predicate", 0) > 0
               and r30["calls"].get("decision", 0) > 0
               and pc.first_div(series, f30["nb"]) == FIRST_DIV
-              and series != f30["nb"]
-              and pc.first_div(f30["nb"], f30["nb"]) is None)
+              and series != f30["nb"])
         if not ok:
             g2_bad.append(mode)
-    probe_div = pc.first_div(f30["nb"], f30["nb"])
     R.say("")
     for mode, evs, head in ev_rows:
         R.say("G2  %s law series %s | events %s | calls %s"
               % (mode, head, evs, runs[mode]["r30"]["calls"]))
-    R.say("    first divergence vs forced30 %s | fixture-fed series (trace nb as fixture) div %s"
-          % (pc.first_div(runs["new"]["r30"]["series"], f30["nb"]), probe_div))
+    R.say("    first divergence vs forced30 %s | anti-copy: the pinned divergence is the check "
+          "(a fixture series == the trace is div none -> fails the pin)"
+          % (pc.first_div(runs["new"]["r30"]["series"], f30["nb"]),))
     R.gate("G2 founding schedule computed by B90 law (anti-copy)", not g2_bad,
            "law n_bases series == snapshots' summed base counts == 18 + cumulative law found "
            "events for both modes, pinned %s; 6 law founds (faction 6, rounds 3,3,4,5,5,6, "
            "sites pinned, esi 0, predicate+legal true, count_before 18..23); decoded-law calls "
            "counter > 0 (chooser/predicate/decision); the series is NOT the forced trace "
-           "series (first divergence pinned turn 4 n_bases 20 vs 18); a fixture of the trace's "
-           "n_bases column gives div %s and cannot satisfy the pinned divergence (anti-copy "
-           "mutant MU3)" % (EXPECTED_SERIES_30[:8], probe_div))
+           "series — pinned first divergence turn 4 (1-based; 0-based trace turn 3 = the "
+           "round-3 founds) n_bases 20 vs 18; a fixture of the trace's n_bases column is the "
+           "trace itself (div none) and cannot satisfy the pin (anti-copy mutant MU3)"
+           % (EXPECTED_SERIES_30[:8],))
 
     # ---------------- G3: sim.play m289 30/30 both modes intact ----------------
     lit_ok = tuple(reg["literals"]) == pc.SCORE_LITERALS == (30, 30)
@@ -226,9 +227,10 @@ def evaluate(out_path=EVID, write=True):
     R.gate("G4 scores vs forced30/forced50 with first divergence", not g4_bad and obs_eq
            and obs_prefix and diff_ok,
            "both modes: exact score vs forced30 = 3/30 and vs forced50 = 3/50, first divergence "
-           "pinned turn 4 n_bases sim 20 vs golden 18 (reported, never ratcheted); law mode vs "
-           "m289 golden also 3 with the same turn-4 divergence; --new and --sav observables "
-           "equal (start image == save); 30-turn obs == first 30 of the 50-turn run")
+           "pinned turn 4 (1-based; 0-based trace turn 3) n_bases sim 20 vs golden 18 (reported, "
+           "never ratcheted); law mode vs m289 golden also 3 with the same divergence; --new and "
+           "--sav observables equal (start image == save); 30-turn obs == first 30 of the 50-turn "
+           "run")
 
     # ---------------- G5: determinism + artifact digest ----------------
     st2 = pc.build_all()

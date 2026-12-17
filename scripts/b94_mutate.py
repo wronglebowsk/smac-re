@@ -108,6 +108,17 @@ def m6():
 
 
 def m7():
+    """Law-table RNG guard: inject a spaced _rand( call into the FUN_0055f650 body bytes."""
+    _mutate_body("FUN_0055f650", "FUN_004cca50(param_1,0);",
+                 "FUN_004cca50(param_1,0); /* _rand( */")
+
+
+def m8():
+    """Law-table decode defect: FUN_0055f650 plan predicate (local_48 == 8) -> 9."""
+    _mutate_body("FUN_0055f650", "(local_48 == 8)", "(local_48 == 9)", count=-1)
+
+
+def m9():
     pass
 
 
@@ -118,7 +129,9 @@ MUTANTS = [
     ("MU4", m4, ["G3", "G5"], "regression literals reported (29,30) -> G3 red; artifact moves G5"),
     ("MU5", m5, ["G4", "G5"], "score_obs returns (0, None) -> G4 red; artifact scores move G5"),
     ("MU6", m6, ["G5"], "digest salted with id(table) -> G5 red"),
-    ("MU7", m7, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU7", m7, ["G1", "G5"], "spurious _rand( injected into FUN_0055f650 body -> b55_rng non-empty G1 red; artifact moves G5"),
+    ("MU8", m8, ["G1", "G5"], "FUN_0055f650 plan predicate (local_48 == 8) -> 9 -> G1 red; artifact moves G5"),
+    ("MU9", m9, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -140,7 +153,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU7":
+        if mid == "MU9":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -151,7 +164,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU7" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU9" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b94_mutate.txt"), "w") as fh:
         fh.write("\n".join(rows) + "\n")
