@@ -8,15 +8,16 @@ ok  MU7  reddens ['G2', 'G4', 'G5']   MU7: G2/G4/G5 lease moved to turn 1
 ok  MU8  reddens ['G3', 'G4']   MU8: G3/G4 slot seed dropped
 ok  MU9  reddens ['G4']   MU9: G4 pact partner set truncated
 ok  MU10 reddens ['G4', 'G5']   MU10: G4/G5 snapshot words masked to 0x1f
-ok  MU11 reddens ['G4', 'G5', 'G7']   MU11: G4/G5/G7 lease cell 49 instead of 50
-ok  MU12 reddens ['G4', 'G5']   MU12: G4/G5 lease mask 0x20 instead of 0x40
+ok  MU11 reddens ['G3', 'G4', 'G5', 'G7']   MU11: G3/G4/G5/G7 lease cell 49 instead of 50
+ok  MU12 reddens ['G3', 'G4', 'G5']   MU12: G3/G4/G5 lease mask 0x20 instead of 0x40
 ok  MU13 reddens ['G6']   MU13: G6 founding law ignores PACT bit (0x11->0x10)
 ok  MU14 reddens ['G6']   MU14: G6 founding law drops treaty guard
 ok  MU15 reddens ['G6']   MU15: G6 founding law drops human-mask guard
 ok  MU16 reddens ['G6']   MU16: G6 founding law drops self guard
 ok  MU17 reddens ['G0']   MU17: G0 shard anchor token expectation altered
 ok  MU18 reddens ['G7']   MU18: G7 B57 regress digest pin zeroed
-ok  MU19 reddens ['G1', 'G4']   MU19: G1/G4 bogus effect tag added
+ok  MU19 reddens ['G1', 'G3', 'G4']   MU19: G1/G3/G4 bogus effect tag added
 ok  MU20 reddens []   NO-OP: NO-OP declared string space
+ok  MU21 reddens ['PASS']   MU21: PASS-line/digest contract broken (non-hex digest)
 ok  NO-OP control all gates green True
-RUN PASS 19 mutants, NO-OP MU20
+RUN PASS 20 mutants, NO-OP MU20

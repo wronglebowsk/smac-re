@@ -12,6 +12,7 @@ import contextlib
 import copy
 import io
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,7 @@ BASE = {
     "LEASE_TICKS": P.LEASE_TICKS,
     "LEASE_IMM": D.LEASE_IMM,
     "init": P.PacWorld.__init__,
+    "digest": B._digest,
 }
 
 
@@ -67,12 +69,38 @@ def reset():
     P.LEASE_TICKS = BASE["LEASE_TICKS"]
     D.LEASE_IMM = BASE["LEASE_IMM"]
     P.PacWorld.__init__ = BASE["init"]
+    B._digest = BASE["digest"]
 
 
 def gates():
     with contextlib.redirect_stdout(io.StringIO()):
         g, _rows = B.measure()
-    return {n: ok for n, ok in g}
+    d = {n: bool(ok) for n, ok in g}
+    if set(d) != set(B.GATES):
+        return {"PASS": False}
+    old = os.environ.get("B121_NOEVID")
+    os.environ["B121_NOEVID"] = "1"
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = B.main()
+    finally:
+        if old is None:
+            os.environ.pop("B121_NOEVID", None)
+        else:
+            os.environ["B121_NOEVID"] = old
+    m = re.search(r"^(PASS|FAIL) B121: (\d+)/(\d+) gates  digest ([0-9a-f]{16})$",
+                  buf.getvalue(), re.M)
+    if not m:
+        d["PASS"] = False
+    else:
+        kind, okc, tot, _dg = m.groups()
+        d["PASS"] = (int(tot) == len(B.GATES)
+                     and ((kind == "PASS") == (int(okc) == int(tot)))
+                     and ((kind == "PASS") == all(v for k, v in d.items()
+                                                  if k != "PASS"))
+                     and ((rc == 0) == (kind == "PASS")))
+    return d
 
 
 def wrap_effects(fn):
@@ -219,6 +247,10 @@ def mu20():
     B.DECLARED = BASE["DECLARED"] + " "
 
 
+def mu21():
+    B._digest = lambda rows: "zz"
+
+
 MUTANTS = [
     ("MU1", mu1, ["G0"], "G0 shard sha16 pin zeroed"),
     ("MU2", mu2, ["G0"], "G0 byte-window digest pin zeroed"),
@@ -230,16 +262,17 @@ MUTANTS = [
     ("MU8", mu8, ["G3", "G4"], "G3/G4 slot seed dropped"),
     ("MU9", mu9, ["G4"], "G4 pact partner set truncated"),
     ("MU10", mu10, ["G4", "G5"], "G4/G5 snapshot words masked to 0x1f"),
-    ("MU11", mu11, ["G4", "G5", "G7"], "G4/G5/G7 lease cell 49 instead of 50"),
-    ("MU12", mu12, ["G4", "G5"], "G4/G5 lease mask 0x20 instead of 0x40"),
+    ("MU11", mu11, ["G3", "G4", "G5", "G7"], "G3/G4/G5/G7 lease cell 49 instead of 50"),
+    ("MU12", mu12, ["G3", "G4", "G5"], "G3/G4/G5 lease mask 0x20 instead of 0x40"),
     ("MU13", mu13, ["G6"], "G6 founding law ignores PACT bit (0x11->0x10)"),
     ("MU14", mu14, ["G6"], "G6 founding law drops treaty guard"),
     ("MU15", mu15, ["G6"], "G6 founding law drops human-mask guard"),
     ("MU16", mu16, ["G6"], "G6 founding law drops self guard"),
     ("MU17", mu17, ["G0"], "G0 shard anchor token expectation altered"),
     ("MU18", mu18, ["G7"], "G7 B57 regress digest pin zeroed"),
-    ("MU19", mu19, ["G1", "G4"], "G1/G4 bogus effect tag added"),
+    ("MU19", mu19, ["G1", "G3", "G4"], "G1/G3/G4 bogus effect tag added"),
     ("MU20", mu20, [], "NO-OP declared string space"),
+    ("MU21", mu21, ["PASS"], "PASS-line/digest contract broken (non-hex digest)"),
 ]
 
 

@@ -159,5 +159,5 @@ audit the NAMED registry by heading identity after the merge).
 - B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
 - B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
-- B121: pacts 8/8 b984789aac9fdb0e (evidence/b121_pacts.txt:104); 19mut NO-OP MU20 (evidence/b121_mutate.txt:22).
+- B121: pacts 8/8 f6914ed272891e1b (evidence/b121_pacts.txt:104); 20mut+PASS NO-OP MU20 (evidence/b121_mutate.txt:23).
 - **r13**: P69-ANS P74-P78

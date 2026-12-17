@@ -92,6 +92,14 @@ EXPECT_TAGS = {
 ACT_TOTAL = {"contact": 39, "truce": 21, "treaty": 18, "pact": 18,
              "vendetta": 18, "expel": 18, "lease": 2}
 ACT_ACTOR = {"0": 45, "1": 45, "2": 44}
+EXPECT_TRACE_HEAD = [
+    (0, 0, "lease", 1), (0, 0, "contact", 2), (0, 1, "lease", 0),
+    (0, 1, "contact", 2), (0, 2, "contact", 0),
+    (1, 0, "truce", 2), (1, 1, "truce", 2), (1, 2, "truce", 0),
+    (2, 0, "treaty", 2), (2, 1, "treaty", 2), (2, 2, "treaty", 0),
+    (3, 0, "pact", 2), (3, 1, "pact", 2), (3, 2, "pact", 0),
+    (4, 0, "vendetta", 2), (4, 1, "vendetta", 2), (4, 2, "vendetta", 0),
+]
 STATE_TOTAL = {"NONE": 250, "CONTACT": 4, "TRUCE": 28, "TREATY": 24,
                "PACT": 24, "WAR": 120}
 HUMAN_PIN = {
@@ -128,6 +136,39 @@ def sha16_file(path):
 def _pass_digest(txt, tag):
     m = re.search(r"PASS %s: \d+/\d+ gates\s+digest ([0-9a-f]{16})" % tag, txt)
     return m.group(1) if m else None
+
+
+def _b57_evidence():
+    """Parse the B57 declared policy from its committed evidence text."""
+    txt = open(os.path.join(EVID, "b57_aidiplo.txt")).read()
+    m = re.search(r"schedule \[(.*?)\]", txt)
+    sched = None
+    if m:
+        sched = [None if x.strip() == "None" else x.strip().strip("'")
+                 for x in m.group(1).split(",")]
+    m2 = re.search(r"expected per actor: (\{[^}]*\})", txt)
+    counts = {}
+    if m2:
+        counts = {k: int(v) for k, v in re.findall(r"'(\w+)': (\d+)", m2.group(1))}
+    return sched, counts
+
+
+def _guard_from_shard():
+    """Parse the FUN_004cca50 founding-contact guard tokens straight from the shard."""
+    lines = open(SHARD, errors="replace").read().splitlines()
+    flat = " ".join(lines[594:605])
+    masks = re.findall(r"& (0x[0-9a-f]+|2)\) == 0", flat)
+    vm = re.search(r"FUN_00551a20\(uVar5,uVar3,(0x[0-9a-f]+)\)", flat)
+    return {
+        "ladder_or_war": int(masks[0], 16) if masks else None,
+        "treaty": int(masks[1], 16) if len(masks) > 1 else None,
+        "vendetta_mask": int(vm.group(1), 16) if vm else None,
+        "contact_global": "DAT_0094e488" if "DAT_0094e488" in flat else None,
+        "human_global": "DAT_00985b10" if "DAT_00985b10" in flat else None,
+        "rival_call": "FUN_004e3b50" if "FUN_004e3b50" in flat else None,
+        "query_call": "FUN_005076d0(uVar5,uVar3,0xffffffff)" if
+        "FUN_005076d0(uVar5,uVar3,0xffffffff)" in flat else None,
+    }
 
 
 def gate_g0():
@@ -243,6 +284,8 @@ def gate_g1():
 
 
 def gate_g2(w):
+    sched_ev, cnt_ev = _b57_evidence()
+    ev_sched_ok = (sched_ev == list(AD.SCHEDULE))
     exp = []
     for rnd in range(P.TURNS):
         for f in w.actors:
@@ -255,6 +298,7 @@ def gate_g2(w):
                     p = others[((rnd // 8) + w.actors.index(f)) % len(others)]
                     exp.append((rnd, f, kind, p))
     trace_ok = (w.trace == exp and len(exp) == 134)
+    head_ok = (w.trace[:17] == EXPECT_TRACE_HEAD)
     ai_same = ai_bad = 0
     for rnd in range(P.TURNS):
         for f in w.actors:
@@ -266,6 +310,13 @@ def gate_g2(w):
     plan_ok = ([(rnd, f, k, p) for rnd in range(P.TURNS) for f in w.actors
                 for k, p in P.plan_for(rnd, f, w.actors, w.partner_of, w.allowed)]
                == exp)
+    per_actor = {}
+    for r in range(P.TURNS):
+        kind = AD.SCHEDULE[r % 8]
+        if kind:
+            per_actor[kind] = per_actor.get(kind, 0) + 1
+    per_actor["lease"] = 1
+    cnt_ok = (cnt_ev == per_actor)
     try:
         X.ai_rows(0, 2, w.actors, w.partner_of, w.allowed)
         raise_ok = False
@@ -277,33 +328,78 @@ def gate_g2(w):
     aa = {}
     for e in w.events:
         aa[str(e["actor"])] = aa.get(str(e["actor"]), 0) + 1
-    ok = (trace_ok and plan_ok and ai_bad == 0 and ai_same == 100 and raise_ok
+    ok = (trace_ok and plan_ok and head_ok and ev_sched_ok and cnt_ok
+          and ai_bad == 0 and ai_same == 100 and raise_ok
           and at == ACT_TOTAL and aa == ACT_ACTOR and w.match == [(0, 1)]
           and w.allowed == {0: [2], 1: [2], 2: [0, 1]})
     return ok, [
-        "    world actors %s match %s partner_of %s allowed %s; trace %d rows == "
-        "formula %s; ai_rows==plan_for %d/%d matched (bad %d); ai_rows KeyError for "
-        "unmatched actor2=%s" % (w.actors, w.match, w.partner_of, w.allowed,
-                                 len(w.trace), trace_ok, ai_same - ai_bad, ai_same,
-                                 ai_bad, raise_ok),
+        "    world actors %s match %s partner_of %s allowed %s; B57 evidence schedule %s "
+        "counts %s == per-actor schedule arithmetic %s; trace %d rows == formula %s "
+        "head17==literal %s; ai_rows==plan_for %d/%d matched (bad %d); ai_rows "
+        "KeyError for unmatched actor2=%s" % (w.actors, w.match, w.partner_of,
+                                              w.allowed, sched_ev, cnt_ev, cnt_ok,
+                                              len(w.trace), trace_ok, head_ok,
+                                              ai_same - ai_bad, ai_same, ai_bad,
+                                              raise_ok),
         "    action totals %s; per-actor %s" % (at, aa),
-        _line(ok, "G2", "B57 AI choice over the 3-actor world: 50 turns, 134 events "
-              "== formula (contact 39, truce 21, treaty 18, pact 18, vendetta 18, "
-              "expel 18, lease 2; per actor 45/45/44); plan_for == ai_rows on all 100 "
-              "matched rows; ai_rows raises KeyError for unmatched actor 2 (declared "
-              "adaptation)"),
+        _line(ok, "G2", "B57 AI choice over the 3-actor world: schedule parsed from "
+              "evidence/b57_aidiplo.txt == AD.SCHEDULE, per-actor schedule counts "
+              "match the evidence expected counts; 50 turns, 134 events == formula "
+              "and first 17 trace rows == independent literal; plan_for == ai_rows on "
+              "all 100 matched rows; ai_rows raises KeyError for unmatched actor 2 "
+              "(declared adaptation)"),
     ]
+
+
+def _expected_effects(e):
+    """Gate-local independent expectation of the full effect tag list for an event."""
+    pre, post = e["pre_word"], e["post_word"]
+    t = []
+    if not (pre & R.AT_WAR) and (post & R.AT_WAR):
+        t.append("declares_war")
+    if (pre & R.AT_WAR) and not (post & R.AT_WAR):
+        t.append("ends_war")
+    if (pre & R.LADDER_MASK) and not (post & R.LADDER_MASK):
+        t.append("ladder_cleared")
+    if not (pre & R.COMMLINK) and (post & R.COMMLINK):
+        t.append("commlink_added")
+    for nm, bit in (("pact_added", R.PACT), ("treaty_added", R.TREATY),
+                    ("truce_added", R.TRUCE)):
+        if not (pre & bit) and (post & bit):
+            t.append(nm)
+    if (post & R.PACT) and (post & R.TREATY):
+        t.append("pact_implies_treaty")
+    if e["slot_pre"] != 0 and e["slot_post"] == 0:
+        t.append("slot_zeroed")
+    if e["action"] == "expel":
+        t.append("expel")
+    return t
 
 
 def gate_g3(w):
     ins, win, prog, stores = B109._prog()
     bad = []
     sched = [e for e in w.events if e["action"] in R.ACTIONS]
+    leases = [e for e in w.events if e["action"] == "lease"]
+    expels = [e for e in w.events if e["action"] == "expel"]
     for e in sched:
         ea, eb, _eff = R.run_program(prog, e["pre_word"], e["mirror_pre"],
                                      R.ACTIONS[e["action"]])
         if (ea, eb) != (e["post_word"], e["mirror_post"]):
             bad.append(("byteprog", e["turn"], e["actor"], e["action"], e["target"]))
+    for e in leases:
+        if not (e["post_word"] == (e["pre_word"] | X.LEASE_MASK)
+                and e["mirror_post"] == e["mirror_pre"]
+                and e["cell_pre"][0] == 0 and e["cell_post"][0] == 50):
+            bad.append(("lease", e["turn"], e["actor"], e["target"]))
+    tag_bad = []
+    for e in expels:
+        if not (e["post_word"] == e["pre_word"]
+                and e["mirror_post"] == (e["mirror_pre"] | 0x100000)
+                and e["b_post"][0] == e["b_pre"][0]
+                and e["b_post"][1] == (e["b_pre"][1] | 2)
+                and e["cell_post"] == e["cell_pre"]):
+            bad.append(("expel", e["turn"], e["actor"], e["target"]))
     for e in w.events:
         if (e["post_word"] & 0x1F) != (e["mirror_post"] & 0x1F):
             bad.append(("asym", e["turn"], e["actor"], e["target"]))
@@ -319,11 +415,16 @@ def gate_g3(w):
                 bad.append(("contact+", e["turn"], e["actor"], e["target"]))
             if (e["pre_word"] & ~e["post_word"]) != 0:
                 bad.append(("contact-", e["turn"], e["actor"], e["target"]))
-        if e["action"] == "expel":
-            if e["b_post"][1] != (e["b_pre"][1] | 2):
-                bad.append(("expelB", e["turn"], e["actor"], e["target"]))
-            if e["mirror_post"] != (e["mirror_pre"] | 0x100000):
-                bad.append(("expelA", e["turn"], e["actor"], e["target"]))
+        if not (e["effects"] == _expected_effects(e)):
+            tag_bad.append((e["turn"], e["actor"], e["action"], e["target"]))
+            bad.append(("tags", e["turn"], e["actor"], e["action"], e["target"]))
+        want_zero = (e["action"] == "vendetta" and (e["pre_word"] & R.LADDER_MASK)
+                     and e["slot_pre"] != 0)
+        if want_zero:
+            if e["slot_post"] != 0 or "slot_zeroed" not in e["effects"]:
+                bad.append(("slotrule", e["turn"], e["actor"], e["target"]))
+        elif e["slot_post"] != e["slot_pre"] or "slot_zeroed" in e["effects"]:
+            bad.append(("slotrule", e["turn"], e["actor"], e["target"]))
     vend = [e for e in w.events if e["action"] == "vendetta"]
     vend_ok = all(e["post_word"] == 0x80000118 for e in vend)
     vend_new = [e for e in vend if not (e["pre_word"] & R.AT_WAR)]
@@ -343,25 +444,31 @@ def gate_g3(w):
     rec = D.parse_b40()[0]
     clean_ok = (len(rec) == 7 and (n, clean.B[1][0], clean.A[1][0], clean.C[1][0])
                 == (rec[1], rec[4], rec[5], rec[6]))
-    ok = (not bad and len(sched) == 114 and vend_ok and vend_new_ok and lad_ok
-          and zero_ok and nolad_ok and ends_ok and len(vend) == 18
-          and len(vend_new) == 12 and len(lad) == 12 and len(zero) == 2
-          and len(nolad) == 6 and len(ends) == 12 and clean_ok)
+    ok = (not bad and len(sched) == 114 and len(leases) == 2 and len(expels) == 18
+          and len(sched) + len(leases) + len(expels) == len(w.events)
+          and vend_ok and vend_new_ok and lad_ok and zero_ok and nolad_ok
+          and ends_ok and len(vend) == 18 and len(vend_new) == 12 and len(lad) == 12
+          and len(zero) == 2 and len(nolad) == 6 and len(ends) == 12 and clean_ok)
     return ok, [
-        "    scheduled actions %d replayed through the dump-extracted byte program "
-        "(run_program) bad %s; events bad %s" % (len(sched), bad[:4], bad[:4]),
+        "    full stream branches: %d byte-program replays bad %s; %d lease "
+        "pre|0x40/cell 50 bad %s; %d expel (B|2, A|0x100000, C same) bad %s; all %d "
+        "effect tag lists == gate-local expectation bad %s"
+        % (len(sched), bad[:4], len(leases), bad[:4], len(expels), bad[:4],
+           len(w.events), tag_bad[:4]),
         "    vendetta %d (new %d declares_war, pre-ladder %d ladder_cleared, "
         "slot_zeroed %d all pre-ladder+slot>0, no-ladder %d none) ends_war %d "
         "(all peace-after-war); clean expel (n,B,A,C)=(%d,%d,0x%x,%d) recorded "
         "S1=%s" % (len(vend), len(vend_new), len(lad), len(zero), len(nolad),
                    len(ends), n, clean.B[1][0], clean.A[1][0], clean.C[1][0],
                    (rec[1], rec[4], rec[5], rec[6])),
-        _line(ok, "G3", "per-event effects: all 114 scheduled actions equal the "
-              "dump-extracted byte program executed on the actual pre words; low 0x1f "
-              "symmetric; no PACT+WAR; AT_WAR carries WAR_SET; PACT carries TREATY; "
-              "18 vendettes end 0x80000118, 12 new ones declare war, 12 pre-ladder "
-              "clear the ladder, 2 first-war slot zeroings; 12 ends_war only on "
-              "peace-after-war; contact adds only 0x8; expel clean pair == B40 S1"),
+        _line(ok, "G3", "per-event effects: full 134-event stream covered - 114 "
+              "scheduled actions equal the dump-extracted byte program on the actual "
+              "pre words, 2 leases equal pre|0x40 with cell_post 50, 18 expels equal "
+              "the B40 write vector; every event's complete effect tag list equals "
+              "the gate-local expectation and the slot rule is biconditional "
+              "(vendetta + pre-ladder + slot>0 <=> slot_post 0); 18 vendettes end "
+              "0x80000118; 12 ends_war only on peace-after-war; contact adds only "
+              "0x8; clean expel == B40 S1"),
     ]
 
 
@@ -382,12 +489,16 @@ def stream_lines(w):
 def gate_g4(w):
     tally = {}
     bad = []
+    nsnap = 0
     for row in w.turn_log:
         for f in w.actors:
             s = row["factions"][str(f)]
+            nsnap += 1
             for p in w.actors:
                 st = s["states"][p]
                 tally[st] = tally.get(st, 0) + 1
+            if s["states"] != [X.state_of(x) for x in s["words"]]:
+                bad.append(("states", row["turn"], f))
             if s["words"][f] != 0:
                 bad.append(("diag", row["turn"], f))
             for name, bit in P.STATE_BITS:
@@ -410,19 +521,38 @@ def gate_g4(w):
                     bad.append(("warword", row["turn"], f, p))
                 if (a & R.PACT) and (a & R.TREATY) != R.TREATY:
                     bad.append(("pacttre", row["turn"], f, p))
+    # independent re-derivation of the FINAL snapshot straight from the raw matrices
+    d = w.d
+    final = {}
+    for f in w.actors:
+        words = [d.A[f][p] for p in w.actors]
+        final[str(f)] = {
+            "words": words,
+            "states": [X.state_of(x) for x in words],
+            "partners": {name: [p for p in w.actors if d.A[f][p] & bit]
+                         for name, bit in P.STATE_BITS},
+            "at_war": [p for p in w.actors if d.A[f][p] & R.AT_WAR],
+            "cells": [d.C[f][p] for p in w.actors],
+        }
+    raw_eq = (final == w.turn_log[-1]["factions"])
     sd, blob = P.sha16(w.turn_log)
     fd = P.sha16(w.turn_log[-1]["factions"])[0]
     ok = (not bad and tally == STATE_TOTAL and sd == STREAM_PIN and fd == SNAP_PIN
-          and len(w.turn_log) == 50 and len(blob) > 0 and len(w.actors) == 3)
+          and len(w.turn_log) == 50 and len(blob) > 0 and nsnap == 150
+          and raw_eq and len(w.actors) == 3)
     return ok, stream_lines(w) + [
-        "    snapshots 50 turns x 3 factions = 150, states %s; stream json %d B "
-        "digest %s pinned %s; final snapshot digest %s pinned %s; invariants bad %s"
-        % (tally, len(blob), sd, STREAM_PIN, fd, SNAP_PIN, bad[:4]),
-        _line(ok, "G4", "faction-state snapshots + structured per-turn stream: 50 turns "
-              "x 3 factions (150), words/states/partner sets/cells all re-derived, "
-              "invariants hold at every snapshot, state tally %s, stream digest %s "
-              "and final snapshot digest %s pinned" % (STATE_TOTAL, STREAM_PIN,
-                                                       SNAP_PIN)),
+        "    measured snapshots %d (%d turns x %d factions), states %s; final snapshot "
+        "re-derived from raw A/C matrices == = %s; stream json %d B digest %s pinned "
+        "%s; final snapshot digest %s pinned %s; invariants bad %s"
+        % (nsnap, len(w.turn_log), len(w.actors), tally, raw_eq, len(blob), sd,
+           STREAM_PIN, fd, SNAP_PIN, bad[:4]),
+        _line(ok, "G4", "faction-state snapshots + structured per-turn stream: %d "
+              "measured snapshots (%d turns x %d factions), states re-derived per "
+              "snapshot, words/states/partner sets verified, final snapshot == raw "
+              "A/C matrices, invariants hold at every snapshot, state tally %s, "
+              "stream digest %s and final snapshot digest %s pinned"
+              % (nsnap, len(w.turn_log), len(w.actors), STATE_TOTAL, STREAM_PIN,
+                 SNAP_PIN)),
     ]
 
 
@@ -432,6 +562,12 @@ def gate_g5(w):
     w01 = [row["factions"]["0"]["words"][1] for row in w.turn_log]
     w10 = [row["factions"]["1"]["words"][0] for row in w.turn_log]
     exp = [49 - t for t in range(50)]
+    diffs_ok = all(c01[t + 1] == c01[t] - 1 for t in range(49))
+    arm_ev = [e for e in w.events if e["action"] == "lease"]
+    arm_ok = (len(arm_ev) == 2 and
+              all(e["turn"] == 0 and e["cell_pre"][0] == 0
+                  and e["cell_post"][0] == 50
+                  and e["post_word"] == (e["pre_word"] | X.LEASE_MASK) for e in arm_ev))
     nz = 0
     total = 0
     for row in w.turn_log:
@@ -441,28 +577,48 @@ def gate_g5(w):
                 if row["factions"][str(f)]["cells"][p]:
                     nz += 1
     ok = (c01 == exp and c10 == exp and w01 == [0x40] * 49 + [0]
-          and w10 == [0x40] * 49 + [0]
+          and w10 == [0x40] * 49 + [0] and diffs_ok and arm_ok
           and w.arms == [(0, 0, 1), (0, 1, 0)]
           and w.expired == [(49, 0, 1), (49, 1, 0)]
           and nz == 98 and total == 450)
     return ok, [
-        "    lease pair (0,1): cell t0..t3 %s ... t48 %d t49 %d; word t0 0x%x t48 "
-        "0x%x t49 0x%x; pair (1,0) same=%s; arms %s; expired %s; nonzero cell "
-        "snapshots %d/%d" % (c01[:4], c01[48], c01[49], w01[0], w01[48], w01[49],
-                             c10 == exp, w.arms, w.expired, nz, total),
-        _line(ok, "G5", "lease lifecycle on the world: 2 directed leases (0<->1) armed "
-              "cell 50 at turn 0, snapshot cells 49..0 over 50 ticks, expire at turn "
+        "    lease arm events %s (cell[f][p] 0 -> 50); snapshot cells "
+        "t0..t3 %s ... t48 %d t49 %d diffs==-1 %s; word t0 0x%x t48 0x%x t49 0x%x; "
+        "pair (1,0) same=%s; arms %s; expired %s; nonzero cell snapshots %d/%d"
+        % ([(e["turn"], e["cell_pre"], e["cell_post"]) for e in arm_ev], c01[:4],
+           c01[48], c01[49], diffs_ok, w01[0], w01[48], w01[49], c10 == exp, w.arms,
+           w.expired, nz, total),
+        _line(ok, "G5", "lease lifecycle on the world: 2 directed leases (0<->1) "
+              "record cell_pre 0 -> cell_post 50 on the turn-0 arm event (before the "
+              "first tick), snapshots 49..0 with every tick diff -1, expire at turn "
               "49, 0x40 present while cell >0 and cleared with the expiry, only the "
               "lease pair cells nonzero (98/450 snapshots, none after turn 49)"),
     ]
 
 
 def gate_g6():
+    guard = _guard_from_shard()
+    guard_ok = (guard == {"ladder_or_war": 0x11, "treaty": 0x2,
+                          "vendetta_mask": 0x10, "contact_global": "DAT_0094e488",
+                          "human_global": "DAT_00985b10",
+                          "rival_call": "FUN_004e3b50",
+                          "query_call": "FUN_005076d0(uVar5,uVar3,0xffffffff)"})
     bad = []
     for (word, hmask, founder, rival, contact, want) in LAW_CASES:
         got = P.founding_contact_law(word, hmask, founder, rival, contact)
         if got != want:
             bad.append((hex(word), hmask, founder, rival, contact, got, want))
+    # boundary words built from the PARSED guard constants, not literals
+    bd_ok = True
+    if guard_ok:
+        w_a, w_t, w_v = guard["ladder_or_war"], guard["treaty"], guard["vendetta_mask"]
+        bd_ok = (P.founding_contact_law(0x0, 1, 0, 1) == "vendetta"
+                 and P.founding_contact_law(w_t, 1, 0, 1) == "query:no-vendetta"
+                 and P.founding_contact_law(w_a, 1, 0, 1) == "skipped:pact-or-war")
+        d_arm = D.Diplomacy(n=2, human=-1)
+        d_arm.A[0][1] = d_arm.A[1][0] = 0x8
+        d_arm.act(0, 1, "vendetta")
+        bd_ok = bd_ok and d_arm.A[0][1] == 0x80000118
     d = D.Diplomacy(n=2, human=-1)
     d.act(0, 1, "vendetta")
     war_post = d.A[0][1]
@@ -478,17 +634,19 @@ def gate_g6():
     apply_ok = (war_post == 0x80000118 and war_post8 == 0x80000118
                 and P.founding_contact_law(0x2, 0b001, 0, 1) == "query:no-vendetta"
                 and tr_post == 0x2 and hg == HUMAN_PIN)
-    ok = (not bad and apply_ok and len(LAW_CASES) == 12)
+    ok = (not bad and apply_ok and guard_ok and bd_ok and len(LAW_CASES) == 12)
     return ok, [
-        "    founding-contact law cases %d bad %s; applied vendetta post 0x%x / 0x%x; "
-        "treaty word held at 0x%x; human-global %s" % (len(LAW_CASES), bad[:4],
-                                                       war_post, war_post8, tr_post,
-                                                       hg),
-        _line(ok, "G6", "FUN_004cca50 founding-contact law: 12/12 truth-table cases "
-              "(NONE/contact + human -> vendetta -> post 0x80000118; treaty -> "
-              "FUN_005076d0 query, word unchanged; pact / at-war / no-human / "
-              "no-rival / self / no-contact -> skipped); 2-faction human-global "
-              "writer check war_flag/cc/refresh/war-visible == %s" % HUMAN_PIN),
+        "    parsed guard from shard lines 595-605: %s; parsed-constant boundaries "
+        "ok=%s; law cases %d bad %s; applied vendetta post 0x%x / 0x%x; treaty word "
+        "held at 0x%x; human-global %s" % (guard, bd_ok, len(LAW_CASES), bad[:4],
+                                           war_post, war_post8, tr_post, hg),
+        _line(ok, "G6", "FUN_004cca50 founding-contact law: guard parsed from the "
+              "shard bytes (ladder/war mask 0x11, treaty bit 0x2, vendetta mask "
+              "0x10, DAT_0094e488 contact, DAT_00985b10 human mask, FUN_004e3b50 "
+              "rival, FUN_005076d0 query); 12/12 truth-table cases + parsed-constant "
+              "boundaries (vendetta -> post 0x80000118; treaty -> query; pact/"
+              "at-war/no-human/no-rival/self/no-contact -> skipped); human-global "
+              "writer check == %s" % HUMAN_PIN),
     ]
 
 
@@ -499,20 +657,26 @@ def gate_g7(w):
     det = (b1[0] == b2[0] and b1[1] == b2[1]
            and w.turn_log == w2.turn_log and w.events == w2.events
            and w.expired == w2.expired and w.trace == w2.trace)
+    b57_txt = open(os.path.join(EVID, "b57_aidiplo.txt")).read()
+    m_run = re.search(r"G6\s+digest ([0-9a-f]{16})", b57_txt)
+    m_base = re.search(r"no-hook=([0-9a-f]{16})", b57_txt)
+    ev_run = m_run.group(1) if m_run else None
+    ev_base = m_base.group(1) if m_base else None
     dr, res = AD.run()
     dig, _blob, base = AD.run_digest(dr, res)
-    reg_ok = (dig == PINS["b57_run"] == AD.ANCHOR and base == PINS["b44_base"]
+    reg_ok = (dig == PINS["b57_run"] == ev_run and base == PINS["b44_base"] == ev_base
               and B109.TABLE_DIGEST == TABLE_PIN and SCHEMA == "smac-pacts/1")
     ok = det and reg_ok
     return ok, [
-        "    fresh-world determinism equal=%s digest %s == %s; B57 live run %s "
-        "(pin %s) base %s (pin %s) table %s; schema %s"
-        % (det, b1[0], b2[0], dig, PINS["b57_run"], base, PINS["b44_base"],
-           B109.TABLE_DIGEST, SCHEMA),
+        "    fresh-world determinism equal=%s digest %s == %s; B57 evidence run %s "
+        "(pin %s) base %s (pin %s); B57 live run %s base %s; table %s; schema %s"
+        % (det, b1[0], b2[0], ev_run, PINS["b57_run"], ev_base, PINS["b44_base"],
+           dig, base, B109.TABLE_DIGEST, SCHEMA),
         _line(ok, "G7", "determinism x2: a second fresh PacWorld build equals the "
               "first on events, stream, expired, trace and digest %s; B57 live "
-              "re-measure %s and B44 base %s unchanged; schema %s"
-              % (b1[0], PINS["b57_run"], PINS["b44_base"], SCHEMA)),
+              "re-measure %s == evidence/b57_aidiplo.txt parsed run digest %s; B44 "
+              "base %s == evidence parsed base %s; schema %s"
+              % (b1[0], dig, ev_run, base, ev_base, SCHEMA)),
     ]
 
 
