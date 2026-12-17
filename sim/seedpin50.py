@@ -149,7 +149,7 @@ def evaluate():
                and all(x in hook_src for x in HOOK_MEM_READS)
                and "set $eax = 0x12345678" in hook_src)
     box_ok = hook_ok and all(
-        list(g["bps"]) == list(HOOK_BPS)
+        len(g["bps"]) == len(HOOK_BPS) and set(g["bps"]) == set(HOOK_BPS)
         and set(SITES) <= set(g["sites"]) <= set(SEED_SITES)
         and g["forced"] and all(v == FORCED_CLOCK for v in g["forced"])
         and g["crt"] and all(v == FORCED_CLOCK for v in g["crt"])

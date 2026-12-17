@@ -27,7 +27,8 @@ NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_A", "SHA_B", "SHA_GDB_A", "SHA_GDB_B
          "START_FULL", "M289", "PRIMARY_DIGESTS", "NORM_KEYS", "NORM_PIN", "STATE_KEYS",
          "HARNESS_KEYS", "SCHEMA", "PERTURB", "SIM50", "DIGEST_PIN", "BLOB_BYTES_PIN",
          "FIELDS", "FIELDS_PIN", "MODES", "parse_gdb", "compare_rows", "norm_rows",
-         "perturb", "sim_score", "primary_score", "score_obs", "digest_of", "blob_of")
+         "perturb", "sim_score", "primary_score", "score_obs", "digest_of", "blob_of",
+         "ROW0_GOLDEN", "ROW50_GOLDEN")
 CORE_NAMES = ("FORCED_CLOCK", "FORCED_HEX", "SHA_A", "SHA_B", "SHA_GDB_A", "SHA_GDB_B",
               "SHA_HOOK", "SITES", "SEED_SITES", "HOOK_BPS", "HOOK_MEM_READS", "HOOK_GDB",
               "TRACE_A", "TRACE_B", "GDB_A", "GDB_B", "TURNS", "START", "START_FIELDS",
