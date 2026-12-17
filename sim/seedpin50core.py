@@ -30,10 +30,10 @@ HOOK_BPS = ("0x5804b6", "0x5804c7", "0x5804c1", "0x5b0a01", "0x5b0a07", "0x5907f
 HOOK_GDB = "evidence/b88_hook.gdb"
 TRACE_A, TRACE_B = "evidence/trace_b88a.jsonl", "evidence/trace_b88b.jsonl"
 GDB_A, GDB_B = "evidence/b88_gdb_a.log", "evidence/b88_gdb_b.log"
-SHA_A = "PENDING_A"
-SHA_B = "PENDING_B"
-SHA_GDB_A = "PENDING_GA"
-SHA_GDB_B = "PENDING_GB"
+SHA_A = "53605b446190f342"
+SHA_B = "812c486a6280db34"
+SHA_GDB_A = "8d7d0732a09e72ae"
+SHA_GDB_B = "95183eccfeb2e578"
 SHA_HOOK = "6ed3e3bffa37d518"
 TURNS = 50
 START = {"year": 2150, "n_bases": 18, "bases_ours": 1, "units_ours": 6, "player": 3}
@@ -57,8 +57,8 @@ STATE_KEYS = ("year", "turn_no", "player", "cur_player", "turn_flags", "mode_fla
 HARNESS_KEYS = ("t", "dt", "handled", "screens")
 MODES = ("new", "sav")
 PERTURB = (("year", 3), ("n_bases", 9), ("bases_ours", 14), ("units_ours", 20))
-DIGEST_PIN = "PENDING_DIGEST"
-BLOB_BYTES_PIN = 0
+DIGEST_PIN = "86125120165cd9c7"
+BLOB_BYTES_PIN = 11586
 
 RE_TIMEHOOK = re.compile(r"TIMEHOOK site=([0-9a-f]+) forced=0x([0-9a-f]+) \((\d+)\)")
 RE_CRT = re.compile(r"CRT_SRAND state=0x([0-9a-f]+) \((\d+)\)")

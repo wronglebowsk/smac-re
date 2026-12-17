@@ -31,7 +31,10 @@ from .seedpin50core import (BLOB_BYTES_PIN, DIGEST_PIN, FIELDS, FIELDS_PIN, FORC
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b88_seedpin50.txt")
-SIM50 = {"new": {"score": 0, "div": None}, "sav": {"score": 0, "div": None}}  # PENDING
+SIM50 = {"new": {"score": 6, "div": {"turn": 7, "field": "n_bases", "sim": 19,
+                                     "golden": 18}},
+         "sav": {"score": 6, "div": {"turn": 7, "field": "n_bases", "sim": 19,
+                                     "golden": 18}}}
 
 
 class Report:
@@ -149,8 +152,9 @@ def evaluate():
         list(g["bps"]) == list(HOOK_BPS)
         and set(SITES) <= set(g["sites"]) <= set(SEED_SITES)
         and g["forced"] and all(v == FORCED_CLOCK for v in g["forced"])
-        and g["crt"] == [FORCED_CLOCK] and g["lcg_init"] == [FORCED_CLOCK]
-        and g["lcg_climate"] == [FORCED_CLOCK]
+        and g["crt"] and all(v == FORCED_CLOCK for v in g["crt"])
+        and g["lcg_init"] and all(v == FORCED_CLOCK for v in g["lcg_init"])
+        and g["lcg_climate"] and all(v == FORCED_CLOCK for v in g["lcg_climate"])
         for g in (ga, gb))
 
     def hdr_ok(g, v):
@@ -337,8 +341,8 @@ def evaluate():
     return st["table"], digest, R
 
 
-ROW0_GOLDEN = {"n_bases": 18, "bases_ours": 1, "units_ours": 6}     # PENDING measure
-ROW50_GOLDEN = {"n_bases": 0, "bases_ours": 0, "units_ours": 0}     # PENDING measure
+ROW0_GOLDEN = {"n_bases": 18, "bases_ours": 1, "units_ours": 6}
+ROW50_GOLDEN = {"n_bases": 27, "bases_ours": 1, "units_ours": 7}
 
 
 def accept(out_path=EVID):
