@@ -113,6 +113,11 @@ golden trace (per-turn year, faction energy/base/unit counts/techs/queue, event 
   job cannot be re-armed via the CLI — edit `jobs.json` (`references/slice-queue-rounds.md` §4).
   `scripts/s346_named_rotate.py` is the generic NAMED rotator (full block byte-exact incl. trailing bytes;
   `--verify` checks sha1 printed + per-block bidirectional token coverage).
+  Editing a `SLICE_QUEUE.md` row: a literal `|` inside the title/accept (e.g. `--new|--sav`) splits the 6-field
+  row and `track_mode.py` answers `MODE=ERROR slice=unknown` (`test_track_mode.py` 6/7) — write `/` instead and
+  re-run `python3 scripts/track_mode.py | cut -c1-90` right after the edit (it must print BUILD or ANALYSE, never
+  ERROR). A READY row's accept must not depend on another READY slice; an optional cross-slice comparison is fine
+  only when labelled 'never a gate'.
 - **One killer mutant per gate AND per claim**: a 'digests twice' gate needs its own mutant (second decode
   differs), a behavioural-law claim ('the loop does not break') a mutant that breaks THAT law, a counter
   claim the inc -> store pairing (not just site addresses). Every VERIFIED row names the mutant that reddens
