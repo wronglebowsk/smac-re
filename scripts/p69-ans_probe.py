@@ -75,7 +75,7 @@ EXPECT = {
     "owners": {"1": 29, "2": 59, "4": 21, "5": 34, "6": 58, "7": 15},
     "bld_ids": [1, 2, 3, 10, 27, 28, 29, 30, 31, 32, 33],
     "bld_bits_hist": {"0": 43, "1": 83, "2": 33, "3": 19, "4": 36, "5": 2},
-    "a4_nonzero": 215,
+    "a4_nonzero": 216,
     "n_tech_tuples": 29,
     "tech_nonzero_words": 247,
     "en_range": [7, 30],
@@ -138,10 +138,16 @@ def shard_text():
 
 def bld_ids_from_shard():
     lines = shard_text().splitlines()
+    start = next((i for i, l in enumerate(lines)
+                  if l.startswith("// ==== FUN_004f6030 @ 0x4f6030")), None)
+    if start is None:
+        return []
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("// ==== ")),
+               len(lines))
     ids = []
-    for i in range(24341, min(29064, len(lines))):
+    for i in range(start + 1, end):
         if "FUN_00507410" in lines[i]:
-            for j in range(max(24342, i - 8), i):
+            for j in range(max(start + 1, i - 8), i):
                 m = re.search(r"local_1c = \(byte \*\)(0x[0-9a-f]+|\d+)", lines[j])
                 if m:
                     ids.append(int(m.group(1), 0))
@@ -257,12 +263,12 @@ def g2():
                "(&DAT_0095da40)[(int)param_1 * 0x4c]"]
     hanch = all(a in sh for a in anchors)
     ok = (not bad and ids == EXPECT["bld_ids"] and max(ids) < 64 and hanch
-          and hist == EXPECT["bld_bits_hist"] and sum(1 for v in a4 if v > 0) == EXPECT["a4_nonzero"])
+          and hist == EXPECT["bld_bits_hist"] and sum(1 for v in a4 if v != 0) == EXPECT["a4_nonzero"])
     return ok, ("bld16 == brec[0x8c:0x9c] and bf == brec[0x30:0x34] for %d events (bad %d); "
                 "governor FUN_00507410 building ids %s (max %d < 64); bitset bitcount hist %s; "
                 "0x95daa4 int nonzero %d/%d; shard layout anchors %s"
                 % (len(P), bad, ids, max(ids) if ids else 0, hist,
-                   sum(1 for v in a4 if v > 0), len(a4), hanch))
+                   sum(1 for v in a4 if v != 0), len(a4), hanch))
 
 
 def g3():

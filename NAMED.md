@@ -1,11 +1,11 @@
-## P69-ANS (s358-b43, P69 READY B123) — n100 gov-inputs: PASS P69-ANS: 6/6  digest a44edeab7ed42ccd (evidence/p69_inputs.txt:261); 29mut NO-OP MU26 (evidence/p69_mutate.txt:30).
+## P69-ANS (s358-b43, P69 READY B123) — n100 gov-inputs: PASS P69-ANS: 6/6  digest 592a17b4bdef6e5d (evidence/p69_inputs.txt:261); 29mut NO-OP MU26 (evidence/p69_mutate.txt:30).
 |claim|ev|conf|
 |---|---|---|
 |G0 pins 3f878986a838392c A 624e86b3f3594c76 B cb422e7a22ab51d7 15bp A==B 1406ev|evidence/p69_inputs.txt:3|V MU1-MU7 MU27|
 |G1 216 QUEUE<->P69 join, brec xy/head/min/own==QUEUE, snap 216|evidence/p69_inputs.txt:4|V MU29|
-|G2 bld16==brec[0x8c:0x9c], govbld max33, bitset hist, a4 nz215|evidence/p69_inputs.txt:5|V MU9-MU11|
+|G2 bld16==brec[0x8c:0x9c], govbld max33, bitset hist, a4 nz216|evidence/p69_inputs.txt:5|V MU9-MU11|
 |G3 frec 0x20bc en0x3f4 tech128, stz 0x59c strat owners 247nz|evidence/p69_inputs.txt:6|V MU8 MU12-MU15|
-|G4 0x8f0d60 ptr==0x95da10+b*0x130 ps==brec 216/216 30bnd P69T|evidence/p69_inputs.txt:7|V MU16-MU22 MU25 MU28|
+|G4 0x8f0d60 ptr==0x95da10+b*0x130 216/216 (ps@ptr==brec trivial) 30bnd P69T|evidence/p69_inputs.txt:7|V MU16-MU22 MU25 MU28|
 |G5 A/B smac-p69inputs/1 eq digest 24afd6b99b005234, 39514B|evidence/p69_inputs.txt:8|V MU23 MU24|
 
 ## B118 (s358-b42 6/6) sim.playlaw cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29; evidence/b118_mutate.txt:16); 13mut NO-OP MU14; rot B115+B61.

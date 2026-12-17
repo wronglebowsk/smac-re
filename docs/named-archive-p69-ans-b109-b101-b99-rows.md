@@ -1,4 +1,4 @@
-# NAMED.md `## B109`/`## B101`/`## B99` - ROTATED VERBATIM (byte-exact) by scripts/p69_named_rotate.py (s358 lane b43, P69-ANS headroom rotation)
+# NAMED.md `## B109`/`## B101`/`## B99`/`## B35` - ROTATED VERBATIM (byte-exact) by scripts/p69_named_rotate.py (s358 lane b43, P69-ANS headroom rotation)
 
 ~~~B109
 ## B109 (s356-b41, P67, 8/8) — sim.diplo2. PASS B109 8/8 digest 5243883b33d00232 (evidence/b109_mutate.txt:12; evidence/b109_diplo2.txt:70).

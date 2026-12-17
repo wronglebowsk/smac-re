@@ -8,7 +8,7 @@ ok   MU7 red ['G0']  claimed P69T rows 0 not 1: G0 reddens
 ok   MU8 red ['G3']  owner 6 event count 57 not 58: G3 reddens
 ok   MU9 red ['G2']  governor building id 26 not 27: G2 reddens
 ok   MU10 red ['G2']  bitset bitcount histogram 35 not 36: G2 reddens
-ok   MU11 red ['G2']  0x95daa4 nonzero 214 not 215: G2 reddens
+ok   MU11 red ['G2']  0x95daa4 nonzero 215 not 216: G2 reddens
 ok   MU12 red ['G3']  distinct (owner,tech) tuples 30 not 29: G3 reddens
 ok   MU13 red ['G3']  tech nonzero word total 248 not 247: G3 reddens
 ok   MU14 red ['G3']  energy range max 31 not 30: G3 reddens
@@ -25,6 +25,6 @@ ok   MU24 red ['G5']  canonical blob length 39515 not 39514: G5 reddens
 ok   MU25 red ['G4']  first boundary nunit 68 not 67: G4 reddens
 ok   MU26 red []  NO-OP: one extra space in the printed header changes nothing, every gate stays green
 ok   MU27 red ['G0', 'G1']  claimed QUEUE rows 217 not 216: G0+G1 redden
-ok   MU28 red ['G4']  trap-pointer check forced off: G4 reddens (psp/brec identity)
+ok   MU28 red ['G4']  pointer identity shifted +1 with content check intact: G4 reddens
 ok   MU29 red ['G1']  QUEUE<->record x/y join compares bx+1: G1 reddens
 RUN PASS 29 mutants, NO-OP MU26

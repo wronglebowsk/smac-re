@@ -155,5 +155,5 @@ audit the NAMED registry by heading identity after the merge).
 - B119: govstate 8/8 a23b95e994b1434f (b119_govstate.txt:22; b119_mutate.txt:14); 12mut NO-OP MU14.
 - B121: pacts 8/8 f6914ed272891e1b (b121_pacts.txt:104); 20mut+PASS NO-OP MU20 (b121_mutate.txt:23).
 - B122: uiwalk2 7/7 34440123d7078470 (b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
-- P69-ANS: gov-inputs 6/6 a44edeab7ed42ccd (evidence/p69_inputs.txt:261); 29mut NO-OP MU26 (evidence/p69_mutate.txt:30); P69 READY B123.
+- P69-ANS: gov-inputs 6/6 592a17b4bdef6e5d (evidence/p69_inputs.txt:261); 29mut NO-OP MU26 (evidence/p69_mutate.txt:30); P69 READY B123.
 - B120: labels e0d8872a6735d759 (b120_labels.txt:60); 10mut MU10.

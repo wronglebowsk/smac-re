@@ -223,17 +223,25 @@ reseed events.
   once at y=2151 static item table 0x984d38 + design table 0x98ada8.
 - **TRAP CAUGHT**: DAT_008f0d60 is a POINTER VARIABLE whose value IS the visited base record address 0x95da10+b*0x130
   (asm 4f612f/4f6134/4f96a7 vs Ghidra pseudo: field offsets = 2x pseudocode, `evidence/p69_playerstate_asm.txt:5-6`);
-  ps[:0x130]==brec for 216/216 events.
+  the measured claim is the pointer identity for 216/216 events (ps is read at that pointer, so ps[:0x130]==brec is the
+  same memory read, tautological once the pointer check holds; now stated that way).
 - **CAPTURES**: `run_p69.sh a 30` / `b 30` from m54b_clean: `evidence/p69_gdb_a.log` sha16 624e86b3f3594c76,
   `evidence/p69_gdb_b.log` sha16 cb422e7a22ab51d7 (1451 lines each; A==B 1406 events ordered, only ASLR/LWP pid header
   lines differ; 216 QUEUE/P69, 31 BOUNDARY, 574 BASESNAP, 30 P69S, 1 P69T; owners {1:29,2:59,4:21,5:34,6:58,7:15};
-  building ids [1,2,3,10,27,28,29,30,31,32,33]; strategy nonzero 15 events; energy 7..30; tech nonzero 247 words).
-- **ACCEPT**: `python3 -u scripts/p69-ans_probe.py` -> `PASS P69-ANS: 6/6 gates  digest a44edeab7ed42ccd`
+  building ids [1,2,3,10,27,28,29,30,31,32,33]; strategy nonzero 15 events; energy 7..30; tech nonzero 247 words;
+  0x95daa4 nonzero 216/216 (1 negative, 0 zero)).
+- **ACCEPT**: `python3 -u scripts/p69-ans_probe.py` -> `PASS P69-ANS: 6/6 gates  digest 592a17b4bdef6e5d`
   (`evidence/p69_inputs.txt:261`; canonical `smac-p69inputs/1` blob digest 24afd6b99b005234 len 39514, x2 identical);
   `python3 -u scripts/p69-ans_mutate.py` -> `RUN PASS 29 mutants, NO-OP MU26` (`evidence/p69_mutate.txt:30`).
+- **REVIEW #530** (8 findings): fixed P1 (bld_ids_from_shard now locates FUN_004f6030 by its `// ==== FUN_004f6030 @`
+  header, not line numbers 24341..29064), P3/P5 (a4 nonzero counted `v != 0` -> 216/216, prose fixed), P4 (MU28 now
+  shifts the pointer identity +1 with ps==brec intact instead of `if False:`), P8 (archive header lists B35); dismissed
+  P2 (pointer-vs-content tautology now explicit in prose/NAMED), P6 (defense-in-depth is the hook sha pin), P7
+  (session_rotate.py archive-chain header, tooling not this PR). Digest moved a44edeab7ed42ccd -> 592a17b4bdef6e5d
+  (only G2 count text); blob digest unchanged; evidence/p69_inputs.txt sha16 f2d2a323068d1066.
 - **NAMED**: rotated B109+B101+B99+B35 VERBATIM to `docs/named-archive-p69-ans-b109-b101-b99-rows.md` (verify PASS,
-  `evidence/p69_named_rotate.txt:5`); NAMED 247,948 B + P69-ANS block 849 B -> 248,797 B pre-merge (248,918 B after the
-  s358 merge; B101+B99 stubs resolved to b121's identical-sha1 rotation, B109+B35 keep ours). P69 -> READY B123
+  `evidence/p69_named_rotate.txt:5`); NAMED 247,948 B + P69-ANS block 849 B -> 248,797 B pre-merge (248,932 B after the
+  s358 merge + review fixes; B101+B99 stubs resolved to b121's identical-sha1 rotation, B109+B35 keep ours). P69 -> READY B123
   (`SLICE_QUEUE.md:101`); `evidence/p69_inputs.txt` pin cited in its accept.
 - **PITFALL**: DAT_008f0d60 is a pointer, not a struct; base record offsets in asm are 2x the pseudocode (+0x38 vs
   +0x1c). Box n100 clean after run B (gdb TERM'd -> detach line appended, terran+wineserver killed).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""p69_named_rotate.py — rotate three settled FULL NAMED.md blocks VERBATIM to an
+"""p69_named_rotate.py — rotate four settled FULL NAMED.md blocks VERBATIM to an
 archive to give the `## P69-ANS` block (s358 lane b43) registry headroom
 (NAMED origin/main 249,981/250,000 B; P58-ANS block ~<=850 B).
 
@@ -99,8 +99,21 @@ def main(argv):
             got = sha1(body)
             btok = set(PATH_RE.findall(body))
             stok = set(PATH_RE.findall(stub))
+            # After the s358 merge, B101/B99 stubs point at another archive that
+            # holds the identical-sha1 block (same rotation by lane b46).  Accept an
+            # alternate archive ref only when that file really contains this block.
+            alt = set()
+            for ref in stok - btok:
+                if not ref.startswith("docs/named-archive-"):
+                    continue
+                fp = os.path.join(ROOT, ref)
+                if os.path.isfile(fp):
+                    alt_text = open(fp, encoding="utf-8").read()
+                    am = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), alt_text, re.S)
+                    if am and sha1(am.group(1)) == got:
+                        alt.add(ref)
             lost = sorted(btok - stok)
-            invented = sorted(stok - btok - {ARCHIVE_REL})
+            invented = sorted(stok - btok - {ARCHIVE_REL} - alt)
             nclaims = sum(1 for ln in body.splitlines() if ln.startswith("| ") and
                           not ln.startswith("| claim") and not ln.startswith("|---"))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
