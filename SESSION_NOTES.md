@@ -340,8 +340,8 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
 
 ## Session 352-B41 — B86: SLICE_QUEUE duplicate READY row repair
 
-- **FINDING**: on origin/main `SLICE_QUEUE.md:75` the B85 row lacked its trailing newline and was concatenated with a stale duplicate `P44 | B86 | READY` row, while line 76 already carries `P44 | B86 | DONE` (added by B86's merge 056d08c). Present since B85's merge (`git show 8e8d361:SLICE_QUEUE.md` line 75). `git show 056d08c -- SLICE_QUEUE.md` shows only the clean DONE row added.
-- **FIX**: restored the newline and deleted the 452-byte stale READY duplicate (`scripts`-free one-off edit of SLICE_QUEUE.md only); `grep -c '| B86 |' SLICE_QUEUE.md` -> 1 (line 76, DONE). Only my own slice's state touched.
+- **FINDING**: on origin/main `SLICE_QUEUE.md:75` the B85 row lacked its trailing newline and was concatenated with a stale duplicate `P44 | B86 | READY` row (`evidence/b86_qfix.txt:5`), while line 76 already carries `P44 | B86 | DONE` (added by B86's merge 056d08c). Present since B85's merge (`git show 8e8d361:SLICE_QUEUE.md` line 75). `git show 056d08c -- SLICE_QUEUE.md` shows only the clean DONE row added.
+- **FIX**: restored the newline and deleted the 452-byte stale READY duplicate; `grep -c 'B86 | READY' SLICE_QUEUE.md` -> 0, `grep -n '| B86 |' SLICE_QUEUE.md` -> line 76 `P44 | B86 | DONE` (one row), line 75 `P43 | B85 | DONE` alone (`evidence/b86_qfix.txt:4,6,7,8`). Only my own slice's state touched.
 - **WHY**: a tick that greps B86 and reads the first row sees READY and could re-run a merged slice. B86 landed in #486 / 056d08c: `PASS B86: 7/7 gates  digest a5b065dbbf679437` (`evidence/b86_pathfind.txt:18`).
-- **SCOPE**: docs only — no sim/ code, no evidence, no NAMED block (NAMED.md untouched at 249,107 B), no box.
+- **SCOPE**: docs only — no sim/ code, NAMED.md untouched (`git diff --name-only origin/main...HEAD`, `evidence/b86_qfix.txt:12-15`), no box. No mutation harness: queue rows are hand-edited per lane protocol.
 - **NEXT**: P44 DONE; next READY slice on origin/main.

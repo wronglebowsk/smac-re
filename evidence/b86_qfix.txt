@@ -1,0 +1,15 @@
+# B86 QFIX — SLICE_QUEUE duplicate READY row repair (docs-only, B86 already DONE in 056d08c)
+# pre-fix origin/main blob (92d13ed) vs fixed branch
+1 pre-fix: git show 92d13ed:SLICE_QUEUE.md | grep -c 'B86 | READY'
+2 pre-fix: 1   (stale READY duplicate present)
+3 pre-fix concatenation marker: blocked_on: -P44 | B86 | READY
+4 fixed: grep -c 'B86 | READY' SLICE_QUEUE.md -> 0
+5 fixed: grep -n '| B86 |' SLICE_QUEUE.md -> 76 (line, P44 DONE)
+6 fixed: grep -n '^P43 | B85' SLICE_QUEUE.md -> line 75 (P43 DONE, own line)
+7 fixed: grep -c '| B86 |' SLICE_QUEUE.md -> 1 row
+8 B86 acceptance (unchanged, from main): PASS B86: 7/7 gates  digest a5b065dbbf679437 (evidence/b86_pathfind.txt:18)
+9 files changed by this PR:
+   NEXT_PROMPT.md
+   SESSION_CURSOR.md
+   SESSION_NOTES.md
+   SLICE_QUEUE.md
