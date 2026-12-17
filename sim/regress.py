@@ -124,15 +124,16 @@ def gate_g0(man, frozen_man, frozen):
     pin_ok = True
     for e in rungs:
         r = e["rung"]
-        if r in STALE or r in SUPERSEDED:
-            want = frozen["rows"][r]["got"]
-        else:
-            want = fmap[r]["pin"]
+        fr = frozen["rows"][r]
+        # applied-pin rule straight from the frozen comparison (no literal class lists)
+        want = fr["got"] if fr["status"] == "CHANGED" else fmap[r]["pin"]
         if e.get("pin") != want:
             pin_ok = False
     drift = man.get("known_drift", {})
     drift_keys = sorted(drift)
-    drift_want = sorted(list(SUPERSEDED) + list(ENV))
+    drift_want = sorted(r for r in frozen_man["known_drift"]
+                        if frozen["rows"][r]["status"] == "FAIL"
+                        or frozen["rows"][r]["printed"] != r)
     drift_ok = (drift_keys == drift_want and len(drift) == EXPECT_DRIFT
                 and all(isinstance(v, str) and v for v in drift.values()))
     cmd_ok = ev_ok = True
@@ -236,13 +237,27 @@ def gate_g2(frozen_man, frozen, man, cause):
         if e["rung"] not in frozen_man["known_drift"]:
             if e["pin"] != fmap[e["rung"]]["pin"]:
                 appl_ok = False
-    # independence probe: current-manifest pins changed -> derivation unchanged
-    probe_man = json.loads(C.canonical(frozen_man))
-    probe_man["rungs"][0]["pin"] = "0" * 16
-    d_probe = C.derive_dispositions(frozen_man=probe_man, frozen=frozen, cause=cause)
-    # (derive reads the manifest handed in; the frozen-state call is the one used)
-    same_probe = (C.table_digest(dispos) == C.table_digest(
-        C.derive_dispositions(frozen_man, frozen, cause)))
+    # independence probe: poisoned current-manifest loader must not be called
+    _orig_load = C.load_manifest
+
+    def _boom(*a, **k):
+        raise RuntimeError("derive read the current manifest")
+    C.load_manifest = _boom
+    try:
+        d_ind = C.derive_dispositions(frozen_man, frozen, cause)
+    finally:
+        C.load_manifest = _orig_load
+    same_probe = (C.table_digest(dispos) == C.table_digest(d_ind))
+    # frozen-state probe: changing a DRIFT row's frozen manifest pin flips it unexplained
+    pm = json.loads(C.canonical(frozen_man))
+    for e in pm["rungs"]:
+        if e["rung"] == "B45":
+            e["pin"] = "0" * 16
+    d_fp = C.derive_dispositions(pm, frozen, cause)
+    fp = {r["rung"]: r for r in d_fp}
+    frozen_probe = (fp["B45"]["disposition"] == "unexplained"
+                    and C.count_dispositions(d_fp)["stale-pin"]
+                    == EXPECT_DISPOSITION_COUNTS["stale-pin"] - 1)
     # unexplained probe: an unrecognized frozen status must be reported unexplained
     weird = json.loads(C.canonical(frozen))
     rows2 = json.loads(C.canonical(frozen["rows"]))
@@ -254,12 +269,12 @@ def gate_g2(frozen_man, frozen, man, cause):
                  and C.count_dispositions(d_weird)["stale-pin"]
                  == EXPECT_DISPOSITION_COUNTS["stale-pin"] - 1)
     ok = (ok_rows and pin_ok and line_ok and cite_ok and appl_ok
-          and same_probe and counts_ok and tdig == TABLE_PIN)
+          and same_probe and frozen_probe and counts_ok and tdig == TABLE_PIN)
     row = ("g2 rows=%d counts=%s table_digest=%s pin=%s pin_ok=%s lines_ok=%s "
            "cites_ok=%s applied=%s frozen_probe=%s weird_caught=%s ok=%s"
            % (len(dispos),
               ",".join("%s=%d" % (k, counts[k]) for k in sorted(counts)),
-              tdig, TABLE_PIN, pin_ok, line_ok, cite_ok, appl_ok, same_probe,
+              tdig, TABLE_PIN, pin_ok, line_ok, cite_ok, appl_ok, frozen_probe,
               weird_caught, ok))
     return ok, row, dispos, counts, tdig
 
@@ -285,7 +300,8 @@ def gate_g3(man, runner, dispos, cause, frozen):
                     and r["pin"] == d["updated_pin"]):
                 bad.append(rung + ":not-ok")
         elif d["disposition"] == "stale-pin-superseded":
-            if not (r["status"] == "CHANGED" and r["printed"] == SUPERSEDED[rung]
+            succ = SUPERSEDED.get(rung)
+            if not (succ and r["status"] == "CHANGED" and r["printed"] == succ
                     and r["got"] == d["updated_pin"]
                     and r["pin"] == d["updated_pin"]):
                 bad.append(rung + ":superseded")

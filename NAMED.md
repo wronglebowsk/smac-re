@@ -1,7 +1,7 @@
 ## B103 (s355-p0, P61, 6/6, 25mut NO-OP MU14) — `sim.regress` drift triage: 11/11 dispositions from the frozen B97 state. `python3 -u -m sim.regress` -> **`PASS B103: 6/6 gates  digest 195261c7dac6917b`** (`evidence/b103_drift.txt:80`); mut `evidence/b103_mutate.txt:27`. `:N` = b103_drift.txt line.
 | claim | ev | conf |
 |---|---|---|
-| G0 frozen man be03a096fc89607f + table a835aa5053ac93db; 9 pins applied | `evidence/b103_drift.txt:7-8` | V MU1-3 MU9 MU10 |
+| G0 frozen man be03a096fc89607f + table a835aa5053ac93db; 9 pins applied | `evidence/b103_drift.txt:7-8,:73` | V MU1-3 MU9 MU10 |
 | G1 classifier 8 cases + selfchecks 3 green | `evidence/b103_drift.txt:74` | V MU15 |
 | G2 11 rows: stale 6, superseded 3, env 2, unexplained 0; digest fbaa5038a83e276e | `evidence/b103_drift.txt:9-21,:75` | V MU4-7 DR* |
 | G3 live 43/3/2, live digest 6d6346881f2e6c02 | `evidence/b103_drift.txt:71,:76` | V MU3 MU8-10 |

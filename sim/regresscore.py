@@ -235,7 +235,7 @@ def corpus_cause():
     """Read the local save corpus and verify the autosave-clobber cause."""
     from . import save as sosave, growth as sogrow, se as sose
     auto = os.path.join(ROOT, "programs", "saves", "auto")
-    t0 = datetime.datetime(2026, 12, 16, 0, 0, 0).timestamp()
+    t0 = datetime.datetime(2026, 12, 16, 22, 22, 0).timestamp()
     slots = {}
     for n in (5, 4, 3, 2, 1):
         p = os.path.join(auto, "Alpha Centauri Autosave %d.SAV" % n)
