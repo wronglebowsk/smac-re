@@ -115,10 +115,9 @@ def summary_line(rows, counts):
 
 def row_line(row, drift):
     note = "  DRIFT %s" % drift[row["rung"]].split(":")[0] if row["rung"] in drift else ""
-    return ("%-7s %s pin=%s got=%s printed=%s gates=%s rc=%s %.2fs%s"
+    return ("%-7s %s pin=%s got=%s printed=%s gates=%s rc=%s%s"
             % (row["status"], row["rung"], row["pin"], row["got"] or "-",
-               row["printed"] or "-", row["gates"] or "-", row["rc"],
-               row["sec"], note))
+               row["printed"] or "-", row["gates"] or "-", row["rc"], note))
 
 
 def ledger_ok(rows, known_drift):

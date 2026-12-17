@@ -1,0 +1,63 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+MODEL DIGEST 1bc9caf8dae6b694
+LIVE DIGEST fed0b5deada0e14b
+BUDGET rungs=48 timeout_per_rung=30s sequential_cap=1440s
+OK      B42 pin=d53e4aa1f5cb07a0 got=d53e4aa1f5cb07a0 printed=B42 gates=7/7 rc=0
+OK      B44 pin=4c5edb1a92011258 got=4c5edb1a92011258 printed=B44 gates=9/9 rc=0
+CHANGED B45 pin=c3d0bb8416f0f16f got=953df090e2ab3b41 printed=B45 gates=9/9 rc=0  DRIFT CHANGED
+OK      B46 pin=2aadba087d2ed01d got=2aadba087d2ed01d printed=B46 gates=8/8 rc=0
+OK      B47 pin=35b4451418c28f5f got=35b4451418c28f5f printed=B47 gates=9/9 rc=0
+OK      B48 pin=71c8184032c26df1 got=71c8184032c26df1 printed=B48 gates=10/10 rc=0
+FAIL    B49 pin=edd7dba239cd5db7 got=c50bfc1b078fd6a3 printed=B49 gates=3/7 rc=1  DRIFT FAIL
+OK      B50 pin=a030db9cfbe73b9b got=a030db9cfbe73b9b printed=B50 gates=7/7 rc=0
+OK      B51 pin=5ead80dcdc5f76f7 got=5ead80dcdc5f76f7 printed=B51 gates=7/7 rc=0
+OK      B52 pin=2269ba678d88a622 got=2269ba678d88a622 printed=B52 gates=6/6 rc=0
+CHANGED B53 pin=1bc8ac41eb2bdf7c got=e29afba1c1377442 printed=B53 gates=8/8 rc=0  DRIFT CHANGED
+OK      B54 pin=275acfd0f4fd3856 got=275acfd0f4fd3856 printed=B54 gates=6/6 rc=0
+OK      B55 pin=9693c58b6cc92f6a got=9693c58b6cc92f6a printed=B55 gates=7/7 rc=0
+FAIL    B56 pin=484499232196af3f got=6a26d32e508dd282 printed=B56 gates=7/8 rc=1  DRIFT FAIL
+CHANGED B58 pin=c3d0bb8416f0f16f got=953df090e2ab3b41 printed=B58 gates=7/7 rc=0  DRIFT CHANGED
+OK      B59 pin=4b67bf7f27584b61 got=4b67bf7f27584b61 printed=B59 gates=7/7 rc=0
+CHANGED B60 pin=0a9c8cbc069474af got=f6d3159e570d500d printed=B66 gates=8/8 rc=0  DRIFT CHANGED
+OK      B61 pin=849cb36490d8aa38 got=849cb36490d8aa38 printed=B61 gates=7/7 rc=0
+CHANGED B62 pin=a9f7770701159c28 got=ddc72b9598435a01 printed=B68 gates=7/7 rc=0  DRIFT CHANGED
+CHANGED B63 pin=0f45f952cd24ddef got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0  DRIFT CHANGED
+CHANGED B64 pin=1069dfa3c5a25bd6 got=8fb8e0cc36e7c2c7 printed=B64 gates=7/7 rc=0  DRIFT CHANGED
+CHANGED B65 pin=05d26b780c6ecb14 got=7d8e2f6c7f85c3d9 printed=B65 gates=7/7 rc=0  DRIFT CHANGED
+OK      B66 pin=f6d3159e570d500d got=f6d3159e570d500d printed=B66 gates=8/8 rc=0
+CHANGED B67 pin=ef48ba6df93b94a8 got=e7b1f713f964c02d printed=B67 gates=7/7 rc=0  DRIFT CHANGED
+OK      B68 pin=ddc72b9598435a01 got=ddc72b9598435a01 printed=B68 gates=7/7 rc=0
+OK      B69 pin=5867277359c94474 got=5867277359c94474 printed=B69 gates=5/5 rc=0
+OK      B71 pin=b69d138026a14a02 got=b69d138026a14a02 printed=B71 gates=7/7 rc=0
+OK      B72 pin=e3c5f704d867e175 got=e3c5f704d867e175 printed=B72 gates=6/6 rc=0
+OK      B73 pin=73128ed88c67f8ad got=73128ed88c67f8ad printed=B73 gates=6/6 rc=0
+OK      B74 pin=c3443ba32d057216 got=c3443ba32d057216 printed=B74 gates=6/6 rc=0
+OK      B75 pin=953df090e2ab3b41 got=953df090e2ab3b41 printed=B75 gates=7/7 rc=0
+OK      B76 pin=e7b2e22816a2750a got=e7b2e22816a2750a printed=B76 gates=9/9 rc=0
+OK      B77 pin=603e23280967a1e3 got=603e23280967a1e3 printed=B77 gates=6/6 rc=0
+OK      B79 pin=858fc50b0870dd2b got=858fc50b0870dd2b printed=B79 gates=7/7 rc=0
+OK      B80 pin=33e0d9c0c51a0d90 got=33e0d9c0c51a0d90 printed=B80 gates=8/8 rc=0
+OK      B81 pin=37f295086f36d554 got=37f295086f36d554 printed=B81 gates=5/5 rc=0
+OK      B82 pin=24aa5a033cd060ac got=24aa5a033cd060ac printed=B82 gates=5/5 rc=0
+OK      B83 pin=3d66ad0dffa70970 got=3d66ad0dffa70970 printed=B83 gates=7/7 rc=0
+OK      B84 pin=34c1de2152ea57ee got=34c1de2152ea57ee printed=B84 gates=7/7 rc=0
+OK      B85 pin=6bf7ba511743b5ee got=6bf7ba511743b5ee printed=B85 gates=9/9 rc=0
+OK      B86 pin=a5b065dbbf679437 got=a5b065dbbf679437 printed=B86 gates=7/7 rc=0
+OK      B87 pin=04caca13fdfbe27c got=04caca13fdfbe27c printed=B87 gates=6/6 rc=0
+OK      B88 pin=86125120165cd9c7 got=86125120165cd9c7 printed=B88 gates=5/5 rc=0
+OK      B89 pin=ae0194d0912143e7 got=ae0194d0912143e7 printed=B89 gates=6/6 rc=0
+OK      B90 pin=ac9f2ef69a4b6e72 got=ac9f2ef69a4b6e72 printed=B90 gates=6/6 rc=0
+OK      B91 pin=4bf04dc2a609cf41 got=4bf04dc2a609cf41 printed=B91 gates=6/6 rc=0
+OK      B92 pin=ca850e1e579de04b got=ca850e1e579de04b printed=B92 gates=8/8 rc=0
+OK      B93 pin=4057d1dc377af633 got=4057d1dc377af633 printed=B93 gates=6/6 rc=0
+SUMMARY rungs=48 ok=37 changed=9 fail=2
+g0 manifest_sha=be03a096fc89607f pin=be03a096fc89607f rungs=48 nextprompt=48 unique=True digests=True gates=True cmds_evidence=True drift=11 drift_ok=True ok=True
+g1 cases=8 mism=0 all-ok
+g2 selfchecks=3 control_ok=OK corrupt_pin_changed=CHANGED exit_nonzero_fail=FAIL ok=True
+g3 rungs=48 ok=37 changed=9 fail=2 derived_mism=0 legal=True summary=True ledger_ok=True ok_floor=True new_red_probe=caught x2=True ok=True
+g4 digest1=1bc9caf8dae6b694 digest2=1bc9caf8dae6b694 pin=1bc9caf8dae6b694 x2=True shape=True live_digest=fed0b5deada0e14b ok=True
+digest 1bc9caf8dae6b694

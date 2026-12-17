@@ -205,6 +205,8 @@ def main(argv=None):
             fh.write("%s %s\n" % (g, "PASS" if o else "FAIL"))
         fh.write("MODEL DIGEST %s\n" % digest)
         fh.write("LIVE DIGEST %s\n" % ld)
+        fh.write("BUDGET rungs=%d timeout_per_rung=%.0fs sequential_cap=%.0fs\n"
+                 % (len(rows), C.TIMEOUT, len(rows) * C.TIMEOUT))
         for r in rows:
             fh.write(C.row_line(r, drift) + "\n")
         fh.write(C.summary_line(rows, counts) + "\n")
