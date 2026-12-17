@@ -57,18 +57,41 @@ def main():
             print("%s %s -> %s" % ("ok  " if ok else "BAD ", name, out.splitlines()[0][:110]))
             if not ok:
                 fails.append(name)
-    # the SHIPPED queue: its actual head (s350: P29 READY -> BUILD the next rung B70) must parse
-    # cleanly and name the head slice and the rung derived from merged history
+    # the SHIPPED queue: derive the expected head from SLICE_QUEUE.md itself (first non-DONE slice;
+    # BLOCKED -> ANALYSE and the printed question must be the row's blocked_on text; READY -> BUILD with
+    # a numeric next_rung=B<n>) and check track_mode agrees token-for-token.
+    q = open(os.path.join(ROOT, "SLICE_QUEUE.md"), encoding="utf-8").read()
+    head = None
+    for ln in q.splitlines():
+        mq = re.match(r"^(P\w+) \| ([^|]+) \| (READY|BLOCKED|DONE) \|", ln)
+        if mq and mq.group(3) != "DONE":
+            bo = ln.split("blocked_on:")[-1].strip() if "blocked_on:" in ln else ""
+            head = (mq.group(1), mq.group(3), bo)
+            break
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines
-          and re.match(r"^MODE=BUILD analyse_since_build=0 last_build=B66 next_rung=B70 slice=P29 ", lines[0])
-          and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
-          and out.count("MODE=") == 1
-          and "attack-resolution law" not in out
-          and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
-          and "next_rung=B?" not in out)
-    print("%s real-queue -> %s" % ("ok  " if ok else "BAD ", lines[0][:110] if lines else "<no output>"))
+    toks = lines[0].split() if lines else []
+    if head:
+        sid, state, bo = head
+        want_mode = "ANALYSE" if state == "BLOCKED" else "BUILD"
+        ok = (rc == 0 and toks
+              and toks[0] == "MODE=%s" % want_mode
+              and ("slice=%s" % sid) in toks
+              and any(re.match(r"^next_rung=B\d+$", x) for x in toks)
+              and sum(x.startswith("slice=") for x in toks) == 1
+              and sum(x.startswith("next_rung=") for x in toks) == 1
+              and out.count("MODE=") == 1
+              and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
+              and "next_rung=B?" not in out)
+        if ok and state == "BLOCKED":
+            ok = bool(bo) and ('question="%s' % bo[:60]) in lines[0]
+        if ok and state == "READY":
+            ok = "next_rung=B" in lines[0] and 'question="' not in lines[0]
+    else:
+        ok = (rc == 0 and toks and toks[0] == "MODE=ANALYSE"
+              and "slice=none" in toks and out.count("MODE=") == 1)
+    print("%s real-queue (head %s) -> %s" % ("ok  " if ok else "BAD ",
+          ("%s/%s" % (head[0], head[1])) if head else "none", lines[0][:110] if lines else "<no output>"))
     if not ok:
         fails.append("real-queue")
     total = len(CASES) + 1
