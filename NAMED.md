@@ -1,13 +1,23 @@
-## B112 (s357-b44, P69, BLOCKED 8/8 + 9mut NO-OP MU10) — `sim.govchoice`: PASS B112 8/8 digest 54a1e5468c91a297 (`evidence/b112_govchoice.txt:25`, BLOCKED :26); mut (`evidence/b112_mutate.txt:11`). FUN_004f6030 30,475B: unit=design id, facility=-(1..71), formula 0x400/8/8; 216 corpus, law 0/216, baseline 121/216.
+## B112 (s357-b44, P69, BLOCKED probe 8/8, 9mut NO-OP MU10) — `sim.govchoice`: (`evidence/b112_govchoice.txt:25`, `BLOCKED B112` :26; `evidence/b112_mutate.txt:11`) `PASS B112: 8/8 gates  digest 54a1e5468c91a297`, `RUN PASS 9 mutants, NO-OP MU10`.
 |claim|ev|conf|
 |---|---|---|
-|G0 pins + 7 call sites, head store :14650|`evidence/b112_govchoice.txt:3`|V MU1|
-|G1 216 QUEUE; core item0 21/switch 14; baseline 121/216|`:7`|V MU2 MU9|
-|G2 entry -1-base; G3 item enc [-38,99999], fac -1..-71, design 0..511|`:10`,`:12`|V MU3 MU4|
-|G4 formula 0x400/8/8; G5 fallback/outputs, 0 RNG|`:14`,`:16`|V MU5 MU6|
-|G6 163 globals, 16 missing inputs, 0/216 -> BLOCKED|`:19`|V MU7|
-|G7 216 rows digest x2 54a1e5468c91a297|`:23`|V MU8|
-|OPEN needs buildings/tech/strategy capture|§B112|OPEN|
+|G0 pins + 7 calls in FUN_004e5ae0; G1 216 QUEUE, core item0 21/switch 14, baseline 121/216|`evidence/b112_govchoice.txt:3,7`|V MU1 MU2 MU9|
+|G2 entry -1-base; G3 item enc [-38,99999], fac -1..-71|`:10`,`:12`|V MU3 MU4|
+|G4 formula 0x400/8/8; G5 fallback, 0 RNG|`:14`,`:16`|V MU5 MU6|
+|G6 16 missing inputs, 0/216 -> BLOCKED; G7 216 rows digest x2 54a1e5468c91a297|`:19`,`:23`|V MU7 MU8|
+|OPEN needs buildings/tech capture|§B112|OPEN|
+
+## B113 (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`evidence/b113_calendar.txt:27`); `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins 3 sha16; 30y, 574 sum, 153 rows, 212 ev|`evidence/b113_calendar.txt:2`|V MU1|
+|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:5`|V MU2|
+|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 cont|`:8`|V MU3|
+|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:11`|V MU4 MU9|
+|G4 dg 51d086960e067434; series dg d301c514c4a1ab59|`:14,16`|V MU5|
+|G5 trace 28/30; t14/t28 early (2165,2179)|`:20-21`|V MU6|
+|G6 x2 88f4713ae2b865af 3323B|`:24`|V MU7|
+rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|
@@ -19,7 +29,7 @@
 |G4 live founders 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
 |G5 A/B blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
 
-## B110 - ROTATED VERBATIM to `docs/named-archive-b112-b110-b100-b107-rows.md` (sha1 `7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e`, 896 B): (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scal. One line per archived claim:
+## B110 - ROTATED VERBATIM to `docs/named-archive-b113-b110-b100-b77-rows.md` (sha1 `7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e`, 896 B): (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into pane (0,25,800,548)=H. One line per archived claim:
 - path tokens: `evidence/b110_mapscreen.txt:23` `evidence/b110_mutate.txt:10` `evidence/b110_mapscreen.txt:18`
 
 ## B109 (s356-b41, P67, 8/8) — sim.diplo2. PASS B109 8/8 digest 5243883b33d00232 (evidence/b109_mutate.txt:12; evidence/b109_diplo2.txt:70).
@@ -54,7 +64,7 @@
 | G4 x2 digest e7b72ac44cf32bde blob 10116 B shape smac-rngledger/1 | `evidence/b108_rngledger.txt:122` | V MU7 |
 | OPEN within-interval order is R-ORD1 reconstruction, NOT hook-log order | `:6` | OPEN |
 
-## B100 - ROTATED VERBATIM to `docs/named-archive-b112-b110-b100-b107-rows.md` (sha1 `c955dc06cfd3f0df929601de2eca019ba58c6678`, 845 B): (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).. One line per archived claim:
+## B100 - ROTATED VERBATIM to `docs/named-archive-b113-b110-b100-b77-rows.md` (sha1 `c955dc06cfd3f0df929601de2eca019ba58c6678`, 845 B): (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).. One line per archived claim:
 - path tokens: `evidence/b100_foundtime.txt:4-6` `evidence/b100_foundtime.txt:8-9` `evidence/b100_foundtime.txt:11-12` `evidence/b100_foundtime.txt:14-15` `evidence/b100_foundtime.txt:17-18` `evidence/b100_foundtime.txt:20-21` `evidence/b100_foundtime.txt:23`
 
 ## B102 (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngreplay`: `python3 -u -m sim.rngreplay` -> **`PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd`** (`evidence/b102_rngreplay.txt:39`; mut `evidence/b102_mutate.txt:10`).
@@ -109,17 +119,16 @@
 | G6 x2; G7 B52..B98 unchanged | `:15`,`:17` | V MU10 MU11 |
 | OPEN DAT_00920434 label; 0x8f7944 lists | `:21` | OPEN |
 
-## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 2f7904f935ffe721`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot Method (`b98_named_rotate.txt:2`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins spans/anchors/ring/alpha | `:3` | V MU1 |
-| G1 fe310 arms 2/3/4; B92 2/4 vs 3 | `:5` | V MU2 MU3 MU4 |
-| G2 febe0_5 d=2*f*ap(d0,26) md50/100 | `:7` | V MU3 MU5 |
-| G3 8-ring classes/tie/bounds/wrap/base offsets | `:9` | V MU6 MU7 |
-| G4 no-base dmg 2/9/29/19; foreign capture MP bit | `:11` | V MU8 MU9 |
-| G5 local_8/14, 985ab8 4/0x8000, msgs, preview | `:13` | V MU10 |
-| G6 x2; G7 B52/B69/B76/B85/B92 ca850e1e579de04b | `:15`,`:17` | V MU11 MU12 |
-| OPEN road/anim/UI, 25-ring, 985* globals, rand | `:21` | OPEN |
+## B98 - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `f1ecae0f28589b3adf9c97f2590f40babdf9753a`, 843 B): (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring t. One line per archived claim:
+- G0 pins spans/anchors/ring/alpha [V MU1]
+- G1 fe310 arms 2/3/4; B92 2/4 vs 3 [V MU2 MU3 MU4]
+- G2 febe0_5 d=2*f*ap(d0,26) md50/100 [V MU3 MU5]
+- G3 8-ring classes/tie/bounds/wrap/base offsets [V MU6 MU7]
+- G4 no-base dmg 2/9/29/19; foreign capture MP bit [V MU8 MU9]
+- G5 local_8/14, 985ab8 4/0x8000, msgs, preview [V MU10]
+- G6 x2; G7 B52/B69/B76/B85/B92 ca850e1e579de04b [V MU11 MU12]
+- OPEN road/anim/UI, 25-ring, 985* globals, rand [OPEN]
+- path tokens: `evidence/b98_combat5.txt:20`
 
 ## B96 (s354-b44, P54, 4/4, 4mut MU5) — `python3 -u -m sim.rngattr` -> **`PASS B96: 4/4 gates  digest 9a4ac988e66311e2`** (mut `evidence/b96_mutate.txt:6`; `evidence/b96_rngattr.txt:149`).
 | claim | ev | conf |
@@ -191,16 +200,15 @@
 | G5 rendered-block digest 4bf04dc2a609cf41 x2, persisted txt readback, blob 3424 B | `:37` | V MU6 |
 | OPEN no RNG; band-only; 4 fields only | `:1` | OPEN |
 
-## B93 (s353-b46, P51, 6/6, 6mut NO-OP MU6) — base screen from live state `sim/basescreen*.py`; `python3 -u -m sim.basescreen` -> **`PASS B93: 6/6 gates  digest 4057d1dc377af633`** (`evidence/b93_basescreen.txt:25`); PNG sha16 876aab3935fa5453 (`:18`); 6mut NO-OP MU6 (`evidence/b93_mutate.txt:8`).
-| claim | ev | conf |
-|---|---|---|
-| G0 pins script/alpha/fixture/Icons/sav + OCR labels + BASE_WORDS | `:19` | V MU1 |
-| G1 live World base0 University Base pop3 queue2 fac[1,8] gross2 vs save decode; rival base1 | `:20` | V MU2 |
-| G2 PRODQUEUE xs500 caption substituted rect 139,402,639,588 3 buttons | `:21` | V MU3 |
-| G3 pinned menu/tabs literals, stats, facpanel names + rects in screen | `:22` | V MU4 MU7 |
-| G4 PNG 800x600 RGB x2 differs Icons; png sha16 876aab3935fa5453; model digest 4057d1dc377af633 | `evidence/b93_basescreen.txt:23` | V MU5 |
-| G5 determinism x2 same model/digest/PNG | `:24` | V MU5 |
-| OPEN CPane base screen not Script.txt; NUTRIENTS/etc unrendered | BUILD_SPINE.md §B93 | OPEN |
+## B93 - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `c1576ab1f6729874a7e32df7c736ef6d59e1d07e`, 1019 B): (s353-b46, P51, 6/6, 6mut NO-OP MU6) — base screen from live state `sim/basescreen*.py`; `. One line per archived claim:
+- G0 pins script/alpha/fixture/Icons/sav + OCR labels + BASE_WORDS [V MU1]
+- G1 live World base0 University Base pop3 queue2 fac[1,8] gross2 vs save decode; rival base [V MU2]
+- G2 PRODQUEUE xs500 caption substituted rect 139,402,639,588 3 buttons [V MU3]
+- G3 pinned menu/tabs literals, stats, facpanel names + rects in screen [V MU4 MU7]
+- G4 PNG 800x600 RGB x2 differs Icons; png sha16 876aab3935fa5453; model digest 4057d1dc377a [V MU5]
+- G5 determinism x2 same model/digest/PNG [V MU5]
+- OPEN CPane base screen not Script.txt; NUTRIENTS/etc unrendered [OPEN]
+- path tokens: `evidence/b93_basescreen.txt:25` `evidence/b93_mutate.txt:8` `evidence/b93_basescreen.txt:23`
 
 ## B89 (s353-b44, P47, 6/6, 6mut NO-OP MU7) — `sim.rngcensus` RNG draw census; **`PASS B89: 6/6 gates  digest ae0194d0912143e7`** (`evidence/b89_rngcensus.txt:283`); mut `evidence/b89_mutate.txt:8`.
 | claim | ev | conf |
@@ -340,17 +348,16 @@
 | G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:19-25` | V MU9 MU10 MU11 |
 | OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:4` | OPEN |
 
-## B77 (s351-b42, P36, 6/6, 20mut NO-OP MU20) — `sim/orders3.py`: road/tube-to 0x1b/0x1c + crawler branch-A yield + per-visit fold. `python3 -u -m sim.orders3` -> **`PASS B77: 6/6 gates  digest 603e23280967a1e3`** (`evidence/b77_orders3.txt:40`).
-| claim | ev | conf |
-|---|---|---|
-| G0 alpha ORDERS 7/8, TERRAIN 5/6, tech 18, 24 shard anchors, m53m/n counts, sha16 | `:5` | V MU16 |
-| G1 road-to ROADTODONE 2 rounds (+2/round), fungus mode10/tech_a/walk, gates | `:9` | V MU2 MU3 MU4 MU5 MU6 MU9 MU18 MU19 |
-| G2 tube-to Magnets 5->6 TUBETODONE, roadless chain, silent refusal | `:12` | V MU1 MU2 MU6 MU7 MU8 MU9 MU19 |
-| G3 branch-A B47 yield/slot (7 tiles d1b9719fe45ad4eb), slot3 0, branch B +1 | `:15` | V MU10 MU11 MU12 MU15 |
-| G4 per-visit fold 11,7,4->12,7,4 x2 (13 per-pass rejected); 2-crawler 13; c4/c0 | `:18` | V MU10 MU12 MU13 MU14 |
-| G5 17-row batch d4e51cc09cb27291 x2, rival differs | `:37` | V MU1 MU2 MU6 MU7 MU8 MU9 MU10 MU12 MU13 MU14 MU17 MU19 |
-| OPEN: fungus tech ids, greedy pathfinder, chooser pane, 4e78e0 baseline | `:41` | OPEN |
-- path tokens: `evidence/b77_orders3.txt:40,:5,:9,:12,:15,:18,:37,:41` `evidence/b77_mutate.txt:21`
+## B77 - ROTATED VERBATIM to `docs/named-archive-b113-b110-b100-b77-rows.md` (sha1 `0b7dfe939d540d3541d0aad2c669f288841df7a1`, 1164 B): (s351-b42, P36, 6/6, 20mut NO-OP MU20) — `sim/orders3.py`: road/tube-to 0x1b/0x1c + crawler branch-A yield + per-visit fold. `python3 -u -m . One line per archived claim:
+- G0 alpha ORDERS 7/8, TERRAIN 5/6, tech 18, 24 shard anchors, m53m/n counts, sha16 [V MU16]
+- G1 road-to ROADTODONE 2 rounds (+2/round), fungus mode10/tech_a/walk, gates [V MU2 MU3 MU4 MU]
+- G2 tube-to Magnets 5->6 TUBETODONE, roadless chain, silent refusal [V MU1 MU2 MU6 MU]
+- G3 branch-A B47 yield/slot (7 tiles d1b9719fe45ad4eb), slot3 0, branch B +1 [V MU10 MU11 MU12]
+- G4 per-visit fold 11,7,4->12,7,4 x2 (13 per-pass rejected); 2-crawler 13; c4/c0 [V MU10 MU12 MU13]
+- G5 17-row batch d4e51cc09cb27291 x2, rival differs [V MU1 MU2 MU6 MU]
+- OPEN: fungus tech ids, greedy pathfinder, chooser pane, 4e78e0 baseline [OPEN]
+- path tokens: `evidence/b77_orders3.txt:40` `evidence/b77_orders3.txt:40,:5,:9,:12,:15,:18,:37,:41` `evidence/b77_mutate.txt:21`
+
 ## B78 - ROTATED VERBATIM to `docs/named-archive-b110-b26-m343-m314-b78-rows.md` (sha1 `7636d54cb7b22e328f782dca0af9bd43e50afe6a`, 622 B): (s351-b46, P37) — **`PASS B78: 7/7 gates digest 1638da348cc1b66e`** (`evidence/b78_session.txt:15`); `b78_mutate.txt:9`. One line per archived claim:
 - G0 pins 1357 panes, HUD+chip sha; G1 setup fac 2 UNIV t1 2101 [V MU1 MU2]
 - G2 17 clicks; BUILD:3 t1, MOVE t2; 3 bounds [V MU3]
@@ -359,15 +366,14 @@
 - G6 nav no entry; chip off-HUD refused; dup refused; OPEN chip fixture [V MU7]
 - path tokens: `evidence/b78_session.txt:8` `evidence/b78_session.txt:10` `evidence/b78_session.txt:11` `evidence/b78_session.txt:12` `evidence/b78_session.txt:14`
 
-## P29-ANS (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. `python3 -u scripts/p29-ans_probe.py` -> **`PASS P29-ANS: 6/6 gates  digest 2b8d5d0f72f90a9d`** (`evidence/p29-ans.txt:8`); `scripts/p29-ans_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/p29-ans_mutate.txt:8`).
-| claim | ev | conf |
-|---|---|---|
-| G0 trace `seed` = harness `random.randrange`; no game seed | `scripts/smac_play.py:2994,3047-3049` | V MU1 |
-| G1 two RNGs: CRT *0x343fd+0x269ec3 TLS; LCG ds:0x999fa0 *0x19660d+0x3c6ef35f | `ghidra_out/shard_023.c:195-220,4795-4800`, `shard_020.c:15694-15708`, `shard_021.c:13-38` | V MU2 |
-| G2 seeded from timeGetTime at FUN_005804a0 (new-game/load) | `ghidra_out/shard_014.c:25938-25941,25092`, `shard_013.c:12763`, `shard_015.c:26568-26569` | V MU3 |
-| G3 not in .SAV (B ends 0x92a270; no section 0x999fa0/0x92a380) | `SAVE_FORMAT.md:103-127`, `evidence/p29_rng.txt:39-44` | V MU4 |
-| G4 x2 loads 0x999fa0 3613281997 vs 2381211618 = 6 steps past clock 3882359551/3882405436 | `evidence/p29_rng.txt:50-54` | V MU5 |
-| G5 m289 30/30 pins stand; 50t 7e9a0c60b2b30c43 secondary score 5 not ratcheted; seed replay UNMODELED | `docs/golden-policy.md:62`, `evidence/b70_blocked.txt:5-10` | V MU6 |
+## P29-ANS - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `18583b4278829cfbfc7ab486fb07f7a2e19bcf2e`, 1230 B): (s351-b43, P29 -> READY B81) — original RNG is clock-seeded. python3 -u scripts/p29-ans_probe.py One line per archived claim:
+- G0 trace `seed` = harness `random.randrange`; no game seed [V MU1]
+- G1 two RNGs: CRT *0x343fd+0x269ec3 TLS; LCG ds:0x999fa0 *0x19660d+0x3c6ef35f [V MU2]
+- G2 seeded from timeGetTime at FUN_005804a0 (new-game/load) [V MU3]
+- G3 not in .SAV (B ends 0x92a270; no section 0x999fa0/0x92a380) [V MU4]
+- G4 x2 loads 0x999fa0 3613281997 vs 2381211618 = 6 steps past clock 3882359551/3882405436 [V MU5]
+- G5 m289 30/30 pins stand; 50t 7e9a0c60b2b30c43 secondary score 5 not ratcheted; seed repla [V MU6]
+- path tokens: `scripts/p29-ans_probe.py` `evidence/p29-ans.txt:8` `scripts/p29-ans_mutate.py` `evidence/p29-ans_mutate.txt:8` `scripts/smac_play.py:2994,3047-3049` `evidence/p29_rng.txt:39-44` `evidence/p29_rng.txt:50-54` `evidence/b70_blocked.txt:5-10`
 
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |
@@ -415,15 +421,13 @@
 | G3 founding (29,42) 304B head 1d002a000303 18->19 1->2 69->69; save heads 4f917df60d346ba3; 6 refusals | `evidence/b72_orders2.txt:27` | V MU10 MU11 |
 | G4 crawler +0xbc 6->7 +0xc0 3->4; 4 negatives | `evidence/b72_orders2.txt:33` | V MU12 MU13 |
 | G5 12 actions alpha+diff; e8a6c613b23b7d8d | `evidence/b72_orders2.txt:48` | V MU3 MU4 MU6 MU7 MU8 MU11 MU13 MU14 |
-## B70 (s350-b43, P29, BLOCKED, probe 4/4, 7mut MU7) — golden-50 recording does not extend m289: original non-deterministic (`scripts/b70_probe.py`).
-`scripts/b70_probe.py` -> **`PASS B70-PROBE: 4/4 gates`** `digest d495ef0d17ab2fa8` (`evidence/b70_blocked.txt:11`), `scripts/b70_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU7` (`evidence/b70_mutate.txt:9`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 4 pins + seeds 1610377107/310993344/137844099: 50 rows 2150->2200 from 2150/18/pl3/1/6; retry 8 rows | `evidence/b70_blocked.txt:3` | V MU1 MU8 |
-| G1 prefix 10/30 rows; first mismatch k6 2156 b70 nb 19 vs m289 18; uo k10 2160 7 vs 6 | `evidence/b70_blocked.txt:5` | V MU2 MU3 |
-| G2 retry vs m289 6/8 k7 year 2157 18 vs 19; retry vs b70 5/8 k6 year 2156 18 vs 19 | `evidence/b70_blocked.txt:7` | V MU4 MU5 |
-| G3 sim score vs fresh trace 5 both modes (k6 2156 nb 18 vs 19); vs m289 30/30 | `evidence/b70_blocked.txt:9` | V MU6 |
-| OPEN: extend golden past t30, keep 30/30 m289 | `evidence/b70_blocked.txt:9` | OPEN |
+## B70 - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `e6d7db71265ea66bb1ca06d52b0ed7e930bf7df5`, 1025 B): (s350-b43, P29, BLOCKED, probe 4/4, 7mut MU7) — golden-50 recording does not extend m289: . One line per archived claim:
+- G0 4 pins + seeds 1610377107/310993344/137844099: 50 rows 2150->2200 from 2150/18/pl3/1/6; [V MU1 MU8]
+- G1 prefix 10/30 rows; first mismatch k6 2156 b70 nb 19 vs m289 18; uo k10 2160 7 vs 6 [V MU2 MU3]
+- G2 retry vs m289 6/8 k7 year 2157 18 vs 19; retry vs b70 5/8 k6 year 2156 18 vs 19 [V MU4 MU5]
+- G3 sim score vs fresh trace 5 both modes (k6 2156 nb 18 vs 19); vs m289 30/30 [V MU6]
+- OPEN: extend golden past t30, keep 30/30 m289 [OPEN]
+- path tokens: `scripts/b70_probe.py` `evidence/b70_blocked.txt:11` `scripts/b70_mutate.py` `evidence/b70_mutate.txt:9` `evidence/b70_blocked.txt:3` `evidence/b70_blocked.txt:5` `evidence/b70_blocked.txt:7` `evidence/b70_blocked.txt:9`
 
 ## B66 - ROTATED VERBATIM to `docs/named-archive-b101-b66-rows.md` (sha1 `705878dd1fee0729c28e67f529082e0f644f133c`, 1576 B): (s349-b42, P25, 8/8, 9mut NO-OP MU10) — human-slot units_ours parity BOTH modes (`sim/humanparity.py` `HumanSlot.apply_round` as `sim.ai` `s. One line per archived claim:
 - G0-G2 start 2150/18/human3 base (28,42) pop3 head2 box5 cc0 c0 3 f0 3 d0 0, 6 units 5 homed; growth inert [V MU1 MU2 MU3]
@@ -552,16 +556,15 @@
 - ACCEPT 8/8, 10/10 NO-OP MU9 [V MU1-MU8 MU10]
 - path tokens: `evidence/b53_pipeline.txt:77` `evidence/b53_pipeline.txt:5` `evidence/b53_pipeline.txt:67` `evidence/b53_mutate.txt:11`
 
-## B52 (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — combat resolution (`sim/combat.py`): attack-resolution law. `python3 -u -m sim.combat` -> **`PASS B52: 6/6 gates`** `digest 2269ba678d88a622` (`evidence/b52_combat.txt:23`), x2 (`:21-22`); 13/13 (`evidence/b52_mutate.txt:14`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 alpha tables 21/10/7/4/3/13 + function-scoped binary anchors | `evidence/b52_combat.txt:2-4` | V MU1 MU12 |
-| G1 A=32W(m+6) D=32A(m+6) 256/256, 1152/576; psi 3:2/1:1/1:1; plan 0x0c D=1 HP=1; maxHP 10*clamp(reactor,1,3) | `:5-8` | V MU2 MU7 MU9 MU13 |
-| G2 RULES 21..41 == alpha sum 810; mod ((100+rule)*x)//100, penalty (100-rule) | `:9-11` | V MU3 MU8 |
-| G3 hit P(rand()%A>rand()%D): P(256,256)=32640/65536, P(384,256)=65408/98304 | `:12-14` | V MU4 |
-| G4 normal 1 HP (10 hits), tie->defender, alternation 19 rounds, psi hit=reactor, plan12 1 round | `:15-17` | V MU5 MU9 |
-| G5 no 0x93329c store; promotion <6/plan<8 or armor>1, <=2 auto else 50%, +1 cap 6 | `:18-20` | V MU6 MU10 |
-| OPEN UNMODELED: modifier triggers, stacks, retreat, artillery/airdrop, AI odds, rescaled gate, no fight oracle | `:24` | OPEN |
+## B52 - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `f9471ca2de1086e5ffc6a98fe5c1eac264d3bcbe`, 1146 B): (s347-b43, P3, 6/6, 13 mutants NO-OP MU11) — combat resolution (`sim/combat.py`): attack-r. One line per archived claim:
+- G0 alpha tables 21/10/7/4/3/13 + function-scoped binary anchors [V MU1 MU12]
+- G1 A=32W(m+6) D=32A(m+6) 256/256, 1152/576; psi 3:2/1:1/1:1; plan 0x0c D=1 HP=1; maxHP 10* [V MU2 MU7 MU9 MU]
+- G2 RULES 21..41 == alpha sum 810; mod ((100+rule)*x)//100, penalty (100-rule) [V MU3 MU8]
+- G3 hit P(rand()%A>rand()%D): P(256,256)=32640/65536, P(384,256)=65408/98304 [V MU4]
+- G4 normal 1 HP (10 hits), tie->defender, alternation 19 rounds, psi hit=reactor, plan12 1  [V MU5 MU9]
+- G5 no 0x93329c store; promotion <6/plan<8 or armor>1, <=2 auto else 50%, +1 cap 6 [V MU6 MU10]
+- OPEN UNMODELED: modifier triggers, stacks, retreat, artillery/airdrop, AI odds, rescaled g [OPEN]
+- path tokens: `evidence/b52_combat.txt:23` `evidence/b52_mutate.txt:14` `evidence/b52_combat.txt:2-4`
 
 ## P3-ANS (s347) — `PASS P3-ANS: 6/6 gates` `digest 440291e9f8cff72e` (`evidence/p3_attack_law.txt:36`); 9/9 mutants.
 | 0x4cffa0>0x502c40>0x502cd0; A=32W(m+6); D=32armor(m+6) | `evidence/p3_attack_law.txt:2-13` | V MU1 MU2 MU7 MU8 |
@@ -1158,7 +1161,8 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 - UNMODELED (declared): WHICH turn each op really fired (11 placements; the log has no turn stamp - earliest-feasible is a tie-break [lead]
 - path tokens: `evidence/b21_composedrun.txt:54-55` `evidence/b21_composedrun.txt:52-53,74` `evidence/b21_composedrun.txt:17,59,75` `evidence/b21_composedrun.txt:63-69,78` `evidence/b21_composedrun.txt:93`
 
-## M308 (s268, STATIC, zero box; s269 review) — FULL rows VERBATIM at `docs/named-archive-m339-rows.md:8` (§rotation-1 marker at `:7`, s320-chain2 headroom rotation, sha1 `07cec1770614`; re-asserted by `scripts/m339_named_rotate.py --verify`); this stub governs. `0x4ddcf1`'s UNATTRIBUTED edge is CLOSED by `## M339`: nonzero `jge` = callee 0x5f1394's result cell `[obj+0xa40]`.
+## M308 - ROTATED VERBATIM to `docs/named-archive-b112-p29ans-b98-b93-m308-b70-b52-rows.md` (sha1 `b7e9e5a6d9b51f91e8ddc5e5b683cf10c14c0de3`, 383 B): (s268, STATIC, zero box; s269 review) — FULL rows VERBATIM at `docs/named-archive-m339-row. One line per archived claim:
+- path tokens: `scripts/m339_named_rotate.py`
 
 ## M309 (s271, STATIC, zero box; mutation-tested) - FUN_0056d350 is the GOAL-list insert-or-max of the same 8380-B block record; its -1 6th argument is the entry's +0C OWNER dword, and -1 = unbound
   — VERBATIM at `docs/named-archive-m364-rows.md` (sha1 `52950c428be9`, 2812 B); this stub governs.

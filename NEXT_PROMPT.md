@@ -88,15 +88,15 @@ audit the NAMED registry by heading identity after the merge).
 
 - B46: sim.ui --shot 8/8 2aadba087d2ed01d (b46_ui:32).
 - B47: sim.terrain 9/9 35b4451418c28f5f (b47_terrain:39); 20mut NO-OP MU10 (b47_mutate:25).
-- B42: 7/7 d53e4aa1f5cb07a0 (b42_research:10); 11/11; 11mut NO-OP MU8 (b42_mutate:12).
+- B42: 7/7 d53e4aa1f5cb07a0 (b42_research:10); 11mut NO-OP MU8 (b42_mutate:12).
 - B44: 9/9 4c5edb1a92011258 (b44_ai:44); 10mut NO-OP MU10 (b44_mutate:11).
 - B48: 10/10 71c8184032c26df1 (b48_roundtrip:25); 11mut NO-OP MU11 (b48_mutate:12).
-- B50: 7/7 a030db9cfbe73b9b (b50_support:10); 8/8; 8mut NO-OP MU8 (b50_mutate:9).
-- B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
-- B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
-- B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
+- B50: 7/7 a030db9cfbe73b9b (b50_support:10); 8/8.
+- B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut MU8 (b49_mutate:11).
+- B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 15mut NO-OP MU11 (b45_mutate:16).
+- B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut MU8 (b54_mutate:10).
 - B52: 6/6 2269ba678d88a622 (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
-- B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
+- B56: 8/8 484499232196af3f (b56_se:51); 9mut MU9 (b56_mutate:10).
 - B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77); 10mut NO-OP MU9 (b53_mutate:11).
 - B63: sim.board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
 - B62: sim.uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
@@ -150,11 +150,12 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23); 8mut NO-OP MU8 (b110_mutate:10).
+- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23).
 - **r11**: P64-P68 + P58-ANS.
-- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2.txt:70, b109_mutate.txt:12).
-- B107: sim.prodvisit 8/8 c58c2c752b8271fe (evidence/b107_prodvisit.txt:33, b107_mutate.txt:11).
-- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut MU8 (b108_mutate:9).
-- P58-ANS: cal/founder 6/6 5eca84b5e553b6ee (evidence/p58_prod.txt:202).
+- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
+- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
+- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
+- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
-- B112: sim.govchoice 8/8 54a1e5468c91a297 BLOCKED (evidence/b112_govchoice.txt:25, b112_mutate.txt:11); 9mut NO-OP MU10.
+- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
+- B112: sim.govchoice 8/8 54a1e5468c91a297 BLOCKED (b112_govchoice:25, b112_mutate:11).
