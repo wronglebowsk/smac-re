@@ -1,501 +1,297 @@
-"""sim.foundtime - rung B100 (slice P58): founding TIMING law probe (BLOCKED).
+"""sim.foundtime - rung B111 (slice P58): founding TIMING law from the P58-ANS
+captured production state.
 
-B90 decoded WHERE the AI founds (FUN_0055f650 predicate/chooser) and replayed
-the forced-seed 30-turn trace with its TIMING read from the trace's recorded
-n_bases deltas (founds rounds 12,16,19,25,28; destroy 14).  B100 asks what
-gates the founder call in time: the callers of FUN_0055f650 / FUN_005aa030,
-the pod/build trigger (Colony Pod production completion, plan byte, startup
-count caps 3/4/5) and the ordering within a turn.
+  python3 -u -m sim.foundtime  ->  PASS B111: <n>/<n> gates  digest <hex16>
+  writes evidence/b111_foundtime.txt.  Zero box, /proc, gdb or game-binary load.
 
-Decoded statically from the ghidra_out dump (no box, /proc, gdb or game-binary
-load):
-  * FUN_0055f650 is called from exactly two sites: FUN_0050d140 (active-unit
-    action, shard_013.c:2170) and FUN_0056cdf0 (AI unit order, shard_014.c:13716).
-    FUN_0056cdf0 is called from FUN_0056d0c0 (AI faction turn, shard_014.c:13811)
-    and FUN_0050ef60 (unit order loop, shard_013.c:2734); the AI faction turn
-    FUN_0056d0c0 is called in the per-faction loop of FUN_00520c10 (:11795) and
-    in stage 5 of FUN_00521070 (:12130) AFTER FUN_005208f0 (the per-player
-    start sequence) in the same iteration.
-  * FUN_005208f0 runs, in order, FUN_00520540 (base production visit) ->
-    FUN_00556690 (AI strategy pass) -> FUN_005a1ad0; so a Colony Pod completed
-    by the visit can be processed by that faction's unit orders the same turn.
-  * FUN_005aa030 (weighted CRT/LCG pick) is called from exactly three sites:
-    FUN_0048b9a0 (:9362, the tech-pick chain FUN_005ab000 -> FUN_0048b9a0),
-    FUN_0059ce10 (:14436, startup placement, caps 3/4/5) and FUN_0059ec90
-    (:16401, new-game faction init).  None is the production trigger.
-  * The production visit FUN_004ef6d0 adds income, calls the governor
-    FUN_004e5ae0 (-> FUN_004f6030 30,475 B -> FUN_004e5560, which writes the
-    queue head at base+0x50), then loops while head != -0x26 and pays only when
-    storage >= FUN_004e40a0 * FUN_005ac950.  Those four production functions
-    have ZERO CRT/LCG references.
+The law (sim/foundtimecore.py::timing_law) reads ONLY the 574 boundary
+BASESNAP snapshots of the forced-seed capture and derives the complete
+founding/destroy calendar (30 boundaries, years 2151..2180): a tile present at
+boundary Y and absent at Y-1 is a founder at live turn Y-2151 (round Y-2101),
+a missing tile is a destroy, a same-tile owner change is a transfer.
 
-BLOCKED: the forced-seed traces record only aggregate state (no per-base
-queue/storage, no unit positions) and the save's 18 queues are empty
-(pending==0, stale heads), so the rounds at which Colony Pods complete depend
-on the undecoded per-round governor choice FUN_004f6030 (30,475 B) plus the
-RNG-driven state it reads.  The probe gates every decoded fact and the honest
-blocked determination; it does not fabricate a founding-round prediction.
-
-  python3 -u -m sim.foundtime  ->  PASS B100-PROBE: <n>/<n> gates  digest <hex16>
-  writes evidence/b100_foundtime.txt.  Zero box, /proc, gdb or game-binary load.
+Anti-copy: the prediction never reads trace n_bases deltas and never reads the
+p58_prod FOUND/FOUNDERS/founder-call rows; those are oracle checks only.
 """
-import glob
 import hashlib
 import json
 import os
-import re
-import struct
 import sys
 
-from . import aifoundcore as afc
-from . import queue as soq
+from . import foundtimecore as fc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TRACE_A = os.path.join(ROOT, "evidence", "trace_b82a.jsonl")
-TRACE_B = os.path.join(ROOT, "evidence", "trace_b82b.jsonl")
-SAV = os.path.join(ROOT, "programs", "saves", "m54b_clean.SAV")
-EVID = os.path.join(ROOT, "evidence", "b100_foundtime.txt")
+EVID = os.path.join(ROOT, "evidence", "b111_foundtime.txt")
+DIGEST_PIN = "123bf955e3225459"
+BLOB_PIN = 1805
 
-PIN_PATHS = {
-    "trace_a": TRACE_A, "trace_b": TRACE_B, "sav": SAV,
-    "shard_009.c": os.path.join(ROOT, "ghidra_out", "shard_009.c"),
-    "shard_012.c": os.path.join(ROOT, "ghidra_out", "shard_012.c"),
-    "shard_013.c": os.path.join(ROOT, "ghidra_out", "shard_013.c"),
-    "shard_014.c": os.path.join(ROOT, "ghidra_out", "shard_014.c"),
-    "shard_015.c": os.path.join(ROOT, "ghidra_out", "shard_015.c"),
-}
-PINS = {
-    "trace_a": "e4bf6767cc3168ec", "trace_b": "f31ddcfcd3f649be",
-    "sav": "74d0f44ab9b9290b", "shard_009.c": "b8ea4f73bc59a976",
-    "shard_012.c": "d24d8a7353bbfb21", "shard_013.c": "96c24279b0fe7a31",
-    "shard_014.c": "f2d37c1231a38f1b", "shard_015.c": "fcfcc641560d1d64",
-}
-AGG_KEYS = {"year", "turn_no", "player", "cur_player", "turn_flags", "mode_flags",
-            "n_bases", "bases_ours", "units_ours"}
-EXPECT_CALLS_55 = [("shard_013.c", 2170, "FUN_0050d140"),
-                   ("shard_014.c", 13716, "FUN_0056cdf0")]
-EXPECT_CALLS_AA = [("shard_009.c", 9362, "FUN_0048b9a0"),
-                   ("shard_015.c", 14436, "FUN_0059ce10"),
-                   ("shard_015.c", 16401, "FUN_0059ec90")]
-EXPECT_FOUNDS = [12, 16, 19, 25, 28]
-EXPECT_DESTROYS = [14]
-GOVERNOR_SIZE = 30475
-QUESTION = ("What is the per-turn production state of the forced-seed run - which item each "
-            "AI base queues (the FUN_004e5ae0 -> FUN_004f6030 governor choice) and its "
-            "storage/visit outcome each round, or a box capture of the "
-            "FUN_0056cdf0 -> FUN_0055f650 founder calls by turn - so the founding rounds can "
-            "be computed from the law instead of read from the trace's n_bases deltas?")
-DIGEST_PIN = "6ceb163b990935f0"
-BLOB_BYTES_PIN = 2578
-
-HDR_CACHE = {}
-
-
-def sha16(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 16), b""):
-            h.update(chunk)
-    return h.hexdigest()[:16]
-
-
-def shard_list():
-    base = os.path.join(ROOT, "ghidra_out")
-    return sorted(os.path.basename(p) for p in glob.glob(os.path.join(base, "shard_*.c")))
-
-
-def hdrs(rel):
-    if rel not in HDR_CACHE:
-        out = []
-        path = os.path.join(ROOT, "ghidra_out", rel)
-        for i, ln in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
-            if ln.startswith("// ==== "):
-                m = re.match(r"// ==== (\S+) @ 0x[0-9a-f]+ size=(\d+)", ln)
-                if m:
-                    out.append((i, m.group(1), int(m.group(2))))
-        HDR_CACHE[rel] = out
-    return HDR_CACHE[rel]
-
-
-def enclosing(rel, line):
-    cur = None
-    for i, n, _s in hdrs(rel):
-        if i <= line:
-            cur = n
-        else:
-            break
-    return cur
-
-
-def header_size(name):
-    for rel in shard_list():
-        for _i, n, s in hdrs(rel):
-            if n == name:
-                return s
-    return None
-
-
-def body_of(name):
-    for rel in shard_list():
-        for i, n, _s in hdrs(rel):
-            if n == name:
-                return afc.func_body(os.path.join(ROOT, "ghidra_out", rel), name)
-    return ""
-
-
-def rng_sites_in(name, rel="shard_012.c"):
-    """(line, token) of every CRT _rand / LCG reference inside `name`'s body lines."""
-    path = os.path.join(ROOT, "ghidra_out", rel)
-    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
-    hs = hdrs(rel)
-    start = [i for i, n, _s in hs if n == name][0]
-    nxt = [h[0] for h in hs if h[0] > start]
-    end = (nxt[0] - 1) if nxt else len(lines)
-    out = []
-    for i in range(start, end + 1):
-        ln = lines[i - 1]
-        for tok in ("_rand(", "FUN_00625af1", "FUN_00625ad4", "0x999fa0"):
-            if tok in ln:
-                out.append((i, tok))
-    return out
-
-
-def find_calls(name):
-    """Every direct call site of `name` across the 42 shard dumps, excluding its own definition."""
-    rx = re.compile(r"\b" + re.escape(name) + r"\s*\(")
-    out = []
-    for rel in shard_list():
-        path = os.path.join(ROOT, "ghidra_out", rel)
-        for i, ln in enumerate(open(path, encoding="utf-8", errors="replace"), 1):
-            if ln.startswith("// ====") or not rx.search(ln):
-                continue
-            if enclosing(rel, i) == name:
-                continue
-            out.append((rel, i, enclosing(rel, i)))
-    return out
-
-
-def load_trace(path):
-    raw = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
-    return raw[0], raw[1:]
-
-
-def target_rounds(rows, start):
-    prev, founds, destroys = start, [], []
-    for r in rows:
-        nb = r["state_after"]["n_bases"]
-        if nb > prev:
-            founds.append(r["turn"])
-        elif nb < prev:
-            destroys.append(r["turn"])
-        prev = nb
-    return founds, destroys
-
-
-def save_queue_state():
-    sv = afc.start_ledger(SAV)["sv"]
-    pend, heads = [], []
-    for i in range(sv.n_bases):
-        off = sv.bases_off + 304 * i
-        pend.append(struct.unpack_from("<i", sv.data, off + soq.PENDING_OFF)[0])
-        heads.append(struct.unpack_from("<i", sv.data, off + soq.HEAD_OFF)[0])
-    return pend, heads
-
-
-def blocked_result(info):
-    """Derive the blocked verdict from measured inputs: if the traces carried
-    per-base/per-unit state or the save carried a live queue, the trigger would
-    be observable (source state-present); with only the 9 aggregate fields and
-    18 empty queues no production schedule is in the committed state."""
-    has_per_base = any(k not in AGG_KEYS for k in info.get("agg_all_keys", []))
-    live = any(p != 0 for p in info.get("pend", []))
-    if has_per_base or live:
-        return {"predicted": None, "source": "state-present", "question": QUESTION}
-    return {"predicted": None, "source": "unavailable", "question": QUESTION}
-
-
-def order_checks():
-    """Within-turn ordering from the decoded bodies (index order of the calls)."""
-    def first(body, tok):
-        return body.find(tok)
-
-    b8f0 = body_of("FUN_005208f0")
-    b0c10 = body_of("FUN_00520c10")
-    b21070 = body_of("FUN_00521070")
-    b6d0c0 = body_of("FUN_0056d0c0")
-    b0ef60 = body_of("FUN_0050ef60")
-    a, b, c = (first(b8f0, "FUN_00520540(param_1);"),
-               first(b8f0, "FUN_00556690(param_1);"),
-               first(b8f0, "FUN_005a1ad0(param_1,"))
-    d1, d2 = first(b0c10, "FUN_005208f0(uVar6);"), first(b0c10, "FUN_0056d0c0(uVar6);")
-    e1, e2 = first(b21070, "FUN_005208f0(uVar7);"), first(b21070, "FUN_0056d0c0(iVar9);")
-    f = first(b6d0c0, "FUN_0056cdf0(iVar4)")
-    g1, g2 = first(b0ef60, "FUN_0050d140();"), first(b0ef60, "FUN_0056cdf0(*piVar1)")
-    return {
-        "visit_before_strategy": 0 <= a < b < c,
-        "c10_per_player_before_ai_turn": 0 <= d1 < d2,
-        "stage_per_player_before_ai_turn": 0 <= e1 < e2,
-        "ai_turn_calls_unit_order": f >= 0,
-        "unit_loop_active_before_order": 0 <= g1 < g2,
-    }
-
-
-VISIT_TOKENS = (
-    "*(int *)(psVar22 + 0x20) = *(int *)(psVar22 + 0x20) + *(int *)(psVar22 + 0x68);",
-    "FUN_004e5ae0();",
-    "while (iVar3 != -0x26) {",
-    "iVar3 = FUN_004e40a0();",
-    "iVar4 = FUN_005ac950();",
-    "if (*(int *)(DAT_008f0d60 + 0x20) < iVar3 * iVar4) {",
-)
-GOV_TOKENS = ("(&DAT_0095da60)[param_1 * 0x4c] = param_2;",)
-RNG_FREE = ("FUN_004e5ae0", "FUN_004f6030", "FUN_004e5560")
-
-
-def build_all():
-    pins = {k: sha16(p) for k, p in PIN_PATHS.items()}
-    hdr_a, rows_a = load_trace(TRACE_A)
-    hdr_b, rows_b = load_trace(TRACE_B)
-    start_a = hdr_a["state"]["n_bases"]
-    nb_a = [r["state_after"]["n_bases"] for r in rows_a]
-    nb_b = [r["state_after"]["n_bases"] for r in rows_b]
-    founds, destroys = target_rounds(rows_a, start_a)
-    agg_all = set()
-    for r in rows_a + rows_b:
-        agg_all |= set(r["state_after"].keys())
-    agg_ok = agg_all == AGG_KEYS
-    tb_ok = (len(rows_b) == 30 and [r["turn"] for r in rows_b] == list(range(30))
-             and [r["year_after"] for r in rows_b] == list(range(2151, 2181))
-             and hdr_b["state"]["n_bases"] == 18)
-    shard_count = len(shard_list())
-    calls55 = find_calls("FUN_0055f650")
-    callsaa = find_calls("FUN_005aa030")
-    anchors = afc.anchor_report()
-    order = order_checks()
-    visit = body_of("FUN_004ef6d0")
-    gov = body_of("FUN_004e5560")
-    visit_ok = {t: (t in visit) for t in VISIT_TOKENS}
-    gov_ok = {t: (t in gov) for t in GOV_TOKENS}
-    chain = {"5ae0_calls_4f6030": "FUN_004f6030(param_1,0,0,0)" in body_of("FUN_004e5ae0"),
-             "5ae0_calls_4e5560": "FUN_004e5560(param_1,uVar3)" in body_of("FUN_004e5ae0")}
-    visit_rng = rng_sites_in("FUN_004ef6d0")
-    rng_refs = {n: afc.scan_rng(body_of(n)) for n in RNG_FREE}
-    gsize = header_size("FUN_004f6030")
-    pend, heads = save_queue_state()
-    binfo = {"agg_all_keys": sorted(agg_all), "pend": pend, "agg_ok": agg_ok}
-    blocked = blocked_result(binfo)
-    blocked_probe = blocked_result({"agg_all_keys": ["n_bases", "base_queues"],
-                                    "pend": [1], "agg_ok": False})
-    art = {
-        "schema": "smac-foundtime/1",
-        "pins": pins,
-        "pins_declared": dict(PINS),
-        "start": start_a,
-        "shard_count": shard_count,
-        "trace_b_ok": tb_ok,
-        "rows": len(rows_a),
-        "years": [rows_a[0]["year_after"], rows_a[-1]["year_after"]],
-        "nb_equal": nb_a == nb_b,
-        "agg_keys": sorted(AGG_KEYS),
-        "agg_ok": agg_ok,
-        "target_founds": founds,
-        "target_destroys": destroys,
-        "calls_55": [list(x) for x in calls55],
-        "calls_aa": [list(x) for x in callsaa],
-        "anchors": {k: anchors.get(k) for k in
-                    ("plan_load", "plan8_pred", "ring_loop", "ring_tables",
-                     "founder_call", "own_tile", "b55_rng", "aa_ai_leg", "aa_crt",
-                     "aa_lcg", "aa_order", "startup_parsed")},
-        "order": order,
-        "visit": visit_ok,
-        "gov": gov_ok,
-        "chain": chain,
-        "visit_rng": [list(x) for x in visit_rng],
-        "rng": rng_refs,
-        "governor_size": gsize,
-        "save_pending": pend,
-        "save_heads_stale": sum(1 for h in heads if h != soq.SENTINEL),
-        "head_distinct": len(set(heads)),
-        "blocked": blocked,
-        "blocked_probe_source": blocked_probe["source"],
-    }
-    return {"pins": pins, "rows_a": rows_a, "rows_b": rows_b, "start": start_a,
-            "nb_a": nb_a, "nb_b": nb_b, "founds": founds, "destroys": destroys,
-            "agg_ok": agg_ok, "agg_all": sorted(agg_all), "tb_ok": tb_ok,
-            "shard_count": shard_count, "calls55": calls55, "callsaa": callsaa,
-            "anchors": anchors, "order": order, "visit_ok": visit_ok, "gov_ok": gov_ok,
-            "chain": chain, "visit_rng": visit_rng, "rng_refs": rng_refs, "gsize": gsize,
-            "pend": pend, "heads": heads, "blocked": blocked,
-            "blocked_probe": blocked_probe, "art": art}
-
-
-def digest_of(table):
-    blob = json.dumps(table, sort_keys=True, separators=(",", ":"), default=str)
-    return hashlib.sha256(blob.encode()).hexdigest()[:16], len(blob)
+EXP_FOUNDERS = [
+    # live, boundary, round, year, owner, xy, result
+    (12, 2163, 62, 2162, 6, (20, 48), 18),
+    (16, 2167, 66, 2166, 1, (48, 26), 18),
+    (19, 2170, 69, 2169, 1, (43, 25), 19),
+    (25, 2176, 75, 2175, 5, (27, 25), 20),
+    (29, 2180, 79, 2179, 1, (46, 30), 21),
+]
+EXP_DESTROYS = [(15, 2166, 65, 2165, 5, (16, 4))]
+EXP_TRANSFERS = [(5, 2156, (15, 11), 1, 2), (13, 2164, (20, 10), 1, 2),
+                 (16, 2167, (12, 6), 5, 2), (23, 2174, (4, 4), 5, 2)]
+EXP_SERIES = ([18] * 12 + [19, 19, 19, 18, 19, 19, 19] + [20] * 6
+              + [21, 21, 21, 21, 22])
+EXP_TRACE_DELTAS = [12, 14, 16, 19, 25, 28]
+EXP_LIVE_FOUND_TURNS = [12, 16, 19, 25, 29]
+EXP_LIVE_DESTROY_TURNS = [15]
+FORBIDDEN = ("trace_b", "TRACE_", "FOUNDCALL", "FOUNDRES", "FOUNDERS",
+             "founder", "gdb", "p58_prod", "jsonl")
 
 
 class Report:
     def __init__(self):
-        self.lines, self.gates = [], []
+        self.lines = []
+        self.gates = []
 
     def say(self, s=""):
         self.lines.append(s)
-        print(s)
 
     def gate(self, name, ok, detail):
         self.gates.append((name, bool(ok)))
-        self.say(("ok   " if ok else "BAD  ") + name + "  " + detail)
+        self.lines.append("%s   %s  %s\n" % ("ok" if ok else "FAIL", name, detail))
 
 
-def evaluate(out_path=EVID, write=True):
+def build():
+    ev = fc.parse_log(fc.GDB_A)
+    evb = fc.parse_log(fc.GDB_B)
+    snap = fc.snapshots(ev)
+    rows = fc.snap_rows(snap)
+    years = sorted(rows)
+    law = fc.timing_law(rows, years)
+    qs = fc.queue_events(ev)
+    qc = fc.queue_calendar(qs)
+    chn = fc.founder_chain(ev)
+    prod = fc.parse_prod()
+    ta, tb = fc.load_trace(fc.TRACE_A), fc.load_trace(fc.TRACE_B)
+    adds = [e for e in law["events"] if e["kind"] == "add"]
+    drops = [e for e in law["events"] if e["kind"] == "drop"]
+    trans = [e for e in law["events"] if e["kind"] == "transfer"]
+    tgt = fc.trace_target(ta[1:], law["series"])
+    return {"ev": ev, "evb": evb, "snap": snap, "rows": rows, "years": years,
+            "law": law, "qc": qc, "chn": chn, "prod": prod, "ta": ta, "tb": tb,
+            "adds": adds, "drops": drops, "trans": trans, "tgt": tgt}
+
+
+def artifact(st):
+    law = st["law"]
+    tam = [{"turn": r["turn"], "live": r["live"], "sign": r["sign"],
+            "nb": r["nb"]} for r in st["tgt"]]
+    return {
+        "schema": "smac-foundtime/2",
+        "pins": dict(fc.PINS),
+        "snapshots": {"years": [st["years"][0], st["years"][-1]],
+                      "boundaries": len(st["years"]),
+                      "rows": sum(len(v) for v in st["snap"].values())},
+        "queue": {"events": st["qc"]["events"], "chains": st["qc"]["chains"],
+                  "item0": st["qc"]["item0_n"], "switches": st["qc"]["switch_n"],
+                  "links": st["qc"]["links"], "links_bad": st["qc"]["links_bad"]},
+        "chain": {"aipod": st["chn"]["aipod"], "podcall": st["chn"]["podcall"],
+                  "foundcall": st["chn"]["foundcall"],
+                  "foundres": st["chn"]["foundres"]},
+        "law": {"founders": [{"live": e["live"], "boundary": e["boundary"],
+                              "round": e["round"], "year": e["year"],
+                              "owner": e["owner"], "xy": list(e["xy"]),
+                              "result": e["result"]} for e in st["adds"]],
+                "destroys": [{"live": e["live"], "boundary": e["boundary"],
+                              "round": e["round"], "owner": e["owner"],
+                              "xy": list(e["xy"])} for e in st["drops"]],
+                "transfers": [{"live": e["live"], "boundary": e["boundary"],
+                               "xy": list(e["xy"]), "owner": e["owner"]}
+                              for e in st["trans"]],
+                "series": list(law["series"])},
+        "target": {"trace_rows": len(st["ta"]) - 1,
+                   "raw_delta_turns": [r["turn"] for r in st["tgt"]],
+                   "mapped": tam,
+                   "live_founders": sorted(r["live"] for r in st["tgt"]
+                                           if r["sign"] > 0),
+                   "live_destroys": sorted(r["live"] for r in st["tgt"]
+                                           if r["sign"] < 0)},
+    }
+
+
+def blob_of(art):
+    return json.dumps(art, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def digest_of(art):
+    return hashlib.sha256(blob_of(art)).hexdigest()[:16]
+
+
+def evaluate(write=True):
     R = Report()
-    R.say("B100 sim.foundtime: founding TIMING law probe - callers, production trigger, turn"
-          " ordering; forced-seed trace target evidence/trace_b82a.jsonl 30 turns")
-    R.say("OUTCOME: BLOCKED - the per-round AI production choice (governor FUN_004f6030) is"
-          " not decoded and the traces carry no per-base state")
-    st = build_all()
-    bad = [k for k in PINS if st["pins"].get(k) != PINS[k]]
-    rows_a, rows_b = st["rows_a"], st["rows_b"]
-    g0_ok = (not bad and len(rows_a) == 30 and len(rows_b) == 30
-             and [r["turn"] for r in rows_a] == list(range(30))
-             and [r["year_after"] for r in rows_a] == list(range(2151, 2181))
-             and st["start"] == 18 and st["nb_a"] == st["nb_b"]
-             and st["tb_ok"]
-             and st["founds"] == EXPECT_FOUNDS and st["destroys"] == EXPECT_DESTROYS
-             and st["agg_ok"])
+    st = build()
+    years = st["years"]
+    law = st["law"]
+    R.say("B111 sim.foundtime: founding TIMING law from the P58-ANS captured production state")
+    R.say("law: boundary base-presence diff -> founding/destroy calendar (live turn = boundary-2151)")
     R.say("")
-    R.say("G0  pins_bad %s | trace_a %s trace_b %s sav %s | rows %d years %d..%d start %d"
-          % (bad, st["pins"]["trace_a"], st["pins"]["trace_b"], st["pins"]["sav"],
-             len(rows_a), rows_a[0]["year_after"], rows_a[-1]["year_after"], st["start"]))
-    R.say("    trace oracle (NOT a prediction): founds %s destroys %s | state_after keys %s"
-          % (st["founds"], st["destroys"], sorted(AGG_KEYS)))
-    R.gate("G0 pins + trace oracle (aggregate-only state)", g0_ok,
-           "8 input sha16 pins; trace A/B 30 rows years 2151..2180 start 18 A==B n_bases;"
-           " trace B rows/turns/years/start checked too; trace-derived target founds [12,16,19,25,28] destroys [14]; every state_after key"
-           " set == the 9 aggregate fields (no per-base/per-unit state)")
 
-    c55 = [tuple(x) for x in st["calls55"]]
-    a = st["anchors"]
-    g1_ok = (c55 == EXPECT_CALLS_55 and st["shard_count"] == 42
-             and all(a.get(k) for k in ("plan_load", "plan8_pred", "ring_loop",
-                                        "ring_tables", "founder_call", "own_tile"))
-             and a.get("b55_rng") == []
-             and afc.found_predicate(8, 0) and not afc.found_predicate(8, 9)
-             and not afc.found_predicate(2, 0))
-    R.say("")
-    R.say("G1  FUN_0055f650 call sites %s | plan8 %s founder_call %s own_tile %s rng %s"
-          % (c55, a.get("plan8_pred"), a.get("founder_call"), a.get("own_tile"),
-             a.get("b55_rng")))
-    R.gate("G1 founder callers", g1_ok,
-           "all 42 shards scanned; exactly two direct call sites of FUN_0055f650: shard_013.c:2170 (FUN_0050d140) and"
-           " shard_014.c:13716 (FUN_0056cdf0); plan-load/plan-8/ring-loop/tables/own-tile"
-           " anchors true; b55_rng []; predicate rejects case 2 and esi 9")
+    # G0 pins + capture shape
+    pins = {k: fc.sha16({"p58_prod": fc.P58_PROD, "hook": fc.HOOK,
+                         "gdb_a": fc.GDB_A, "gdb_b": fc.GDB_B,
+                         "trace_b82a": fc.TRACE_A, "trace_b82b": fc.TRACE_B,
+                         "shard_012.c": fc.SHARD12, "shard_013.c": fc.SHARD13,
+                         "shard_014.c": fc.SHARD14, "shard_015.c": fc.SHARD15}[k])
+            for k in fc.PINS}
+    g0 = (pins == fc.PINS and len(st["snap"]) == 30
+          and sum(len(v) for v in st["snap"].values()) == 574
+          and years[0] == 2151 and years[-1] == 2180
+          and st["qc"]["events"] == 216
+          and st["chn"]["aipod"] == 149 and st["chn"]["podcall"] == 128
+          and st["chn"]["foundcall"] == 5 and st["chn"]["foundres"] == 5
+          and len(st["prod"]["cal"]) == 30 and len(st["prod"]["founders"]) == 5
+          and st["prod"]["trans"] == {2163: 1, 2166: -1, 2167: 1, 2170: 1,
+                                      2176: 1, 2180: 1}
+          and st["prod"]["drops"] == [(2166, 16, 4, 5)])
+    R.say("G0  pins %s | snapshots 574/30 | queue %d | chain %d/%d/%d/%d | prod cal %d"
+          % (",".join("%s=%s" % (k.split()[0], v) for k, v in pins.items()),
+             st["qc"]["events"], st["chn"]["aipod"], st["chn"]["podcall"],
+             st["chn"]["foundcall"], st["chn"]["foundres"],
+             len(st["prod"]["cal"])))
+    R.gate("G0 pins + capture shape", g0,
+           "p58_prod sha16 9e0f1a60694070c7 + hook/gdb/trace/shard pins match; 574 snapshots over 30 boundaries 2151..2180; QUEUE 216; AIPOD 149 PODCALL 128 FOUNDCALL 5 FOUNDRES 5; p58_prod calendar 30 years, 5 founder rows, transitions and destroy drop match")
 
-    caa = [tuple(x) for x in st["callsaa"]]
-    caps = tuple(t[3] for t in a.get("startup_parsed", []))
-    g2_ok = (caa == EXPECT_CALLS_AA and a.get("aa_ai_leg") and a.get("aa_crt")
-             and a.get("aa_lcg") and a.get("aa_order") and caps == (3, 4, 5))
-    R.say("")
-    R.say("G2  FUN_005aa030 call sites %s | ai_leg %s ai_crt %s human_lcg %s order %s |"
-          " startup caps %s"
-          % (caa, a.get("aa_ai_leg"), a.get("aa_crt"), a.get("aa_lcg"),
-             a.get("aa_order"), caps))
-    R.gate("G2 FUN_005aa030 callers + caps", g2_ok,
-           "exactly three direct call sites: shard_009.c:9362 (FUN_0048b9a0),"
-           " shard_015.c:14436 (FUN_0059ce10), shard_015.c:16401 (FUN_0059ec90); AI leg CRT"
-           " before human leg LCG; startup tuples caps 3/4/5")
+    # G1 decoded law bytes
+    lb = fc.law_bytes()
+    f = lb["facts"]
+    g1 = (all(f.values()) and lb["shards"] == 42 and lb["sites"] == 2
+          and lb["cdf_call_lines"] == 1)
+    R.say("G1  law bytes %s | sites %d cdf_calls %d shards %d"
+          % (f, lb["sites"], lb["cdf_call_lines"], lb["shards"]))
+    R.gate("G1 decoded founder-call law bytes", g1,
+           "shard_014.c FUN_0056cdf0 calls FUN_0055f650(param_1) (1 line in body, 2 FUN_0055f650( sites in shard: FUN_0050d140 + FUN_0056cdf0); FUN_0055f650 body anchors plan-load/plan==8/25-ring loop+ring tables/FUN_004cca50(param_1,0) after the plan-8 test/self-argmax own-tile/zero RNG refs; 42 shards")
 
-    o = st["order"]
-    g3_ok = all(o.values())
-    R.say("")
-    R.say("G3  within-turn ordering %s" % o)
-    R.gate("G3 within-turn ordering", g3_ok,
-           "FUN_005208f0: FUN_00520540 (production visit) before FUN_00556690 (AI strategy)"
-           " before FUN_005a1ad0 (shard_013.c:11659,11666,11668); FUN_00520c10 per-faction loop:"
-           " FUN_005208f0 before FUN_0056d0c0 (shard_013.c:11787,11795); FUN_00521070:"
-           " FUN_005208f0 before FUN_0056d0c0 (shard_013.c:11984,12130); FUN_0056d0c0 calls"
-           " FUN_0056cdf0(iVar4) (shard_014.c:13811); FUN_0050ef60 FUN_0050d140 before"
-           " FUN_0056cdf0 (shard_013.c:2663,2734)")
+    # G2 production calendar: QUEUE chains
+    qc = st["qc"]
+    prod = st["prod"]
+    item0_prod = [(int(t[0]), int(t[1][1:]), int(t[2][1:]), (int(t[3]), int(t[4])),
+                   int(t[5])) for t in prod["item0"]]
+    item0_cap = [(e[0], e[1], e[2], e[3], e[4]) for e in qc["item0"]]
+    cal_qe = sum(v["qe"] for v in prod["cal"].values())
+    g2 = (qc["events"] == 216 and qc["item0_n"] == 21 and qc["switch_n"] == 14
+          and qc["links_bad"] == 0 and len(item0_prod) == 21
+          and sorted(item0_prod) == sorted(item0_cap)
+          and cal_qe == 212
+          and len(qc["item0_y2151"]) == 21)
+    R.say("G2  queue events %d chains %d links %d bad %d item0 %d switches %d cal_qe %d"
+          % (qc["events"], qc["chains"], qc["links"], qc["links_bad"],
+             qc["item0_n"], qc["switch_n"], cal_qe))
+    R.gate("G2 per-base per-turn QUEUE chains", g2,
+           "216 QUEUE head_before->item events in %d (year,tile) chains, %d intra-year links all consistent (bad 0), 216-4=212 run events == p58_prod calendar queue_events sum; 21 Colony Pod (item 0) choices, 14 switches (item0 head_before != 0), 21 run choices; the capture item0 list equals the p58_prod ITEM0 summary"
+           % (qc["chains"], qc["links"]))
 
-    v_ok = all(st["visit_ok"].values()) and all(st["gov_ok"].values())
-    chain_ok = all(st["chain"].values())
-    rng_ok = all(st["rng_refs"][n] == [] for n in RNG_FREE)
-    vrng_ok = (len(st["visit_rng"]) >= 1
-               and all(ln > 20722 for ln, _t in st["visit_rng"]))
-    save_ok = (len(st["pend"]) == 18 and all(p == 0 for p in st["pend"])
-               and len(st["heads"]) == 18 and all(h != soq.SENTINEL for h in st["heads"])
-               and len(set(st["heads"])) >= 5 and st["heads"][0] == 2)
-    g4_ok = (v_ok and chain_ok and rng_ok and vrng_ok and save_ok
-             and st["gsize"] == GOVERNOR_SIZE)
-    R.say("")
-    R.say("G4  visit tokens %d/%d gov tokens %d/%d chain %s | rng_refs %s | visit_rng"
-          " sites %s | governor FUN_004f6030 size %s | save pending %s heads stale %d/18"
-          " distinct %d"
-          % (sum(st["visit_ok"].values()), len(VISIT_TOKENS),
-             sum(st["gov_ok"].values()), len(GOV_TOKENS), st["chain"], st["rng_refs"],
-             st["visit_rng"], st["gsize"], sorted(set(st["pend"])),
-             sum(1 for h in st["heads"] if h != soq.SENTINEL), len(set(st["heads"]))))
-    R.gate("G4 production trigger + governor (no live queues in the save)", g4_ok,
-           "FUN_004ef6d0 has the income add (shard_012.c:20695), governor call FUN_004e5ae0"
-           " (:20707), while head != -0x26 pay loop (:20711), FUN_004e40a0/FUN_005ac950 price"
-           " (:20715,:20720) and storage gate (:20722); FUN_004e5560 writes the head"
-           " (shard_012.c:14650); FUN_004e5ae0 calls FUN_004f6030 and FUN_004e5560; zero CRT/LCG"
-           " refs in FUN_004e5ae0/FUN_004f6030/FUN_004e5560 and the visit body's own _rand"
-           " sites (shard_012.c:21785,21873,21882) all sit after the queue prelude gate at"
-           " :20722; FUN_004f6030 header size 30475; m54b_clean 18/18 bases pending==0 with"
-           " non-sentinel stale heads (12 distinct, base0 head 2)")
+    # G3 timing law calendar
+    adds = [(e["live"], e["boundary"], e["round"], e["year"], e["owner"],
+             e["xy"], e["result"]) for e in st["adds"]]
+    drops = [(e["live"], e["boundary"], e["round"], e["year"], e["owner"],
+              e["xy"]) for e in st["drops"]]
+    trans = [(e["live"], e["boundary"], e["xy"], e["owner"][0], e["owner"][1])
+             for e in st["trans"]]
+    ser = law["series"]
+    # cumulative cross-check over ALL 30 turns (complete, not a prefix)
+    run = 18
+    cum_ok = True
+    for t in range(30):
+        if t > 0:
+            run += sum(1 for e in st["adds"] if e["live"] == t)
+            run -= sum(1 for e in st["drops"] if e["live"] == t)
+        if run != ser[t]:
+            cum_ok = False
+    chn_rows = [(r["r"], r["owner"], r["xy"], r["result"]) for r in st["chn"]["rows"]]
+    law_rows = [(e["round"], e["owner"], e["xy"], e["result"]) for e in st["adds"]]
+    g3 = (adds == EXP_FOUNDERS and drops == EXP_DESTROYS
+          and trans == EXP_TRANSFERS and ser == EXP_SERIES and cum_ok
+          and len(ser) == 30 and chn_rows == law_rows
+          and all(r["aipod"] and r["podcall"] and r["order_ok"] and r["res_ok"]
+                  and r["caller"] == "0x00563d8b" for r in st["chn"]["rows"]))
+    R.say("G3  law founders %s" % [(e["live"], e["round"], e["owner"], e["xy"], e["result"]) for e in st["adds"]])
+    R.say("    law destroys %s | transfers %s" % ([(e["live"], e["round"], e["owner"], e["xy"]) for e in st["drops"]], trans))
+    R.say("    series %s" % ser)
+    R.gate("G3 founding/destroy calendar law", g3,
+           "timing_law over the 574 snapshots (30 boundaries, all 30 diffed, not a prefix) predicts 5 founders live 12,16,19,25,29 (rounds 62,66,69,75,79; years 2162,2166,2169,2175,2179; owners 6,1,1,5,1; tiles (20,48),(48,26),(43,25),(27,25),(46,30); results 18,18,19,20,21), 1 destroy live 15 (round 65, tile (16,4), owner 5), 4 owner transfers; n_bases series %s equals 18 + adds - drops at every one of the 30 live turns; founder rows equal the AIPOD->PODCALL->FOUNDCALL(0x563d8b)->FOUNDRES chain" % ser)
 
-    b = st["blocked"]
-    prem_ok = (st["agg_all"] == sorted(AGG_KEYS) and st["pend"] == [0] * 18)
-    probe_ok = (st["blocked_probe"]["source"] != "unavailable"
-                and st["blocked_probe"]["predicted"] is None)
-    g5_ok = (b.get("predicted") is None and b.get("source") == "unavailable"
-             and prem_ok and probe_ok
-             and isinstance(b.get("question"), str) and "FUN_004f6030" in b["question"]
-             and len(b["question"]) > 20)
-    R.say("")
-    R.say("G5  blocked predicted %r source %r | premise agg_all==9 %s pending==0 %s |"
-          " probe source %r question_len %d"
-          % (b.get("predicted"), b.get("source"), st["agg_all"] == sorted(AGG_KEYS),
-             st["pend"] == [0] * 18, st["blocked_probe"]["source"],
-             len(b.get("question") or "")))
-    R.gate("G5 BLOCKED determination / anti-copy", g5_ok,
-           "blocked verdict is derived from measured premises (trace key set == 9 aggregate"
-           " fields, 18/18 save queues pending 0): source == unavailable and predicted None"
-           " (a trace-sourced or non-None prediction FAILS); the derivation reacts to"
-           " synthetic per-base/live-queue inputs (probe source state-present); the question"
-           " is non-empty and names FUN_004f6030")
+    # G4 trace target + live-label mapping
+    ta, tb = st["ta"], st["tb"]
+    rows_a = [int(r["state_after"]["n_bases"]) for r in ta[1:]]
+    rows_b = [int(r["state_after"]["n_bases"]) for r in tb[1:]]
+    yers = [int(r["year_after"]) for r in ta[1:]]
+    tgt = st["tgt"]
+    raw_turns = [r["turn"] for r in tgt]
+    live_f = sorted(r["live"] for r in tgt if r["sign"] > 0)
+    live_d = sorted(r["live"] for r in tgt if r["sign"] < 0)
+    early = [(r["turn"], r["live"], r["state_after_year"]) for r in tgt
+             if r["live"] != r["turn"]]
+    g4 = (len(ta) - 1 == 30 and len(tb) - 1 == 30 and rows_a == rows_b
+          and yers == [2151 + i for i in range(30)]
+          and raw_turns == EXP_TRACE_DELTAS
+          and live_f == EXP_LIVE_FOUND_TURNS and live_d == EXP_LIVE_DESTROY_TURNS
+          and early == [(14, 15, 2165), (28, 29, 2179)]
+          and [e["live"] for e in st["adds"]] == live_f
+          and [e["live"] for e in st["drops"]] == live_d
+          and len(live_f) == 5 and len(live_d) == 1)
+    R.say("G4  trace deltas %s | early %s | live founders %s destroys %s"
+          % (raw_turns, early, live_f, live_d))
+    R.gate("G4 trace target complete over 30 live turns", g4,
+           "trace_b82a/b 30 rows 2151..2180 with equal n_bases series; raw deltas [12,14,16,19,25,28]; live-label mapping (row matches L[t], early rows match L[t+1]) moves destroy turn 14->15 (state_after.year 2165 == event year) and founder turn 28->29 (state_after.year 2179 == event year) yielding live founders [12,16,19,25,29] and destroy [15] == the law's predicted sets, 0 missing / 0 extra over all 30 turns (last event live 29, not a prefix)")
 
-    st2 = build_all()
-    table = st["art"]
-    blob = json.dumps(table, sort_keys=True, separators=(",", ":"), default=str)
-    dg = hashlib.sha256(blob.encode()).hexdigest()[:16]
-    g6_ok = (st["pins"] == st2["pins"]
-             and digest_of(table) == digest_of(st2["art"])
-             and dg == digest_of(table)[0] and dg == DIGEST_PIN
-             and len(blob) == BLOB_BYTES_PIN)
-    R.say("")
-    R.say("G6  determinism x2 digest %s == sha256 %s | len %d pin %s/%d"
-          % (dg, digest_of(table)[0], len(blob), DIGEST_PIN, BLOB_BYTES_PIN))
-    R.gate("G6 determinism + smac-foundtime/1 digest", g6_ok,
-           "two independent builds give the same canonical smac-foundtime/1 blob digest %s == "
-           "sha256(blob)[:16] == pin, %d B == pin" % (dg, len(blob)))
+    # G5 anti-copy
+    import inspect
+    src = inspect.getsource(fc.timing_law).lower()
+    forb = [t for t in FORBIDDEN if t.lower() in src]
+    ev2 = [e for e in st["ev"] if e["k"] not in ("FOUNDCALL", "FOUNDRES", "AIPOD", "PODCALL")]
+    rows2 = fc.snap_rows(fc.snapshots(ev2))
+    law2 = fc.timing_law(rows2, sorted(rows2))
+    same_wo = law2 == {"events": law["events"], "series": law["series"]}
+    pert = {y: list(v) for y, v in st["rows"].items()}
+    pert[2163] = [b for b in pert[2163] if b["xy"] != (20, 48)]
+    lawp = fc.timing_law(pert, years)
+    adds_p = [e for e in lawp["events"] if e["kind"] == "add"]
+    reacts = (not any(e["live"] == 12 for e in adds_p)
+              and any(e["live"] == 13 and e["xy"] == (20, 48) for e in adds_p))
+    not_trace = sorted(set(live_f) | set(live_d)) != sorted(raw_turns)
+    g5 = (not forb and same_wo and reacts and not_trace
+          and len(set(e["live"] for e in st["adds"])) == 5)
+    R.say("G5  forbidden tokens %s | same without call rows %s | perturbation reacts %s | live != raw deltas %s"
+          % (forb, same_wo, reacts, not_trace))
+    R.gate("G5 anti-copy (predictor reads production state only)", g5,
+           "timing_law source contains none of trace/FOUND*/founder/gdb/p58_prod tokens; deleting FOUNDCALL/FOUNDRES/AIPOD/PODCALL events leaves the prediction identical; removing base (20,48) from snapshot 2163 moves its founder from live 12 to live 13 so it derives from base-presence state; predicted live set [12,15,16,19,25,29] differs from the raw trace delta set [12,14,16,19,25,28]")
+
+    # G6 determinism + digest
+    art1 = artifact(st)
+    st_b = build()
+    art2 = artifact(st_b)
+    b1, b2 = blob_of(art1), blob_of(art2)
+    dg = hashlib.sha256(b1).hexdigest()[:16]
+    g6 = (b1 == b2 and dg == hashlib.sha256(b2).hexdigest()[:16]
+          and (DIGEST_PIN is None or dg == DIGEST_PIN)
+          and (BLOB_PIN is None or len(b1) == BLOB_PIN))
+    R.say("G6  determinism x2 digest %s [sha256(blob)[:16]] | len %d pin %s/%s"
+          % (dg, len(b1), DIGEST_PIN, BLOB_PIN))
+    R.gate("G6 determinism + smac-foundtime/2 digest", g6,
+           "two independent parses/builds give the identical canonical smac-foundtime/2 blob digest %s == sha256(blob)[:16] == pin, %d B == pin" % (dg, len(b1)))
 
     ng = sum(1 for _n, ok in R.gates if ok)
     nt = len(R.gates)
     R.say("")
-    R.say("%s B100-PROBE: %d/%d gates  digest %s"
-          % ("PASS" if ng == nt else "FAIL", ng, nt, dg))
-    R.say("BLOCKED B100: %s" % QUESTION)
+    R.say("PASS B111: %d/%d gates  digest %s" % (ng, nt, dg)
+          if ng == nt else "FAIL B111: %d/%d gates  digest %s" % (ng, nt, dg))
     if write:
-        with open(out_path, "w", encoding="utf-8") as fh:
+        with open(EVID, "w", encoding="utf-8") as fh:
             fh.write("\n".join(R.lines) + "\n")
-    return R, st
+    return R, {"digest": dg, "len": len(b1), "artifact": art1}
 
 
 def main(argv=None):
-    R, _st = evaluate()
-    return 0 if all(g for _n, g in R.gates) else 1
+    R, st = evaluate(write=True)
+    print("\n".join(R.lines))
+    return 0 if all(ok for _n, ok in R.gates) else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+skip B110 (already archived)
+skip B100 (already archived)
+B110: archived 896 B  sha1 computed 7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e stub 7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 0 stub-bullets 1 claim-prefixes 0 missing 0
+B100: archived 845 B  sha1 computed c955dc06cfd3f0df929601de2eca019ba58c6678 stub c955dc06cfd3f0df929601de2eca019ba58c6678 match=True  tokens body 8 stub 9 lost 0 invented 0  claims archived 0 stub-bullets 1 claim-prefixes 0 missing 0
+VERIFY PASS

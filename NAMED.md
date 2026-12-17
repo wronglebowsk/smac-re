@@ -1,3 +1,12 @@
+## B111 (s357-b42, P58->DONE) — `sim.foundtime` founding TIMING law: `PASS B111: 7/7  digest 123bf955e3225459` (`evidence/b111_foundtime.txt:28`); mut 8 MU8 (`evidence/b111_mutate.txt:10`); rot B110+B100 (`evidence/b111_named_rotate.txt:5`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins p58_prod 9e0f1a60694070c7; 574 snaps 30b; QUEUE 216 item0 21|`evidence/b111_foundtime.txt:5`|V MU1|
+|G1 law bytes 0056cdf0->0055f650->004cca50 plan8 zero RNG|`evidence/b111_foundtime.txt:8`|V MU2|
+|G3 law founders 12,16,19,25,29 + destroy 15; series 30 turns|`evidence/b111_foundtime.txt:16`|V MU4|
+|G4 trace live map 14->15, 28->29; 0 missing/extra|`evidence/b111_foundtime.txt:19`|V MU5|
+|G5 anti-copy state only; G6 digest 123bf955e3225459 1805 B|`evidence/b111_foundtime.txt:22`|V MU6 MU7|
+
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|
 |---|---|---|
@@ -8,15 +17,9 @@
 |G4 live founders 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
 |G5 A/B blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
 
-## B110 (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into pane (0,25,800,548)=HUD inset, overlay base>unit>imp>terrain, no selection. `python3 -u -m sim.mapscreen` -> **`PASS B110: 5/5 gates  digest e9809e13361fa58f`** (`evidence/b110_mapscreen.txt:23`; mut `evidence/b110_mutate.txt:10`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins 1357 panes, 14 MAP ids no view pane, bars->rect, 64x64/18b/81u|`evidence/b110_mapscreen.txt:18`|V MU1 MU7|
-|G1 scale 8 grid 144,30,656,542 512x512, 4096 centres, hidden (63,63)|`:19`|V MU2 MU7|
-|G2 order, probes, owner lowest-index+rows, counts 18/27/926/3125, rev 971|`:20`|V MU3 MU9|
-|G3 selection None, hi pixels 0|`:21`|V MU4|
-|G4 x2 digest e9809e13361fa58f, PNG d8817ae009439c37, text 782a44c0890af59c|`:22`|V MU5 MU6|
-|OPEN no map pane in Script; flat tiles, no art/fog/cursor|§B110|OPEN|
+## B110 - ROTATED VERBATIM to `docs/named-archive-b111-b110-b100-rows.md` (sha1 `7a33bacdcf046c22f3cf18bdeaf8c4c9ab5a939e`, 896 B): (s356-b46, P68, 5/5, 8mut NO-OP MU8) — `sim.mapscreen` main map screen from live state: full 64x64 world, scale 8 into p. One line per archived claim:
+- path tokens: `evidence/b110_mapscreen.txt:23` `evidence/b110_mutate.txt:10` `evidence/b110_mapscreen.txt:18`
+
 ## B109 (s356-b41, P67, 8/8) — sim.diplo2. PASS B109 8/8 digest 5243883b33d00232 (evidence/b109_mutate.txt:12; evidence/b109_diplo2.txt:70).
 | claim | ev | conf |
 |---|---|---|
@@ -55,17 +58,9 @@
 | G4 x2 digest e7b72ac44cf32bde blob 10116 B shape smac-rngledger/1 | `evidence/b108_rngledger.txt:122` | V MU7 |
 | OPEN within-interval order is R-ORD1 reconstruction, NOT hook-log order | `:6` | OPEN |
 
-## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
-|claim|ev|conf|
-|---|---|---|
-|G0 pins+oracle founds 12,16,19,25,28 destroy 14|`evidence/b100_foundtime.txt:4-6`|V MU1|
-|G1 42sh; 0055f650 callers 0050d140:2170, 0056cdf0:13716|`evidence/b100_foundtime.txt:8-9`|V MU2|
-|G2 005aa030 callers 48b9a0/59ce10/59ec90; caps 3/4/5|`evidence/b100_foundtime.txt:11-12`|V MU3|
-|G3 visit 00520540<00556690; 005208f0<0056d0c0|`evidence/b100_foundtime.txt:14-15`|V MU4|
-|G4 gov 004e5ae0->004f6030+004e5560 30475B 0RNG; pend 0x18|`evidence/b100_foundtime.txt:17-18`|V MU5|
-|G5 derived BLOCKED unavailable (probe); None|`evidence/b100_foundtime.txt:20-21`|V MU6|
-|G6 x2 digest 6ceb163b990935f0 2578 B|`evidence/b100_foundtime.txt:23`|V MU7|
-|OPEN BLOCKED FUN_004f6030; no per-base state|§B100|OPEN|
+## B100 - ROTATED VERBATIM to `docs/named-archive-b111-b110-b100-rows.md` (sha1 `c955dc06cfd3f0df929601de2eca019ba58c6678`, 845 B): (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).. One line per archived claim:
+- path tokens: `evidence/b100_foundtime.txt:4-6` `evidence/b100_foundtime.txt:8-9` `evidence/b100_foundtime.txt:11-12` `evidence/b100_foundtime.txt:14-15` `evidence/b100_foundtime.txt:17-18` `evidence/b100_foundtime.txt:20-21` `evidence/b100_foundtime.txt:23`
+
 ## B102 (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngreplay`: `python3 -u -m sim.rngreplay` -> **`PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd`** (`evidence/b102_rngreplay.txt:39`; mut `evidence/b102_mutate.txt:10`).
 | claim | ev | conf |
 |---|---|---|
