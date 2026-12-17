@@ -1,4 +1,4 @@
-# NEXT_PROMPT.md - footing (OPERATING MODEL v2 s345; highest B84; last merged build B84 `34c1de2152ea57ee`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B84 + M54A-M393; M241 (#180) pre-existing FAIL.)
+# NEXT_PROMPT.md - footing (OM v2 s345; highest B87 `04caca13fdfbe27c`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B87 + M54A-M393; M241 #180 FAIL.)
 
 Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `BUILD_SPINE.md`,
 `docs/nextprompt-archive-m299-b20.md`, `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s352 round 7**: B82-B87 all DONE; next round = lane kickoff files.
+- **s353 round 8 (kickoff lane-<lane>.md)**: b43 P46/B88 seed50 (box); b44 P47/B89 `sim.rngcensus`; b42 P48/B90 `sim.aifound`; p0 P49/B91 `sim.board2`; b41 P50/B92 combat4; b46 P51/B93 `sim.basescreen`. NAMED: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -99,48 +99,48 @@ with the question) and add the next slice if needed; 6 skill sync only if edited
 each in ONE reply comment, re-measure at head, merge ONLY on a verified PASS (then delete nothing;
 audit the NAMED registry by heading identity after the merge).
 
-- B46: `sim.ui --shot` PASS 8/8 `2aadba087d2ed01d` (b46_ui.txt:32).
-- B47 (P7): `sim.terrain` PASS 9/9 `35b4451418c28f5f` (b47_terrain.txt:39); 20 mutants.
-- B42: PASS 7/7 `d53e4aa1f5cb07a0` (b42_research.txt:10); 11/11.
-- B44: PASS 9/9 `4c5edb1a92011258` (b44_ai.txt:44); 10/10 (b44_mutate.txt:11).
-- B48: PASS 10/10 `71c8184032c26df1` (b48_roundtrip.txt:25); 11/11 NO-OP MU11 (b48_mutate.txt:12).
-- B50: PASS 7/7 `a030db9cfbe73b9b` (b50_support.txt:10); 8/8.
-- B49: PASS 7/7 `edd7dba239cd5db7` (b49_growth.txt:11); 10/10 (b49_mutate.txt:11).
-- B55: PASS 7/7 `9693c58b6cc92f6a` (b55_uiflow.txt:51); 12/12 NO-OP MU13.
-- B45: PASS 9/9 `c3d0bb8416f0f16f` (b45_play.txt:44); 13/13.
-- B51: PASS 7/7 `5ead80dcdc5f76f7` (b51_diplo.txt:19); 12/12 NO-OP MU12.
-- B54: PASS 6/6 `275acfd0f4fd3856` (b54_orders.txt:21); 9/9 NO-OP MU8.
-- B52: PASS 6/6 `2269ba678d88a622` (b52_combat.txt:23); 13/13 NO-OP MU11 (b52_mutate.txt:14).
-- B56: PASS 8/8 `484499232196af3f` (b56_se.txt:51); 9/9 NO-OP MU9.
-- B53: PASS 8/8 `1bc8ac41eb2bdf7c` (b53_pipeline.txt:77); 10/10 NO-OP MU9.
-- B63 (P22): `sim.board` PASS 7/7 `0f45f952cd24ddef` (b63_board.txt:111); 9/9 NO-OP MU10.
-- B62 (P21): `sim.uiwalk` PASS 7/7 `a9f7770701159c28` (b62_uiwalk.txt:15); 10mut NO-OP MU11 (b62_mutate.txt:12).
-- B58 (P17): `sim.startparity` PASS 7/7 `c3d0bb8416f0f16f` (b58_startparity.txt:26); 9mut NO-OP MU9 (b58_mutate.txt:11).
-- B60 (P19): `sim.humanparity` PASS 7/7 `0a9c8cbc069474af` (b60_humanparity.txt:57); 8mut NO-OP MU8 (b60_mutate.txt:9).
-- B61 (P20): `sim.aicombat` PASS 7/7 `849cb36490d8aa38` (b61_aicombat.txt:58); 15mut NO-OP MU10 (b61_mutate.txt:16).
+- B46: `sim.ui --shot` 8/8 `2aadba087d2ed01d` (b46_ui:32).
+- B47: `sim.terrain` 9/9 `35b4451418c28f5f` (b47_terrain:39); 20mut NO-OP MU10 (b47_mutate:25).
+- B42: 7/7 `d53e4aa1f5cb07a0` (b42_research:10); 11/11; 11mut NO-OP MU8 (b42_mutate:12).
+- B44: 9/9 `4c5edb1a92011258` (b44_ai:44); 10mut NO-OP MU10 (b44_mutate:11).
+- B48: 10/10 `71c8184032c26df1` (b48_roundtrip:25); 11mut NO-OP MU11 (b48_mutate:12).
+- B50: 7/7 `a030db9cfbe73b9b` (b50_support:10); 8/8; 8mut NO-OP MU8 (b50_mutate:9).
+- B49: 7/7 `edd7dba239cd5db7` (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
+- B55: 7/7 `9693c58b6cc92f6a` (b55_uiflow:51); 12mut NO-OP MU13 (b55_mutate:14).
+- B45: 9/9 `c3d0bb8416f0f16f` (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
+- B51: 7/7 `5ead80dcdc5f76f7` (b51_diplo:19); 12mut NO-OP MU12 (b51_mutate:13).
+- B54: 6/6 `275acfd0f4fd3856` (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
+- B52: 6/6 `2269ba678d88a622` (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
+- B56: 8/8 `484499232196af3f` (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
+- B53: 8/8 `1bc8ac41eb2bdf7c` (b53_pipeline:77); 10mut NO-OP MU9 (b53_mutate:11).
+- B63: `sim.board` 7/7 `0f45f952cd24ddef` (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
+- B62: `sim.uiwalk` 7/7 `a9f7770701159c28` (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
+- B58: `sim.startparity` 7/7 `c3d0bb8416f0f16f` (b58_startparity:26); 9mut NO-OP MU9 (b58_mutate:11).
+- B60: `sim.humanparity` 7/7 `0a9c8cbc069474af` (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
+- B61: `sim.aicombat` 7/7 `849cb36490d8aa38` (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
 
-- B59 (P18): `sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (b59_foundparity.txt:28); 8mut NO-OP MU8 (b59_mutate.txt:9).
-- B67: `sim.orderplay` PASS `ef48ba6df93b94a8` (b67_orderplay.txt:25); 11mut NO-OP MU8 (b67_mutate.txt:12).
-- B64 (P23): `sim.board` PASS 7/7 `1069dfa3c5a25bd6` (b64_board.txt:110); 8mut NO-OP MU9 (b64_mutate.txt:10).
-- B65 (P24): sim.newfound PASS 7/7 `05d26b780c6ecb14` (b65_newfound.txt:27); 9mut NO-OP MU9 (b65_mutate.txt:11).
-- B68 (P27): PASS 7/7 `ddc72b9598435a01` (b68_uiwalk.txt:15); 12/12 NO-OP MU13.
-- B69 (P28): sim.combatrecord PASS 5/5 `5867277359c94474` (b69_combatrecord.txt:17); 9mut NO-OP MU9 (b69_mutate.txt:10).
-- B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
-- B74 (P33): `sim.uiinput` PASS 6/6 `c3443ba32d057216` (b74_uiinput.txt:13); 6mut NO-OP MU7 (b74_mutate.txt:8).
-- B73: `sim.playcli` PASS 6/6 `73128ed88c67f8ad` (b73_playcli.txt:22); 7mut NO-OP MU7 (b73_mutate.txt:8).
-- B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (b75_checkpoint.txt:22); 8mut NO-OP MU8 (b75_mutate.txt:10).
+- B59: `sim.foundparity` 7/7 `4b67bf7f27584b61` (b59_foundparity:28); 8mut NO-OP MU8 (b59_mutate:9).
+- B67: `sim.orderplay` `ef48ba6df93b94a8` (b67_orderplay:25); 11mut NO-OP MU8 (b67_mutate:12).
+- B64: `sim.board` 7/7 `1069dfa3c5a25bd6` (b64_board:110); 8mut NO-OP MU9 (b64_mutate:10).
+- B65: sim.newfound 7/7 `05d26b780c6ecb14` (b65_newfound:27); 9mut NO-OP MU9 (b65_mutate:11).
+- B68: 7/7 `ddc72b9598435a01` (b68_uiwalk:15); 12mut NO-OP MU13 (b68_mutate:14).
+- B69: sim.combatrecord 5/5 `5867277359c94474` (b69_combatrecord:17); 9mut NO-OP MU9 (b69_mutate:10).
+- B66: `sim.humanparity` 8/8 `f6d3159e570d500d`; SCORE 30; 9mut NO-OP MU10 (b66_mutate:11).
+- B74: `sim.uiinput` 6/6 `c3443ba32d057216` (b74_uiinput:13); 6mut NO-OP MU7 (b74_mutate:8).
+- B73: `sim.playcli` 6/6 `73128ed88c67f8ad` (b73_playcli:22); 7mut NO-OP MU7 (b73_mutate:8).
+- B75: `sim.checkpoint` 7/7 `953df090e2ab3b41` (b75_checkpoint:22); 8mut NO-OP MU8 (b75_mutate:10).
 
-- B72 (P31): `sim.orders2` PASS 6/6 `e3c5f704d867e175` (b72_orders2.txt:51); 15mut NO-OP MU15 (b72_mutate.txt:16).
-- B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (b71_goldens.txt:37); 11mut NO-OP MU12 (b71_mutate.txt:13).
-- B76 (P35): `sim.combat2` PASS 9/9 `e7b2e22816a2750a` (b76_combat2.txt:23); 8mut NO-OP MU9 (b76_mutate.txt:11).
-- B79 (P38): `sim.goldenband` PASS 7/7 `858fc50b0870dd2b` (`b79_goldenband.txt:96`); 8mut MU9 (`b79_mutate.txt:10`).
-- B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (b80_savemid.txt:26); 12mut MU12.
-- B77: sim.orders3 PASS 6/6 603e23280967a1e3 (b77_orders3.txt:40) 20mut MU20
+- B72: `sim.orders2` 6/6 `e3c5f704d867e175` (b72_orders2:51); 15mut NO-OP MU15 (b72_mutate:16).
+- B71: `sim.goldens` 7/7 `b69d138026a14a02` (b71_goldens:37); 11mut NO-OP MU12 (b71_mutate:13).
+- B76: `sim.combat2` 9/9 `e7b2e22816a2750a` (b76_combat2:23); 8mut NO-OP MU9 (b76_mutate:11).
+- B79: `sim.goldenband` 7/7 `858fc50b0870dd2b` (`b79_goldenband:96`); 8mut NO-OP MU9 (b79_mutate:10).
+- B80(P39): sim.savemid 8/8 `33e0d9c0c51a0d90` (b80_savemid:26); 12mut NO-OP MU12 (b80_mutate:14).
+- B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut NO-OP MU20; 20mut NO-OP MU20 (b77_mutate:21).
 - P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
-- B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
-- B84 (P42): `sim.bandwork` PASS 7/7 `34c1de2152ea57ee` (`b84_bandwork.txt:47`); 7mut NO-OP MU8 (`b84_mutate.txt:8`).
-- B85 (P43): `sim.combat3` PASS 9/9 `6bf7ba511743b5ee` (`b85_combat3.txt:22`); 9mut MU10
-- B83 (P41): `sim.rng` PASS 7/7 `3d66ad0dffa70970` (`b83_rng.txt:12`); 9mut NO-OP MU10 (`b83_mutate.txt:11`).
-- B86: `sim.pathfind` PASS 7/7 `a5b065dbbf679437` (b86_pathfind.txt:18); 9m; qfix.
-- B87: `sim.metaflow` PASS 6/6 `04caca13fdfbe27c` (`b87_metaflow.txt:13`); 14mut MU8; 15 kinds, unknown rej.
-- B82 (P40): `sim.seedpin` PASS 5/5 `24aa5a033cd060ac` (`b82_seedpin.txt:29`); 8mut NO-OP MU9; forced 0x12345678 CRT+LCG 305419896; 2x30t equal; sim 6.
+- B81: `sim.golden50` 5/5 `37f295086f36d554` (b81_golden50:72); 50t secondary, sim 5 both modes, m289 30/30; 5mut NO-OP MU6 (b81_mutate:7).
+- B84: `sim.bandwork` 7/7 `34c1de2152ea57ee` (`b84_bandwork:47`); 7mut NO-OP MU8 (b84_mutate:9).
+- B85: `sim.combat3` 9/9 `6bf7ba511743b5ee` (`b85_combat3:22`); 9mut NO-OP MU10 (b85_mutate:12).
+- B83: `sim.rng` 7/7 `3d66ad0dffa70970` (`b83_rng:12`); 9mut NO-OP MU10 (b83_mutate:11).
+- B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9m; qfix; 9mut NO-OP MU9 (b86_mutate:10).
+- B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 15 kinds, unknown rej; 14mut NO-OP MU8 (b87_mutate:16).
+- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 => CRT+LCG 305419896; 2x30t equal; sim 6/30 both modes; 8mut NO-OP MU9 (b82_mutate:10).
