@@ -30,7 +30,12 @@ BASE = {
     "subst_caption": UC.subst_caption,
     "sheet_rows": UC.sheet_rows,
     "digest_of": UC.digest_of,
+    "stat_value": UC.stat_value,
+    "sha16_bytes": UC.sha16_bytes,
+    "bc_sha16_bytes": BC.sha16_bytes,
     "MENU": list(BC.MENU),
+    "TABS": list(BC.TABS),
+    "STAT_RECTS": list(BC.STAT_RECTS),
 }
 
 
@@ -41,7 +46,12 @@ def reset():
     UC.subst_caption = BASE["subst_caption"]
     UC.sheet_rows = BASE["sheet_rows"]
     UC.digest_of = BASE["digest_of"]
+    UC.stat_value = BASE["stat_value"]
+    UC.sha16_bytes = BASE["sha16_bytes"]
+    BC.sha16_bytes = BASE["bc_sha16_bytes"]
     BC.MENU[:] = BASE["MENU"]
+    BC.TABS[:] = BASE["TABS"]
+    BC.STAT_RECTS[:] = BASE["STAT_RECTS"]
 
 
 def gates():
@@ -92,6 +102,14 @@ def m7():
     BC.MENU[0] = ("WRONG", BC.MENU[0][1])
 
 
+def m8():
+    BC.TABS[0] = ("WRONG", BC.TABS[0][1])
+
+
+def m9():
+    UC.stat_value = lambda lab, b0: "9"
+
+
 MUTANTS = [
     ("MU1", m1, ["G0"], "PINS icons pin corrupted: G0 pin check fails"),
     ("MU2", m2, ["G1", "G2", "G3", "G4", "G5"],
@@ -105,6 +123,10 @@ MUTANTS = [
     ("MU6", m6, [], "NO-OP: no defect applied, every gate must stay green"),
     ("MU7", m7, ["G3", "G4", "G5"],
      "layout MENU constant corrupted: G3 pin, G4/G5 pins fail"),
+    ("MU8", m8, ["G3", "G4", "G5"],
+     "layout TABS constant corrupted: G3 tabs pin, G4/G5 pins fail"),
+    ("MU9", m9, ["G3", "G4", "G5"],
+     "stat_value forced to constant 9: G3 stats pin, G4/G5 pins fail"),
 ]
 
 

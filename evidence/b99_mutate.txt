@@ -5,4 +5,6 @@ ok   MU4 reddens ['G3', 'G4', 'G5']   owner unit sheet rows reversed: G3 rows, G
 ok   MU5 reddens ['G4', 'G5']   digest salted: G4 digest pin/hash check, G5 digest pin fail
 ok NO-OP NO-OP: no defect applied, every gate must stay green
 ok   MU7 reddens ['G3', 'G4', 'G5']   layout MENU constant corrupted: G3 pin, G4/G5 pins fail
-RUN PASS 6 mutants, NO-OP MU6
+ok   MU8 reddens ['G3', 'G4', 'G5']   layout TABS constant corrupted: G3 tabs pin, G4/G5 pins fail
+ok   MU9 reddens ['G3', 'G4', 'G5']   stat_value forced to constant 9: G3 stats pin, G4/G5 pins fail
+RUN PASS 8 mutants, NO-OP MU6

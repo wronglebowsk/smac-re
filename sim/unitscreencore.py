@@ -187,6 +187,13 @@ def panel_rows(view):
     return out
 
 
+def stat_value(lab, b0):
+    """Left-panel stat strings from the live base-0 record (NUTRIENTS unmodeled)."""
+    if lab == "NUTRIENTS":
+        return "-"
+    return str(b0["storage"]) if lab == "MINERALS" else str(b0["gross"])
+
+
 def build_model(world=None, alpha=None, panes=None, index=UNIT_INDEX):
     if world is None:
         world, _res = live_state()
@@ -201,9 +208,7 @@ def build_model(world=None, alpha=None, panes=None, index=UNIT_INDEX):
     b0 = world.bases[0]
     stats = []
     for lab, r in BC.STAT_RECTS:
-        val = ("-" if lab == "NUTRIENTS" else
-               str(b0["storage"]) if lab == "MINERALS" else str(b0["gross"]))
-        stats.append({"label": lab, "value": val, "rect": list(r)})
+        stats.append({"label": lab, "value": stat_value(lab, b0), "rect": list(r)})
     prow = panel_rows(view)
     prows = [{"text": t, "rect": [PANEL_ROW0[0], PANEL_ROW0[1] + PANEL_PITCH * i,
                                   PANEL_ROW0[0] + 180, PANEL_ROW0[1] + PANEL_PITCH * i + 11]}

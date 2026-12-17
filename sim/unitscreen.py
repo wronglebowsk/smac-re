@@ -184,8 +184,10 @@ def gate_g3(alpha, model0, digest0):
     stats_ok = st == {"NUTRIENTS": "-", "MINERALS": "0", "ENERGY": "2"}
     pnl = model0["panel"]
     rows = [r["text"] for r in pnl["rows"]]
+    exp_rects = [[608, 61 + 11 * i, 788, 72 + 11 * i] for i in range(len(EXPECT_PANEL))]
+    rects_ok = [r["rect"] for r in pnl["rows"]] == exp_rects
     panel_ok = (pnl["title"] == "OWNER UNIT STATUS" and rows == EXPECT_PANEL
-                and pnl["rows"][0]["rect"][:2] == [608, 61])
+                and rects_ok)
     pane = model0["pane"]
     cap_ok = (pane["caption"] == EXPECT_CAPTION
               and all(w in pane["caption"] for w in
