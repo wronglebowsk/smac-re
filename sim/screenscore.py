@@ -107,27 +107,37 @@ def build_artifact(frames, strip_png):
 
 
 class ScreenStack:
-    """Screen-stack state machine over one shared live World."""
+    """Screen-stack state machine over one shared live World.
+
+    Screens are modelled and rendered lazily when first entered from the stack
+    (init renders the start screen); revisits reuse the cached frame.
+    """
 
     def __init__(self, world, alpha=None, panes=None):
         self.world = world
         self.alpha = alpha or BC.load_alpha()
         self.panes = panes or BC.load_panes()
-        self.models = build_models(world, self.alpha, self.panes)
+        self.models = {}
         self.pngs = {}
         self.frames = {}
-        for name in SCREEN_ORDER:
-            png, _img = render_screen(name, self.models[name])
-            self.pngs[name] = png
-            self.frames[name] = make_frame(name, self.models[name], png)
         self.stack = [SCREEN_ORDER[0]]
         self.history = []
+        self.ensure_screen(self.stack[-1])
+
+    def ensure_screen(self, name):
+        if name not in self.frames:
+            model = make_model(name, self.world, self.alpha, self.panes)
+            png, _img = render_screen(name, model)
+            self.models[name] = model
+            self.pngs[name] = png
+            self.frames[name] = make_frame(name, model, png)
+        return self.frames[name]
 
     def current(self):
         return self.stack[-1]
 
     def current_frame(self):
-        return self.frames[self.current()]
+        return self.ensure_screen(self.current())
 
     def enter(self):
         name = self.current()
@@ -136,6 +146,7 @@ class ScreenStack:
             self.history.append(("enter-refused", name, len(self.stack), False))
             return False
         self.stack.append(SCREEN_ORDER[idx + 1])
+        self.ensure_screen(self.current())
         self.history.append(("enter", self.current(), len(self.stack), True))
         return True
 
@@ -145,6 +156,7 @@ class ScreenStack:
                                  False))
             return False
         self.stack.pop()
+        self.ensure_screen(self.current())
         self.history.append(("back", self.current(), len(self.stack), True))
         return True
 
@@ -158,7 +170,8 @@ def walk(stack):
         out.append({"op": "start", "screen": stack.current(),
                     "depth": len(stack.stack), "ok": True,
                     "frame": dict(f), "frame_digest": frame_digest(f),
-                    "png_sha16": sha16_bytes(stack.pngs[stack.current()])})
+                    "png_sha16": sha16_bytes(stack.pngs[stack.current()]),
+                    "png": stack.pngs[stack.current()]})
         break
     for op in ("enter", "enter", "enter", "back", "back", "back"):
         if op == "enter":
@@ -170,12 +183,14 @@ def walk(stack):
                     "depth": len(stack.stack), "ok": ok, "frame": dict(f),
                     "frame_digest": frame_digest(f),
                     "png_sha16": sha16_bytes(stack.pngs[stack.current()]),
+                    "png": stack.pngs[stack.current()],
                     "history": stack.history[-1]})
     return out
 
 
 def text_lines(records, art):
-    out = ["SCREEN WALK order=base>report>map frames=%d" % len(art["frames"])]
+    out = ["SCREEN WALK order=%s frames=%d"
+           % (">".join(art["order"]), len(art["frames"]))]
     for r in records:
         out.append("STEP %-6s screen=%-6s depth=%d ok=%s frame=%s model=%s png=%s"
                    % (r["op"], r["screen"], r["depth"], r["ok"],

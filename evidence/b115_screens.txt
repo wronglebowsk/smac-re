@@ -27,3 +27,4 @@ g3 back_report=True back_base=True root_refused=True fwd=True png=True rep=54c9e
 g4 frame_pins=True rec=True walk=dbe547525197dde4/dbe547525197dde4 strip_pin=True size=(2400, 600) cols=True det=True lines=13 ok=True
 g5 det=True same=True sha=True/524938965f524c18 shape=True calls=2 ok=True
 digest 524938965f524c18
+DISK strip_readback=True sha=c01ebe0470e0bbc7 len=76047 ok=True

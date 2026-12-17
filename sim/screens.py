@@ -86,7 +86,7 @@ def gate_g1(world, stack, alpha, panes, frames0):
                and mp["bases"] == 18 and mp["units"] == 81)
     w2, _r2 = BC.live_state()
     m2 = SC.build_models(w2, alpha, panes)
-    rebuild_ok = all(SC.digest_of(m2[n])[0] == SC.digest_of(stack.models[n])[0]
+    rebuild_ok = all(SC.digest_of(m2[n]) == SC.digest_of(stack.models[n])
                      for n in SC.SCREEN_ORDER)
     ok = calls_ok and ident_ok and w_ok and src_ok and base_ok and rebuild_ok
     row = ("g1 calls=%d ident=%s world=%s src=%s report+map=%s rebuild=%s ok=%s"
@@ -120,7 +120,9 @@ def gate_g3(rec, stack, frames0):
     def same(a, b):
         return (a["frame"] == b["frame"]
                 and a["frame_digest"] == b["frame_digest"]
-                and a["png_sha16"] == b["png_sha16"])
+                and a["png_sha16"] == b["png_sha16"]
+                and a["frame"].get("png_len") == b["frame"].get("png_len")
+                and a["png"] == b["png"])
     rep_ok = same(rec[4], rec[1]) and rec[4]["screen"] == rec[1]["screen"]
     base_ok = same(rec[5], rec[0]) and rec[5]["screen"] == rec[0]["screen"]
     root_ok = same(rec[6], rec[0]) and rec[6]["ok"] is False
@@ -147,6 +149,9 @@ def gate_g4(rec, stack, frames0, strip_png, strip_img, art):
     fwd = [rec[0], rec[1], rec[2]]
     rec_ok = ([r["screen"] for r in fwd] == CANON_ORDER
               and all(SC.frame_digest(r["frame"]) == FRAME_PINS[r["screen"]]
+                      and r["frame"] == frames0[r["screen"]]
+                      and r["png"] == stack.pngs[r["screen"]]
+                      and r["png_sha16"] == PNG_PINS[r["screen"]]
                       for r in fwd))
     walk_ok = art["walk_digest"] == WALK_PIN
     strip_pin_ok = (art["strip_sha16"] == SC.sha16_bytes(strip_png) == STRIP_PIN
@@ -186,11 +191,16 @@ def gate_g5(world, stack, rec, frames0, alpha, panes, strip_png, art, blob,
             digest):
     w2, _r2 = SC.live_state()
     st2 = SC.ScreenStack(w2, alpha, panes)
-    det_ok = (all(SC.frame_digest(st2.frames[n]) == SC.frame_digest(frames0[n])
-                  and st2.pngs[n] == stack.pngs[n] for n in SC.SCREEN_ORDER)
+    rec2 = SC.walk(st2)
+    fwd2 = rec2[:3]
+    det_ok = ([r["screen"] for r in fwd2] == [x["screen"] for x in rec[:3]]
+              and all(SC.frame_digest(r["frame"])
+                      == SC.frame_digest(frames0[r["screen"]])
+                      and r["png"] == stack.pngs[r["screen"]] for r in fwd2)
               and tuple(st2.stack) == tuple(stack.stack))
+    frames2 = {r["screen"]: dict(r["frame"]) for r in fwd2}
     sp2, _im2 = SC.build_strip(st2)
-    art2, blob2, dig2 = SC.build_artifact(st2.frames, sp2)
+    art2, blob2, dig2 = SC.build_artifact(frames2, sp2)
     same_ok = (sp2 == strip_png and blob2 == blob and dig2 == digest)
     sha_ok = (hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16] == digest
               and digest == ART_PIN)
@@ -217,7 +227,8 @@ def evaluate():
     panes = BC.load_panes()
     world, _res = SC.live_state()
     stack = SC.ScreenStack(world, alpha, panes)
-    frames0 = {n: dict(stack.frames[n]) for n in SC.SCREEN_ORDER}
+    rec = SC.walk(stack)
+    frames0 = {r["screen"]: dict(r["frame"]) for r in rec[:3]}
     strip_png, strip_img = SC.build_strip(stack)
     art, blob, digest = SC.build_artifact(frames0, strip_png)
     checks = []
@@ -231,7 +242,6 @@ def evaluate():
     except Exception as e:
         ok, row = False, "g1 EXC %r" % e
     checks.append(("G1", ok, row))
-    rec = SC.walk(stack)
     try:
         ok, row = gate_g2(stack, rec)
     except Exception as e:
@@ -274,9 +284,17 @@ def main(argv=None):
         fh.write("MODEL DIGEST %s\n" % digest)
         fh.write("STRIP SHA16 %s\n" % SC.sha16_bytes(png))
         fh.write("\n".join(rows) + "\ndigest %s\n" % digest)
+        disk = open(EVID_PNG, "rb").read()
+        disk_ok = (disk == png
+                   and SC.sha16_bytes(disk) == STRIP_PIN
+                   and len(disk) == STRIP_LEN)
+        fh.write("DISK strip_readback=%s sha=%s len=%d ok=%s\n"
+                 % (disk == png, SC.sha16_bytes(disk), len(disk), disk_ok))
     print("\n".join(rows))
     n_ok = sum(1 for _, o in gates if o)
-    good = n_ok == len(gates)
+    good = n_ok == len(gates) and disk_ok
+    print("DISK strip_readback=%s sha=%s len=%d ok=%s"
+          % (disk == png, SC.sha16_bytes(disk), len(disk), disk_ok))
     print(("PASS B115: %d/%d gates  digest %s" if good else
            "FAIL B115: %d/%d gates  digest %s") % (n_ok, len(gates), digest))
     return 0 if good else 1

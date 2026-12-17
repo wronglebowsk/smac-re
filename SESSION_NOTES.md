@@ -287,5 +287,9 @@ reseed events.
 - NAMED: rotated ONE settled FULL block VERBATIM — B77 (1164 B, sha1
   0b7dfe939d540d3541d0aad2c669f288841df7a1) -> `docs/named-archive-b115-b77-rows.md`; stub + new
   B115 block leaves NAMED 249,998/250,000 B.
+- Review #519 fixes: `ScreenStack` renders models lazily on enter/back (cached on revisit);
+  G3 compares full PNG bytes + png_len, G4 ties forward records to strip bytes, G1 compares full
+  model blobs, G5 walks a fresh stack, `text_lines` derives order from artifact, `main` re-reads
+  the written strip (`evidence/b115_screens.txt:30` DISK ok).
 - DECLARED UNMODELED: screen transition animation/timing and input semantics beyond enter/back;
   B93/B105/B110 unmodeled rows carry over. No box, /proc, gdb or binary load.
