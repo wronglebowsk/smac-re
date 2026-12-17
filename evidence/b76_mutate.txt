@@ -5,6 +5,7 @@ ok  MU4  reddens ['G3']   MU4: G3 tie-break keeps first candidate
 ok  MU5  reddens ['G4']   MU5: G4 bombard numerator 3 -> 4
 ok  MU6  reddens ['G5']   MU6: G5 retreat guard always None
 ok  MU7  reddens ['G6']   MU7: G6 parity exact_a pin 8 -> 9
-ok  MU8  reddens []   NO-OP: NO-OP docstring space
+ok  MU8  reddens ['G8']   MU8: G8 B52 regress digest pin zeroed
+ok  MU9  reddens []   NO-OP: NO-OP docstring space
 ok  NO-OP control all gates green True
-RUN PASS 7 mutants, NO-OP MU8
+RUN PASS 8 mutants, NO-OP MU9

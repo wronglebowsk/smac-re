@@ -308,7 +308,7 @@ def armor_base_ex(deft, att=None, allow_psi=0):
     s = armor_signed(deft)
     if allow_psi == 0 and (s < 0 or (att is not None and weapon_signed(att) < 0)):
         if att is None:
-            return psi_ratios()["def"][deft.domain]
+            return psi_ratios()["def"][0]     # DAT_0092a2e8 (row 17 col 1 = 2)
         return psi_ratios()["def"][deft.domain] << 3
     v = max(1, min(9999, s))
     return v << 3 if att is not None else v

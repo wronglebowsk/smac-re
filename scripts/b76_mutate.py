@@ -24,8 +24,8 @@ EVID = os.path.join(ROOT, "evidence", "b76_mutate.txt")
 BASE = {
     "B69_SHA16": b.B69_SHA16, "BOMB_NUM": b.BOMB_NUM, "TIE_LAST": b.TIE_LAST,
     "SCORE_PLAN_MULT": b.SCORE_PLAN_MULT, "PARITY": copy.deepcopy(b.PARITY),
-    "weapon_base_ex": C.weapon_base_ex, "se_spread": C.se_spread,
-    "retreat_allowed": C.retreat_allowed, "doc": b.__doc__,
+    "REGRESS": copy.deepcopy(b.REGRESS), "weapon_base_ex": C.weapon_base_ex,
+    "se_spread": C.se_spread, "retreat_allowed": C.retreat_allowed, "doc": b.__doc__,
 }
 
 
@@ -35,6 +35,7 @@ def reset():
     b.TIE_LAST = BASE["TIE_LAST"]
     b.SCORE_PLAN_MULT = BASE["SCORE_PLAN_MULT"]
     b.PARITY = copy.deepcopy(BASE["PARITY"])
+    b.REGRESS = copy.deepcopy(BASE["REGRESS"])
     C.weapon_base_ex = BASE["weapon_base_ex"]
     C.se_spread = BASE["se_spread"]
     C.retreat_allowed = BASE["retreat_allowed"]
@@ -85,6 +86,11 @@ def mu7():
 
 
 def mu8():
+    """G8 regress pin tamper: B52 expected digest zeroed."""
+    b.REGRESS["b52"] = "0" * 16
+
+
+def mu9():
     """NO-OP: module docstring trailing space changes nothing."""
     b.__doc__ = BASE["doc"] + " "
 
@@ -97,7 +103,8 @@ MUTANTS = [
     ("MU5", mu5, ["G4"], "G4 bombard numerator 3 -> 4"),
     ("MU6", mu6, ["G5"], "G5 retreat guard always None"),
     ("MU7", mu7, ["G6"], "G6 parity exact_a pin 8 -> 9"),
-    ("MU8", mu8, [], "NO-OP docstring space"),
+    ("MU8", mu8, ["G8"], "G8 B52 regress digest pin zeroed"),
+    ("MU9", mu9, [], "NO-OP docstring space"),
 ]
 
 
@@ -120,7 +127,7 @@ def main():
         "ok " if all(g.values()) else "BAD", all(g.values())))
     ok_all = ok_all and all(g.values())
     pass_m = [m for m in MUTANTS if m[2]]
-    lines.append(("RUN PASS %d mutants, NO-OP MU8" if ok_all else "RUN FAIL %s") %
+    lines.append(("RUN PASS %d mutants, NO-OP MU9" if ok_all else "RUN FAIL %s") %
                  (len(pass_m),))
     os.makedirs(os.path.dirname(EVID), exist_ok=True)
     with open(EVID, "w") as fh:

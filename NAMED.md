@@ -1,15 +1,15 @@
-## B76 (s351, P35, 8/8, 7mut NO-OP MU8) — combat depth (`sim/combat2.py`, arms in `sim/combat.py`). `python3 -u -m sim.combat2` -> **`PASS B76: 8/8 gates  digest 5dd3df72bee804dc`** (`evidence/b76_combat2.txt:21`); `b76_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b76_mutate.txt:10`).
+## B76 (s351, P35, 9/9, 8mut NO-OP MU9) — combat depth (`sim/combat2.py`, arms `sim/combat.py`). `python3 -u -m sim.combat2` -> **`PASS B76: 9/9 gates  digest e7b2e22816a2750a`** (`evidence/b76_combat2.txt:23`); `b76_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b76_mutate.txt:11`).
 | claim | ev | conf |
 |---|---|---|
-| G0 alpha rows probe mode 11/plan 11/missile flag ch8/PB 99; B69 sha16; shard anchors | `evidence/b76_combat2.txt:4` | V MU1 |
-| G1 missile W12 144 vs 96 (no-opp 18/12, PB 792); probe-probe 16/16; probe-scout 0/8 | `evidence/b76_combat2.txt:6` | V MU2 |
-| G2 se_spread map; socio MORALE 2->+1, 4->0; clamp 1..6; psi raw | `evidence/b76_combat2.txt:8` | V MU3 |
-| G3 stack pick x16 plan<8/9 last-tie; probe->plan 0x0b; dead removed | `evidence/b76_combat2.txt:10` | V MU4 |
-| G4 bombard n 2/7/999; floor cap 5/0/5; air skip/0x20; no att damage | `evidence/b76_combat2.txt:12` | V MU5 |
+| G0 alpha probe mode11/PLANS[11]/RULES[2]=3,2/missile ch8/PB99, B69 sha, body anchors | `evidence/b76_combat2.txt:4` | V MU1 |
+| G1 missile W12 144 vs 96, no-opp 18/12, PB 792; probe-probe 16/16; dir checks 0/8, 8, 8; psi no-opp 3/2 | `evidence/b76_combat2.txt:6` | V MU2 |
+| G2 se_spread map; socio MORALE 2->+1 4->0; clamp 1..6; psi raw | `evidence/b76_combat2.txt:8` | V MU3 |
+| G3 stack list order/size, reversed tie picks other, probe->0x0b, dead removed | `evidence/b76_combat2.txt:10` | V MU4 |
+| G4 bombard n 2/7/999; floor cap 5/0/5; air skip/0x20; no att dmg | `evidence/b76_combat2.txt:12` | V MU5 |
 | G5 COMBATRETREATED netplay human alive only | `evidence/b76_combat2.txt:14` | V MU6 |
-| G6 B69 parity 47/47, A 8/47 D 17/47, 0 probe/missile fights | `evidence/b76_combat2.txt:16` | V MU7 |
-| G7 determinism x2; B52 2269ba678d88a622 & B69 5867277359c94474 unchanged | `evidence/b76_combat2.txt:18`, `evidence/b52_combat.txt:23`, `evidence/b69_combatrecord.txt:17` | V MU8 |
-| OPEN: modifier triggers, dialog flow, facility morale terms, stack cleanup, PRNG, messages | `evidence/b76_combat2.txt:22` | OPEN |
+| G6 B69 parity 47/47; A 8/47 D 17/47; 0 probe/missile fights | `evidence/b76_combat2.txt:16` | V MU7 |
+| G7 determinism x2; G8 live re-measure B52 2269ba678d88a622, B69 5867277359c94474 | `evidence/b76_combat2.txt:18`, `:20` | V MU8 |
+| OPEN: modifier triggers, dialog flow, facility morale, stack cleanup, PRNG, messages | `evidence/b76_combat2.txt:24` | OPEN |
 
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |

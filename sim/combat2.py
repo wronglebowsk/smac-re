@@ -29,6 +29,7 @@ B69_SHA16 = "0d837676bce64596"
 BOMB_NUM, BOMB_DEN = 3, 2
 SCORE_PLAN_MULT = 16
 PARITY = dict(valid=47, exact_a=8, exact_d=17, chassis_missile=0, plan0b=0)
+REGRESS = dict(b52="2269ba678d88a622", b69="5867277359c94474")
 RETREAT = "COMBATRETREATED"
 
 
@@ -115,8 +116,12 @@ def resolve_stack(att, stack, rng, mods_att=(), mods_def=(), trace=None):
 
 
 def bombard_n(A, D):
-    """n = clamp((3*A)//max(1,2*D) + 1, 1, 999) (RULES row 2 = 3,2)."""
-    den = max(1, BOMB_DEN * D)
+    """n = clamp((3*A)//den + 1, 1, 999); den = clamp(2*D, 1, 9999999).
+
+    Both guards are in FUN_00502cd0 (shard_012.c:32474-32486): `puVar10=2*D;
+    if (puVar10<1) puVar10=1; else if (9999999<puVar10) puVar10=9999999`.
+    """
+    den = min(9999999, max(1, BOMB_DEN * D))
     n = (BOMB_NUM * A) // den + 1
     if n < 1:
         n = 1
@@ -211,34 +216,52 @@ def gate_g0():
     rows_ok = (C.fld("WEAPONS", 18, 0) == "Probe Team"
                and C.fld("WEAPONS", 18, 3) == str(C.PROBE_WEAPON_MODE)
                and C.fld("PLANS", 11, 0) == "Covert Ops"
+               and [str(x).strip() for x in a["RULES"][2]["fields"]] == ["3", "2"]
                and C.fld("WEAPONS", 13, 2) == str(C.BLAST_STRENGTH_LIMIT)
                and [C.chassis_missile(i) for i in range(9)]
                == [i == C.MISSILE_CHASSIS for i in range(9)])
     s15, s12 = _shard(SH15), _shard(SH12)
     wb = _fn_body(s15, 0x5ac310)
     ab = _fn_body(s15, 0x5ac440)
+    se15 = _fn_body(s15, 0x5ac0a0)
+    f720 = _fn_body(s12, 0x4fe720)
+    f930 = _fn_body(s12, 0x4fe930)
+    b90 = _fn_body(s12, 0x500b90)
+    bomb = _fn_body(s12, 0x502cd0)
     anchors = {
         "weapon probe head": "[iVar2] == '\\v'" in wb and "return 0x10;" in wb,
         "armor probe head": "return 0x10;" in ab and "[param_1] * 0x10] == '\\v'" in ab,
         "x3/2": "(&DAT_0092ae85)[" in wb and "(iVar2 * 3) / 2;" in wb
                 and "cVar1 < 'c'" in wb,
-        "psi <<3": wb.count("<< 3") >= 2,
-        "se caller": "(&DAT_0094d6b8" in s12 and "(&DAT_0094d68c" in s12
-                     and "FUN_005ac0a0" in s12
-                     and "(&DAT_0093329c)[iVar3] + param_1" in s15,
-        "stack chains": "&DAT_009332a8" in s12 and "&DAT_009332aa" in s12
+        "psi <<3": wb.count("<< 3") >= 2 and "return DAT_0092a2e8;" in ab
+                   and ab.count("<< 3") >= 1,
+        "se caller": all(k in se15 for k in (
+            "(&DAT_0094d6b8", "iVar4 < -4", "iVar4 = -4", "iVar4 = iVar4 + 1",
+            "iVar4 = iVar4 + -1", "(int)uVar1 < 0", "6 < (int)uVar1"))
+            and all(k in f720 for k in (
+                "(&DAT_0094d68c + uVar5 * 0x20bc)", "1 < *(int *)(&DAT_0094d68c",
+                "param_1 = param_1 + 1;"))
+            and all(k in f930 for k in (
+                "(&DAT_0094d68c + uVar5 * 0x20bc)", "1 < *(int *)(&DAT_0094d68c",
+                "iVar2 = iVar2 + 1;")),
+        "stack chains": "(int)&DAT_009332a8 + local_8" in b90
+                        and "(&DAT_009332aa)[param_1 * 0x1a]" in b90
                         and "FUN_00500b90(" in s12,
-        "bombard": "DAT_0092a288" in s12 and "DAT_0092a28c" in s12
-                   and "FUN_005acdb0(" in s12,
+        "bombard": all(k in bomb for k in (
+            "DAT_0092a28c * local_24", "DAT_0092a288 * local_10",
+            "/ (int)puVar10 + 1;", "(int)puVar10 < 1", "9999999 < (int)puVar10",
+            "999 < iVar6", "iVar6 = 999;")) and "FUN_005acdb0(" in s12,
         "retreat": "s_COMBATRETREATED_0068d590" in s12,
     }
     with open(RAW, "rb") as fh:
         raw_sha = hashlib.sha256(fh.read()).hexdigest()[:16]
     ok = counts_ok and rows_ok and raw_sha == B69_SHA16 and all(anchors.values())
     rows = [
-        "    alpha: %s; rows Probe Team mode %s, Covert Ops, PB strength %s, missile flag %s"
-        % (counts, C.fld("WEAPONS", 18, 3), C.fld("WEAPONS", 13, 2),
-           [i for i in range(9) if C.chassis_missile(i)]),
+        "    alpha: %s; rows Probe Team mode %s, PLANS[11]=%s, PB strength %s, RULES[2]=%s, "
+        "missile flag %s" % (counts, C.fld("WEAPONS", 18, 3), C.fld("PLANS", 11, 0),
+                             C.fld("WEAPONS", 13, 2),
+                             [str(x).strip() for x in a["RULES"][2]["fields"]],
+                             [i for i in range(9) if C.chassis_missile(i)]),
         "    shard anchors: %s; B69 raw sha16 %s == %s" % (anchors, raw_sha, B69_SHA16),
         _line(ok, "G0", "pins + alpha rows: WEAPONS 21/DEFENSES 10/PLANS 13/CHASSIS 9/"
               "TRIAD 3, probe mode 11 row 18, PLANS row 11 Covert Ops, missile flag only "
@@ -264,25 +287,33 @@ def gate_g1():
                 and C.armor_base_ex(probe, probe) == 16
                 and C.weapon_base_ex(probe, scout) == 0
                 and C.armor_base_ex(C.UnitType(weapon=18, armor=0, reactor=1),
-                                    scout) == 8)
+                                    scout) == 8
+                and C.armor_base_ex(probe, scout) == 8
+                and C.armor_base_ex(C.UnitType(weapon=20, armor=0, reactor=1, chassis=0),
+                                    probe) == 8)
     # probe-vs-probe is special both ways; a probe attacking a non-probe is 0
     psi_ok = (C.weapon_base_ex(C.UnitType(weapon=12), C.UnitType(weapon=0, domain=0)) == 24
               and C.weapon_base_ex(C.UnitType(weapon=12), None) == 3
-              and C.armor_base_ex(C.UnitType(weapon=0, armor=9, domain=1), None) == 1)
+              and C.armor_base_ex(C.UnitType(weapon=0, armor=9, domain=1), None) == 2
+              and C.weapon_base_ex(C.UnitType(weapon=0, armor=9, domain=1), None) == 1)
     ok = d_ok and probe_ok and psi_ok
     rows = [
         "    domain: missile-chassis W12=%d vs normal=%d (no opponent %d/%d); PB 99 "
         "excluded %d/%d; weapon probe-vs-probe %d, armor %d, probe-vs-scout weapon %d "
-        "armor %d; psi no-opponent %d, psi armor no-opponent %d" % (
+        "armor %d, probe-def vs scout %d, nonprobe-mode armor vs covert %d; psi no-opponent "
+        "%d, psi armor no-opponent %d" % (
             d[0], d[1], d[2], d[3], d[4], d[5],
             C.weapon_base_ex(probe, probe), C.armor_base_ex(probe, probe),
             C.weapon_base_ex(probe, scout),
             C.armor_base_ex(C.UnitType(weapon=18, armor=0, reactor=1), scout),
+            C.armor_base_ex(probe, scout),
+            C.armor_base_ex(C.UnitType(weapon=20, armor=0, reactor=1, chassis=0), probe),
             C.weapon_base_ex(C.UnitType(weapon=12), None),
             C.armor_base_ex(C.UnitType(weapon=0, armor=9, domain=1), None)),
         _line(ok, "G1", "0x92ae85 x3/2 + 0x0b probe arms: Missile W12 144 vs 96 "
               "(12*3//2<<3), no-opponent 18, PB 99 excluded 792; probe-vs-probe 16/16, "
-              "probe-vs-nonprobe 0 weapon / 8 armor; psi no-opponent 3/1"),
+              "probe-vs-nonprobe 0 weapon / 8 armor, probe-def vs scout 8, nonprobe-mode "
+              "armor vs covert 8; psi no-opponent 3/2 (DAT_0092a2dc/2e8)"),
     ]
     return ok, rows
 
@@ -329,9 +360,12 @@ def gate_g3():
     c = C.Unit(scout, 2)
     st = Stack([a, b, c])
     got = pick_defender(att, st)
+    # same scores -> last wins: reversing the stack order changes the pick
+    st_rev = Stack([c, b, a])
+    got_rev = pick_defender(att, st_rev)
     # a D=256*..; b D=512*.. remHP 5/10 -> scaled 512*5//10=256, /8=32; *16 plan<8=512
     # c same as a -> tie last wins? a scaled 256, /8=32 *16 = 512; c equal -> c wins
-    order_ok = st.order() == [a, b, c] and len(st) == 3
+    order_ok = st.order() == [a, b, c] and len(st) == 3 and got is c and got_rev is a
     probe_st = Stack([a, b])
     pprobe = C.Unit(probe, 2)
     probe_pick_ok = pick_defender(pprobe, probe_st) is None
@@ -348,11 +382,13 @@ def gate_g3():
         and out["defender"] not in st2.units and st2.units == [d1]
     ok = order_ok and got is c and probe_pick_ok and rem_ok
     rows = [
-        "    stack order %s len %d; pick over [a,b(dmg5),c] = %s (plan<8 x%d score tie "
-        "last wins); probe attacker picks %s; resolve_stack removes dead -> %s" % (
-            True, len(st), "c" if got is c else "other", SCORE_PLAN_MULT,
+        "    stack list %s len %d; pick over [a,b(dmg5),c] = %s, reversed [c,b,a] = %s "
+        "(plan<8 x%d score tie last wins); probe attacker picks %s; resolve_stack removes "
+        "dead -> %s" % (
+            order_ok, len(st), "c" if got is c else "other",
+            "a" if got_rev is a else "other", SCORE_PLAN_MULT,
             "covert" if probe_pick_ok else "wrong", rem_ok),
-        _line(ok, "G3", "multi-defender stack: chain order, FUN_00500b90 scoring "
+        _line(ok, "G3", "multi-defender stack: list order + size, FUN_00500b90 scoring "
               "((D*remHP/maxHP)//8 - W) x16 for plan<8/9, probe attacker only plan 0x0b, "
               "dead defender removed, survivors stay"),
     ]
@@ -476,8 +512,26 @@ def gate_g7():
     return ok, rows
 
 
+def gate_g8():
+    g52, r52 = C.measure()
+    d52 = C._digest(r52)
+    g69, r69 = R.measure()
+    d69 = R._digest(r69)
+    ok = (d52 == REGRESS["b52"] and d69 == REGRESS["b69"]
+          and all(o for _, o in g52) and all(o for _, o in g69))
+    rows = [
+        "    regress: B52 digest %s == %s all %d/%d; B69 digest %s == %s all %d/%d" % (
+            d52, REGRESS["b52"], sum(o for _, o in g52), len(g52),
+            d69, REGRESS["b69"], sum(o for _, o in g69), len(g69)),
+        _line(ok, "G8", "B52/B69 live re-measure: sim.combat digest 2269ba678d88a622 and "
+              "sim.combatrecord digest 5867277359c94474 unchanged after the B76 arms"),
+    ]
+    return ok, rows
+
+
 GATES = [("G0", gate_g0), ("G1", gate_g1), ("G2", gate_g2), ("G3", gate_g3),
-         ("G4", gate_g4), ("G5", gate_g5), ("G6", gate_g6), ("G7", gate_g7)]
+         ("G4", gate_g4), ("G5", gate_g5), ("G6", gate_g6), ("G7", gate_g7),
+         ("G8", gate_g8)]
 
 HEAD = ["B76  combat depth - 0x92ae85 domain weapon + 0x0b probe + SE-morale caller + "
         "stack/bombard/retreat + B69 parity"]
@@ -522,7 +576,7 @@ def main(argv=None):
     pass_ok = same and n_ok == n_all
     out = list(HEAD) + rows1 + [
         "DIGEST %s" % d1,
-        "PREVIOUS DIGEST %s" % d2,
+        "SECOND PASS DIGEST %s" % d2,
         ("PASS B76: %d/%d gates  digest %s" if pass_ok else "FAIL B76: %d/%d gates  digest %s")
         % (n_ok if same else 0, n_all, d1),
         DECLARED,
