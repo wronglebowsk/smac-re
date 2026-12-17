@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-308-308.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-308-308.md` — the chain of older archives continues there.
 
 ## Session 310-chain2 (2026-11-19, M331 CLOSED, STATIC: +2fc/+308 = upkeep INCOME siblings)
 

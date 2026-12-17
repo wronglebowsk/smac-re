@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-310-311.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-310-311.md` — the chain of older archives continues there.
 
 ## Session 312 (s312-chain1, REVIEW ROUND on PR #346 / M332, STATIC, zero box)
 The local Strata review posted 10 findings (3 P1, 7 P2), `evidence/ai_review/pr346_20261121_195950.md` (14,738/16,384 completion tokens, NOT truncated). Every one was triaged by **tightening the instrument, not the prose**: new gate **G9** (six sub-measurements), 4 new mutants MU18-MU21, new selftest row ST6. `python3 -u scripts/m332_difficulty_census.py` -> `PASS M332: 9/9 gates`, digest `d2691dc5abb39240` (`evidence/m332_difficulty_census.txt:110-111`); `python3 -u scripts/m332_mutate.py` -> `PASS HARNESS 22/22` (20 scored + 1 NO-OP inert, 0 MISMATCH, 0 CRASH) digest(rows) `a9a944201849d026` (`evidence/m332_mutate.txt:23-25`); `--selftest` 6/6.

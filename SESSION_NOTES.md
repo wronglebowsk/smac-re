@@ -265,11 +265,11 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 
 ## Session 354 — round 9 prep: wire the founding law into the loop + RNG draw schedule (P52-P57)
 
-- s353 outcome: 6 DONE. B88 seedpin50 PASS 5/5 86125120165cd9c7 (two 50t forced-seed traces equal 50/50;
-  sim 6/50 both modes, div turn 7 n_bases 19 vs 18). B89 rngcensus PASS 6/6 ae0194d0912143e7 (272 sites,
+- s353 outcome: 6 DONE. B88 seedpin50 PASS 5/5 86125120165cd9c7 (evidence/b88_seedpin50.txt:19,26: two 50t forced-seed traces equal 50/50;
+  sim 6/50 both modes, div turn 7 n_bases 19 vs 18). B89 rngcensus PASS 6/6 ae0194d0912143e7 (evidence/b89_rngcensus.txt:3: 272 sites,
   91 fns: 92 lcg_draw, 170 crt_rand, 9 lcg_seed, 1 lcg_state). B90 aifound PASS 6/6 ac9f2ef69a4b6e72
-  (predicate+chooser FUN_0055f650 zero RNG refs; forced trace n_bases 30/30 turns 7-30; m289 30/30 intact).
-  B91 board2 PASS 6/6 4bf04dc2a609cf41. B92 combat4 PASS 8/8 ca850e1e579de04b. B93 basescreen PASS 6/6
-  4057d1dc377af633 (PNG sha16 876aab3935fa5453). P0-P51 all DONE.
+  (evidence/b90_aifound.txt:13,21,25: predicate+chooser FUN_0055f650 zero RNG refs; forced trace n_bases 30/30 turns 7-30; m289 30/30 intact).
+  B91 board2 PASS 6/6 4bf04dc2a609cf41 (evidence/b91_board2.txt:4,9,12,15). B92 combat4 PASS 8/8 ca850e1e579de04b (evidence/b92_combat4.txt:20). B93 basescreen PASS 6/6
+  4057d1dc377af633 (evidence/b93_basescreen.txt:25; PNG sha16 876aab3935fa5453 at :18). P0-P51 all DONE.
 - s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
   sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).

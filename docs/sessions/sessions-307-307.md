@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-300-305.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-300-305.md` — the chain of older archives continues there.
 
 ## Session 307 (2026-11-19, M329 CLOSED, pick (viii), STATIC, zero box) — `FUN_0041a8f0` = `ui_governor_options_pane(widget, page)`; `NAMED ## M329` governs
 

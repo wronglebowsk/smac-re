@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-333-333.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-333-333.md` — the chain of older archives continues there.
 
 ## Session 334-chain2 (2026-11-24) — M364: the NOUNS of the 13 faction-relations bits — 0x1 = PACT, 0x8 = AT WAR (V); the other 11 are standing flags (INF)
 - Lever: `FUN_00426d60(fac,tgt,mask)` = `(rel[fac][tgt] & mask) != 0` — 17 insns, `imul 0x20bc`, 0 stores.

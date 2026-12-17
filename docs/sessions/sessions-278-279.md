@@ -8,8 +8,7 @@ numerically-newest archives (`5/5`, `evidence/b25_merge_state.txt:14`) and rejec
 quoted on a cite line that reconciles with neither the cited file nor its replacement on
 the same line (that rule reddened here once - `## Session 296` in `SESSION_NOTES.md`).
 
-Older sessions: `docs/sessions/sessions-276-277.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-276-277.md` — the chain of older archives continues there.
 
 ## Session 278 (2026-11-17/18, M313 - NAME THE EVENTS: pick (i') - the 15 thunk callers and 53 hub sites collapse onto ONE interaction band wired to TWO command pumps; pumpA's door is a data pointer at 0x6724a8 in a multi-table .text run from 0x672290 (post-review narrowing); pumpB's entry installed at startup as a callback)
 

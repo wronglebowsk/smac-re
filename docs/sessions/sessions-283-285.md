@@ -3,8 +3,7 @@
 Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot
 file readable in one context window. Same evidence file paths apply.
 
-Older sessions: `docs/sessions/sessions-280-282.md` — the hot file cites only THIS archive, so
-the chain onward lives here; without this line the older archives are orphans (s292).
+Older sessions: `docs/sessions/sessions-280-282.md` — the chain of older archives continues there.
 
 ## Session 283 (2026-11-18, close-out: M314 MERGED as #299, docs cursor)
 - `milestone.py merge 299` verdict GREEN on the review head (`gate` pass 13 s), main = `e638772`. No re-review arrived after the fixes were pushed (Greptile reviews once, on OPEN) - recorded honestly as "none", not as a second pass. Full P2 accounting: single PR comment https://github.com/wronglebowsk/smac-re/pull/299#issuecomment-6978365896.
