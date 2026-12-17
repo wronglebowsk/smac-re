@@ -1,0 +1,11 @@
+ok   MU1 reddens ['G0']   PINS icons pin corrupted: G0 pin check fails
+ok   MU2 reddens ['G1', 'G2', 'G3', 'G4', 'G5']   live owner swapped to faction 2 (4 bases): G1 list/parity, G2 caption/rect, G3 rows, G4/G5 pins fail
+ok   MU3 reddens ['G2', 'G3', 'G4', 'G5']   report caption header left unsubstituted: G2 caption, G3 pane caption, G4/G5 pins fail
+ok   MU4 reddens ['G3', 'G4', 'G5']   list row text stripped of its production field: G3 rows, G4/G5 pins fail
+ok   MU5 reddens ['G4', 'G5']   digest salted: G4 digest pin/hash check, G5 digest pin fail
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+ok   MU7 reddens ['G3', 'G4', 'G5']   layout MENU constant corrupted: G3 pin, G4/G5 pins fail
+ok   MU8 reddens ['G3', 'G4', 'G5']   layout TABS constant corrupted: G3 tabs pin, G4/G5 pins fail
+ok   MU9 reddens ['G3', 'G4', 'G5']   stat_value forced to constant 9: G3 stats pin, G4/G5 pins fail
+ok   MU10 reddens ['G1', 'G3', 'G4', 'G5']   row productions blanked in owner_rows: G1 production parity, G3 rows/panel, G4/G5 pins fail
+RUN PASS 9 mutants, NO-OP MU6

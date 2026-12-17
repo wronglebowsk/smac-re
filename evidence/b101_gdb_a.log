@@ -1,0 +1,197 @@
+0xeb43d8f3 in ?? ()
+Breakpoint 1 at 0x5804b6
+Breakpoint 2 at 0x5804c7
+Breakpoint 3 at 0x5804c1
+Breakpoint 4 at 0x5b0a01
+Breakpoint 5 at 0x5b0a07
+Breakpoint 6 at 0x5907f5
+Breakpoint 7 at 0x591051
+Breakpoint 8 at 0x64c6ee
+Breakpoint 9 at 0x51f554
+Breakpoint 10 at 0x625ad4
+Breakpoint 11 at 0x625a0f
+Breakpoint 12 at 0x625a89
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x00000000
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x3c6ef35f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x47502932
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xd1ccf6e9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xaaf95334
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x6252e503
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x9f2ec686
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x57fe6c2d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xa3d95fa8
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x00000000
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x3c6ef35f
+[New LWP 523850]
+[New LWP 523851]
+[New LWP 523852]
+[New LWP 523853]
+[New LWP 523854]
+[New LWP 523855]
+[New LWP 523856]
+[New LWP 523857]
+[New LWP 523858]
+[New LWP 523859]
+[New LWP 523860]
+[New LWP 523861]
+[New LWP 523862]
+[New LWP 523863]
+[New LWP 523864]
+[LWP 523862 exited]
+[LWP 523861 exited]
+[LWP 523864 exited]
+[LWP 523863 exited]
+[LWP 523851 exited]
+[LWP 523850 exited]
+[New LWP 523865]
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x47502932
+[New LWP 523866]
+[New LWP 523867]
+[New LWP 523868]
+[New LWP 523869]
+[New LWP 523870]
+[New LWP 523871]
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xd1ccf6e9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xaaf95334
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x6252e503
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x9f2ec686
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x57fe6c2d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xa3d95fa8
+TIMEHOOK site=5804b6 forced=0x12345678 (305419896)
+CRT_SRAND state=0x12345678 (305419896)
+TIMEHOOK site=5804c1 forced=0x12345678 (305419896)
+LCG_SEED call=625ad4 arg=0x12345678 (305419896) ret=0x005804c7 year=0 round=0 lcg_before=0x81fdbee7
+LCG_INIT state0x999fa0=0x12345678 (305419896)
+BOUNDARY t=0 year=0 round=0 crt=0x12345678 (305419896) lcg=0x12345678 (305419896) ptd=0x01400f80 src=seed
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x12345678
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0x75432777
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=0 round=0 lcg_before=0xcd305e6a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=2150 round=50 lcg_before=0x25dbfac1
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=2150 round=50 lcg_before=0x4b5c952c
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000ffff w4=0x005ebb62 lo=0 hi=65535 year=2150 round=50 lcg_before=0x84de0e9b
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2150 round=50 lcg_before=0xe2aa733e
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2150 round=50 lcg_before=0xea0f8185
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2150 round=50 lcg_before=0xf2d08520
+BOUNDARY year=2151 round=51 crt=0xcb650cb5 (3412397237) lcg=0xa63075ff (2788193791) ptd=0x01400f80 src=yearstore
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2151 round=51 lcg_before=0xa63075ff
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2151 round=51 lcg_before=0x81cf8b52
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2151 round=51 lcg_before=0x207db289
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2151 round=51 lcg_before=0x67549a54
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2151 round=51 lcg_before=0x436c41a3
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2151 round=51 lcg_before=0x34003aa6
+BOUNDARY year=2152 round=52 crt=0x0b59e864 (190441572) lcg=0xb20611cd (2986742221) ptd=0x01400f80 src=yearstore
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2152 round=52 lcg_before=0xb20611cd
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2152 round=52 lcg_before=0x6eda88c8
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2152 round=52 lcg_before=0x4b8f9587
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2152 round=52 lcg_before=0xe27c553a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2152 round=52 lcg_before=0x995e6351
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2152 round=52 lcg_before=0x54b5447c
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2152 round=52 lcg_before=0x7308d5ab
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000006 w4=0x00588577 lo=0 hi=6 year=2152 round=52 lcg_before=0x76b6ef0e
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2152 round=52 lcg_before=0x7f56ab15
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2152 round=52 lcg_before=0xf10d0170
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2152 round=52 lcg_before=0xcc9aa60f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2152 round=52 lcg_before=0x75ea5c22
+BOUNDARY year=2153 round=53 crt=0xa25c18e7 (2723944679) lcg=0x995d2d19 (2573020441) ptd=0x01400f80 src=yearstore
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2153 round=53 lcg_before=0x995d2d19
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000006 w4=0x00588577 lo=0 hi=6 year=2153 round=53 lcg_before=0x8d9333a4
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2153 round=53 lcg_before=0x1e7feab3
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2153 round=53 lcg_before=0xabec3076
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2153 round=53 lcg_before=0xce426d5d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2153 round=53 lcg_before=0xdb768f18
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2153 round=53 lcg_before=0x97cfc797
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2153 round=53 lcg_before=0x3941400a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2153 round=53 lcg_before=0x653d2fe1
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2153 round=53 lcg_before=0x6e9707cc
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2153 round=53 lcg_before=0xca21a0bb
+BOUNDARY year=2154 round=54 crt=0x4bbffd7c (1270873468) lcg=0x98719ede (2557583070) ptd=0x01400f80 src=yearstore
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2154 round=54 lcg_before=0x98719ede
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2154 round=54 lcg_before=0xc32e78a5
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2154 round=54 lcg_before=0x71f9d1c0
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2154 round=54 lcg_before=0x0b711a1f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2154 round=54 lcg_before=0x6e9ca0f2
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2154 round=54 lcg_before=0xfa258ba9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2154 round=54 lcg_before=0x897d60f4
+BOUNDARY year=2155 round=55 crt=0x55716881 (1433495681) lcg=0xa44217c3 (2755794883) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x00002888 (10376) ret=0x00519d3a year=2155 round=55 lcg_before=0xa44217c3
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2155 round=55 lcg_before=0x00002888
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2155 round=55 lcg_before=0x41df3247
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2155 round=55 lcg_before=0x6bbbcafa
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2155 round=55 lcg_before=0x5a41de11
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2155 round=55 lcg_before=0xbfeb003c
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2155 round=55 lcg_before=0xa351de6b
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2155 round=55 lcg_before=0xdea8e0ce
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2155 round=55 lcg_before=0xc8b271d5
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2155 round=55 lcg_before=0xa4a69930
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2155 round=55 lcg_before=0xef9ddacf
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2155 round=55 lcg_before=0xaad889e2
+BOUNDARY year=2156 round=56 crt=0x811eade8 (2166271464) lcg=0xa76fffd9 (2809135065) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x00002895 (10389) ret=0x00519d3a year=2156 round=56 lcg_before=0xa76fffd9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2156 round=56 lcg_before=0x00002895
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2156 round=56 lcg_before=0x432960f0
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2156 round=56 lcg_before=0x99987f8f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2156 round=56 lcg_before=0x40f767a2
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2156 round=56 lcg_before=0x3b1bc299
+BOUNDARY year=2157 round=57 crt=0x7930fe24 (2033253924) lcg=0x4d51cb24 (1297206052) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028a2 (10402) ret=0x00519d3a year=2157 round=57 lcg_before=0x4d51cb24
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2157 round=57 lcg_before=0x000028a2
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2157 round=57 lcg_before=0x44738f99
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2157 round=57 lcg_before=0xc7753424
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000006 w4=0x00588577 lo=0 hi=6 year=2157 round=57 lcg_before=0x27acf133
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0xb64c84f6
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0xf751b7dd
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0x4f6c5798
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0xfdadf617
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0x76909c8a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0x299fe261
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0x2939184c
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2157 round=57 lcg_before=0x736f773b
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0x275c835e
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2157 round=57 lcg_before=0xeca71325
+BOUNDARY year=2158 round=58 crt=0xa0e31e6d (2699239021) lcg=0xb128aa40 (2972232256) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028af (10415) ret=0x00519d3a year=2158 round=58 lcg_before=0xb128aa40
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2158 round=58 lcg_before=0x000028af
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2158 round=58 lcg_before=0x45bdbe42
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2158 round=58 lcg_before=0xf551e8b9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2158 round=58 lcg_before=0x0e627ac4
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2158 round=58 lcg_before=0x317d4753
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x0000000c w4=0x00588577 lo=0 hi=12 year=2158 round=58 lcg_before=0xa151a496
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2158 round=58 lcg_before=0x07ce12fd
+BOUNDARY year=2159 round=59 crt=0x052e4e89 (86920841) lcg=0x982bb838 (2553002040) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028bc (10428) ret=0x00519d3a year=2159 round=59 lcg_before=0x982bb838
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2159 round=59 lcg_before=0x000028bc
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2159 round=59 lcg_before=0x4707eceb
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2159 round=59 lcg_before=0x232e9d4e
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2159 round=59 lcg_before=0xf5180455
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2159 round=59 lcg_before=0xacae09b0
+BOUNDARY year=2160 round=60 crt=0x0199612c (26829100) lcg=0x4b51914f (1263636815) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028c9 (10441) ret=0x00519d3a year=2160 round=60 lcg_before=0x4b51914f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2160 round=60 lcg_before=0x000028c9
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000016 w4=0x00519dbe lo=0 hi=22 year=2160 round=60 lcg_before=0x48521b94
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000014 w4=0x0051a6fc lo=0 hi=20 year=2160 round=60 lcg_before=0x510b51e3
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2160 round=60 lcg_before=0xdbcd8de6
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2160 round=60 lcg_before=0x27decc0d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2160 round=60 lcg_before=0xf5517e08
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2160 round=60 lcg_before=0x789189c7
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000601 w4=0x005aa212 lo=0 hi=1537 year=2160 round=60 lcg_before=0xcd273c7a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000501 w4=0x005aa212 lo=0 hi=1281 year=2160 round=60 lcg_before=0x316fa191
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000c81 w4=0x005aa212 lo=0 hi=3201 year=2160 round=60 lcg_before=0x00a2edbc
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000601 w4=0x005aa212 lo=0 hi=1537 year=2160 round=60 lcg_before=0x66c9edeb
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000381 w4=0x005aa212 lo=0 hi=897 year=2160 round=60 lcg_before=0x256eaa4e
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x000003ab w4=0x005aa212 lo=0 hi=939 year=2160 round=60 lcg_before=0xdc86ad55
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000801 w4=0x005aa212 lo=0 hi=2049 year=2160 round=60 lcg_before=0x05a29eb0
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2160 round=60 lcg_before=0xd01b224f
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2160 round=60 lcg_before=0xf7322b62
+BOUNDARY year=2161 round=61 crt=0x8a4b313c (2320183612) lcg=0x03d63359 (64369497) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028d6 (10454) ret=0x00519d3a year=2161 round=61 lcg_before=0x03d63359
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2161 round=61 lcg_before=0x000028d6
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2161 round=61 lcg_before=0x499c4a3d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2161 round=61 lcg_before=0x7ee80678
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2161 round=61 lcg_before=0xc2831777
+BOUNDARY year=2162 round=62 crt=0x23a978ec (598309100) lcg=0xa30f8e6a (2735705706) ptd=0x01400f80 src=yearstore
+LCG_SEED call=625ad4 arg=0x000028e3 (10467) ret=0x00519d3a year=2162 round=62 lcg_before=0xa30f8e6a
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000064 w4=0x00519d54 lo=0 hi=100 year=2162 round=62 lcg_before=0x000028e3
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2162 round=62 lcg_before=0x4ae678e6
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000003 w4=0x00588577 lo=0 hi=3 year=2162 round=62 lcg_before=0xacc4bb0d
+DRAWCALL call=625a0f ecx=0x00999fa0 w0=0x00625b06 w1=0x00000000 w2=0x00000009 w4=0x00588577 lo=0 hi=9 year=2162 round=62 lcg_before=0xa938a108
+[Inferior 1 (process 523839) detached]

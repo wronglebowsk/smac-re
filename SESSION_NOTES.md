@@ -269,6 +269,55 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - s354 outcome: 6 DONE. B94 playai PASS 6/6 08b19713d110adbf (evidence/b94_playai.txt:15,21,24: law foundings in loop; honest score vs forced30 3/30 & forced50 3/50, div turn 4 n_bases 20 vs 18; m289 30/30 intact at :18). B95 drawsched PASS 5/5 4969e47eb6ed5dd7 (evidence/b95_draws.txt:12-25: 13 boundary states, 12 intervals, two gdb runs; CRT 570-820 steps/turn, LCG 4-16). B96 rngattr PASS 4/4 9a4ac988e66311e2 (evidence/b96_rngattr.txt:4-9: roots turn_loop/main/ai_hub/ai_strategy; 91 consumers = 84 reachable + 7 unreachable). B97 regress PASS 5/5 1bc9caf8dae6b694 (evidence/b97_regress.txt:58-63: 48 rungs 37 OK/9 CHANGED/2 FAIL; known_drift 11/11 recorded — these are expected-count bookkeeping, pins not yet re-pinned; P61/B103 triages them). B98 combat5 PASS 8/8 2f7904f935ffe721 (evidence/b98_combat5.txt:20). B99 unitscreen PASS 6/6 e97a6b4caf4dd977 (evidence/b99_unitscreen.txt:28). P0-P57 all DONE.
 - s355 prep: P58/B100 sim.foundtime (b42), P59/B101 drawcalls box (b43), P60/B102 sim.rngreplay (b44), P61/B103 regress drift triage (p0), P62/B104 combat6 (b41), P63/B105 reportscreen (b46).
 
+## Session 355-b44 — B102: RNG draw replay from pinned B95 boundary states (sim.rngreplay)
+
+- **PICK**: P60/B102 READY on origin/main; branch `milestone/b102`; spine §B102 authored first.
+- **ACCEPT**: `python3 -u -m sim.rngreplay` -> `PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd` (`evidence/b102_rngreplay.txt:39`), x2 identical; `python3 -u scripts/b102_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b102_mutate.txt:10`): MU1 G0+G4; MU2 G0; MU3 G1+G3+G4; MU4 G1+G3+G4; MU5 G2; MU6 G0+G4; MU7 G3+G4; MU8 G4.
+- **MODEL** `sim/rngreplaycore.py` + `sim/rngreplay.py`: parses B95 (`evidence/b95_draws.txt:12-25` sha16 32e1a29713db9966): 12 rows, 13 boundary states, 7 seed args; interval k start = seed.arg else boundary k, walks `lcg_steps` via `rngcore.lcg_step` to boundary k+1; value v = state & 0xffff; collapse `lo+((v*(hi-lo))>>16)`; 15 literal ranges rescanned (46 sites) + identity: 107x16=1712 checks.
+- **TABLE** (`evidence/b102_rngreplay.txt:21-32`): counts 9,6,12,11,7,11,5,14,7,5,16,4 = 107 == B95 lcg_steps 12/12; firsts 10103..19005; table sha16 c7723491282380c1.
+- **UNMODELED**: per-call (lo,hi)/call-site attribution (B101/B96), CRT stream, step-only calls, trailing round-62 seed, non-literal ranges; no box//proc/gdb/binary. **B101 MERGE**: B101/B103/B105 landed during close; optional B101 join now prints per-turn call-site rows vs n (all 12 match True, `evidence/b102_rngreplay.txt:4-17`, never a gate/digest); rotated CHAIN-PICKS VERBATIM (`docs/named-archive-b102-chainpicks-rows.md`, `evidence/b102_named_rotate.txt:2`) for headroom.
+- **NEXT**: P60 DONE; next READY slice on origin/main.
+
+## Session 355-b46 — B105: city/report list screen from live state (sim.reportscreen)
+
+- **PICK**: P63/B105 READY on origin/main; branch `milestone/b105`; spine §B105 authored first.
+- **ACCEPT**: `python3 -u -m sim.reportscreen` -> `PASS B105: 6/6 gates  digest 7833abaa032e0863` (`evidence/b105_reportscreen.txt:24`), x2 identical; `python3 -u scripts/b105_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU6` (`evidence/b105_mutate.txt:11`): MU1 G0; MU2 G1-G5; MU3 G2-G5; MU4 G3-G5; MU5 G4+G5; MU7/MU8/MU9 G3-G5; MU10 G1+G3-G5.
+- **MODEL** `sim/reportscreencore.py`+`sim/reportscreen.py`: live one-round World (18 bases/81 units, year 2150, own_player 3 UNIV); owner bases [0] University Base pop 3 queue 2 Scout Patrol 28,42 == save base-0 decode; owner-2 list 4 rows / owner-5 ids (4,12,16) prove the generalized row builder; PNG 800x600 RGB sha16 9d6048fdec54048f, text digest 8 lines.
+- **SCREEN**: Icons.pcx background + B93 MENU/TABS/STATS chrome + right panel CITY REPORT (5 rows) + Script.txt PRODQUEUE listbox pane (xs 500, rect 139,402,639,568) with declared header `City Report UNIV - 1 base`; row `UNIVERSITY BASE size 3 production Scout Patrol`.
+- **ROTATION**: NAMED 248,809 B -> rotated two settled full blocks VERBATIM to `docs/named-archive-b105-m377-m340-rows.md` via `scripts/b105_named_rotate2.py`: `## M377` (bullet block 1339->1198 stub, sha1 435c63dad138b94b2686a5cc6419387e057dc7e9) and `## M340` (table block 1912->1458 stub, sha1 04fc676e308c71ce9dda6c1bf7ee655db28a9dba); verify counts table AND bullet claims (`evidence/b105_named_rotate2.txt:2` VERIFY PASS); NAMED 249,138 B with the B105 block (`evidence.py budget`).
+- **UNMODELED**: no Script.txt city-report pane (PRODQUEUE geometry reused, header declared); real screen is CPane; no icons/scroll/selection, only the owner's scalar list + 5 summary rows.
+- **NEXT**: P63 DONE; next READY slice on origin/main.
+
+## Session 355-p0 — B103: regression drift triage (sim.regress)
+
+- **PICK**: P61/B103 READY; branch `milestone/b103`; spine §B103 first; frozen pre-B103 `data/regress_manifest_b97.json` (canonical sha16 `be03a096fc89607f`, 48 rungs, 11 drift) + `evidence/b97_regress.txt` (sha16 `a835aa5053ac93db`, SUMMARY :57 = 48/37/9/2).
+- **ACCEPT**: `python3 -u -m sim.regress` -> `PASS B103: 6/6 gates  digest 195261c7dac6917b` (`evidence/b103_drift.txt:80`), x2 identical; `python3 -u scripts/b103_mutate.py` -> `RUN PASS 25 mutants, NO-OP MU14` (`evidence/b103_mutate.txt:27`; red sets `:1-26`; MU13/15 kill G5/G1; DR<rung> x11 kill rows).
+- **DISPOSITIONS** (`evidence/b103_drift.txt:9-21`): 11/11, 0 unexplained. stale-pin 6 pins updated: B45/B58->953df090e2ab3b41, B53->e29afba1c1377442, B64->8fb8e0cc36e7c2c7, B65->7d8e2f6c7f85c3d9, B67->e7b1f713f964c02d; superseded 3 (explained-but-unfixed, stay CHANGED): B60->B66 f6d3159e570d500d, B62->B68 ddc72b9598435a01, B63->B64 8fb8e0cc36e7c2c7; env-clobbered 2 pins unchanged: B49/B56 (autosaves 5..1 rewritten 2026-12-16 22:22-22:23 to years 2168..2172, expected 2208..2212 absent, 0/17 sig, SE 9a574116c6fb750d != 68fd5fcc19aa09ee; not recoverable locally -> env-dependent).
+- **MODEL** `sim/regresscore.py` + `sim/regress.py`: `derive_dispositions` reads ONLY frozen manifest+table; `corpus_cause` checks slots 5..1 mtimes/years/sig/SE digest; pins applied once, `known_drift` 11->5 (B49/B56/B60/B62/B63); live 43/3/2, live digest 6d6346881f2e6c02; table digest fbaa5038a83e276e.
+- **GATES** (`evidence/b103_drift.txt`): G0 frozen pins+table+applied pins (`:73`), G1 classifier 8+selfchecks 3 (`:74`), G2 derivation+independence+unexplained probe (`:75`), G3 live+ledger+revert probe (`:76`), G4 env cause (`:77`), G5 x2 artifact (`:78`).
+- **UNMODELED**: expected autosave corpus not restored; 3 superseded stay CHANGED; board runs 48 accepts and rewrites B49/B56/B64 evidence (restored, not committed); env check local; no box/gdb/binary.
+- **NEXT**: P61 DONE; next READY slice on origin/main.
+
+## Session 355-b43 — B101: draw-call attribution on the box
+
+- **PICK**: P59/B101 READY; branch `milestone/b101`; spine §B101 first.
+- **ACCEPT**: `python3 -u -m sim.drawcalls` -> `PASS B101: 6/6 gates  digest c57ca2bad13f76be` (`evidence/b101_drawcalls.txt:51`), x2; `scripts/b101_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU10` (`evidence/b101_mutate.txt:10`): MU1/MU2 G0; MU3 G1+G5; MU4 G2+G3+G4+G5; MU5/MU9 G3+G5; MU6 G4; MU7 G5.
+- **BOX (n100 Wine+gdb)**: `evidence/b101_hook.gdb` 4a3d7aecc1492fac = B95 10 bps + 0x625a0f/0x625a89 guarded `if $ecx == 0x999fa0` (thiscall; unfiltered 5192 local calls); m54b_clean, `smac_play --turns 12 --no-orders --no-verify` b101a|b101b; logs b101_gdb_a/b 0d2321a77799e753/24a2bdd5e8dabb2b; traces trace_b101a/b 5ffb745b1496aaa2/29c819beff47bdb6; pids 523839/528734; 13 bounds, 9 seeds, 129 events A==B.
+- **MODEL** `sim/drawcallscore.py`+`sim/drawcalls.py`: `w0==0x625b06` -> site=w4 via 625af1; `0x625b15` -> site=w2 via 625b08; else direct. Intervals 0..11: 107 advances (all via 625af1; 0 625a89 hits, 625b08 0 static callers), per-turn [9,6,12,11,7,11,5,14,7,5,16,4] == B95 lcg (`evidence/b95_draws.txt:14-25`); 18 pre-t0 + 4 post-t12 outside.
+- **SITES** 0x588577 FUN_00585720 76; 0x5ebb62 FUN_005ebb36 6; 0x519d54/0x519dbe/0x51a6fc FUN_00519b00 1/1/1; 0x5aa212 FUN_005aa030 7; all call+5 in `evidence/b101_callsites.txt` b26089e9ec5534f9.
+- **GATES** (`evidence/b101_drawcalls.txt`): G0 pins (:45); G1 A==B (:46); G2 vs B95 (:47); G3 sites+census+wrapper probe, site sha 110ab5cf hist sha 3ceab871 (:15-37,40,48); G4 chain 12/12 walked 107+7 (:41,49); G5 digest x2 (:50).
+- **ROTATION** (merge): settled full blocks B66 -> `docs/named-archive-b101-b66-rows.md` and M380 -> `docs/named-archive-b101-m380-rows.md` VERBATIM (`scripts/b101_named_rotate*.py --verify` PASS); NAMED 250,726 -> 249,875 B.
+- **UNMODELED**: only 0x625a0f/0x625a89 entries attributed; pre/post draws; 2-level stack; CRT; step path probe-only; no box in accept.
+- **NEXT**: P59 DONE; next READY slice on origin/main.
+## Session 355-b42 — B100: founding timing law (sim.foundtime, BLOCKED)
+
+- **PICK**: P58/B100 READY on origin/main; branch `milestone/b100`; spine §B100 first.
+- **ACCEPT**: `python3 -u -m sim.foundtime` -> `PASS B100-PROBE: 7/7 gates  digest 6ceb163b990935f0` (`evidence/b100_foundtime.txt:26`), x2 identical; `python3 -u scripts/b100_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b100_mutate.txt:9`): MU1 G0+G6; MU2 G1+G6; MU3 G2+G6; MU4 G3+G6; MU5 G4+G6; MU6 G5+G6; MU7 G6.
+- **DECODED** `sim/foundtime.py`: FUN_0055f650 callers = FUN_0050d140 (`shard_013.c:2170`), FUN_0056cdf0 (`shard_014.c:13716`). FUN_005aa030 callers = FUN_0048b9a0 (`shard_009.c:9362`, tech-pick chain FUN_005ab000), FUN_0059ce10 (`shard_015.c:14436`, caps 3/4/5), FUN_0059ec90 (`shard_015.c:16401`). Ordering: FUN_005208f0 FUN_00520540 (visit) < FUN_00556690 (strategy) < FUN_005a1ad0 (`shard_013.c:11659,11666,11668`); FUN_00520c10 `:11787,11795`; FUN_00521070 `:11984,12130`. Visit FUN_004ef6d0: income add (`shard_012.c:20695`), governor FUN_004e5ae0 (`:20707`) calls FUN_004f6030 (`:14831`, 30,475 B, 0 RNG) and FUN_004e5560 (`:14832`, head store `:14650`), pay loop `:20711`, gate `:20722`; visit `_rand` sites `:21785,21873,21882` all after the prelude. Save 18/18 bases pending 0, 12 distinct stale heads (base0 2).
+- **BLOCKED**: traces carry only the 9 aggregate fields, so Colony Pod completion rounds need the undecoded per-round governor FUN_004f6030 choice; verdict DERIVED from those premises, predicted None; P58 BLOCKED, PASS B100 not claimed.
+- **REVIEW #507** 10 fixed: G4 visit RNG sites + governor call edges (no false zero-ref); G5 derived probe; G0 trace B; G1 42 shards; G4 head distinctness; G6 declared PINS; NAMED full-path; NEXT_PROMPT metrics.
+- **ROTATION** (merge): M375+M359+M356 VERBATIM -> `docs/named-archive-b100-m375-m359-m356-rows.md` (`evidence/b100_named_rotate.txt:4`); NAMED 250,731 -> 249,784 B.
+- **UNMODELED**: governor, 0x94e5a8/0x94eca8 site gates, unit movement, destroy r14; no box//proc/gdb/binary.
 ## Session 355-b41 — B104: combat batch 6 — air-drop direction encoding (`local_c ^ 4`) + combat message layer
 
 - **PICK**: P62/B104 READY on origin/main; branch `milestone/b104`; spine §B104 authored first; no box.
@@ -277,4 +326,5 @@ Older sessions: `docs/sessions/sessions-350-351.md` (7 sessions: Session 350-b43
 - **CORRECTION**: B98 `airdrop5` lacks FUN_004cf4c0:1950-1957 (enemy base + non-combat weapon -> NONCOMDROP); `airdrop6` models it (B98 digests pinned).
 - **OPEN**: `DAT_00920434` label (B85 human-present; `m77gate1.gdblog:56` solo reads 0; M738 netgame flag) -> literal `flag_920434`.
 - **UNMODELED**: $-formatting/tables, 0x8f7944 lists, timer guards, 550350 draw, 555030 ZOC, UI, PRNG. No box.
+- **ROTATION** (merge): NAMED 250,219 -> 249,728 B; settled full blocks M338+M339 moved VERBATIM to `docs/named-archive-b104-m338-m339-rows.md` via `scripts/b104_named_rotate.py` (`evidence/b104_named_rotate.txt:1`, verify PASS).
 - **NEXT**: P62 DONE; next READY slice on origin/main.

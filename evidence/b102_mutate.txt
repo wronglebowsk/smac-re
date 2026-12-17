@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0', 'G4']   SHA_B95_PIN zeroed: B95 evidence sha16 != pin -> G0; G4 shape checks the artifact b95_sha16 against the pin -> G4
+ok   MU2 reddens ['G0']   B_SEED_MUL 13->12: reseed arg law fails -> G0
+ok   MU3 reddens ['G1', 'G3', 'G4']   chain() drops the last draw per interval: counts != B95 lcg_steps -> G1; table counts + digest move -> G3; artifact values move -> G4
+ok   MU4 reddens ['G1', 'G3', 'G4']   seed ignored (prev_lcg start): walks miss the boundary -> G1; first/last + table digest move -> G3; artifact moves -> G4
+ok   MU5 reddens ['G2']   collapse shifts >>15: 1712 range-collapse checks mismatch -> G2
+ok   MU6 reddens ['G0', 'G4']   literal_ranges drops the last range: 14 ranges/44 sites and range digest -> G0; artifact ranges shrink -> G4
+ok   MU7 reddens ['G3', 'G4']   TABLE_DIGEST_PIN zeroed: G3 pin and G4 shape -> red
+ok   MU8 reddens ['G4']   digest salted with id(art): build1 != build2 and digest != pin -> G4
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 8 mutants, NO-OP MU9

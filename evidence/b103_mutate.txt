@@ -1,0 +1,27 @@
+ok   MU1 reddens ['G0', 'G5']   frozen manifest pin zeroed: G0 frozen_sha and G5 shape fail
+ok   MU2 reddens ['G0', 'G5']   frozen table sha zeroed: G0 table_ok and G5 shape fail
+ok   MU3 reddens ['G0', 'G2', 'G3', 'G5']   current manifest pins not applied (frozen manifest loaded): G0 pins/drift, G2 applied, G3 counts, G5 manifest sha fail
+ok   MU4 reddens ['G2', 'G3', 'G5']   disposition derivation blinded (returns []): G2 rows, G3 dispos_ok, G5 shape fail
+ok   MU5 reddens ['G2', 'G3', 'G5']   derivation uses the rewritten current pins instead of the frozen manifest: G2 counts, G3 dispos_ok, G5 fail
+ok   MU6 reddens ['G2', 'G3', 'G5']   env-clobbered rows flipped to stale-pin: G2 counts/pins, G3 bad rows, G5 fail
+ok   MU7 reddens ['G2']   unrecognized frozen status treated as stale-pin: unexplained probe misses, G2 red only
+ok   MU8 reddens ['G3', 'G5']   counts pin corrupted (ok+1): G3 counts_pin and G5 live_counts shape fail
+ok   MU9 reddens ['G0', 'G3', 'G5']   known_drift ledger emptied: G0 drift, G3 ledger/ledger_eq, G5 manifest sha fail
+ok   MU10 reddens ['G0', 'G2', 'G3', 'G5']   superseded pin B60 reverted: G0 pin_ok, G2 applied, G3 bad row, G5 manifest sha fail
+ok   MU11 reddens ['G2', 'G4', 'G5']   env cause years blinded to expected: G2 table digest, G4 years, G5 shape/digest fail
+ok   MU12 reddens ['G5']   triage digest salted: G5 digest pin fails
+ok   MU13 reddens ['G5']   artifact shape narrowed (env_cause dropped): G5 shape/digest fail
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+ok   DRB45 reddens ['G2', 'G3', 'G5']   disposition row B45 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB49 reddens ['G2', 'G3', 'G5']   disposition row B49 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB53 reddens ['G2', 'G3', 'G5']   disposition row B53 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB56 reddens ['G2', 'G3', 'G5']   disposition row B56 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB58 reddens ['G2', 'G3', 'G5']   disposition row B58 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB60 reddens ['G2', 'G3', 'G5']   disposition row B60 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB62 reddens ['G2', 'G3', 'G5']   disposition row B62 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB63 reddens ['G2', 'G3', 'G5']   disposition row B63 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB64 reddens ['G2', 'G3', 'G5']   disposition row B64 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB65 reddens ['G2', 'G3', 'G5']   disposition row B65 flipped: G2 counts/table, G3 row check, G5 fail
+ok   DRB67 reddens ['G2', 'G3', 'G5']   disposition row B67 flipped: G2 counts/table, G3 row check, G5 fail
+ok   MU15 reddens ['G1']   corrupt-pin self-check expectation flipped to OK: G1 selfchecks fail
+RUN PASS 25 mutants, NO-OP MU14
