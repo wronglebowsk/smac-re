@@ -1,0 +1,4 @@
+rotated M315: 2281 B -> 482 B stub, sha1 2bbdc79af43cc73dedc882de63b783012bafdf37
+NAMED.md 248786 B (was 250585 B)
+M315: archived 2281 B  sha1 computed 2bbdc79af43cc73dedc882de63b783012bafdf37 stub 2bbdc79af43cc73dedc882de63b783012bafdf37 match=True  tokens body 5 stub 6 lost 0 invented 0  claims archived 0 stub-bullets 1 citations lost 0 unbounded-ticks 0
+VERIFY PASS
