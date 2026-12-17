@@ -106,12 +106,14 @@ def m6():
 
 
 def m7():
-    """Determinism defect: a per-call id() field enters the artifact."""
+    """Determinism defect: a per-call counter field enters the artifact."""
     base = BASE_CAL["build_artifact"]
+    seq = [0]
 
     def fake(prod_text, ta_text, tb_text):
         st = base(prod_text, ta_text, tb_text)
-        st["nonce"] = id(st)
+        seq[0] += 1
+        st["nonce"] = seq[0]
         return st
     cal.build_artifact = fake
 
@@ -120,16 +122,32 @@ def m8():
     pass
 
 
+def m9():
+    """Destroy anchor defect: destroy live_turn anchored on the drop boundary (16)."""
+    base = BASE_CC["events"]
+
+    def fake(parsed):
+        ev = base(parsed)
+        if ev["destroy"]:
+            d = dict(ev["destroy"])
+            d["live_turn"] = d["drop_boundary"] - 2150
+            ev = {"founders": ev["founders"], "destroy": d}
+        return ev
+    cc.events = fake
+
+
 MUTANTS = [
-    ("MU1", m1, ["G0"], "PROD_PIN zeroed -> G0 red only (artifact pins read the file)"),
+    ("MU1", m1, ["G0"], "PROD_PIN zeroed -> G0 red only; artifact reads actual file sha16"),
     ("MU2", m2, ["G1", "G6"],
      "parsed owner_transfers emptied -> G1 red; artifact G6"),
     ("MU3", m3, ["G2", "G6"], "item0 switches = item0 count -> G2 red; artifact G6"),
     ("MU4", m4, ["G3", "G6"], "r75 founder unit +1 -> G3 red; artifact G6"),
     ("MU5", m5, ["G4", "G6"], "mapping turn-year off by one -> G4 red; artifact G6"),
     ("MU6", m6, ["G5", "G6"], "trace A row 0 n_after +1 -> G5 red; artifact G6"),
-    ("MU7", m7, ["G6"], "id() nonce in artifact -> G6 determinism red only"),
+    ("MU7", m7, ["G6"], "per-call counter nonce in artifact -> G6 determinism red only"),
     ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G3", "G4", "G5", "G6"],
+     "destroy live_turn anchored on drop boundary 16 -> G3 destroy check, G4, G5, G6"),
 ]
 
 

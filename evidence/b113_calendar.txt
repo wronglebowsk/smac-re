@@ -5,8 +5,8 @@ ok   G0 pins + calendar text parse  three sha16 pins match; 30 contiguous bounda
 G1  boundary counts [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22] -> sum 574 | transitions {2163: 1, 2166: -1, 2167: 1, 2170: 1, 2176: 1, 2180: 1} | drops [(2166, 16, 4, 5)] | transfers [(2156, 15, 11, 1, 2), (2164, 20, 10, 1, 2), (2167, 12, 6, 5, 2), (2174, 4, 4, 5, 2)] | listed-owner contradictions 0
 ok   G1 boundary snapshots + transitions  per-year bases=N series equals the expected 18..22 series; count transitions recomputed from headers equal the footer transitions; destroy drop and 4 owner transfers parsed; every listed tile owner change agrees with them
 
-G2  run events 212 (per-year decl ok True) | item0 21 switch 14 | item2 17 | footer total 216 minus run = {2: 2, -3: 2} | intra-year pairs 59 bad 0 | names_ok True
-ok   G2 queue chains (212 run events)  212 run events equal per-year header counts; 21 item0 Colony Pod choices, 14 switches (head_before != 0), 17 item2; footer 216 = run 212 + 4 pre-boundary events (items 2 and -3, two each); 59 intra-year pairs all continuous; item names match sim.ai POLICY_ITEMS
+G2  run events 212 (per-year decl ok True) | item0 21 switch 14 | item2 17 | footer total 216 minus run = {2: 2, -3: 2} | intra-year continuations 59 (events 212 - rows 153) | names_ok True (sim/ai.py POLICY_ITEMS {0: 'Colony Pod', 2: 'Scout Patrol'})
+ok   G2 queue chains (212 run events)  212 run events equal per-year header counts; 21 item0 Colony Pod choices, 14 switches (head_before != 0), 17 item2; footer 216 = run 212 + 4 pre-boundary events (items 2 and -3, two each); 59 intra-year continuations (events - rows; chain tokens encode items only); item names match sim/ai.py POLICY_ITEMS (0 Colony Pod, 2 Scout Patrol)
 
 G3  founders [(2162, 62, 62, 6, 20, 48, 18), (2166, 66, 61, 1, 48, 26, 18), (2169, 69, 55, 1, 43, 25, 19), (2175, 75, 75, 5, 27, 25, 20), (2179, 79, 85, 1, 46, 30, 21)] | next-snapshot 5/5 | block FOUND annotation 5/5 | chain_ok True | destroy {'kind': 'destroy', 'round': 65, 'event_year': 2165, 'drop_boundary': 2166, 'live_turn': 15, 'tile': [16, 4], 'owner': 5}
 ok   G3 founders (5) + r65 destroy  5 founders (rounds 62,66,69,75,79 -> results 18,18,19,20,21); round==year-2100; AIPOD/PODCALL/FOUNDCALL 0x00563d8b chain; result == new base index/tile/owner in the next boundary block; destroy drop (2166,(16,4),owner 5) -> round 65, event year 2165, live turn 15
@@ -21,7 +21,7 @@ G5  trace rows 30 years 2151..2180 a==b True | row-by-row matches 28/30 | mismat
     trace delta turns [12, 14, 16, 19, 25, 28] vs derived live delta turns [12, 15, 16, 19, 25, 29] | early rows (turn,year,trace) [[14, 2165, 18], [28, 2179, 22]] | misattributed 2
 ok   G5 trace row-by-row n_bases + misattribution  both pinned traces carry 30 rows years 2151..2180 with equal n_bases; 28/30 rows equal the live-label series; trace turns 14 (2165: 18 vs 19) and 28 (2179: 22 vs 21) carry the next turn's value one turn early = destroy r65 and founder r79; trace deltas [12,14,16,19,25,28] vs live [12,15,16,19,25,29]
 
-G6  determinism x2 digest 7bb0866f08c7011f [sha256(blob)[:16]] | len 3337 pin 7bb0866f08c7011f/3337 | schema smac-calendar/1
-ok   G6 determinism + smac-calendar/1 digest  two independent builds give the identical canonical smac-calendar/1 digest 7bb0866f08c7011f; sha256(blob)[:16] == pin; 3337 B == pin
+G6  determinism x2 digest 88f4713ae2b865af [sha256(blob)[:16]] | len 3323 pin 88f4713ae2b865af/3323 | schema smac-calendar/1
+ok   G6 determinism + smac-calendar/1 digest  two independent builds give the identical canonical smac-calendar/1 digest 88f4713ae2b865af; sha256(blob)[:16] == pin; 3323 B == pin
 
-PASS B113: 7/7 gates  digest 7bb0866f08c7011f
+PASS B113: 7/7 gates  digest 88f4713ae2b865af

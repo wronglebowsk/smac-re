@@ -157,4 +157,4 @@ audit the NAMED registry by heading identity after the merge).
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
 - P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
-- B113: sim.calendar 7/7 7bb0866f08c7011f (b113_calendar:27); 7mut.
+- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.

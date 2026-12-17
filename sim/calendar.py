@@ -12,6 +12,7 @@ trace_b82b.jsonl, quantifying the trace misattribution at trace turns 14 and 28.
 import hashlib
 import json
 import os
+import re
 import sys
 
 from . import calendarcore as cc
@@ -27,8 +28,8 @@ TRACE_A_PIN = "e4bf6767cc3168ec"
 TRACE_B_PIN = "f31ddcfcd3f649be"
 MAP_PIN = "51d086960e067434"
 SERIES_PIN = "d301c514c4a1ab59"
-DIGEST_PIN = "7bb0866f08c7011f"
-BLOB_BYTES_PIN = 3337
+DIGEST_PIN = "88f4713ae2b865af"
+BLOB_BYTES_PIN = 3323
 
 EXPECT_YEARS = list(range(2151, 2181))
 EXPECT_COUNTS = [18] * 12 + [19, 19, 19] + [18] + [19, 19, 19] + [20] * 6 + [21] * 4 + [22]
@@ -59,6 +60,21 @@ def read_text(path):
     return open(path, "rb").read().decode("utf-8")
 
 
+def load_policy_items():
+    """Read sim/ai.py POLICY_ITEMS so the item-name check reads the policy table."""
+    try:
+        txt = read_text(os.path.join(ROOT, "sim", "ai.py"))
+    except OSError:
+        return None
+    m = re.search(r"POLICY_ITEMS\s*=\s*\{([^}]*)\}", txt)
+    if not m:
+        return None
+    out = {}
+    for k, v in re.findall(r"(\d+)\s*:\s*(\"[^\"]*\"|'[^']*')", m.group(1)):
+        out[int(k)] = v[1:-1]
+    return out or None
+
+
 def queue_events(parsed):
     """Flatten parsed chains into per-row event records."""
     out = []
@@ -82,8 +98,7 @@ def queue_stats(parsed):
         hist[e["item"]] = hist.get(e["item"], 0) + 1
     return {"events": len(evs), "item0": len(item0),
             "item0_switch": sum(1 for e in item0 if e["head_before"] != 0),
-            "item2": hist.get(2, 0), "hist": hist, "pairs": pairs,
-            "intra_bad": []}
+            "item2": hist.get(2, 0), "hist": hist, "pairs": pairs}
 
 
 def owner_history_ok(parsed, transfers, drops):
@@ -154,8 +169,7 @@ def build_artifact(prod_text, ta_text, tb_text):
         "mapping_digest": digest16(mapping),
         "queue": {"run_events": qs["events"], "footer_total": sum(footer["item_counts"].values()),
                   "item0": qs["item0"], "item0_switch": qs["item0_switch"],
-                  "item2_run": qs["item2"], "pairs": qs["pairs"],
-                  "intra_bad": len(qs["intra_bad"])},
+                  "item2_run": qs["item2"], "pairs": qs["pairs"]},
         "transitions": transitions,
         "owner_transfers": [list(t) for t in footer["owner_transfers"]],
         "drops": [list(t) for t in footer["drops"]],
@@ -250,10 +264,11 @@ def evaluate(out_path=EVID, write=True):
     hist_diff = {k: footer["item_counts"].get(k, 0) - qs["hist"].get(k, 0)
                  for k in set(footer["item_counts"]) | set(qs["hist"])}
     hist_diff = {k: v for k, v in hist_diff.items() if v}
-    names_ok = all((e["item"] == 0 and e["name"] == "Colony Pod")
-                   or (e["item"] == 2 and e["name"] == "Scout Patrol")
-                   or (e["item"] not in (0, 2) and e["name"] == "item#%d" % e["item"])
-                   for e in queue_events(parsed))
+    policy = load_policy_items()
+    names_ok = policy is not None and all(
+        (e["name"] == policy[e["item"]] if e["item"] in policy
+         else e["name"] == "item#%d" % e["item"])
+        for e in queue_events(parsed))
     per_year_ok = all(b["queue_events_decl"] == sum(len(r["chain"]) for r in b["rows"])
                       for b in blocks)
     g2_ok = (qs["events"] == 212 and per_year_ok and qs["item0"] == 21
@@ -262,18 +277,20 @@ def evaluate(out_path=EVID, write=True):
              and hist_diff == {2: 2, -3: 2}
              and all(qs["hist"].get(k, 0) <= footer["item_counts"].get(k, 0)
                      for k in qs["hist"])
-             and qs["pairs"] == 59 and not qs["intra_bad"] and names_ok)
+             and qs["pairs"] == 59 and names_ok)
     R.say("")
     R.say("G2  run events %d (per-year decl ok %s) | item0 %d switch %d | item2 %d"
-          " | footer total %d minus run = %s | intra-year pairs %d bad %d | names_ok %s"
+          " | footer total %d minus run = %s | intra-year continuations %d"
+          " (events 212 - rows 153) | names_ok %s (sim/ai.py POLICY_ITEMS %s)"
           % (qs["events"], per_year_ok, qs["item0"], qs["item0_switch"], qs["item2"],
-             sum(footer["item_counts"].values()), hist_diff, qs["pairs"],
-             len(qs["intra_bad"]), names_ok))
+             sum(footer["item_counts"].values()), hist_diff, qs["pairs"], names_ok,
+             policy))
     R.gate("G2 queue chains (212 run events)", g2_ok,
            "212 run events equal per-year header counts; 21 item0 Colony Pod choices,"
            " 14 switches (head_before != 0), 17 item2; footer 216 = run 212 + 4"
-           " pre-boundary events (items 2 and -3, two each); 59 intra-year pairs all"
-           " continuous; item names match sim.ai POLICY_ITEMS")
+           " pre-boundary events (items 2 and -3, two each); 59 intra-year"
+           " continuations (events - rows; chain tokens encode items only); item names"
+           " match sim/ai.py POLICY_ITEMS (0 Colony Pod, 2 Scout Patrol)")
 
     # G3 founders + destroy
     f_tuples = [(f["year"], f["round"], f["unit"], f["owner"],

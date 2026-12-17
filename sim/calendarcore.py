@@ -133,13 +133,19 @@ def parse_prod(text):
 
 
 def events(parsed):
-    """Map parsed founders + destroy drop to round/live-turn labels."""
+    """Map parsed founders + destroy drop to round/live-turn labels.
+
+    The live turn is anchored on the parsed boundary year of the event:
+    founders carry their FOUND row year (2100+round); the destroy's event year
+    is one before its drop boundary (a base gone at boundary 2166 was destroyed
+    at round 65 = event year 2165). live_turn = event_year - 2150 = round - 50.
+    """
     founders = []
     for f in parsed["founders"]:
         founders.append({
             "kind": "founder", "round": f["round"],
-            "event_year": 2100 + f["round"],
-            "live_turn": f["round"] - 50,
+            "event_year": f["year"],
+            "live_turn": f["year"] - 2150,
             "boundary_year": f["year"], "unit": f["unit"],
             "owner": f["owner"], "tile": f["tile"], "result": f["result"]})
     destroy = None

@@ -1,13 +1,13 @@
-## B113 (s357-p0, P70, 7/7, 7mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `7bb0866f08c7011f` (`evidence/b113_calendar.txt:27`); `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:9`).
+## B113 (s357-p0, P70, 7/7, 8mut NO-OP MU8) — `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates` `88f4713ae2b865af` (`evidence/b113_calendar.txt:27`); `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`).
 |claim|ev|conf|
 |---|---|---|
 |G0 pins 3 sha16; 30y, 574 sum, 153 rows, 212 ev|`evidence/b113_calendar.txt:2`|V MU1|
-|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:4`|V MU2|
-|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 pairs|`:6`|V MU3|
-|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:8`|V MU4|
+|G1 counts 18..22; trans 2163:1 2166:-1 2167/2170/2176/2180:1; drop (16,4,5); 4 transfers|`:5`|V MU2|
+|G2 212 ev, item0 21/switch 14, item2 17, footer 216=212+4, 59 cont|`:8`|V MU3|
+|G3 founders 62,66,69,75,79 res 18,18,19,20,21; destroy r65 live15|`:11`|V MU4 MU9|
 |G4 dg 51d086960e067434; series dg d301c514c4a1ab59|`:14,16`|V MU5|
-|G5 trace 28/30; t14/t28 early (2165 18v19, 2179 22v21)|`:20-21`|V MU6|
-|G6 x2 7bb0866f08c7011f 3337B|`:26`|V MU7|
+|G5 trace 28/30; t14/t28 early (2165,2179)|`:20-21`|V MU6|
+|G6 x2 88f4713ae2b865af 3323B|`:24`|V MU7|
 rotated B110+B100+B77 VERBATIM (evidence/b113_named_rotate.txt:4)
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
