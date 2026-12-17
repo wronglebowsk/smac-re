@@ -1,3 +1,13 @@
+## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins 50t 7e9a0c60b2b30c43 50 rows, m289 rows, 4-field pin | `evidence/b81_golden50.txt:59` | V MU1 |
+| G1 identity self 50; 4 one-cell perts stop+name field; drop/extra rows | `:62` | V MU2 |
+| G2 sim 5 both modes div t6 nb 18!=19; m289 prefix 10/30 mismatch 6; tail 20 rows | `:65` | V MU3 |
+| G3 default sim.play 30/30 trace digest 953df090e2ab3b41; pins 30 both | `:68` | V MU4 |
+| G4 digest 37f295086f36d554 == sha256(blob)[:16], 15914 B pin, shape pinned | `:71` | V MU5 |
+| OPEN seed replay, band B79, tail 31-50 no separate target pin | `:4` | OPEN |
+
 ## B79 (s351-b44, P38, 7/7, 8mut NO-OP MU9) — dist parity (`sim/goldenband.py`). `sim.goldenband` -> **`PASS B79: 7/7 gates  digest 858fc50b0870dd2b`** (`evidence/b79_goldenband.txt:96`); mutants (`evidence/b79_mutate.txt:10`).
 | claim | ev | conf |
 |---|---|---|
@@ -1681,14 +1691,15 @@ ROTATED VERBATIM to `docs/named-archive-m344-rows.md` (sha1 `e7b59fa35e2635c8`);
 | RIVALS refuted: swapped nouns, independent flags, label-text-only, numeric rank, war-unrelated | `:86-92` | V MU23-27 |
 | PE section table parsed (not `vma-0x400000`): .data va 0x289000 raw 0x289000; every key string resolves through it | `:2` | V MU7 |
 | OPEN: what FUN_0053f9f0 @0x53fcb3 (mask 0x2, no poster) and FUN_00523b20 @0x523f4c (mask 0x1) transact | - | lead |
-## M369 (s336-chain2, STATIC 23/23) — relations bit **0x8 = COMMLINK** (contact); M364's AT WAR **RETRACTED**. ACCEPT `python3 -u scripts/m369_commlink.py` -> **`PASS M369: 23/23`** `475fdceda961ef2d` x2 (`evidence/m369_commlink.txt:141`); harness 39/39 (`evidence/m369_mutate.txt:47`).
-| builder row 1 = id 0x8 -> element 875 -> labels.txt:886 `Commlink`; 13/13 id->text (0x10 `Vendetta`, 0x1 `Pact`) | `:3-38` | V MU15,17,19-21,29 |
-| vendetta block (0x442cd3..0x442e42) READS mask 8 both ways — fac operands 0xa24/0xa28 — and jumps FORWARD (0x442d40/0x442d5c->0x442d7d); 0 parsed stores into either relations dword; case 7 runs the same guard for a non-war option | `:40-62` | V MU1-6,36,37 |
-| `FUN_00551a20`: `or ebx,0x80000108` is in the `test bl,0x10` branch (0x551abf->0x551b11), NOT 0x7 (M364 ev `:184` mislabel); the 0x7 peace branch clears exactly 0x10|0x40|0x8000|0x10000|0x100000; all 5 branch tests known, every and-mask keeps bit 8, mask 8 = symmetric OR (reload 0x551bea) | `:58-79` | V MU7-12,33,34 |
-| 10 explicit bit-8 writes, 8 fns, masks {8 x3,0x18,0x80000008,0x80000018,0x88000008 x4}; the 3 plain-8 writes (council 0x42999d, commit 0x4dae13, pod 0x56f5ad) carry the EXACT pinned mask; the pod's guard sits 0x48 B before its only setter call and its jne jumps PAST it; the council call rides both loops | `:80-115` | V MU22-28,30,32,35,38,39 |
-| `FUN_005076d0` pushes 0x10 on both exits (0x507abc/0x507c6d), 0 push 0x8: the war record carries 8 only via the setter's implication | `:117-121` | V MU13,14 |
-| RIVALS refuted: AT WAR (pod/council set it with war bits clear), high-dword label (0x80000008/0x80002000 = other texts), bookkeeping flag (row 1 is a page noun), case-8 membership (same guard on a non-war option) | `:123-140` | V MU13,16,18,20,37 |
-| INF: is 0x8 also the AI's "can address them" predicate inside the 0x18/0x88000008 war writes? | - | INF |
+## M369 - ROTATED VERBATIM to `docs/named-archive-b81-m369-rows.md` (sha1 `a853ad9c77b885c331084a6f74f2225c4afb548b`, 1894 B): (s336-chain2, STATIC 23/23) — relations bit **0x8 = COMMLINK** (contact); M364's AT WAR **RETRACTED**. ACCEPT. One line per archived claim:
+- builder row 1 = id 0x8 -> element 875 -> labels.txt:886 `Commlink`; 13/13 id->text (0x10 `Vendetta`, 0x1 `Pact`) [V MU15,17,19-21,29]
+- vendetta block (0x442cd3..0x442e42) READS mask 8 both ways — fac operands 0xa24/0xa28 — and jumps FORWARD (0x442d40/0x442d5c->0x442d7d); 0 parsed [V MU1-6,36,37]
+- `FUN_00551a20`: `or ebx,0x80000108` is in the `test bl,0x10` branch (0x551abf->0x551b11), NOT 0x7 (M364 ev `:184` mislabel); the 0x7 peace branch [V MU7-12,33,34]
+- 10 explicit bit-8 writes, 8 fns, masks {8 x3,0x18,0x80000008,0x80000018,0x88000008 x4}; the 3 plain-8 writes (council 0x42999d, commit 0x4dae13, pod [V MU22-28,30,32,35,38,39]
+- `FUN_005076d0` pushes 0x10 on both exits (0x507abc/0x507c6d), 0 push 0x8: the war record carries 8 only via the setter's implication [V MU13,14]
+- RIVALS refuted: AT WAR (pod/council set it with war bits clear), high-dword label (0x80000008/0x80002000 = other texts), bookkeeping flag (row 1 is a [V MU13,16,18,20,37]
+- INF: is 0x8 also the AI's "can address them" predicate inside the 0x18/0x88000008 war writes? [INF]
+- path tokens: `scripts/m369_commlink.py` `evidence/m369_commlink.txt:141` `evidence/m369_mutate.txt:47`
 
 ## B36 (s337-chain1, BUILD 10/10, zero box; 14 mutants, review #402 hardened) — the relations STATE MACHINE: FUN_00551a20 extracted and RUN. ACCEPT `python3 -u -m sim.relations` -> `PASS B36: 10/10` `b20f5818dee2d861` x2 (`evidence/b36_relations.txt:82`); harness 14/14 NO-OP `[]` (`evidence/b36_mutate.txt:16`).
 | WRITER: SIX blocks — predicates 0x7/1/0x10/0x17/0x1f on the CURRENT ebx then an UNCONDITIONAL tail @0x551bc7; the flat op list equals the pinned 10-entry address table; 8 stores == the 8 stored ops (one per direction), 161 insns | `evidence/b36_relations.txt:14,28` | V MU1,2,10,11,12 |

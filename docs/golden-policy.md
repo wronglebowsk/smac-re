@@ -63,10 +63,11 @@ fresh independent run golden (sim re-scores 5) or extend the horizon from an m28
    SCORE_SAV = 30) — never weakened by a 50-turn trace.
 2. **The 50-turn golden is a pinned fresh independent trace**: `evidence/trace_b70_50t.jsonl`
    (sha16 `7e9a0c60b2b30c43`, 50 rows years 2151..2200, start 2150/18/pl3/1/6, seed field is the
-   harness seed only). Add a 50-turn comparator mode to `sim.play` / `sim.board` that reports sim's
-   exact score against it (measured 5 both modes: first divergence turn 6, year 2156, `n_bases` 18
-   vs 19) alongside m289's 30/30, plus the per-turn table. The 50-turn score is **reported, not
-   ratcheted and never a regression bar**; its turns 31-50 are the recorded new ground.
+   harness seed only). Built as `sim.golden50` (B81's accept command; no `sim.play`/`sim.board` flag
+   was added): it reports sim's exact score against the trace (measured 5 both modes: first
+   divergence turn 6, year 2156, `n_bases` 18 vs 19) alongside m289's 30/30, plus the per-turn table.
+   The 50-turn score is **reported, not ratcheted and never a regression bar**; its turns 31-50 are
+   the recorded new ground.
 3. **Same-start-family traces are separate samples** (m289 prefix, b70 50t, retry 8t): the band over
    them belongs to P38/B79 `sim.goldenband`, not to an exact golden; no field is "expected" to equal
    another run's.
