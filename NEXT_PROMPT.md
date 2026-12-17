@@ -148,4 +148,4 @@ audit the NAMED registry by heading identity after the merge).
 - B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
 - B97: `sim.regress` 5/5 `1bc9caf8dae6b694` (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
 - B98: `sim.combat5` 8/8 `2f7904f935ffe721` (`b98_combat5:20`); 12mut MU13 (`b98_mutate:15`).
-- B95: `sim.drawsched` 5/5 `4969e47eb6ed5dd7` (b95_draws:34); 10mut MU11.
+- B95: `sim.drawsched` 5/5 `4969e47eb6ed5dd7` (b95_draws:34); 12mut MU13.

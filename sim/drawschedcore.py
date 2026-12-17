@@ -190,7 +190,7 @@ def compare_boundaries(a, b):
         if i >= len(a) or i >= len(b):
             out.append((i, "row"))
             continue
-        for f in ("t", "year", "round", "crt", "lcg"):
+        for f in ("t", "year", "round", "crt", "lcg", "ptd", "src"):
             if a[i][f] != b[i][f]:
                 out.append((i, f))
     return out

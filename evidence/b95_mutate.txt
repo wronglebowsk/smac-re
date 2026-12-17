@@ -1,4 +1,4 @@
-ok   MU1 reddens ['G0', 'G4']   FORCED_CLOCK changed to 1: box-read states no longer equal the forced value -> G0; artifact forced_clock moves G4 digest
+ok   MU1 reddens ['G0', 'G2', 'G4']   FORCED_CLOCK changed to 1: box-read states no longer equal the forced value -> G0; boot seed arg no longer equals the clock -> G2; artifact forced_clock moves G4 digest
 ok   MU2 reddens ['G0']   parse_log zeroes CRT/LCG seed reads: box-read seeded states no longer equal the forced value -> G0 (seed reads are not in the artifact)
 ok   MU3 reddens ['G0']   SHA_HOOK zeroed: hook sha16 != pin -> G0
 ok   MU4 reddens ['G1']   compare_boundaries blinded to crt: synthetic crt@7 probe no longer flagged -> G1
@@ -8,5 +8,7 @@ ok   MU7 reddens ['G4']   digest salted with id(art): build digest != sha256(blo
 ok   MU8 reddens ['G2', 'G3', 'G4']   intervals() drops the last turn: G2 row count, G3 pinned rows, G4 interval count all redden
 ok   MU9 reddens ['G0']   SHA_GDB_A zeroed: gdb A log sha16 != pin -> G0
 ok   MU10 reddens ['G2', 'G3', 'G4']   parse_log drops the LCG_SEED events: the reseed intervals no longer reconcile -> G2; counts drop to None -> G3 rows; artifact seed lists move G4 digest
+ok   MU11 reddens ['G1', 'G2', 'G4']   parse_log flips one LCG_SEED arg bit in run B only: seed lists differ between A and B -> G1; run-B seed law fails -> G2; artifact run-b seeds move G4 digest
+ok   MU12 reddens ['G0']   SHA_TRACE_A zeroed: trace A sha16 != pin -> G0
 ok   NO-OP NO-OP: no defect applied, every gate must stay green
-RUN PASS 10 mutants, NO-OP MU11
+RUN PASS 12 mutants, NO-OP MU13

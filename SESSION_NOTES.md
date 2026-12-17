@@ -332,11 +332,12 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 ## Session 354-b43 — B95: per-turn RNG draw schedule (sim.drawsched)
 
 - **PICK**: P53/B95 READY on origin/main; branch `milestone/b95`; spine §B95 first.
-- **ACCEPT**: `python3 -u -m sim.drawsched` -> `PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7` (`evidence/b95_draws.txt:34`), x2 (blob `smac-drawsched/1` 8,264 B); `python3 -u scripts/b95_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b95_mutate.txt:12`): MU1 G0+G4; MU2/3/9 G0; MU4 G1; MU6 G3; MU7 G4; MU5/8/10 G2-4.
-- **BOX (n100 Wine+gdb)**: `evidence/b95_hook.gdb` bd3e8ac8332019ce = B88 8 bps + boundary bp `0x51f554` (after year store 0x985b00, FUN_0051f320) + LCG seed logger `0x625ad4`; early attach, m54a_load LOAD m54b_clean, smac_play --turns 12 --no-orders --no-verify --tag b95a|b95b; logs b95_gdb_a/b b16b8b2d44b1348a/f35dcbda1800b887; traces trace_b95a/b dc9fea0436b09f97/81f3801123f2cbd5; t0 305419896/305419896 + years 2151..2162 rounds 51..62; 13/13 states + 9 seeds equal, 2 pids.
-- **LAW**: LCG re-seeded every round from r55 — `FUN_00625ad4(DAT_0092a380 + round*0xd)` (shard_013.c:8179, call 0x519d35): args 10376,10389.. = 9661+55*13.. (`evidence/p29_rng.txt:50`); reseed not a draw; chain prev -> seed.lcg_before (reset arg) -> next reconciles 12/12.
+- **ACCEPT**: `python3 -u -m sim.drawsched` -> `PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7` (`evidence/b95_draws.txt:34`), x2; `python3 -u scripts/b95_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU13` (`evidence/b95_mutate.txt:14`): MU1 G0+G2+G4; MU2/3/9/12 G0; MU4 G1; MU5 G2-4; MU6 G3; MU7 G4; MU8/10 G2-4; MU11 G1+G2+G4.
+- **BOX (n100 Wine+gdb)**: `evidence/b95_hook.gdb` bd3e8ac8332019ce (B88 8 bps + bp 0x51f554 + LCG seed log 0x625ad4); m54b_clean, smac_play --turns 12 --no-orders --no-verify --tag b95a|b95b; logs b95_gdb_a/b b16b8b2d44b1348a/f35dcbda1800b887; traces trace_b95a/b dc9fea0436b09f97/81f3801123f2cbd5; t0 305419896 + years 2151..2162 rounds 51..62; 13/13 states + 9 seeds equal, 2 pids.
+- **LAW**: LCG re-seeded every round from r55 — `FUN_00625ad4(DAT_0092a380 + round*0xd)` (shard_013.c:8179, call 0x519d35): args 10376,10389.. = 9661+55*13.. (`evidence/p29_rng.txt:50`); 9 seeds law-checked (boot arg=clock ret 5804c7 + 7 chained + 1 trailing); chain reconciles 12/12.
 - **TABLE crt/lcg**: 171/9, 449/6, 529/12, 583/11, 579/7, 745/11, 572/5, 663/14, 620/7, 709/5, 656/16, 816/4; totals 7092/107 (`evidence/b95_draws.txt:14-26`).
 - **PITFALLS**: gdb stops on Wine SIGUSR1 (handle pass); title attach misses the boot seed -> attach when terran.exe appears; FUN_006259da is generic XOR-swap -> log 0x625ad4 only.
-- **ROTATION**: M334 already rotated on origin by B97 (`docs/named-archive-b97-m334-rows.md`, sha1 1ab7062…; our duplicate archive + b95 rotator dropped); NAMED +B95 block.
-- **UNMODELED**: boundary states only (no call attribution — B96); ptd from startup CRT_SRAND; boot+load in turn 0; no replay; no box in accept.
+- **ROTATION**: M334 rotation already on origin via B97 (`docs/named-archive-b97-m334-rows.md`); our duplicate dropped; NAMED +B95.
+- **REVIEW #502**: 10 findings fixed — MU11/MU12 mutants; seed key + per-boundary + ptd/src; all 9 seeds law-checked; trace sha16/TIMEHOOK printed; window 0..12; post-state + 5b0a01 UNMODELED.
+- **UNMODELED**: boundary states only (no call attribution — B96); ptd from startup CRT_SRAND; round reseeds post-state not re-read; boot+load in turn 0; no replay; no box in accept.
 - **NEXT**: P53 DONE; next READY slice on origin/main.

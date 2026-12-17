@@ -135,12 +135,32 @@ def m10():
 
 
 def m11():
+    """Seed-equality defect: parse_log perturbs one seed arg in run B only."""
+    base = BASE["parse_log"]
+
+    def fake(path):
+        g = base(path)
+        if path.endswith("b.log"):
+            for e in g["seeds"]:
+                e["arg"] ^= 1
+                break
+        return g
+    b.parse_log = fake
+
+
+def m12():
+    """Trace pin tamper: trace A sha16 pin zeroed."""
+    b.SHA_TRACE_A = "0" * 16
+
+
+def m13():
     pass
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0", "G4"], "FORCED_CLOCK changed to 1: box-read states no longer equal "
-                              "the forced value -> G0; artifact forced_clock moves G4 digest"),
+    ("MU1", m1, ["G0", "G2", "G4"], "FORCED_CLOCK changed to 1: box-read states no longer equal "
+                              "the forced value -> G0; boot seed arg no longer equals the clock -> "
+                              "G2; artifact forced_clock moves G4 digest"),
     ("MU2", m2, ["G0"], "parse_log zeroes CRT/LCG seed reads: box-read seeded states no longer "
                         "equal the forced value -> G0 (seed reads are not in the artifact)"),
     ("MU3", m3, ["G0"], "SHA_HOOK zeroed: hook sha16 != pin -> G0"),
@@ -159,7 +179,11 @@ MUTANTS = [
     ("MU10", m10, ["G2", "G3", "G4"], "parse_log drops the LCG_SEED events: the reseed intervals "
                                        "no longer reconcile -> G2; counts drop to None -> G3 rows; "
                                        "artifact seed lists move G4 digest"),
-    ("MU11", m11, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU11", m11, ["G1", "G2", "G4"], "parse_log flips one LCG_SEED arg bit in run B only: seed lists "
+                                "differ between A and B -> G1; run-B seed law fails -> G2; artifact "
+                                "run-b seeds move G4 digest"),
+    ("MU12", m12, ["G0"], "SHA_TRACE_A zeroed: trace A sha16 != pin -> G0"),
+    ("MU13", m13, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -181,7 +205,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU11":
+        if mid == "MU13":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -192,7 +216,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU11" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU13" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b95_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")
