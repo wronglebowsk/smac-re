@@ -150,9 +150,10 @@ audit the NAMED registry by heading identity after the merge).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23); 8mut NO-OP MU8 (b110_mutate:10).
 - **r11**: P64-P68 + P58-ANS.
-- B109: sim.diplo2 8/8 5243883b33d00232 (evidence/b109_diplo2.txt:70, b109_mutate.txt:12); 9mut MU10.
-- B107: sim.prodvisit 8/8 c58c2c752b8271fe (evidence/b107_prodvisit.txt:33, b107_mutate.txt:11); 9mut NO-OP MU10.
+- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
+- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
-- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee (evidence/p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
+- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
 - B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8 b115_mutate:9).
+- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
