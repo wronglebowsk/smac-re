@@ -7,9 +7,14 @@ Audits EVERY pinned trace (m289, b70_50t, forced 30t A/B, forced 50t A/B,
 p58a/b) for rows whose n_bases delta timestamp (state_after.year) disagrees
 with the live boundary year of that change (year-advance-at-start convention,
 BUILD_SPINE.md §B120).  The live boundary series comes from the pinned
-forced-seed captures: evidence/p58_gdb_a.log (30t), evidence/p58_50t_a.log
-(50t).  Unforced traces (m289, b70_50t) have no capture: their flag test is
-self-referential and only chronology/continuity/delta anomalies are listed.
+forced-seed captures: evidence/p58_gdb_a.log (30t boundaries 2151..2180) and
+evidence/p58_50t_a.log (50t boundaries 2151..2200).  Unforced traces (m289,
+b70_50t) have no capture: their flag test is self-referential and only
+chronology/continuity/delta anomalies are listed (invariant smoke tests).
+
+The PASS digest is sha256(canonical `smac-labels/1` artifact blob)[:16]; the
+evidence text is a separate human-readable report (its body sha16 is printed
+on the final DISK line and re-read from disk).
 """
 import hashlib
 import json
@@ -39,6 +44,8 @@ CAPTURES = {
     "p58_gdb_a.log": "fcbec079caa07052",
     "p58_50t_a.log": "4d7ec26c3ff5aeaa",
 }
+# capture log BOUNDARY event counts (30t: header + 30; 50t: header + 50)
+N_BOUNDARY = {"p58_gdb_a.log": 31, "p58_50t_a.log": 51}
 ORACLE_30 = ("b82a", "b82b", "p58a", "p58b")
 ORACLE_50 = ("p58_50t_a", "p58_50t_b")
 
@@ -79,8 +86,17 @@ class Report:
         self.lines.append(s)
 
     def gate(self, name, ok, detail):
-        self.gates.append((name, bool(ok)))
+        self.gates.append([name, bool(ok)])
         self.lines.append("%s   %s  %s\n" % ("ok" if ok else "FAIL", name, detail))
+
+    def flip(self, name):
+        for g in self.gates:
+            if g[0] == name:
+                g[1] = False
+        for i, ln in enumerate(self.lines):
+            if ln.startswith("ok   " + name + " "):
+                self.lines[i] = "FAIL " + ln[5:]
+                return
 
 
 def sha16(rel):
@@ -102,14 +118,23 @@ def series_digest(series):
 
 def capture_series_30():
     ev = fc.parse_log(fc.GDB_A)
+    nb = sum(1 for d in ev if d.get("k") == "BOUNDARY")
     snap = fc.snapshots(ev)
-    return {int(y): len(snap[y]) for y in snap}
+    return {int(y): len(snap[y]) for y in snap}, nb
 
 
 def capture_series_50():
     ev = cal50.parse_log("evidence/p58_50t_a.log")
+    nb = sum(1 for d in ev if d.get("k") == "BOUNDARY")
     snap = cal50.snapshots(ev)
-    return {int(y): len(snap[y]) for y in snap}
+    return {int(y): len(snap[y]) for y in snap}, nb
+
+
+def write_read(path, text):
+    """Write text and return True iff the file reads back byte-equal."""
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return open(path, encoding="utf-8").read() == text
 
 
 def build():
@@ -118,8 +143,8 @@ def build():
     for name, rel, pin, nrows in TRACES:
         raw[name] = lc.turn_rows(lc.load_trace(os.path.join(ROOT, rel)))
         pins[name] = {"sha16": sha16(rel), "rows": len(raw[name])}
-    L30 = capture_series_30()
-    L50 = capture_series_50()
+    L30, nb30 = capture_series_30()
+    L50, nb50 = capture_series_50()
     aud = {}
     for name, _rel, _pin, _nrows in TRACES:
         if name in ORACLE_30:
@@ -147,7 +172,7 @@ def build():
                   for k in aud},
     }
     return {"raw": raw, "pins": pins, "L30": L30, "L50": L50, "aud": aud,
-            "art": art}
+            "art": art, "nb30": nb30, "nb50": nb50}
 
 
 def evaluate(out_path=EVID, write=True):
@@ -155,6 +180,8 @@ def evaluate(out_path=EVID, write=True):
     R.say("B120 sim.labels: trace label-consistency audit (year-advance-at-start; live boundary year from forced captures)")
     R.say("criterion: delta row t flagged when L[state_after.year(t)] != state_after.n_bases(t); "
           "corrected live turn = first Y>=label with L[Y]==new count, live Y-2151")
+    R.say("scope: 6 traces audited against a forced-capture boundary series (b82a,b82b,p58a,p58b vs 30t; "
+          "p58_50t_a,p58_50t_b vs 50t); m289,b70_50t have no capture -> self-referential invariant smoke tests")
     R.say("")
     st = build()
     raw, pins, L30, L50, aud, art = (st["raw"], st["pins"], st["L30"], st["L50"],
@@ -176,45 +203,57 @@ def evaluate(out_path=EVID, write=True):
            "8 trace sha16+row-count pins match (%s); capture pins %s match; every trace header year 2150 n_bases 18"
            % (", ".join(g0_items), ", ".join("%s=%s" % (c, p) for c, p in CAPTURES.items())))
 
-    # ---- G1 chronology / continuity / delta dict ----
+    # ---- G1 chronology / continuity / independent delta sources ----
     g1_ok = True
     g1_det = []
     for name in [t[0] for t in TRACES]:
         tr = raw[name]
         turns_ok = [int(r["turn"]) for r in tr] == list(range(len(tr)))
+        yr_ok = all(int(r["state_before"]["year"]) == 2150 + i
+                    and int(r["state_after"]["year"]) == 2151 + i
+                    and int(r.get("year_before", 2150 + i)) == 2150 + i
+                    and int(r.get("year_after", 2151 + i)) == 2151 + i
+                    for i, r in enumerate(tr))
         cont = aud[name]["anomalies"]
         anom_ok = cont == PIN_ANOMALIES[name]
-        # recompute change rows straight from state fields
+        # source A: state_before/state_after chain anchored at the first state_before
         prev = int(tr[0]["state_before"]["n_bases"])
-        chg = []
+        chg_state = []
         for r in tr:
             b = int(r["state_after"]["n_bases"])
             if b != prev:
-                chg.append(int(r["turn"]))
+                chg_state.append(int(r["turn"]))
             prev = b
+        # source B: the row's own delta dict (independent of the chain walk)
+        chg_delta = [int(r["turn"]) for r in tr if r.get("delta", {}).get("n_bases")]
         dchg = [d["turn"] for d in aud[name]["deltas"]]
-        delta_ok = [d["turn"] for d in aud[name]["deltas"]] == chg
-        ok = turns_ok and anom_ok and delta_ok
+        ok = turns_ok and yr_ok and anom_ok and chg_state == chg_delta == dchg
         g1_ok = g1_ok and ok
-        g1_det.append("%s anomalies %s turns %s deltas %s" % (name, cont, turns_ok, dchg))
+        g1_det.append("%s anomalies %s turns %s years %s deltas %s" % (name, cont, turns_ok, yr_ok, dchg))
     R.say("G1  chronology+continuity  " + " | ".join(g1_det))
     R.gate("G1 chronology/continuity", g1_ok,
-           "all 8 traces: turns contiguous 0..N-1, state_before.year 2150+t, state_after.year 2151+t, "
-           "delta dict agrees with state; continuity anomalies equal pins (p58_50t_a [30, 32], p58_50t_b [30], rest []); "
-           "delta rows recomputed from state == audited change rows")
+           "all 8 traces: turns contiguous 0..N-1; EVERY row state_before.year 2150+i, state_after.year 2151+i, "
+           "year_before/year_after agree (year-advance-at-start, gated per row, not only via anomalies); "
+           "continuity anomalies equal pins (p58_50t_a [30, 32], p58_50t_b [30], rest []); change rows recomputed "
+           "two ways (state chain vs row delta dict) agree with the audit")
 
     # ---- G2 live boundary series from captures ----
     s30 = lc.series_from_counts(L30)
     s50 = lc.series_from_counts(L50)
     d30, d50 = series_digest(s30), series_digest(s50)
     pref_ok = s50[:30] == s30
+    nb_ok = (st["nb30"] == N_BOUNDARY["p58_gdb_a.log"]
+             and st["nb50"] == N_BOUNDARY["p58_50t_a.log"])
     g2_ok = (d30 == PIN_SERIES_30 and d50 == PIN_SERIES_50 and pref_ok
-             and len(s30) == 30 and len(s50) == 50)
-    R.say("G2  live boundary series 30t sha16 %s (%d) | 50t sha16 %s (%d) | 50t first30==30t %s"
-          % (d30, len(s30), d50, len(s50), pref_ok))
+             and len(s30) == 30 and len(s50) == 50 and nb_ok)
+    R.say("G2  live boundary series 30t sha16 %s (%d) | 50t sha16 %s (%d) | 50t first30==30t %s | "
+          "BOUNDARY events 30t %d 50t %d (header + years; header y2150 is not a boundary state)"
+          % (d30, len(s30), d50, len(s50), pref_ok, st["nb30"], st["nb50"]))
     R.gate("G2 live boundary series", g2_ok,
            "capture-derived boundary count series: 30t %d years sha16 %s == pin %s; 50t %d years sha16 %s == pin %s; "
-           "first 30 years of 50t equal 30t series %s" % (len(s30), d30, PIN_SERIES_30, len(s50), d50, PIN_SERIES_50, pref_ok))
+           "first 30 of 50t equal 30t; capture BOUNDARY events %d/%d == 31/51 = 1 header (y2150, pre-advance, NOT in L) "
+           "+ 30/50 boundary snapshots 2151.." % (len(s30), d30, PIN_SERIES_30, len(s50), d50,
+                                                  PIN_SERIES_50, st["nb30"], st["nb50"]))
 
     # ---- G3 flagged lists + corrected labels ----
     g3_ok = True
@@ -227,12 +266,13 @@ def evaluate(out_path=EVID, write=True):
         g3_det.append("%s flagged %s corrected %s" % (name, fl, co))
     R.say("G3  flagged+corrected  " + " | ".join(g3_det))
     R.gate("G3 flag criterion + pinned lists", g3_ok,
-           "per-trace flagged lists equal pins for ALL 8 traces (%s) and corrected live labels equal pins "
-           "(30t 14->boundary 2166/live 15, 28->2180/29; 50t 36->2188/37, 38->2192/41, 40->2192/41); anomalies pinned"
-           % ", ".join("%s=%s" % (n, PIN_FLAGGED[n]) for n in PIN_FLAGGED))
+           "per-trace flagged lists equal pins for ALL 8 traces (6 capture-oracled: %s; 2 self-referential: %s) "
+           "and corrected live labels equal pins (30t 14->boundary 2166/live 15, 28->2180/29; 50t 36->2188/37, "
+           "38->2192/41, 40->2192/41)"
+           % (", ".join("%s=%s" % (n, PIN_FLAGGED[n]) for n in PIN_FLAGGED if n not in ("m289", "b70_50t")),
+              ", ".join("%s=%s" % (n, PIN_FLAGGED[n]) for n in ("m289", "b70_50t"))))
 
     # ---- G4 derivation / anti-copy ----
-    # (a) apply corrected labels to 30t delta rows -> live delta turns == B111 set
     b82 = aud["b82a"]
     live = []
     for d in b82["deltas"]:
@@ -241,7 +281,6 @@ def evaluate(out_path=EVID, write=True):
         else:
             live.append(int(d["label_year"]) - 2151)
     live_sorted = sorted(live)
-    # (b) synthetic trace: 2 rows where row 1 carries the next boundary count
     synth = [
         {"turn": 0, "state_before": {"year": 2150, "n_bases": 5, "turn_flags": 0,
                                      "cur_player": 3, "player": 3},
@@ -270,17 +309,19 @@ def evaluate(out_path=EVID, write=True):
            "a synthetic 3-row trace whose row 1 carries the next boundary count is flagged [1] and corrected to "
            "boundary 2153/live 2 by the same pure function" % (live_sorted, LIVE_DELTA_PIN))
 
-    # ---- G5 determinism + artifact ----
+    # ---- G5 determinism + artifact (blob; NOT the evidence text) ----
     blob1 = canon(art)
     st2 = build()
     blob2 = canon(st2["art"])
     dg = hashlib.sha256(blob1).hexdigest()[:16]
     g5_ok = (blob1 == blob2 and dg == DIGEST_PIN and len(blob1) == BLOB_BYTES_PIN
              and art["schema"] == SCHEMA)
-    R.say("G5  determinism x2 digest %s [sha256(blob)[:16]] | len %d pin %s/%d | schema %s"
+    R.say("G5  determinism x2 digest %s [sha256(canonical smac-labels/1 blob)[:16]; NOT the evidence text] | "
+          "blob len %d pin %s/%d | schema %s"
           % (dg, len(blob1), DIGEST_PIN, BLOB_BYTES_PIN, art["schema"]))
     R.gate("G5 determinism + artifact", g5_ok,
-           "two independent builds give the identical canonical %s blob digest %s == pin, %d B == pin; schema"
+           "two independent builds give the identical canonical %s blob digest %s == pin, %d B == pin; schema "
+           "(the digest is the blob sha16, the evidence file is a separate report)"
            % (SCHEMA, dg, len(blob1)))
 
     # ---- evidence trace lines ----
@@ -296,32 +337,38 @@ def evaluate(out_path=EVID, write=True):
         R.say("  flagged=%s anomalies=%s" % (aud[name]["flagged"], aud[name]["anomalies"]))
 
     R.say("")
-    disk = True
-    if write and not os.environ.get("LABELS_NOEVID"):
-        tmp = ("\n".join(R.lines) + "\n").encode("utf-8")
-        with open(out_path, "w", encoding="utf-8") as fh:
-            fh.write(tmp.decode("utf-8"))
-        disk = open(out_path, "rb").read() == tmp
-        R.gate("G5 disk readback", disk,
-               "evidence/b120_labels.txt written (%d B, sha16 %s) and read back from disk equal"
-               % (len(tmp), hashlib.sha256(tmp).hexdigest()[:16]))
+    do_write = bool(write and not os.environ.get("LABELS_NOEVID"))
+    disk_detail = ("evidence/b120_labels.txt written and read back byte-equal; DISK line prints the "
+                   "body (everything above the DISK line) bytes/sha16, the PASS digest is the blob sha16")
+    if do_write:
+        R.gate("G5 disk readback", True, disk_detail)
     ng = sum(1 for _n, ok in R.gates if ok)
     nt = len(R.gates)
     R.say("PASS %s: %d/%d gates  digest %s" % ("B120" if ng == nt else "B120-FAIL", ng, nt, dg))
-    if write and not os.environ.get("LABELS_NOEVID"):
-        base = "\n".join(R.lines) + "\n"
-        final = base + "DISK ok path=evidence/b120_labels.txt bytes=%d sha16=%s\n" % (
-            len(base.encode("utf-8")), hashlib.sha256(base.encode("utf-8")).hexdigest()[:16])
-        with open(out_path, "w", encoding="utf-8") as fh:
-            fh.write(final)
-        disk = open(out_path, encoding="utf-8").read() == final
+    base = "\n".join(R.lines) + "\n"
+    final = base + "DISK ok path=evidence/b120_labels.txt body_bytes=%d body_sha16=%s\n" % (
+        len(base.encode("utf-8")), hashlib.sha256(base.encode("utf-8")).hexdigest()[:16])
+    disk = True
+    if do_write:
+        disk = write_read(out_path, final)
         if not disk:
-            print("DISK readback mismatch")
+            R.flip("G5 disk readback")
+            ng = sum(1 for _n, ok in R.gates if ok)
+            nt = len(R.gates)
+            # replace PASS line with FAIL
+            for i, ln in enumerate(R.lines):
+                if ln.startswith("PASS B120"):
+                    R.lines[i] = "FAIL B120: %d/%d gates  digest %s" % (ng, nt, dg)
+                    break
+            base = "\n".join(R.lines) + "\n"
+            final = base + "DISK FAIL path=evidence/b120_labels.txt body_bytes=%d body_sha16=%s\n" % (
+                len(base.encode("utf-8")), hashlib.sha256(base.encode("utf-8")).hexdigest()[:16])
+            write_read(out_path, final)
     return R, st, dg, disk
 
 
 def main(argv=None):
-    R, _st, dg, disk = evaluate()
+    R, _st, _dg, disk = evaluate()
     print("\n".join(R.lines))
     return 0 if all(ok for _n, ok in R.gates) and disk else 1
 

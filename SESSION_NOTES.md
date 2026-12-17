@@ -285,24 +285,29 @@ reseed events.
 
 - **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
 - **ACCEPT**: `python3 -u -m sim.labels` -> `PASS B120: 7/7 gates  digest e0d8872a6735d759`
-  (`evidence/b120_labels.txt:59`; file sha16 d27915da1078c4d1), x2 identical; `python3 -u
-  scripts/b120_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b120_mutate.txt:12`): MU1 G0,
-  MU2 G1, MU3 G2, MU4+MU5 G3, MU6 G4, MU7 G5, MU8 NO-OP.
-- **CRITERION** (year-advance-at-start, BUILD_SPINE §B120): row t boundary year `state_after.year` =
-  2151+t, live turn = year-2151; delta row flagged when capture boundary series `L[state_after.year]
+  (`evidence/b120_labels.txt:60`; file sha16 computed in review), x2 identical; `python3 -u
+  scripts/b120_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU10` (`evidence/b120_mutate.txt:14`): MU1 G0,
+  MU2 G1+G5, MU3 G1, MU4 G2, MU5+MU6 G3, MU7 G4, MU8 G5, MU9 G5 disk readback, MU10 NO-OP.
+- **CRITERION** (year-advance-at-start, BUILD_SPINE §B120): row i boundary year `state_after.year` =
+  2151+i, live turn = year-2151; delta row flagged when capture boundary series `L[state_after.year]
   != state_after.n_bases`; corrected live turn = first `Y>=label` with `L[Y]==new count`, `Y-2151`.
   `L` from `evidence/p58_gdb_a.log` (30t, series sha16 1dea96bacbd13203) and `evidence/p58_50t_a.log`
-  (50t, 7438fa64a98d4f98; first 30 == 30t).
-- **FLAGGED LISTS** (`evidence/b120_labels.txt:14`): b82a/b/p58a/b `[14,28]`, corrected 14->2166/15,
-  28->2180/29; p58_50t_a/b `[14,28,36,38,40]`, + 36->2188/37, 38->2192/41, 40->2192/41; m289 and
-  b70_50t `[]` (no forced capture: self-reference, invariants only). Continuity anomalies
-  (`:8`): p58_50t_a `[30,32]`, p58_50t_b `[30]`; G4 re-labelled 30t deltas `[12,15,16,19,25,29]`
-  == B111 live set (`:17`).
-- **ROTATION**: NAMED 249,984 -> 249,047 B before block; B113+B115+B111 rotated VERBATIM to
-  `docs/named-archive-b120-b113-b115-b111-rows.md` (`scripts/b120_named_rotate.py --verify` PASS:
-  sha1 B113 7f4330bf4a29467e7bc9aa85b8eacb09da333560, B115 d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7,
-  B111 9b6bce10a69493b5d0f155d68bc11cdbdabfbd1f; bidirectional token coverage); B120 block 769 B ->
-  NAMED 249,816 B.
+  (50t, 7438fa64a98d4f98; first 30 == 30t; 31/51 BOUNDARY = header + 30/50 snapshots).
+- **FLAGGED LISTS** (`evidence/b120_labels.txt:15`): 6 capture-oracled traces + 2 self-referential
+  invariant traces (m289, b70_50t -> []). b82a/b/p58a/b `[14,28]`, corrected 14->2166/15,
+  28->2180/29; p58_50t_a/b `[14,28,36,38,40]`, + 36->2188/37, 38->2192/41, 40->2192/41. Continuity
+  anomalies (`:9`): p58_50t_a `[30,32]`, p58_50t_b `[30]`; G4 re-labelled 30t deltas
+  `[12,15,16,19,25,29]` == B111 live set (`:18`).
+- **ROTATION**: NAMED 249,984 -> 249,454 B before B120 block; 17 settled blocks rotated VERBATIM to
+  `docs/named-archive-b120-rows.md` (`scripts/b120_named_rotate.py --verify` PASS; B113, B115, B111,
+  B61, B75, B88, B79, B99, B73, M287, M286, B72, B97, B81, M309, M364, B101; path + anchor coverage);
+  B120 block 808 B -> NAMED 249,493 B.
+- **REVIEW #528** (10 findings fixed): per-row year gate independent of anomaly pins (G1, MU2
+  corrupts a year on anomalous row 30); delta recomputed two ways (state chain vs delta dict);
+  G2 asserts 31/51 BOUNDARY events + L window 2151..; digest documented as blob sha16 not evidence
+  text; DISK line now reports body bytes/sha16 with a real readback gate (MU9 truncates the
+  write); rotation stub keeps claims (table rows without space, bullets), anchors (`:5` etc.) and
+  paths, verify checks anchors, `find_block()` returns None when absent; prose 6+2 scope fixed.
 - **UNMODELED**: only `n_bases` audited; m289/b70_50t have no capture so label test
   self-referential; no box/proc/gdb/binary.
 - **NEXT**: P76 DONE.
