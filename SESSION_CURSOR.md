@@ -1,1 +1,1 @@
-B85 | `python3 -u -m sim.combat3` -> `PASS B85: 9/9 gates  digest 27b74f9a6d162e01` (`evidence/b85_combat3.txt:22`); `scripts/b85_mutate.py` 8/8 NO-OP MU9 (`evidence/b85_mutate.txt:11`) | combat batch 3: overrun/cleanup/probe-facility/messages (`sim/combat3.py`) | next: see queue
+B85 | `python3 -u -m sim.combat3` -> `PASS B85: 9/9 gates  digest 6bf7ba511743b5ee` (`evidence/b85_combat3.txt:22`); `scripts/b85_mutate.py` 9/9 NO-OP MU10 (`evidence/b85_mutate.txt:12`) | combat batch 3: overrun/cleanup/probe-facility/messages (`sim/combat3.py`) | next: see queue

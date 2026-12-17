@@ -11,6 +11,7 @@ message posting.  No /proc, no gdb, no Wine, no game-binary load.
 import hashlib
 import math
 import os
+import re
 
 from sim import combat as C
 
@@ -35,8 +36,10 @@ MSG_ARGS = ("def_design", "def_unit", "att_faction", "att_design",
 
 
 def c_div2(x):
-    """C signed division by 2 (truncates toward zero)."""
-    return int(math.trunc(x / 2))
+    """C signed division by 2 (truncates toward zero), integer arithmetic."""
+    x = int(x)
+    q = abs(x) // 2
+    return q if x >= 0 else -q
 
 
 def wonder_owned(rec, owner):
@@ -304,6 +307,23 @@ def _fn_body(src, addr):
     return "\n".join(out) if on else ""
 
 
+def _fn_span(src, addr):
+    lines = src.splitlines()
+    st = next((i for i, ln in enumerate(lines)
+               if ln.startswith("// ==== ") and ("@ 0x%x " % addr) in ln), None)
+    if st is None:
+        return None
+    en = next((i for i in range(st + 1, len(lines))
+               if lines[i].startswith("// ==== ")), len(lines))
+    last = max(i for i in range(st, en) if lines[i].strip())
+    return st + 1, last + 1
+
+
+def _line_has(src, lineno, needle):
+    lines = src.splitlines()
+    return 1 <= lineno <= len(lines) and needle in lines[lineno - 1]
+
+
 def gate_g0():
     a = C.alpha()
     counts = {k: len(a[k]) for k in ("PLANS", "MORALE", "FACILITIES",
@@ -320,6 +340,21 @@ def gate_g0():
     fc = _fn_body(s12, 0x501fc0)
     bomb = _fn_body(s12, 0x502cd0)
     f7 = _fn_body(s09, 0x47fa90)
+    spans = {
+        "se15": _fn_span(s15, 0x5ac0a0) == (23327, 23436),
+        "wonder": _fn_span(s15, 0x5a6cd0) == (20154, 20171),
+        "fc": _fn_span(s12, 0x501fc0) == (31273, 31355),
+        "fe5": _fn_span(s12, 0x4fe5b0) == (29519, 29561),
+        "bomb": _fn_span(s12, 0x502cd0) == (31732, 34019),
+        "overrun flags line": _line_has(
+            s12, 33683, "| 8;") and _line_has(
+            s12, 33681, "if (-1 < local_20)"),
+        "message lines": (_line_has(s12, 33287, "s_COMBATSURVIVE_0068d570")
+                          and _line_has(s12, 33458, "s_COMBATWIN_0068d5ac")
+                          and _line_has(s12, 33513, "s_COMBATLOSS_0068d5a0")
+                          and _line_has(s12, 33798,
+                                        "s_COMBATRETREATED_0068d590")),
+    }
     anchors = {
         "probe": all(k in se15 for k in (
             "(&DAT_00933286)[iVar3]", "[iVar2] == '\\v'",
@@ -343,7 +378,8 @@ def gate_g0():
             "(&DAT_0094e084)", "== '\\f'", "0xfcffbdff",
             "FUN_005ab320(param_1", "(&DAT_0094f4a4)", "& 0x800000",
             "DAT_00985ab8 & 0x40000", "| 0x40000", "| 0x1000",
-            "FUN_0051d3f0(6,", "(iVar8 + 1) * 10")),
+            "FUN_0051d3f0(6,", "(iVar8 + 1) * 10",
+            "DAT_0099aa20 = 0;", "FUN_00626634(6", "FUN_00626634(7")),
         "overrun": all(k in bomb for k in (
             "(&DAT_0095da40)[local_20 * 0x4c] = (&DAT_0095da40)[local_20 * 0x4c] | 8;",
             "(&DAT_0095da16)[iVar5] + 1) / 2",
@@ -358,17 +394,18 @@ def gate_g0():
     }
     with open(RAW, "rb") as fh:
         raw_sha = hashlib.sha256(fh.read()).hexdigest()[:16]
-    ok = rows_ok and raw_sha == B69_SHA16 and all(anchors.values())
+    ok = (rows_ok and raw_sha == B69_SHA16 and all(anchors.values())
+          and all(spans.values()))
     rows = [
         "    alpha: %s; PLANS[11]=%s, PROBE mode %s; shard anchors: %s; "
-        "B69 raw sha16 %s == %s" % (
+        "spans: %s; B69 raw sha16 %s == %s" % (
             counts, C.fld("PLANS", 11, 0), C.fld("WEAPONS", 18, 3),
-            anchors, raw_sha, B69_SHA16),
+            anchors, spans, raw_sha, B69_SHA16),
         _line(ok, "G0", "pins + alpha rows PLANS 13/11 Covert Ops, MORALE 7, "
-              "FACILITIES 71, WEAPONS 21, DEFENSES 10; shard anchors for "
-              "probe 0x0b, wonder 0x5a6cd0, facility terms, native fallback, "
-              "FUN_00501fc0 cleanup, FUN_00502cd0 overrun, message strings; "
-              "B69 sha16"),
+              "FACILITIES 71, WEAPONS 21, DEFENSES 10; shard anchors + exact "
+              "function line windows (23327-23436, 20154-20171, 31273-31355, "
+              "29519-29561, 31732-34019, 33681/33683 overrun, message lines "
+              "33287/33458/33513/33798); B69 sha16"),
     ]
     return ok, rows
 
@@ -415,15 +452,32 @@ def gate_g1():
         native_morale(0, unit_type=-1),
     ]
     nm_ok = nm == [0, 1, 1, 2, 2, 3, 3, 4, 4, 6, 5, 6, 0]
-    ok = wc_ok and pm_ok and nm_ok
+    # byte-derived: thresholds and branch forms parsed from FUN_004fe5b0,
+    # FUN_005a6cd0 and FUN_005ac0a0
+    s15, s12 = _shard(SH15), _shard(SH12)
+    fe5 = _fn_body(s12, 0x4fe5b0)
+    w6 = _fn_body(s15, 0x5a6cd0)
+    se15 = _fn_body(s15, 0x5ac0a0)
+    thr = [int(x, 16) for x in
+           re.findall(r"DAT_00985afc < (0x[0-9a-f]+)", fe5)]
+    bytes_ok = (thr == [0x2d, 0x5a, 0xaa, 0xfa]
+                and "(0x149 < DAT_00985afc) - 1 & 0xfffffffe) + 6;" in fe5
+                and "param_1 < 0x58" in w6
+                and "(&DAT_0092fdd4)[param_1 * 0xb]" in w6
+                and "&DAT_00985c1c + param_1" in w6
+                and "3 < param_1" in se15
+                and "1 < (int)uVar1" in se15
+                and "(int)uVar1 < 7" in se15
+                and "return 2;" in se15 and "return 6;" in se15)
+    ok = wc_ok and pm_ok and nm_ok and bytes_ok
     rows = [
         "    wonder count owner3=%d owner2=%d owner0=%d; probe_morale %s; "
-        "native_morale %s" % (n3, wonder_count(recs, 2), wonder_count(recs, 0),
-                              pm, nm),
+        "native_morale %s; parsed thresholds %s" % (
+            n3, wonder_count(recs, 2), wonder_count(recs, 0), pm, nm, thr),
         _line(ok, "G1", "probe-plan 0x0b morale: FUN_005a6cd0 prereq arms "
-              "(A==-1 guard, B>=-1, A<-1 reject), enabled&2 + owned bit; "
-              "field clamp 0..3, current-base owner +2, +1/wonder; floor 2, "
-              "cap 6; owner-0 native thresholds 45/90/170/250/329 + boni"),
+              "+ 0x985c1c parsed; FUN_004fe5b0 thresholds "
+              "45/90/170/250/329 and 0x149-line parsed; field clamp 0..3, "
+              "current-base owner +2, +1/wonder; floor 2, cap 6"),
     ]
     return ok, rows
 
@@ -452,17 +506,28 @@ def gate_g2():
     ]
     fm_ok = fm == [3, 6, 1, 0, 2, 4, 2, 0, 3, 3, 3, 6, 0, 4, 0]
     div_ok = (c_div2(-3) == -1 and c_div2(-4) == -2 and c_div2(3) == 1
-              and c_div2(-1) == 0)
+              and c_div2(-1) == 0 and c_div2(-(10 ** 18 + 1)) == -(5 * 10 ** 17)
+              and c_div2(10 ** 18 + 1) == 5 * 10 ** 17)
     se_ok = [C.se_spread(x) for x in range(-5, 6)] == \
         [-3, -3, -2, -1, -1, 0, 1, 1, 2, 3, 3]
-    ok = fm_ok and div_ok and se_ok
+    se15 = _fn_body(_shard(SH15), 0x5ac0a0)
+    bytes_ok = ("iVar4 = iVar4 / 2;" in se15
+                and "(&DAT_00927a68 + iVar2) < 0" in se15
+                and "0 < *(int *)(&DAT_00927a68 + iVar2)" in se15
+                and "& 0x8000) != 0) && (iVar4 < 0)" in se15
+                and "&DAT_0095da40 + iVar5 * 0x4c) & 2" in se15
+                and "iVar4 = iVar4 + -1;" in se15
+                and "6 < (int)uVar1" in se15 and "(int)uVar1 < 0" in se15)
+    ok = fm_ok and div_ok and se_ok and bytes_ok
     rows = [
-        "    facility_morale %s; c_div2(-3,-4,3,-1) = %d,%d,%d,%d" % (
-            fm, c_div2(-3), c_div2(-4), c_div2(3), c_div2(-1)),
-        _line(ok, "G2", "FUN_005ac0a0 facility terms: tier early exit, SE "
-              "spread, 0x927a68 neg/pos, home facility bit 2 halve with C "
-              "trunc (-3 -> -1), 0x927a98 0x8000 floor, base flag & 2 -1, "
-              "clamp 0..6"),
+        "    facility_morale %s; c_div2(-3,-4,3,-1,big) = %d,%d,%d,%d,%d; "
+        "bytes %s" % (
+            fm, c_div2(-3), c_div2(-4), c_div2(3), c_div2(-1),
+            c_div2(-(10 ** 18 + 1)), bytes_ok),
+        _line(ok, "G2", "FUN_005ac0a0 facility terms parsed from bytes: "
+              "tier early exit, SE spread, 0x927a68 neg/pos, '/ 2' halve "
+              "with C trunc (-3 -> -1, integer c_div2), 0x927a98 0x8000 "
+              "floor, base flag &2 -1, clamp 0..6"),
     ]
     return ok, rows
 
@@ -526,16 +591,26 @@ def gate_g3():
     rno = cleanup(st3, _unit(owner=1, plan=2), p2=0, p4=0,
                   winner=_unit(type_=7, owner=2), morale3=lambda uu: 4)
     nat_ok = nat_ok and rno["p4"] == 0
-    ok = cap_ok and deny_ok and cnt_ok and nat_ok
+    fc = _fn_body(_shard(SH12), 0x501fc0)
+    pmask = re.search(r"0x(fcffbdff)", fc)
+    mask = int(pmask.group(1), 16) if pmask else 0
+    bytes_ok = (mask == 0xfcffbdff and u["flags"] == mask
+                and ord("\f") == CAPTURE_PLAN
+                and all(k in fc for k in (
+                    "(&DAT_0094e084)", "(&DAT_0094f4a4)",
+                    "FUN_005ab320(param_1", "& 0x800000",
+                    "DAT_00985ab8 & 0x40000", "(iVar8 + 1) * 10")))
+    ok = cap_ok and deny_ok and cnt_ok and nat_ok and bytes_ok
     rows = [
-        "    capture=%s deny=%s counters=%d native p4=%d/%d; flags=%s" % (
+        "    capture=%s deny=%s counters=%d native p4=%d/%d; flags=%s; "
+        "parsed mask=%s" % (
             cap_ok, deny_ok, st2.faction_stat.get(3, 0), rn["p4"], rno["p4"],
-            hex(u["flags"])),
-        _line(ok, "G3", "FUN_00501fc0 cleanup: casualty 0x94e084; capture plan "
-              "12 + winner owner + mode 0 + (tile>0x5f | ability8 | word 0x20) "
-              "-> owner/damage0/flags 0xfcffbdff/counters/move/p3/ret0; "
-              "denied arms ret1; 0x94f4a4 counter; native score "
-              "(morale3+1)*10; p2"),
+            hex(u["flags"]), hex(mask)),
+        _line(ok, "G3", "FUN_00501fc0 cleanup parsed from bytes: casualty "
+              "0x94e084; capture plan 12 + winner owner + mode 0 + "
+              "(tile>0x5f | ability8 | word 0x20) -> owner/damage0/flags "
+              "0xfcffbdff/counters/move/p3/ret0; denied arms ret1; 0x94f4a4 "
+              "counter; native score (morale3+1)*10; p2"),
     ]
     return ok, rows
 
@@ -547,10 +622,15 @@ def gate_g4():
     w = _unit(type_=7, owner=2, x=10, y=10)
     u = _unit(owner=1, flags=0x800000)
     r = cleanup(st, u, p2=0, winner=w)
+    fc = _fn_body(_shard(SH12), 0x501fc0)
+    mflag = re.search(r"0x4c\] \| (0x40000)", fc)
+    mfac = re.search(r"\| (0x1000)", fc)
+    bflag = int(mflag.group(1), 16) if mflag else 0
+    fflag = int(mfac.group(1), 16) if mfac else 0
     ret_ok = (r["ret"] == 1 and r["p2"] == 1
-              and st.bases[0]["flags"] == 0x40000
+              and st.bases[0]["flags"] == bflag
               and st.bases[1]["flags"] == 0
-              and st.faction_flags.get(2) == 0x1000
+              and st.faction_flags.get(2) == fflag
               and st.notify == [(6, 0, 1, 0)]
               and st.messages.get("6") == 2 and st.messages.get("7") == 2
               and st.globals["99aa20"] == 0)
@@ -581,16 +661,23 @@ def gate_g4():
                and game_dist(2, 0) == 1 and game_dist(10, 0) == 7
                and st.nearest_base(10, 10, 2) == 0
                and st.nearest_base(10, 10, 3) == 2)
-    ok = ret_ok and home_ok and gate_ok and flag_ok and dist_ok
+    bytes_ok = (bflag == 0x40000 and fflag == 0x1000
+                and all(k in fc for k in (
+                    "DAT_0099aa20 = 0;", "FUN_0051d3f0(6,",
+                    "FUN_00626634(6", "FUN_00626634(7")))
+    ok = ret_ok and home_ok and gate_ok and flag_ok and dist_ok and bytes_ok
     rows = [
-        "    retreat flags=%s/%s notify=%s; home=%s; gates=%s; dist %s" % (
+        "    retreat flags=%s/%s notify=%s; home=%s; gates=%s; dist %s; "
+        "parsed %s/%s" % (
             hex(st.bases[0]["flags"]), hex(st2.bases[1]["flags"]),
             st.notify, home_ok, gate_ok,
-            [game_dist(*p) for p in ((1, 1), (2, 0), (10, 0))]),
-        _line(ok, "G4", "FUN_00501fc0 retreat-move: flags & 0x800000, winner "
-              "owner base (home else nearest metric), base flags |= 0x40000, "
-              "faction |= 0x1000, notify(6,base,1,0); blocked by winner<0 or "
-              "DAT_00985ab8 & 0x40000 or no base; game distance metric"),
+            [game_dist(*p) for p in ((1, 1), (2, 0), (10, 0))],
+            hex(bflag), hex(fflag)),
+        _line(ok, "G4", "FUN_00501fc0 retreat-move parsed from bytes: flags & "
+              "0x800000, winner owner base (home else nearest metric), base "
+              "flags |= 0x40000, faction |= 0x1000, DAT_0099aa20=0, "
+              "notify(6,base,1,0); blocked by winner<0 or DAT_00985ab8 & "
+              "0x40000 or no base; game distance metric"),
     ]
     return ok, rows
 
@@ -621,6 +708,17 @@ def gate_g5():
     overrun_base(b9, terrain_byte=0x40, nerve_gas=True, base_kind=True)
     b10 = dict(pop=4, flags=0)
     overrun_base(b10, terrain_byte=0x40, nerve_gas=False)
+    bomb = _fn_body(_shard(SH12), 0x502cd0)
+    mfb = re.search(
+        r"local_20 \* 0x4c\] = \(&DAT_0095da40\)\[local_20 \* 0x4c\] \| (\d+);",
+        bomb)
+    mng = re.search(r"&DAT_0095da16\)\[iVar5\] \+ (\d+)\) / (\d+)", bomb)
+    fb = int(mfb.group(1)) if mfb else 0
+    ng_num = int(mng.group(1)) if mng else 0
+    ng_den = int(mng.group(2)) if mng else 0
+    bytes_ok = (fb == 8 and ng_num == NERVE_NUM and ng_den == 2
+                and "0xe0) < 0x60" in bomb and "FUN_004e4e10" in bomb
+                and "FUN_004e34f0(param_3,iVar5)" in bomb)
     ok = (outs == [(4, 8, False, 4, True), (5, 8, False, None, True),
                    (1, 8, False, None, True)]
           and (b4["pop"], b4["flags"]) == (5, 8)
@@ -631,18 +729,20 @@ def gate_g5():
           and (b8["pop"], b8["destroyed"], b8["owner"], b8["cleared"])
           == (0, True, 0xff, 8)
           and (b9["pop"], b9["destroyed"]) == (1, False)
-          and (b10["pop"], b10["destroyed"]) == (4, False))
+          and (b10["pop"], b10["destroyed"]) == (4, False)
+          and bytes_ok)
     rows = [
         "    overrun: normal=%s fast=%s sparse=%s prot_pop=%d destroy=%s "
-        "ng4=%d ng5=%d ng1=%s ng1kind=%d nongas=%d" % (
+        "ng4=%d ng5=%d ng1=%s ng1kind=%d nongas=%d; parsed fb=%d nerve=%d/%d" % (
             outs[0], outs[1], outs[2], b4["pop"],
             (b5["destroyed"], b5["owner"]), b6["pop"], b7["pop"],
-            (b8["pop"], b8["destroyed"]), b9["pop"], b10["pop"]),
-        _line(ok, "G5", "FUN_00502cd0 base-capture overrun: flags |= 8; "
-              "attacker tile & 0xe0 < 0x60 or sparse pop<2 or protected "
-              "skips pop hit; pop>1 -> -1 (+reserve); pop 1 -> destroy owner "
-              "0xff + 8 tiles; nerve gas (pop+1)//2, base-kind floor 1, "
-              "destroy at 0; no gas leaves pop with auto-state"),
+            (b8["pop"], b8["destroyed"]), b9["pop"], b10["pop"],
+            fb, ng_num, ng_den),
+        _line(ok, "G5", "FUN_00502cd0 base-capture overrun parsed from bytes: "
+              "flags |= 8; attacker tile & 0xe0 < 0x60 or sparse pop<2 or "
+              "protected skips pop hit; pop>1 -> -1 (+reserve); pop 1 -> "
+              "destroy owner 0xff + 8 tiles; nerve gas (pop+1)//2, base-kind "
+              "floor 1, destroy at 0; no gas leaves pop with auto-state"),
     ]
     return ok, rows
 
@@ -663,6 +763,15 @@ def gate_g6():
     m7 = messages(retreated=False, attacker_wins=None, defender_owner=1,
                   human=1)
     m8 = messages(both_alive=True, retreated=True, defender_owner=1, human=1)
+    bomb = _fn_body(_shard(SH12), 0x502cd0)
+    names = re.findall(r"s_(COMBAT[A-Z]+)_0068d5[0-9a-f]{2}", bomb)
+    bytes_ok = (names == ["COMBATSURVIVE", "COMBATWIN", "COMBATLOSS",
+                          "COMBATRETREATED"]
+                and "local_8 == DAT_0091b5b4" in bomb
+                and "DAT_00920434 != 0" in bomb
+                and "local_74 == 0" in bomb
+                and "FUN_00483470(s_COMBATWIN_0068d5ac,5000,0,0)" in bomb
+                and "FUN_00483470(s_COMBATLOSS_0068d5a0,5000,0,0)" in bomb)
     ok = (m1 == ("COMBATSURVIVE", MSG_ARGS)
           and m2 == ("COMBATWIN", MSG_ARGS)
           and m3 == ("COMBATLOSS", MSG_ARGS)
@@ -671,16 +780,18 @@ def gate_g6():
           and m7 == (None, None) and m8 == ("COMBATSURVIVE", MSG_ARGS)
           and len(MSG_ARGS) == 6
           and MSG_ARGS == ("def_design", "def_unit", "att_faction",
-                           "att_design", "att_unit", "target_base"))
+                           "att_design", "att_unit", "target_base")
+          and bytes_ok)
     rows = [
         "    messages: survive=%s win=%s loss=%s ret=%s off=%s other=%s "
-        "nores=%s; args=%s" % (
-            m1[0], m2[0], m3[0], m4[0], m5[0], m6[0], m7[0], list(MSG_ARGS)),
-        _line(ok, "G6", "FUN_00502cd0 messages: only human_present and "
-              "defender==human; both alive COMBATSURVIVE; no-retreat defender "
-              "win COMBATWIN / attacker win COMBATLOSS; retreated "
-              "COMBATRETREATED; 6-arg template (def design, def unit, att "
-              "faction, att design, att unit, target base)"),
+        "nores=%s; args=%s; parsed order=%s" % (
+            m1[0], m2[0], m3[0], m4[0], m5[0], m6[0], m7[0], list(MSG_ARGS),
+            names),
+        _line(ok, "G6", "FUN_00502cd0 messages parsed from bytes: only "
+              "human_present and defender==human; both alive COMBATSURVIVE; "
+              "no-retreat defender win COMBATWIN / attacker win COMBATLOSS; "
+              "retreated COMBATRETREATED; 6-arg template (def design, def "
+              "unit, att faction, att design, att unit, target base)"),
     ]
     return ok, rows
 

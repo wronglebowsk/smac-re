@@ -40,12 +40,28 @@ def main(argv):
         stok = set(R.PATH_RE.findall(stub))
         lost = sorted(btok - stok)
         invented = sorted(stok - btok - {ARCHIVE_REL})
-        ok = (got == want and not lost and not invented)
-        print("%s: archived %d B sha1 %s stub %s match=%s lost %d invented %d"
-              % (TAG, len(body.encode()), got, want, got == want, len(lost),
-                 len(invented)))
+        bad_ticks = [ln for ln in stub.splitlines() if ln.count("`") % 2]
+        head = stub.splitlines()[0].split("):", 1)[-1].strip()
+        head_ok = bool(head) and not head.startswith(".")
+        ok = (got == want and not lost and not invented and not bad_ticks
+              and head_ok)
+        print("%s: archived %d B sha1 %s stub %s match=%s lost %d invented %d "
+              "bad_ticks %d head_nonempty=%s" % (
+                  TAG, len(body.encode()), got, want, got == want, len(lost),
+                  len(invented), len(bad_ticks), head_ok))
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
+    if "--rebuild" in argv:
+        if os.path.exists(ARCHIVE):
+            arch = open(ARCHIVE, encoding="utf-8").read()
+            m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (TAG, TAG), arch, re.S)
+            _s, stub = R.find_block(named, TAG)
+            if m and stub:
+                named = named.replace(stub, m.group(1), 1)
+                open(NAMED, "w", encoding="utf-8").write(named)
+                os.remove(ARCHIVE)
+                print("restored %s from archive; rerun to re-rotate" % TAG)
+                return 0
     _s, blk = R.find_block(named, TAG)
     if blk is None or "ROTATED VERBATIM to `%s`" % ARCHIVE_REL in blk.splitlines()[0]:
         print("nothing to rotate for %s" % TAG)

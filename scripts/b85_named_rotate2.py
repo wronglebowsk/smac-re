@@ -48,11 +48,22 @@ def main(argv):
                       and not ln.startswith("| claim")
                       and not ln.startswith("|---"))
         nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
-        ok = (got == want and not lost and not invented and nbul >= nclaims)
+        confs = [c[-1].strip() for c in
+                 (ln.strip("|").split("|") for ln in body.splitlines()
+                  if ln.startswith("| ") and not ln.startswith("| claim")
+                  and not ln.startswith("|---")) if len(c) >= 3]
+        lost_cites = [c for c in confs if ("[" + c + "]") not in stub]
+        bad_ticks = [ln for ln in stub.splitlines() if ln.count("`") % 2]
+        head = stub.splitlines()[0].split("):", 1)[-1].strip()
+        head_ok = bool(head) and not head.startswith(".")
+        ok = (got == want and not lost and not invented and nbul >= nclaims
+              and not lost_cites and not bad_ticks and head_ok)
         print("%s: archived %d B sha1 %s stub %s match=%s tokens lost %d "
-              "invented %d claims %d bullets %d" % (
+              "invented %d claims %d bullets %d lost_cites %d bad_ticks %d "
+              "head_nonempty=%s" % (
                   TAG, len(body.encode()), got, want, got == want, len(lost),
-                  len(invented), nclaims, nbul))
+                  len(invented), nclaims, nbul, len(lost_cites),
+                  len(bad_ticks), head_ok))
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
     _s, blk = R.find_block(named, TAG)

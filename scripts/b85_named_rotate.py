@@ -56,6 +56,11 @@ def _balance(head):
 
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
+    if not head:
+        for ln in body.splitlines()[1:]:
+            if ln.strip():
+                head = ln.strip()
+                break
     head = re.sub(r"\s+", " ", head)
     if len(head) > 150:
         head = head[:150].rsplit(" ", 1)[0]

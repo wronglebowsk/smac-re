@@ -26,7 +26,7 @@ BASE = {
     "REGRESS": copy.deepcopy(b.REGRESS),
     "wonder_owned": b.wonder_owned, "c_div2": b.c_div2,
     "game_dist": b.game_dist, "messages": b.messages,
-    "doc": b.__doc__,
+    "_line": b._line, "doc": b.__doc__,
 }
 
 
@@ -40,6 +40,7 @@ def reset():
     b.c_div2 = BASE["c_div2"]
     b.game_dist = BASE["game_dist"]
     b.messages = BASE["messages"]
+    b._line = BASE["_line"]
     b.__doc__ = BASE["doc"]
 
 
@@ -100,6 +101,18 @@ def mu8():
 
 
 def mu9():
+    """G7 determinism broken: gate row text salted with a counter."""
+    orig = BASE["_line"]
+    cnt = [0]
+
+    def noisy(ok, g, text):
+        cnt[0] += 1
+        return orig(ok, g, text + " #%d" % cnt[0])
+
+    b._line = noisy
+
+
+def mu10():
     """NO-OP: module docstring trailing space changes nothing."""
     b.__doc__ = BASE["doc"] + " "
 
@@ -113,7 +126,8 @@ MUTANTS = [
     ("MU6", mu6, ["G5"], "G5 nerve-gas halving (pop+1)//2 -> pop//2"),
     ("MU7", mu7, ["G6"], "G6 COMBATWIN/LOSS swapped"),
     ("MU8", mu8, ["G8"], "G8 B76 regress digest pin zeroed"),
-    ("MU9", mu9, [], "NO-OP docstring space"),
+    ("MU9", mu9, ["G7"], "G7 gate row text salted per call (nondeterminism)"),
+    ("MU10", mu10, [], "NO-OP docstring space"),
 ]
 
 
@@ -137,7 +151,7 @@ def main():
         "ok " if all(g.values()) else "BAD", all(g.values())))
     ok_all = ok_all and all(g.values())
     pass_m = [m for m in MUTANTS if m[2]]
-    lines.append(("RUN PASS %d mutants, NO-OP MU9" if ok_all else
+    lines.append(("RUN PASS %d mutants, NO-OP MU10" if ok_all else
                   "RUN FAIL %s") % (len(pass_m),))
     os.makedirs(os.path.dirname(EVID), exist_ok=True)
     with open(EVID, "w") as fh:

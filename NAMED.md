@@ -1,13 +1,14 @@
-## B85 (s352-b42, P43, 9/9, 8mut MU9) — combat3 `sim/combat3.py`. `sim.combat3` -> **`PASS B85: 9/9 gates  digest 27b74f9a6d162e01`** (`evidence/b85_combat3.txt:22`); mut `evidence/b85_mutate.txt:11`; rot M307/M325/B12 (`evidence/b85_named_rotate.txt:2`, `evidence/b85_named_rotate2.txt:2`, `evidence/b85_named_rotate3.txt:2`).
+## B85 (s352-b42, P43, 9/9, 9mut MU10) — `sim/combat3.py`: `sim.combat3` -> **`PASS B85: 9/9 gates  digest 6bf7ba511743b5ee`** (`evidence/b85_combat3.txt:22`); mut `evidence/b85_mutate.txt:12`; rot M307/M325/B12 (`evidence/b85_named_rotate.txt:2`, rotate2/rotate3 same `.txt:2`).
 | claim | ev | conf |
 |---|---|---|
-| G0 alpha PLANS 11/FAC 71/anchors | `:3` | V MU1 |
-| G1 probe 0x0b 0x5a6cd0/base/wonders | `:5` | V MU2 |
+| G0 alpha+anchors+spans+B69 | `:3` | V MU1 |
+| G1 probe 0x0b parsed 0x5a6cd0/fe5b0 | `:5` | V MU2 |
 | G2 facility 0x927a68/trunc/0x8000 | `:7` | V MU3 |
 | G3 FUN_00501fc0 capture/flags/score | `:9` | V MU4 |
 | G4 retreat 0x40000/0x1000/notify | `:11` | V MU5 |
 | G5 overrun flags|=8 pop-1 nerve//2 | `:13` | V MU6 |
 | G6 SURVIVE/WIN/LOSS/RETREAT 6 args | `:15` | V MU7 |
+| G7 determinism rows+digest | `:17` | V MU9 |
 | G8 B52/B69/B76 regress unchanged | `:19` | V MU8 |
 | OPEN text/tables/FUN_0047fa90/chooser | `:23` | OPEN |
 
@@ -732,8 +733,7 @@ chooser/menu path (untestable in this save: empty queue opens no chooser).
 - Return-key: WM_KEYDOWN(0x100) -> FUN_005d1576 -> vtable +0x12c (all 5
 - Key-chain slots dispatch +0x12c/+0x60; the row callback lives INLINE in 
 
-## B12 - ROTATED VERBATIM to `docs/named-archive-b85-b12-rows.md` (sha1 `8808165d587454270a965fc36af13115cc21a227`, 915 B): . One line per archived claim:
-- path tokens: `sim/production.py`
+## B12 - ROTATED VERBATIM to `docs/named-archive-b85-b12-rows.md` (sha1 `8808165d587454270a965fc36af13115cc21a227`, 915 B): COMPLETION CREATE LEG (s234, BUILD, 12/12, MERGED #240): `sim/production.py` - the. One line per archived claim:
 
 ## M290 - ROTATED VERBATIM to `docs/named-archive-s347-b52-rows.md` (sha1 `b6b1f45c906ba259e138aeea5a4e24f8660dac5f`, 1802 B): (s236, ANALYSE 9/9, MERGED #242) - the hub's founding DECISION: own-tile-gated dispatch, founder args = pod record coords. One line per archived claim:
 - path tokens: `scripts/m290_hub_decision.py:160` `evidence/m290_hub_decision.txt:33` `scripts/m290_hub_decision.py` `evidence/m290_hub_decision.txt`
