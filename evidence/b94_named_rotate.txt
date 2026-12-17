@@ -1,4 +1,10 @@
-B94 NAMED rotation (s354-b42): NAMED.md 249495 B -> 249839 B before the B94 block; rotated settled full block `## M381` (2148 B) VERBATIM to docs/named-archive-b94-m381-rows.md (sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79) as a 1643 B stub keeping all 8 claims; scripts/b94_named_rotate.py --verify PASS; B94 block added at top (850 B); NAMED.md now 249840 B.
-NOTE: an earlier attempt rotated M377; review #499 finding 7 (stub dropped its bullet claims / retraction wording) -> reverted with --rebuild and M381 rotated instead (table stub, 8/8 claims).
+B94 NAMED rotation (s354-b42): before merge M381 (2148 B) was rotated VERBATIM to docs/named-archive-b94-m381-rows.md (sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79); origin/main B96 rotated the identical M381 block -> merge kept B96's stub/archive docs/named-archive-b96-m381-rows.md (same sha1).
+After merging origin/main (B96 block), NAMED exceeded the 250,000 B cap -> rotated M344 (1821->1398 B, sha1 70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20), M348 (2145->1786 B, sha1 813a7e526a471b04f25f902bd9a21a75cdad9c75), M371 (1679->1331 B, sha1 e23b859afde344e80b43f2ac4d0d78e448903995) VERBATIM to docs/named-archive-b94-{m344,m348,m371}-rows.md; B94 block 850 B at top; NAMED.md now 249555 B.
 M381: archived 2148 B  sha1 computed 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 stub 2be0cd0fd1355e78d1d835aab86313f7df7e8a79 match=True  tokens body 2 stub 3 lost 0 invented 0  claims archived 8 stub-bullets 9 citations lost 0 unbounded-ticks 0
+VERIFY PASS
+M344: archived 1821 B  sha1 computed 70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20 stub 70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20 match=True  tokens body 6 stub 7 lost 0 invented 0  claims archived 8 stub-bullets 9 citations lost 0 unbounded-ticks 0
+VERIFY PASS
+M348: archived 2145 B  sha1 computed 813a7e526a471b04f25f902bd9a21a75cdad9c75 stub 813a7e526a471b04f25f902bd9a21a75cdad9c75 match=True  tokens body 6 stub 7 lost 0 invented 0  claims archived 12 stub-bullets 13 citations lost 0 unbounded-ticks 0
+VERIFY PASS
+M371: archived 1679 B  sha1 computed e23b859afde344e80b43f2ac4d0d78e448903995 stub e23b859afde344e80b43f2ac4d0d78e448903995 match=True  tokens body 4 stub 5 lost 0 invented 0  claims archived 6 stub-bullets 7 citations lost 0 unbounded-ticks 0
 VERIFY PASS

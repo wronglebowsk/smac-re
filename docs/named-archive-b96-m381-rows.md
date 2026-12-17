@@ -1,4 +1,4 @@
-# NAMED.md `## M381` - ROTATED VERBATIM (byte-exact) by scripts/b94_named_rotate.py (s354 lane b42, B94 merge headroom rotation)
+# NAMED.md `## M381` - ROTATED VERBATIM (byte-exact) by scripts/b96_named_rotate.py (s354 lane b44, B96 headroom rotation)
 
 ~~~M381
 ## M381 (s341-c3, 9/9) — bit 13 (`0x2000`) = a PEACE stamp with TWO setters; the strength leg is a strict `>` against the peer's own scalar. **`PASS M381: 9/9`** `2fa1a4100ec6f4f6` (`evidence/m381_bit13_noun.txt:149`), re-run identical; harness 20/20 (`evidence/m381_mutate.txt:22`). `:N` = evidence line.

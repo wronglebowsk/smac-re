@@ -274,6 +274,17 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
   sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).
 
+## Session 354-b44 — B96: static RNG draw attribution (sim.rngattr)
+
+- **PICK**: P54/B96 READY; branch `milestone/b96`; spine §B96 written; no box.
+- **ACCEPT**: `python3 -u -m sim.rngattr` -> `PASS B96: 4/4 gates  digest 9a4ac988e66311e2` (`evidence/b96_rngattr.txt:149`), two runs identical; `python3 -u scripts/b96_mutate.py` -> `RUN PASS 4 mutants, NO-OP MU5` (`evidence/b96_mutate.txt:6`): MU1 G0, MU2 G1+G2+G3, MU3 G2+G3, MU4 G3.
+- **MODEL** `sim/rngattr.py` + `sim/rngattr_graph.py` + `sim/rngattr_pins.py`: re-derives B89 census; parses 42 shards into 10284 headers / 10268 names (6 dup groups), comment-stripped calls against defined names -> 25645 edges / 8927 nodes with out-edges (edge digest 44da037321a3e574); roots FUN_00522240 turn loop, FUN_00522850 main, FUN_0055f650 AI hub, FUN_00556690 AI strategy reach 2666 fns; 91 consumers = 84 reachable + 7 unreachable; witness paths checked hop-by-hop; roles crt_rand 170/60 (168/59 reach), lcg_draw 92/32 (84/27), lcg_seed 9/6 (9/6), lcg_state 1/1 unreach. CRT leaders FUN_0056df40 22, FUN_0059ec90 19; LCG FUN_00546800 22, FUN_00519b00 11.
+- **GATES** (`evidence/b96_rngattr.txt:145-148`): G0 B89 census pins 272/91 digest ae0194d0912143e7; G1 graph pins+anchors+roots+posctrl; G2 reachability/witness/roles/top; G3 digest x2 + blob 24917 B.
+- **B95**: `sim.drawsched` / `evidence/b95_draws.txt` absent -> optional comparison skipped (`evidence/b96_b95_optional.txt:1-2`), never a gate.
+- **NAMED**: rotated settled full `## M381` 2148 -> 1643 B stub VERBATIM to `docs/named-archive-b96-m381-rows.md` (`scripts/b96_named_rotate.py --verify` PASS, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79; `evidence/b96_named_rotate.txt:2`); B96 block 846 B; NAMED 249,837 B.
+- **UNMODELED**: dynamic call frequency, indirect/vtable dispatch (zero-direct-caller consumer reported unreachable, not guessed), argument registers/order, duplicate-name merging, RNG laws (B83), per-turn schedule (B95). No box, /proc, gdb, game-binary load.
+- **NEXT**: P54 DONE; next READY slice on origin/main.
+
 ## Session 354-b42 — B94: B90 founding law wired into the play loop (sim.playai)
 
 - **PICK**: P52/B94 READY on origin/main; branch `milestone/b94`; spine §B94 authored first.
@@ -281,7 +292,7 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
 - **MODEL** `sim/playaicore.py` + `sim/playai.py`: `LawExpansion` (B59 expansion hook) applies the decoded B90 hub law to the live loop's colony pods each round: `aifoundcore.site_chooser` (25-ring scan_esi) -> `decision(8, esi)`; founded when `found_predicate(8, 0)` (own tile), esi 1..8 continue, >=9 walk (`_step_pod`); 6 founds (faction 6) rounds 3,3,4,5,5,6 sites (24,56)(23,55)(12,48)(26,52)(25,53)(20,48), series [18,18,18,20,21,23,24...] read from `len(w.bases)` — never from a trace n_bases column; both modes start at golden turn-0 (B58 image sha 74d0f44ab9b9290b == sav pin; 2150, 18 bases, player 3).
 - **SCORES** (`evidence/b94_playai.txt:21-24`): vs forced30 (`trace_b82a`) 3/30 both modes, vs forced50 (`trace_b88a`) 3/50 both modes, first divergence turn 4 n_bases sim 20 vs golden 18; law vs m289 also 3 same div; new==sav obs; forced 30t/50t A==B series (G0).
 - **REGRESS**: `sim.play` m289 30/30 both modes intact (literals (30,30); digests 60350ca38ad13e3d / dc80dd91bdec42ad) (`evidence/b94_playai.txt:18-19`).
-- **ROTATION**: NAMED 249,495 -> 249,839 B; rotated settled FULL `## M381` (2148 B) VERBATIM -> `docs/named-archive-b94-m381-rows.md` (sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79, 1643 B stub keeping all 8 claims); `scripts/b94_named_rotate.py --verify` PASS; B94 block added at top (NAMED 249,840 B).
+- **ROTATION**: merge with origin B96 (which rotated the same `## M381`) kept B96's stub/archive (`docs/named-archive-b96-m381-rows.md`, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79, verify PASS via `scripts/b94_named_rotate.py --tag M381 --archive ...`); B96's 850 B block pushed NAMED over 250,000, so M344 (sha1 70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20), M348 (813a7e526a471b04f25f902bd9a21a75cdad9c75), M371 (e23b859afde344e80b43f2ac4d0d78e448903995) rotated VERBATIM to `docs/named-archive-b94-{m344,m348,m371}-rows.md` (all verify PASS); NAMED 249,555 B.
 - **REVIEW #499** (9 findings): added MU7/MU8 for the FUN_0055f650 law-table anchors + RNG guard (finding 1); divergence labeled 1-based + trace turn (2); spine m289 digests fixed to the 30-turn 60350ca38ad13e3d/dc80dd91bdec42ad pair (3); tautological anti-copy probe removed, pinned divergence is the check (4); `--mode` claim dropped (5); G0 now compares trace A==B on all four fields (6); M377 rotation reverted -> M381 table stub keeps every claim (7); P52 already `--new/--sav` no literal pipe, dismissed (8); NEXT_PROMPT rule restored compressed (9).
 - **UNMODELED**: plan byte stood in for by design name Colony Pod; startup caps 3/4/5 decoded (G1) but not run; no RNG; human slot B66; no destroys in law mode. No box.
 - **NEXT**: P52 DONE; next READY slice on origin/main.

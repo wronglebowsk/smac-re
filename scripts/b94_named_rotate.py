@@ -88,7 +88,17 @@ def main(argv):
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--rebuild", action="store_true",
                     help="restore the archived block into NAMED, drop the archive, then re-rotate")
+    ap.add_argument("--tag", action="append", default=None,
+                    help="NAMED block tag(s) to rotate/verify (default: TAGS)")
+    ap.add_argument("--archive", default=None,
+                    help="archive path relative to repo root (default: ARCHIVE_REL)")
     a = ap.parse_args(argv[1:])
+    global ARCHIVE, ARCHIVE_REL, TAGS
+    if a.tag:
+        TAGS = list(a.tag)
+    if a.archive:
+        ARCHIVE_REL = a.archive
+        ARCHIVE = os.path.join(ROOT, a.archive)
     named = open(NAMED, encoding="utf-8").read()
 
     if a.verify:
@@ -150,7 +160,8 @@ def main(argv):
         return 0
 
     if not (os.path.exists(ARCHIVE) and "~~~%s" % TAGS[0] in open(ARCHIVE, encoding="utf-8").read()):
-        arch_parts = [HEADER]
+        arch_parts = [HEADER.replace("## M381", "## " + TAGS[0]).replace("named-archive-b94-m381-rows.md", ARCHIVE_REL)
+                      .replace("scripts/b94_named_rotate.py", "scripts/b94_named_rotate.py")]
         new_named = named
         for tag in TAGS:
             _s, blk = find_block(new_named, tag)
