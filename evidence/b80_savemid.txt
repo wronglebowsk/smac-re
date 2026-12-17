@@ -1,0 +1,25 @@
+B80  sim.savemid: mid-run SAV save/reload roundtrip (B8 writer -> sim.save -> reload)
+G0  pins bad: [] | N=20 turns=50 modes=['sav', 'new'] seed=137844099 | mid sha pin 54620cfe5c38e7a0 body pin 33e0d9c0c51a0d90
+ok   G0 pins + config  6 B45 inputs sha256[:16]-pinned; N=20 of 50 turns, modes new/sav, seed 137844099
+
+G1  boundary @N: sav: year 2170 nb 22 nu 116 uo 3 events 140 slot 3 mid 54620cfe5c38e7a0; new: year 2170 nb 22 nu 116 uo 3 events 140 slot 3 mid 54620cfe5c38e7a0
+ok   G1 boundary live state at N  both modes: live World at end of round 19 has year 2170 cur 3 tf 0, nb 22, units 116, uo 3, events 140, econ rows 160, human slot homed 3/unhomed 0, 20 prefix snaps == uninterrupted rows; counts == event-kind tallies; mid image written (22 bases / 116 units, closes, sha != start); sav: year 2170 nb 22 nu 116 uo 3 events 140 slot 3 mid 54620cfe5c38e7a0; new: year 2170 nb 22 nu 116 uo 3 events 140 slot 3 mid 54620cfe5c38e7a0
+
+G2  re-parse field-for-field: sav: 0 mismatches; new: 0 mismatches
+ok   G2 sim.save re-parses field-for-field  both modes: header year/counts/own/dims + engine from header bytes, six block-A arrays and derived techs = tech - tech0, 22 base records (decoded owner/pop/growth/name/storage/queue/facilities/c4..b108/gross/b104 + queue slots/pending + d0 + x/y/fac), 116 unit records (x/y/flag/type/owner), human home +0x2e fields reconstruct the slot's homed/unhomed ordered descriptors; image closes; sav: 0 mismatches; new: 0 mismatches
+
+G3  reload == live boundary: sav: 0 mismatches; new: 0 mismatches
+ok   G3 reload decoded from mid container  both modes: World(mid) bases/queues/arrays/techs, Engine from header bytes, and HumanSlot rebuilt via humanparity.save_state(mid) equal the live boundary state field-for-field (storage/pop/box/cc/c0/e0/head/facs, homed/unhomed unit descriptors in order); sav: 0 mismatches; new: 0 mismatches
+
+G4  reload-continue == uninterrupted: sav u 33e0d9c0c51a0d90 c 33e0d9c0c51a0d90 blob 131833 suff-eq True ev 152 disc49 True; new u 33e0d9c0c51a0d90 c 33e0d9c0c51a0d90 blob 131833 suff-eq True ev 152 disc49 True
+ok   G4 reload-continue digest equal  both modes: reload-continue body (50 observables, all events, final) == the uninterrupted run's body, digest pinned 33e0d9c0c51a0d90, suffix rounds >= 20 equal, boundary row equal, final year 2200 nb 23 units 122, round-49 faction-7 discover present in both, human completes [23,28,32,37,41,46] losses [17,18,19]; sav u 33e0d9c0c51a0d90 c 33e0d9c0c51a0d90 blob 131833 suff-eq True ev 152 disc49 True; new u 33e0d9c0c51a0d90 c 33e0d9c0c51a0d90 blob 131833 suff-eq True ev 152 disc49 True
+
+G5  tamper controls: noop 33e0d9c0c51a0d90 == 33e0d9c0c51a0d90 | year+1 3ef9bc277805a080 (year 2171) != 33e0d9c0c51a0d90 | energy+1 8e0b9300727614bc | AI base storage+100 0399e1b9c1a2783b | human base storage+100 647bd9737c9684e4
+ok   G5 tamper controls  mid image rewritten unchanged (no-op) continues to the same digest 33e0d9c0c51a0d90 with the same file sha; year+1 reloads engine year 2171 and continues to 3ef9bc277805a080 != 33e0d9c0c51a0d90; block-A energy+1 -> 8e0b9300727614bc; AI base 1 storage+100 -> 0399e1b9c1a2783b; human base storage+100 -> 647bd9737c9684e4 - each tamper changes the continued digest, so the continuation reads the reloaded container and rebuilt slot, not live objects
+
+G6  determinism: body digests 33e0d9c0c51a0d90/33e0d9c0c51a0d90/33e0d9c0c51a0d90 == 33e0d9c0c51a0d90 | mid sha 54620cfe5c38e7a0 == 54620cfe5c38e7a0 == 54620cfe5c38e7a0 | second continue 33e0d9c0c51a0d90
+ok   G6 determinism  two independent uninterrupted runs give identical body digest 33e0d9c0c51a0d90 and byte-identical mid image sha 54620cfe5c38e7a0 (both modes); a second independent reload-continue from the same mid gives 33e0d9c0c51a0d90
+
+G7  TIER A reload-continue observables: sav score 30 div None nb/uo 30/30 yrs 2151..2180; new score 30 div None nb/uo 30/30 yrs 2151..2180
+ok   G7 Tier A golden score  both modes: the reload-continue 50-turn observables score SLICE SCORE 30 == sim.play SCORE_SAV/SCORE_NEW, div None, all 30 recorded turns equal on all four fields, n_bases == GOLDEN_NB and units_ours == GOLDEN_UO 30/30, years 2151..2180, final year 2200; sav score 30 div None nb/uo 30/30 yrs 2151..2180; new score 30 div None nb/uo 30/30 yrs 2151..2180
+PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90

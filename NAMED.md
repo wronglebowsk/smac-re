@@ -1,3 +1,12 @@
+## B80 (s351-b41, P39, 8/8, 12mut NO-OP MU12) — mid-run SAV save/reload (`sim/savemid.py`, `sim/savemidcore.py`; `savewriter.build_image` +`unit_records=`). `python3 -u -m sim.savemid` -> **`PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90`** (`evidence/b80_savemid.txt:25`); 12mut NO-OP MU12 (`evidence/b80_mutate.txt:14`); rot B71 (`evidence/b80_named_rotate.txt:2`).
+| claim | ev | conf |
+|---|---|---|
+| G1 live @20 y2170 nb22 nu116 uo3 | `evidence/b80_savemid.txt:5` | V MU2 |
+| G2 re-parse field-for-field | `evidence/b80_savemid.txt:8` | V MU3 MU4 MU5 MU6 |
+| G3 reload==live; G4 continue x2 33e0d9c0c51a0d90 | `evidence/b80_savemid.txt:11-15` | V MU7 MU8 |
+| G5 controls; G6 mid 54620cfe5c38e7a0 x2; G7 SCORE 30 | `evidence/b80_savemid.txt:17-24` | V MU1 MU9 MU10 MU11 |
+| OPEN: loop-read fields only; expansion re-installed; trace re-attached | `evidence/b80_savemid.txt:1` | OPEN |
+
 ## B75 (s350-b44, P34, 7/7, 8mut NO-OP MU8) — checkpoint/resume (`sim/checkpoint.py`). `sim.checkpoint` -> **`PASS B75: 7/7 gates  digest 953df090e2ab3b41`** (`evidence/b75_checkpoint.txt:22`); `b75_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8`.
 | claim | ev | conf |
 |---|---|---|
@@ -29,13 +38,12 @@
 | G4 image 242539 B 2156 cid0/7 moved, 3 diffs x2 | `evidence/b73_playcli.txt:17` | V MU5 |
 | G5 state digest d1381b300aba68a5 x2 == sha16 file | `evidence/b73_playcli.txt:20` | V MU6 |
 | OPEN: UI issuer; image pass-through grid/bases/block-A; HUD text; AI pos | `evidence/b73_playcli.txt:21` | OPEN |
-## B71 (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u -m sim.goldens` -> **`PASS B71: 7/7 gates`** `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11 mutants NO-OP MU12 (`evidence/b71_mutate.txt:13`).
-| claim | evidence | conf |
-|---|---|---|
-| G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start 2151/18, 2162/19, 2188/26) | `evidence/b71_goldens.txt:14` | V MU1 MU2 |
-| G1 structure 0 viol, distinct; G2 comparator identity | `evidence/b71_goldens.txt:17`, `:20` | V MU3 MU9 |
-| G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo +1): 3 probes UNMODELED-START fail table gate | `evidence/b71_goldens.txt:23-27` | V MU4 MU5 MU10 |
-| G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 | `evidence/b71_goldens.txt:6,8,10`, `:33`, `:36` | V MU6 MU7 MU8 MU9 MU11 |
+## B71 - ROTATED VERBATIM to `docs/named-archive-b80-b71-rows.md` (sha1 `c281421df2805a279bb2e47051e0f27bb939367a`, 1018 B): (s350-p0, P30, 7/7, 11mut) — second golden runs: generic loader/comparator `sim.goldens` (`sim/goldens.py`). `python3 -u. One line per archived claim:
+- G0 sha16 d58f76dec2609890/c4db56cf3ca9bb7f/f2ee36fe5fabb6cf + headers (seed 915003633/533343815/1230858161, start [V MU1 MU2]
+- G1 structure 0 viol, distinct; G2 comparator identity [V MU3 MU9]
+- G3 sav/new timelines 2150/18/1/6 -> 2212 agree; anchors sav@2151 18/1/6, @2162 20/1/6 (nb +1), @2188 23/1/7 (nb -3 uo [V MU4 MU5 MU]
+- G4 scores m294adv 5 (t6 19/18), m292 0 (t1 20/21), m294 0 (t1 23/26); G5 blob; G6 determinism x2 [V MU6 MU7 MU]
+- path tokens: `evidence/b71_goldens.txt:37` `evidence/b71_mutate.txt:13` `evidence/b71_goldens.txt:14` `evidence/b71_goldens.txt:17` `evidence/b71_goldens.txt:23-27` `evidence/b71_goldens.txt:6,8,10`
 
 ## B72 (s350-b42, P31, 6/6, 15mut NO-OP MU15) — orders batch 2 (`sim/orders2.py`). `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
 | claim | ev | conf |

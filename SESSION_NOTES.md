@@ -277,3 +277,13 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
   P37/B78 sim.session, P38/B79 sim.goldenband, P39/B80 savemid; NEXT_PROMPT bullet replaced.
   test_track_mode real-queue expectation now DERIVES from the shipped queue (head slice + state -> mode)
   instead of pinning last_build/next_rung numbers (which broke after every merge).
+
+## Session 351-b41 — B80: mid-run SAV save/reload roundtrip
+
+- **PICK**: P39/B80 READY on origin/main; branch `milestone/b80`; spine §B80 first.
+- **ACCEPT**: `python3 -u -m sim.savemid` -> `PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90` (`evidence/b80_savemid.txt:25`), x2; `python3 -u scripts/b80_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU12` (`evidence/b80_mutate.txt:14`).
+- **MODEL**: `sim/savemidcore.py`: `compose_mid` = savewriter.build_image over the live World (header year/cur/tf + counts, block-A energy/acc/thr/rem/mult/tech, 18 lifted + 4 grown bases, 116 unit records whole array via additive `unit_records=` hook); `read_mid` = sim.save/base.decode/queue; `reload_from_mid` = World + Engine from header bytes + `techs = tech - start tech0` + HumanSlot via humanparity.save_state(mid); `continue_from_mid` via checkpoint capture_run + ai.simulate resume. `sim/savemid.py` G0-G7; `scripts/b80_mutate.py`; `scripts/b80_named_rotate.py`.
+- **NUMBERS**: boundary N=20: y2170 cur3 tf0 nb22 nu116 uo3 ev140 econ160 slot homed3/unhomed0; mid 54620cfe5c38e7a0 (closes, != start); G2/G3 0 mismatch; G4 reload-continue body 33e0d9c0c51a0d90 == uninterrupted both modes (blob 131833 B, 152 ev, round-49 faction-7 discover, completes [23,28,32,37,41,46] losses [17,18,19]); G5 noop same digest, year+1 3ef9bc277805a080, energy+1 8e0b9300727614bc, AI base+100 0399e1b9c1a2783b, human base+100 647bd9737c9684e4; G6 mid sha x2 + body x2; G7 Tier A SCORE 30 both modes div None nb/uo 30/30.
+- **NAMED**: rotated settled full `## B71` (1018->925 B, sha1 c281421df2805a279bb2e47051e0f27bb939367a) VERBATIM to `docs/named-archive-b80-b71-rows.md` via `scripts/b80_named_rotate.py` (verify `evidence/b80_named_rotate.txt:2`); B80 block 890 B; NAMED 249,975 B.
+- **UNMODELED**: container carries loop-read fields only; expansion stream re-installed; trace history re-attached; techs = tech index delta; unit ids renumbered; cursor 0; human c0/e0/f0/box/cc lifted; no RNG.
+- **NEXT**: P39 DONE; next fire picks the next READY slice on origin/main.
