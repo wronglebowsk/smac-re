@@ -1,6 +1,6 @@
-# NEXT_PROMPT.md - footing (OM v2; highest B110 `e9809e13361fa58f`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B110 + M54A-M393; #180 FAIL.)
+# NEXT_PROMPT.md - footing (OM v2; highest B114 `fd8ae4a37bb8affe`; last analyse M393 `72f86628daea0dd9`. STATE: B1-B114 + M54A-M393; #180 FAIL.)
 
-Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`, `docs/nextprompt-archive-m299-b20.md`,
+Overflow: `docs/OPERATING-MODEL.md`, `SLICE_QUEUE.md`, `BUILD_SPINE.md`,
 `docs/pick-archive.md`, NAMED §CHAIN-BUILDS/PICKS, skill `instrument-laws.md`.
 
 ## BUDGET — read first (compression CANNOT be relied on)
@@ -35,33 +35,32 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
   with >=1 discriminating assertion, mutants only for V rows. Tier C docs/tooling = gate GREEN +
   self-test if it branches.
-- **PARKED** (reopen as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
-  UI polish beyond a renderable screen; M241 #180 is a documented FAIL.
+- **PARKED** (reopen as BLOCKED slice): bit archaeology M364-M393; netcode; UI polish; M241 #180 FAIL.
 
 ## THE INSTRUMENTS (run FIRST)
 
 1. `scripts/track_mode.py` — the verdict (queue head + rung number).
 2. sim needs no box. **Box only** (parity): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211.
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
-   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (skill `instrument-laws.md`).
+   `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
+   skill `instrument-laws.md`).
 
 ## LIVE FACTS / KIT
 
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
-  save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`; faction = `docs/field-atlas-faction.md`.
-- **What `sim/` runs today**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
-- **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
+  save = `SAVE_FORMAT.md`+`sim/save*.py`; UI = `UI_MAP.md`,`script_parsed.json`.
+- **What `sim/` runs**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
+- **ISOLATION**: own worktree only; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL: `docs/pick-archive.md` §s242-traps; skill `instrument-laws.md`, `wine-pitfalls.md`, `wine-operations.md`)
 
 1. A `fired=` list is the MODEL's prediction, not events; a no-event is evidence only once the bp is
    CONFIRMED to exist there; a gate may only read a field the harness SETS.
 2. Check the instrument before believing a no-event: deref-conditions silently never fire; a return-site
-   bp prints the OLD eax; ZERO CALLS can be the GAME — scan /proc for the vptr.
-3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps —
-   a hw watchpoint on the FIELD answers "who writes it").
+   bp prints the OLD eax.
+3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps).
 4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
@@ -71,8 +70,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the served model at runtime; llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
-   titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
+26. `ai_review.py` resolves served model at runtime; llama-swap swaps ids. Use pulls API title, read back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
@@ -94,12 +92,12 @@ audit the NAMED registry by heading identity after the merge).
 - B49: 7/7 edd7dba239cd5db7 (b49_growth:11); 10mut NO-OP MU8 (b49_mutate:11).
 - B45: 9/9 c3d0bb8416f0f16f (b45_play:44); 13/13; 15mut NO-OP MU11 (b45_mutate:16).
 - B54: 6/6 275acfd0f4fd3856 (b54_orders:21); 9mut NO-OP MU8 (b54_mutate:10).
-- B52: 6/6 2269ba678d88a622 (b52_combat:23); 13mut NO-OP MU11 (b52_mutate:14).
+- B52: 6/6 2269ba678d88a622 (b52_combat:23, b52_mutate:14); 13mut NO-OP MU11.
 - B56: 8/8 484499232196af3f (b56_se:51); 9mut NO-OP MU9 (b56_mutate:10).
-- B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77); 10mut NO-OP MU9 (b53_mutate:11).
+- B53: 8/8 1bc8ac41eb2bdf7c (b53_pipeline:77, b53_mutate:11); 10mut NO-OP MU9.
 - B63: sim.board 7/7 0f45f952cd24ddef (b63_board:111); 9mut NO-OP MU10 (b63_mutate:11).
 - B62: sim.uiwalk 7/7 a9f7770701159c28 (b62_uiwalk:15); 10mut NO-OP MU11 (b62_mutate:12).
-- B58: sim.startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26); 9mut NO-OP MU9 (b58_mutate:11).
+- B58: sim.startparity 7/7 c3d0bb8416f0f16f (b58_startparity:26, b58_mutate:11); 9mut NO-OP MU9.
 - B60: sim.humanparity 7/7 0a9c8cbc069474af (b60_humanparity:57); 8mut NO-OP MU8 (b60_mutate:9).
 - B61: sim.aicombat 7/7 849cb36490d8aa38 (b61_aicombat:58); 15mut NO-OP MU10 (b61_mutate:16).
 
@@ -149,11 +147,15 @@ audit the NAMED registry by heading identity after the merge).
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
-- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23); 8mut NO-OP MU8 (b110_mutate:10).
+- B110: sim.mapscreen 5/5 e9809e13361fa58f (b110_mapscreen:23, b110_mutate:10); 8mut NO-OP MU8.
 - **r11**: P64-P68 + P58-ANS.
-- B109: sim.diplo2 8/8 5243883b33d00232 (evidence/b109_diplo2.txt:70, b109_mutate.txt:12); 9mut MU10.
-- B107: sim.prodvisit 8/8 c58c2c752b8271fe (evidence/b107_prodvisit.txt:33, b107_mutate.txt:11); 9mut NO-OP MU10.
+- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
+- B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
 - B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
-- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee (evidence/p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
+- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
+- B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
+- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
+- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
+- B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.
 - B116: sim.cal50 6/6 d92d900d52639612 (b116_cal50.txt:434); 32mut MU27.

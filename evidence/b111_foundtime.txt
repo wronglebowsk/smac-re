@@ -1,0 +1,28 @@
+B111 sim.foundtime: founding TIMING law from the P58-ANS captured production state
+law: boundary base-presence diff -> founding/destroy calendar (live turn = boundary-2151)
+
+G0  pins p58_prod=9e0f1a60694070c7,hook=d4c33a22c540d2ce,gdb_a=fcbec079caa07052,gdb_b=be82c7d23cdbb472,trace_b82a=e4bf6767cc3168ec,trace_b82b=f31ddcfcd3f649be,shard_012.c=d24d8a7353bbfb21,shard_013.c=96c24279b0fe7a31,shard_014.c=f2d37c1231a38f1b,shard_015.c=fcfcc641560d1d64 | snapshots 574/30 | queue 216 | chain 149/128/5/5 | prod cal 30
+ok   G0 pins + capture shape  p58_prod sha16 9e0f1a60694070c7 + hook/gdb/trace/shard pins match; 574 snapshots over 30 boundaries 2151..2180; QUEUE 216 (21 item0); AIPOD 149 PODCALL 128 FOUNDCALL 5 FOUNDRES 5; p58_prod calendar 30 years, 5 founder rows, transitions and destroy drop match
+
+G1  law bytes {'cdf_calls_pred': True, 'pred_plan_load': True, 'pred_plan8': True, 'pred_ring_loop': True, 'pred_ring_tables': True, 'pred_founder_call': True, 'pred_own_tile': True, 'pred_zero_rng': True, 'cdf_dispatch_order': True} | sites 2 cdf_calls 1 shards 42
+ok   G1 decoded founder-call law bytes  42 shards scanned; exactly 2 FUN_0055f650( call sites (excluding the definition): shard_013.c:2170 (FUN_0050d140) and shard_014.c:13716 (FUN_0056cdf0), the latter 1 line in the FUN_0056cdf0 body; FUN_0055f650 body anchors plan-load/plan==8/25-ring loop+ring tables/FUN_004cca50(param_1,0) after the plan-8 test/self-argmax own-tile/zero RNG refs
+
+G2  queue events 216 chains 155 links 61 bad 0 item0 21 switches 14 cal_qe 212
+ok   G2 per-base per-turn QUEUE chains  216 QUEUE head_before->item events in 155 (year,tile) chains, 61 intra-year links all consistent (bad 0), 216-4=212 run events == p58_prod calendar queue_events sum; 21 Colony Pod (item 0) choices, 14 switches (item0 head_before != 0), 21 run choices; the capture item0 list equals the p58_prod ITEM0 summary
+
+G3  law founders [(12, 62, 6, (20, 48), 18), (16, 66, 1, (48, 26), 18), (19, 69, 1, (43, 25), 19), (25, 75, 5, (27, 25), 20), (29, 79, 1, (46, 30), 21)]
+    law destroys [(15, 65, 5, (16, 4))] | transfers [(5, 2156, (15, 11), 1, 2), (13, 2164, (20, 10), 1, 2), (16, 2167, (12, 6), 5, 2), (23, 2174, (4, 4), 5, 2)]
+    series [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22]
+ok   G3 founding/destroy calendar law  timing_law over the 574 snapshots (30 boundaries, all 30 diffed, not a prefix) predicts 5 founders live 12,16,19,25,29 (rounds 62,66,69,75,79; years 2162,2166,2169,2175,2179; owners 6,1,1,5,1; tiles (20,48),(48,26),(43,25),(27,25),(46,30); results 18,18,19,20,21), 1 destroy live 15 (round 65, tile (16,4), owner 5), 4 owner transfers; n_bases series [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 19, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21, 22] equals 18 + adds - drops at every one of the 30 live turns; founder rows equal the AIPOD->PODCALL->FOUNDCALL(0x563d8b)->FOUNDRES chain
+
+G4  trace deltas [12, 14, 16, 19, 25, 28] | early [(14, 15, 2165), (28, 29, 2179)] | live founders [12, 16, 19, 25, 29] destroys [15]
+ok   G4 trace target complete over 30 live turns  trace_b82a/b 30 rows 2151..2180 with equal n_bases series; raw deltas [12,14,16,19,25,28]; live-label mapping (row matches L[t], early rows match L[t+1]) moves destroy turn 14->15 (state_after.year 2165 == event year) and founder turn 28->29 (state_after.year 2179 == event year) yielding live founders [12,16,19,25,29] and destroy [15] == the law's predicted sets, 0 missing / 0 extra over all 30 turns (last event live 29, not a prefix)
+
+G5  forbidden tokens [] | synthetic-rows law True | perturbation reacts True | live != raw deltas True
+ok   G5 anti-copy (predictor reads production state only)  timing_law source contains none of trace/FOUND*/founder/gdb/p58_prod tokens; a hand-built 4-boundary synthetic rows dict (no evidence at all) yields exactly the expected add/drop events and series [1,2,1,2]; removing base (20,48) from snapshot 2163 moves its founder from live 12 to live 13 so it derives from base-presence state; predicted live set [12,15,16,19,25,29] differs from the raw trace delta set [12,14,16,19,25,28]
+
+G6  determinism x2 digest 123bf955e3225459 [sha256(blob)[:16]] | len 1805 pin 123bf955e3225459/1805
+ok   G6 determinism + smac-foundtime/2 digest  two independent parses/builds give the identical canonical smac-foundtime/2 blob digest 123bf955e3225459 == sha256(blob)[:16] == pin, 1805 B == pin
+
+
+PASS B111: 7/7 gates  digest 123bf955e3225459

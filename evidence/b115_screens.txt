@@ -1,0 +1,30 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+TEXT DIGEST
+SCREEN WALK order=base>report>map frames=3
+STEP start  screen=base   depth=1 ok=True frame=fa069aac01a92f57 model=4057d1dc377af633 png=876aab3935fa5453
+STEP enter  screen=report depth=2 ok=True frame=54c9e8986fdc7556 model=7833abaa032e0863 png=9d6048fdec54048f
+STEP enter  screen=map    depth=3 ok=True frame=ae6fa2ce5f2f8f78 model=e9809e13361fa58f png=d8817ae009439c37
+STEP enter  screen=map    depth=3 ok=False frame=ae6fa2ce5f2f8f78 model=e9809e13361fa58f png=d8817ae009439c37
+STEP back   screen=report depth=2 ok=True frame=54c9e8986fdc7556 model=7833abaa032e0863 png=9d6048fdec54048f
+STEP back   screen=base   depth=1 ok=True frame=fa069aac01a92f57 model=4057d1dc377af633 png=876aab3935fa5453
+STEP back   screen=base   depth=1 ok=False frame=fa069aac01a92f57 model=4057d1dc377af633 png=876aab3935fa5453
+FRAME base   model=4057d1dc377af633 png=876aab3935fa5453 len=39362
+FRAME report model=7833abaa032e0863 png=9d6048fdec54048f len=40628
+FRAME map    model=e9809e13361fa58f png=d8817ae009439c37 len=29809
+WALK DIGEST dbe547525197dde4
+STRIP 2400x600 sha16=c01ebe0470e0bbc7 len=76047
+MODEL DIGEST 524938965f524c18
+STRIP SHA16 c01ebe0470e0bbc7
+g0 pins=True same_sources=True diff_pins=True shas={'script': '3bd5acf76a8bbfe8', 'alpha': 'bac04f33eb692085', 'fixture': 'f9d1a85e04ee71bc', 'icons': 'e1e7e213717bb350', 'sav': '74d0f44ab9b9290b'} ok=True
+g1 calls=1 ident=True world=True src=True report+map=True rebuild=True ok=True
+g2 order=True seq=['base', 'report', 'map', 'map', 'report', 'base', 'base'] ok=[True, True, True, False, True, True, False] depths=[1, 2, 3, 3, 2, 1, 1] stack_end=['base'] history=6 ok=True
+g3 back_report=True back_base=True root_refused=True fwd=True png=True rep=54c9e8986fdc7556/54c9e8986fdc7556 base=fa069aac01a92f57/fa069aac01a92f57 ok=True
+g4 frame_pins=True rec=True walk=dbe547525197dde4/dbe547525197dde4 strip_pin=True size=(2400, 600) cols=True det=True lines=13 ok=True
+g5 det=True same=True sha=True/524938965f524c18 shape=True calls=2 ok=True
+digest 524938965f524c18
+DISK strip_readback=True sha=c01ebe0470e0bbc7 len=76047 ok=True

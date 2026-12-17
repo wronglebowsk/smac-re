@@ -1,0 +1,12 @@
+ok   MU1 reddens ['G0', 'G7']   PINS shard + P58 PASS pin zeroed -> G0 red; artifact -> G7
+ok   MU2 reddens ['G1', 'G7']   y=2150 events dropped -> G1 (212!=216) red; artifact rows -> G7
+ok   MU3 reddens ['G2', 'G7']   entry anchor expectation mutated -> G2 red; anchor digest -> G7
+ok   MU4 reddens ['G3']   facility loop-2 offset 0x27->0x26 -> G3 red only (parsed artifact value unchanged)
+ok   MU5 reddens ['G4']   formula scale 0x400->0x3ff -> G4 red only (parsed artifact value unchanged)
+ok   MU6 reddens ['G5', 'G7']   return-slot anchor mutated -> G5 red; anchor digest -> G7
+ok   MU7 reddens ['G6', 'G7']   required missing input 0x95da9c dropped -> G6 red; artifact -> G7
+ok   MU8 reddens ['G7']   digest salted -> G7 red (sha/pin) only
+ok   MU9 reddens ['G1', 'G7']   switch predicate hb!=0 -> hb==0 -> G1 (14->7) red; artifact -> G7
+ok   MU11 reddens ['G6', 'G7']   required-missing list emptied -> evaluable != 0, G6+G7 red
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 10 mutants, NO-OP MU10
