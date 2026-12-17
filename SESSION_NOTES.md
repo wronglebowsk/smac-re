@@ -308,3 +308,14 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
 - **REVIEW #476** 10 findings fixed: measured PASS digest; G0/G7 mutant row; G2 direct home + pass-through nonzero pins + 64/52/size; G3 non-vacuous; G5 dynamic human base; rotate bullets; mutate src sha pins; OPEN line; MU1 on G0 row.
 - **UNMODELED**: container carries loop-read fields only; expansion stream re-installed; trace history re-attached; techs = tech index delta; unit ids renumbered; cursor 0; human c0/e0/f0/box/cc lifted; no RNG.
 - **NEXT**: P39 DONE; next fire picks the next READY slice on origin/main.
+
+
+## Session 351-b42 — B77: orders batch 3 — road-to/tube-to execution + crawler branch-A magnitude/per-visit fold
+
+- **PICK**: P36/B77 READY (`3b351d7`); branch `milestone/b77`; spine §B77 first.
+- **ACCEPT**: `python3 -u -m sim.orders3` -> `PASS B77: 6/6 gates  digest 603e23280967a1e3` (`evidence/b77_orders3.txt:40`); `python3 -u scripts/b77_mutate.py` -> `RUN PASS 20 mutants, NO-OP MU20` (`evidence/b77_mutate.txt:21`).
+- **MODEL** `sim/orders3.py`: (1) road-to/tube-to (alpha `#ORDERS` 7/8; 0x1b/0x1c): issuer `FUN_004d8920` gates class 9 / land / tech 18 Magnets for 0x1c; executor `FUN_004ce710`: sea/nobase clears; base tile -> ROADTODONE/TUBETODONE; no road -> B47 Road ladder (`#TERRAIN` row 5, thr 4); road+no tube+Magnets -> Mag Tube step (row 6, mode 5->6, thr 8); else 8-dir ring step. (2) crawler branch A (`FUN_004e8d60`): plan-10, owner==base owner, `+46`==cur, order 3, yield-OK -> scratch[unit+38] += B47 yield (slot 3 -> 0); branch B `+46!=cur` on base tile -> +1. Folding: `4e78e0` rebuilds then `4e92c0`/`4e93f0`/`4eaa10` add c6c/c70/c74; two passes rebuild before each add -> +1 ONCE PER VISIT (m53n base70 11->12: `evidence/m53n_watch.log:952,976`).
+- **GATES**: G0 alpha + 24 shard anchors + m53m/n counts + computed sha16 (`:5`); G1 road-to ladder + gates + fungus (`:9`); G2 tube-to incl. silent refusal + roadless chain (`:12`); G3 branch-A 7-tile d1b9719fe45ad4eb + negatives + branch B (`:15`); G4 fold 11,7,4->12,7,4 x2, per-pass 13 rejected, two-crawler 13 (`:18`); G5 17-row batch d4e51cc09cb27291 x2, rival differs (`:37`).
+- **ROTATION**: `## M274` 2199 B VERBATIM -> `docs/named-archive-b77-m274-rows.md` (sha1 d3e898d77ea34f44fc50b20c0f537752b7ab84b1, `evidence/b77_named_rotate.txt:2`).
+- **UNMODELED/OPEN**: fungus tech ids 0x92a2bc/0x693a28; FUN_0058b1b0 pathfinder = greedy ring step; chooser pane + DAT_0091b5b4 gate; non-live executor branches; crawler helper FUN_005831a0 (special=0); 4e78e0 vector as rebuilt baseline; two-pass gate caller-supplied.
+- **NEXT**: P36 DONE; next READY origin/main.
