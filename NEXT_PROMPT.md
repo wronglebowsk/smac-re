@@ -137,17 +137,18 @@ audit the NAMED registry by heading identity after the merge).
 - B86: sim.pathfind 7/7 a5b065dbbf679437 (b86_pathfind:18); 9mut MU9 (b86_mutate:10).
 - B87: sim.metaflow 6/6 04caca13fdfbe27c (b87_metaflow:13); 14mut MU8 (b87_mutate:16).
 - B82: sim.seedpin 5/5 24aa5a033cd060ac (b82_seedpin:29); 6/30 both; 8mut NO-OP MU9 (b82_mutate:10).
-- B91: sim.board2 6/6 4bf04dc2a609cf41 (b91_board2:38); m289 30 b70 5 b82a/b 6; band 129/31/40; 6mut (b91_mutate:8).
+- B91: sim.board2 6/6 4bf04dc2a609cf41 (b91_board2:38); m289 30 b70 5 b82a/b 6; 6mut (b91_mutate:8).
 - B89: sim.rngcensus 6/6 ae0194d0912143e7 (b89_rngcensus:283); 6mut MU7; 272 sites.
 - B93: sim.basescreen 4057d1dc377af633 (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: sim.combat4 8/8 ca850e1e579de04b (b92_combat4:20); 10mut MU11 (b92_mutate:13).
-- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
+- B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 50t x2 equal; 9mut MU10 (b88_mutate:11).
 - B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
-- B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
-- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30.
+- B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); 8mut NO-OP MU6 (b99_mutate:10).
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9; 48 rungs 37 OK/9 CHANGED/2 FAIL.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
 - **s355 round 10**: b42 B100; b43 B101; b44 B102; p0 B103; b41 B104; b46 B105.
 - B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut NO-OP MU6 (b105_mutate:11).
+- B100: sim.foundtime 7/7 ca9847f35701d99a BLOCKED (governor FUN_004f6030); 7mut MU8.

@@ -1,3 +1,15 @@
+## B100 (s355-b42, P58, 7/7, BLOCKED) — `sim.foundtime`: `PASS B100-PROBE: 7/7 gates  digest ca9847f35701d99a` (`evidence/b100_foundtime.txt:26`; `evidence/b100_mutate.txt:9`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins+oracle founds 12,16,19,25,28 destroy 14; aggregate only | `:4-6` | V MU1 |
+| G1 FUN_0055f650 callers FUN_0050d140 :2170, FUN_0056cdf0 :13716 | `:8-9` | V MU2 |
+| G2 FUN_005aa030 callers 48b9a0/59ce10/59ec90; caps 3/4/5; CRT/LCG | `:11-12` | V MU3 |
+| G3 visit 00520540<00556690; 005208f0<0056d0c0 | `:14-15` | V MU4 |
+| G4 gov 004e5ae0/004f6030 30475 B 0 RNG -> head; pending 0 x18 | `:17-18` | V MU5 |
+| G5 BLOCKED predicted None, source unavailable | `:20-21` | V MU6 |
+| G6 x2 digest ca9847f35701d99a 2094 B | `evidence/b100_foundtime.txt:23` | V MU7 |
+| OPEN BLOCKED: governor FUN_004f6030 + no per-base state | §B100 | OPEN |
+
 ## B105 (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates  digest 7833abaa032e0863`** (`evidence/b105_reportscreen.txt:24`; mut `evidence/b105_mutate.txt:11`).
 | claim | ev | conf |
 |---|---|---|

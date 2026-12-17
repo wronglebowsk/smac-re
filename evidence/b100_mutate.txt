@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   PINS trace_a zeroed -> G0 red (artifact holds computed pins, so G6 stays green)
+ok   MU2 reddens ['G1', 'G6']   extra bogus FUN_0055f650 call site -> G1 red; artifact moves G6
+ok   MU3 reddens ['G2', 'G6']   one FUN_005aa030 call site dropped -> G2 red; artifact moves G6
+ok   MU4 reddens ['G3', 'G6']   within-turn order check inverted -> G3 red; artifact moves G6
+ok   MU5 reddens ['G4', 'G6']   governor call anchor removed from FUN_004ef6d0 -> G4 red; artifact moves G6
+ok   MU6 reddens ['G5', 'G6']   trace-sourced founding prediction -> G5 red; artifact moves G6
+ok   MU7 reddens ['G6']   digest salted with id(table) -> G6 red
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
