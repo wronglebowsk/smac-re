@@ -1,0 +1,2 @@
+B25: archived 3092 B  sha1 computed 1df561da73c3b4c7556293d53bae5735cf347d32 stub 1df561da73c3b4c7556293d53bae5735cf347d32 match=True  tokens body 3 stub 3 lost 0 invented 0
+VERIFY PASS

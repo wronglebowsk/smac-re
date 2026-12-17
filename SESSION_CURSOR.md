@@ -1,1 +1,2 @@
+B92 | `python3 -u -m sim.combat4` -> `PASS B92: 8/8 gates  digest ca850e1e579de04b` (`evidence/b92_combat4.txt:20`); `scripts/b92_mutate.py` 10mut NO-OP MU11 (`evidence/b92_mutate.txt:13`) | FUN_004febe0 modifier truth table + air-drop + native + secondary rating | next: see queue
 B88 | `python3 -u -m sim.seedpin50` -> PASS B88 (pending) | forced-seed 50-turn recording: 2 fresh n100 runs (clock 0x12345678), 50-row traces equal on B82 NORM_KEYS, sha16 pins, sim score both modes | next: fill pins/digest, mutants, docs, PR
