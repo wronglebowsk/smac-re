@@ -126,6 +126,11 @@ def _make_gap(field, cells):
             "total_gap": sum(c["gap"] for c in cells)}
 
 
+def rank_key(g):
+    """Deterministic worklist order: total_gap desc, cells desc, first turn asc, field asc."""
+    return (-g["total_gap"], -g["cells"], g["first_turn"], g["field"])
+
+
 def worklist(out_cells):
     """Group contiguous out-of-band cells per field into gaps; rank by total_gap desc,
     cells desc, first_turn asc, field asc (deterministic total order)."""
@@ -143,7 +148,7 @@ def worklist(out_cells):
             cur.append(c)
         if cur:
             gaps.append(_make_gap(f, cur))
-    gaps.sort(key=lambda g: (-g["total_gap"], -g["cells"], g["first_turn"], g["field"]))
+    gaps.sort(key=rank_key)
     for i, g in enumerate(gaps):
         g["rank"] = i + 1
     return gaps
@@ -219,7 +224,9 @@ def synthetic_probes(obs, blob):
     hit = [c for c in rb["out_of_band_cells"]
            if c["turn"] == t + 1 and c["field"] == f and c["value"] == hi + 1]
     prev_out = rc["counts"]["out_of_band"]
-    ok = (len(rb["out_of_band_cells"]) == prev_out + 1 and rb["in_band_clean"] is False
+    ok = (len(rb["out_of_band_cells"]) == prev_out + 1
+          and rb["counts"]["out_of_band"] == prev_out + 1
+          and rb["in_band_clean"] is False
           and len(hit) == 1 and hit[0]["direction"] == "above" and hit[0]["gap"] == 1)
     probes.append({"name": "clean-trace-one-out", "cell": [t + 1, f], "value": hi + 1,
                    "expect": "out_of_band", "got": "out_of_band" if hit else "other",
@@ -445,7 +452,7 @@ def evaluate():
     for m in ("new", "sav"):
         c = classes[m]
         part = (c["counts"] == CLS_PINS and c["by_field"] == BY_FIELD_PINS
-                and c["cells_total"] == B79_CELLS
+                and c["turns_total"] == N_TURNS and c["cells_total"] == B79_CELLS
                 and sum(c["counts"].values()) == B79_CELLS
                 and all(sum(c["by_field"][f].values()) == N_TURNS for f in FIELDS)
                 and inband_turns_by_field(c) == INBAND_TURNS_PINS
@@ -485,11 +492,22 @@ def evaluate():
                         or classes[m]["by_field"][f]["in_band"] != 0
                         or classes[m]["by_field"][f]["out_of_band"] != 0):
                     cross_ok = False
+    red_ok = True
+    for m in ("new", "sav"):
+        obs_m = b79["obs"][m]
+        rederived = sorted((t + 1, f, obs_m[t][f])
+                           for t in range(N_TURNS) for f in FIELDS
+                           if not (band[t][f][0] <= obs_m[t][f] <= band[t][f][1]))
+        got = sorted((c["turn"], c["field"], c["value"])
+                     for c in classes[m]["out_of_band_cells"])
+        if rederived != got:
+            red_ok = False
     for m in ("new", "sav"):
         for c in classes[m]["out_of_band_cells"]:
-            if c["field"] not in detmap["run_varying_fields"] or c["n"] != 1:
+            if c["field"] not in detmap["run_varying_fields"]:
                 cross_ok = False
-    R.say("G2  det_bad %s det_cls %s cross_ok %s" % (det_bad, det_cls, cross_ok))
+    cross_ok = cross_ok and red_ok
+    R.say("G2  det_bad %s det_cls %s cross_ok %s red_ok %s" % (det_bad, det_cls, cross_ok, red_ok))
     R.gate("G2 determinism map", not det_bad and det_cls and cross_ok,
            "determinism map from the B79 blob: year deterministic det 30 var 0 n1 20; "
            "bases_ours deterministic 30/0/20; n_bases run-varying 12/18 n1 20 var turns "
@@ -497,12 +515,13 @@ def evaluate():
            "17/13 n1 20 var turns [10,11,12,16,17,19,20,21,22,23,28,29,30]; deterministic fields "
            "[year,bases_ours] vs run-varying [n_bases,units_ours]; cross-check: in-band "
            "divergence turns == varying turns exactly, deterministic fields agree 50/50, every "
-           "out-of-band cell is on a run-varying field and an n=1 turn")
+           "out-of-band cell equals an independent re-derivation from the blob band + sim "
+           "value and lies on a run-varying field")
 
     # ---------------- G3: ranked out-of-band worklist ----------------
     w_sha = sha16(json.dumps(work, sort_keys=True, separators=(",", ":")))
     w_text_sha = sha16("\n".join(w_lines))
-    ranked = (len(work) == 2 and [g["rank"] for g in work] == [1, 2]
+    ranked = (len(work) == 2 and work == sorted(work, key=rank_key)
               and work[0]["total_gap"] > work[1]["total_gap"])
     g3_ok = (work == WORK_PINS and w_sha == WORK_SHA and ranked
              and w_text_sha == WORK_TEXT_SHA)
