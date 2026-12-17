@@ -35,8 +35,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
   with >=1 discriminating assertion, mutants only for V rows. Tier C docs/tooling = gate GREEN +
   self-test if it branches.
-- **PARKED** (reopen as a BLOCKED slice): bit archaeology M364-M393; netcode completion;
-  UI polish beyond a renderable screen; M241 #180 is a documented FAIL.
+- **PARKED** (reopen as BLOCKED slice): bit archaeology M364-M393; netcode; UI polish; M241 #180 FAIL.
 
 ## THE INSTRUMENTS (run FIRST)
 
@@ -53,16 +52,15 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md`+`sim/save*.py`; UI = `UI_MAP.md`,`script_parsed.json`; faction = `docs/field-atlas-faction.md`.
 - **What `sim/` runs**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
-- **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
+- **ISOLATION**: own worktree only; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL: `docs/pick-archive.md` §s242-traps; skill `instrument-laws.md`, `wine-pitfalls.md`, `wine-operations.md`)
 
 1. A `fired=` list is the MODEL's prediction, not events; a no-event is evidence only once the bp is
    CONFIRMED to exist there; a gate may only read a field the harness SETS.
 2. Check the instrument before believing a no-event: deref-conditions silently never fire; a return-site
-   bp prints the OLD eax; ZERO CALLS can be the GAME — scan /proc for the vptr.
-3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps —
-   a hw watchpoint on the FIELD answers "who writes it").
+   bp prints the OLD eax.
+3. Register semantics live in the ENCODING (an RMW through a COPIED register evades store-shape greps).
 4-11. VERBATIM `docs/pick-archive.md` §trim-s256.
 12-13. Both gdb-detach laws (`§trim-s268`): a census can leave gdb ATTACHED; the turn driver returns
    rc=0 while AI upkeep plays.
@@ -72,8 +70,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the served model at runtime; llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` unusable — patch
-   titles via `gh api -X PATCH .../pulls/<n> -f title=...`, read back BEFORE merge.
+26. `ai_review.py` resolves served model at runtime; llama-swap swaps ids, hardcoded alias 404s. `gh pr edit` unusable: use pulls API title, read back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
 
@@ -154,7 +151,10 @@ audit the NAMED registry by heading identity after the merge).
 - **r11**: P64-P68 + P58-ANS.
 - B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
 - B107: sim.prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
-- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123, b108_mutate:9); 7mut NO-OP MU8.
-- P58-ANS: prod calendar/founder capture 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
+- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
+- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
 - **r12**: P58/B111 P69/B112 P70/B113 P71/B114 P72/B115 P73/B116
+- B111: sim.foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
+- B115: sim.screens 6/6 524938965f524c18 (b115_screens:29; 7mut MU8).
+- B113: sim.calendar 7/7 88f4713ae2b865af (b113_calendar:27); 8mut.
 - B114: sim.destroy 7/7 fd8ae4a37bb8affe (b114_destroy:32); 14mut NO-OP MU16.

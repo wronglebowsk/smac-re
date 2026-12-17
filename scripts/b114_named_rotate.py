@@ -23,8 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
 ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b114-rows.md")
 ARCHIVE_REL = "docs/named-archive-b114-rows.md"
-TAGS = ["P29-ANS", "B70", "B98", "B93", "B110", "B52", "B85", "B80", "B77", "M335", "B106", "B92", "B104", "B96"]
-HEADER = ("# NAMED.md blocks P29-ANS/B70/B98/B93/B110/B52/B85/B80/B77/M335/B106/B92/B104/B96 - "
+TAGS = ['B70', 'B98', 'B93', 'B85', 'B80', 'M335', 'B92', 'B104', 'B96']
+HEADER = ("# NAMED.md blocks B70/B98/B93/B85/B80/M335/B92/B104/B96 - "
           "ROTATED VERBATIM (byte-exact) by scripts/b114_named_rotate.py "
           "(s357 lane b41, B114 merge headroom rotation)\n\n")
 PATH_RE = re.compile(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]+(?:[:0-9,-]+)?")

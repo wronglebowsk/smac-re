@@ -275,4 +275,52 @@ reseed events.
 - Capture_Base FUN_00507ef0 guard (`shard_012.c:34692-34697`): param_3==0 && !recapture && !(flags&0x40000) && FUN_0059a3e0==0 && (pop>1 || (0x985b10&rec+0xa)!=0 || net) && (--pop==0) -> destroy FUN_004e4e10 (:34698); else (:34702-34718, destroy arm skips the :34712 store) owner:=new, g18:=0, prev/g7=0x32.
 - RETRACTION: FUN_004e4e10 compaction is shift-left memmove (`FUN_0064bf70(&rec[k],&rec[k+1],(count-k-1)*0x130)`, `shard_012.c:14453-55`), not B10/basefound last-record; confirmed by 2166 snapshot (17->16) and 2168 QUEUE indices.
 - Corpus 574 BASESNAP rows / 30 boundaries: 5 appends, 4 transfers, destroy (2166, slot 16, (16,4) owner 5, pop 1). 3/4 transfers matched by capture arm; (2174,(4,4)) residual -1 UNMODELED. Destroy attributed to pop-1 starvation arm (human-seen literal false: m54b_clean tile+4=0x20, human mask 0x08, 6 human units idle). Cede FUN_005437d0 body :30298-30468 has 0 pop-array refs (byte-gated G4). G6 accumulates the 552 non-event pop deltas {0:516,+1:24,-1:12}, bound {-1,0,+1} holds.
-- 15 FUN_004e4e10 call sites / 13 functions censused, lines re-read. NAMED: 14 settled full blocks rotated verbatim to `docs/named-archive-b114-rows.md` (incl B96 for headroom; verify PASS `evidence/b114_named_rotate.txt`), 14 stubs keep PASS+digest; B85 pipe-in-claim fixed.
+- 15 FUN_004e4e10 call sites / 13 functions censused, lines re-read. NAMED: 9 settled full blocks (B70/B98/B93/B85/B80/M335/B92/B104/B96) rotated verbatim to `docs/named-archive-b114-rows.md` (verify PASS `evidence/b114_named_rotate.txt`); r12 peons had already rotated B110/B77/P29-ANS/B52/B106 to their archives; stubs preserve PASS+digest, B85 pipe-in-claim fixed. NAMED 249,999 B.
+
+## Session 357-b46 — B115: screen walk from live state (`sim.screens`)
+
+- Slice P72/B115 DONE. Authored `**B115**` in BUILD_SPINE.md first (definition, accept, oracle,
+  gates, mutants, DECLARED UNMODELED).
+- Accept: `python3 -u -m sim.screens` -> `PASS B115: 6/6 gates  digest 524938965f524c18`
+  (`evidence/b115_screens.txt:29`; strip 2400x600 76047 B sha16 c01ebe0470e0bbc7
+  `evidence/b115_strip.png`). Mutants `python3 -u scripts/b115_mutate.py` -> `RUN PASS 7 mutants,
+  NO-OP MU8` (`evidence/b115_mutate.txt:9`; MU1 G0 pin, MU2 G1 double live_state, MU3 G2/G4/G5
+  order swap, MU4 G3 back salted frame, MU5 G4 strip shifted, MU6 G4 line dropped, MU7 G5 schema).
+- Shared state: ONE `BC.live_state()` world (2150, 18 bases/81 units, own_player 3) feeds
+  B93/B105/B110 models (digests 4057d1dc377af633 / 7833abaa032e0863 / e9809e13361fa58f == their
+  pins; PNGs 876aab3935fa5453 / 9d6048fdec54048f / d8817ae009439c37). `ScreenStack`: enter base->
+  report->map (third enter refused), back map->report->base (root refused); revisited frames equal
+  first-visit frame digest + PNG sha16 (`:26`). Frame digests fa069aac01a92f57 / 54c9e8986fdc7556 /
+  ae6fa2ce5f2f8f78; walk digest dbe547525197dde4; x2 fresh-stack rebuild equal (`:28`).
+- NAMED: rotated ONE settled FULL block VERBATIM — B77 (1164 B, sha1
+  0b7dfe939d540d3541d0aad2c669f288841df7a1) -> `docs/named-archive-b115-b77-rows.md`; stub + new
+  B115 block; B113 had independently rotated B77 (same sha1) -> main archive, my duplicate archive dropped
+  on merge; merge-head rotation of B95 VERBATIM -> `docs/named-archive-b115-b95-rows.md` leaves NAMED 249,939 B.
+- Review #519 fixes: `ScreenStack` renders models lazily on enter/back (cached on revisit);
+  G3 compares full PNG bytes + png_len, G4 ties forward records to strip bytes, G1 compares full
+  model blobs, G5 walks a fresh stack, `text_lines` derives order from artifact, `main` re-reads
+  the written strip (`evidence/b115_screens.txt:30` DISK ok).
+- DECLARED UNMODELED: screen transition animation/timing and input semantics beyond enter/back;
+  B93/B105/B110 unmodeled rows carry over. No box, /proc, gdb or binary load.
+
+## Session 357-P0 — B113: calendar model (sim.calendar)
+
+- **PICK**: P70/B113 READY; branch `milestone/b113`; spine §B113 authored first.
+- **ACCEPT**: `python3 -u -m sim.calendar` -> `PASS B113: 7/7 gates  digest 88f4713ae2b865af` (`evidence/b113_calendar.txt:27`), x2 same; `python3 -u scripts/b113_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b113_mutate.txt:10`): MU1 G0; MU2 G1+G6; MU3 G2+G6; MU4 G3+G6; MU5 G4+G6; MU6 G5+G6; MU7 G6; MU9 G3-G6; MU8 NO-OP.
+- **MODEL**: `sim/calendarcore.py`+`sim/calendar.py` parse p58_prod.txt (sha16 9e0f1a60694070c7): 30 blocks 2151..2180, 574 base-count sum, 153 listed tile-years / 212 run queue events (21 item0, 14 switches, 17 item2; footer 216 = 212 + items 2x2,-3x2), 59 intra-year continuations, 5 founders r62,66,69,75,79 -> res 18,18,19,20,21 (next-snapshot join 5/5), destroy drop (2166,(16,4),5) = r65, event 2165, live 15.
+- **MAPPING/SERIES**: live turn k<->year 2150+k; live_turn = parsed event year-2150 = round-50 (founders 12,16,19,25,29; destroy 15; parsed FOUND year / drop boundary); mapping dg 51d086960e067434 (`evidence/b113_calendar.txt:14`); series dg d301c514c4a1ab59 (`:16`) = [18x12,19x3,18,19x3,20x6,21x4,22] == headers.
+- **TRACE**: trace_b82a (e4bf6767cc3168ec)/b82b (f31ddcfcd3f649be) 30 rows 2151..2180, equal; 28/30 match; turns 14 (2165 18v19) and 28 (2179 22v21) early (destroy r65/founder r79); deltas 12,14,16,19,25,28 vs live 12,15,16,19,25,29 (`:20-21`).
+- **ROTATION**: NAMED 249,997->249,955 B; B110+B100+B77 VERBATIM -> `docs/named-archive-b113-b110-b100-b77-rows.md` (`scripts/b113_named_rotate.py --verify` PASS, `evidence/b113_named_rotate.txt:4`); B113 block 842 B.
+- **REVIEW #518**: NAMED cites fixed; mapping anchored parsed years; POLICY_ITEMS read from sim/ai.py; MU7 counter; MU9 destroy anchor; intra-year claim reworded.
+- **UNMODELED**: full 574 roster (text: 153 event tile-years only); 4 y2150 events footer-only; governor choice (B112), destroy rules (B114), trace generation.
+- **NEXT**: P70 DONE.
+
+## Session 357-b42 — B111: founding timing law (sim.foundtime)
+
+- **ACCEPT**: `python3 -u -m sim.foundtime` -> `PASS B111: 7/7 gates  digest 123bf955e3225459` (`evidence/b111_foundtime.txt:28`, 1805 B pin); `python3 -u scripts/b111_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b111_mutate.txt:10`).
+- **LAW** `sim/foundtimecore.py::timing_law` reads ONLY the 574 BASESNAP rows (`evidence/p58_gdb_a.log` fcbec079caa07052): boundary Y = state after live turn Y-2151 (round Y-2101); added tile -> founder (result = snapshot index), dropped -> destroy, owner change -> transfer. Predicted founders live 12,16,19,25,29 (rounds 62,66,69,75,79; owners 6,1,1,5,1; tiles (20,48),(48,26),(43,25),(27,25),(46,30); results 18,18,19,20,21), destroy live 15 (r65 (16,4) o5), 4 transfers; series == 18+adds-drops at 30 turns (`evidence/b111_foundtime.txt:13-16`).
+- **QUEUE/CHAIN**: 216 QUEUE events in 155 chains, 61 links bad 0, 21 item0, 14 switches (`evidence/b111_foundtime.txt:11`); AIPOD 149 -> PODCALL 128 -> FOUNDCALL 5 (0x563d8b) -> FOUNDRES 5 == chain; shard_014 FUN_0056cdf0->FUN_0055f650->FUN_004cca50 plan 8 zero RNG (`evidence/b111_foundtime.txt:8`).
+- **TRACE TARGET**: trace_b82a/b 30 rows equal; raw deltas [12,14,16,19,25,28]; rows 14/28 state_after.year == event year (2165, 2179) -> live map 14->15 destroy, 28->29 founder; live founders [12,16,19,25,29] + destroy [15], 0 missing/extra, not prefix (`evidence/b111_foundtime.txt:19`).
+- **ANTI-COPY (G5)**: no trace/FOUND*/founder tokens in timing_law; synthetic 4-boundary rows yield expected add/drop series [1,2,1,2]; removing (20,48) from snapshot 2163 moves that founder 12->13 (`evidence/b111_foundtime.txt:22`).
+- **UNMODELED**: governor choice (P69/B112), destroy rules (P71/B114), FUN_0055f650 site gates + movement/MP; no box//proc/gdb/binary.
+- **REGISTRY**: P58 DONE (B111). NAMED rotated B67+B52+P29-ANS+B106 VERBATIM (`evidence/b111_named_rotate.txt:9`, VERIFY PASS): 249,939 -> 248,971 -> +789 = 249,760 B. B100 probe = sim/foundtime_b100.py. Next: P69/B112.

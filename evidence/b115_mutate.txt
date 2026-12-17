@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   PINS icons pin corrupted: G0 pin check fails
+ok   MU2 reddens ['G1']   live_state called twice per stack build: G1 one-shared-state call count fails
+ok   MU3 reddens ['G2', 'G4', 'G5']   canonical order swapped (map before report): G2 walk order, G4 strip, G5 order fail
+ok   MU4 reddens ['G3']   back re-renders a depth-salted frame: G3 back != first-visit frame
+ok   MU5 reddens ['G4']   PNG strip image shifted one pixel: G4 strip columns != frames
+ok   MU6 reddens ['G4']   text digest last line dropped: G4 text line count fails
+ok   MU7 reddens ['G5']   artifact schema dropped: G5 schema shape fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
