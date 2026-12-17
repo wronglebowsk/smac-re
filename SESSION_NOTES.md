@@ -267,6 +267,14 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - **ROTATION**: NAMED 249,776 -> 249,421 B after rotating B55+B59 VERBATIM to `docs/named-archive-b107-b55-b59-rows.md` (`scripts/b107_named_rotate.py --verify` PASS); NAMED 249,944 B with B107.
 - **UNMODELED/OUT OF SCOPE**: governor item choice FUN_004f6030 (30,475 B), founder-call capture (P58-ANS/B111), exact FUN_004e40a0/FUN_005ac950 prices, non-colony completion arms, UI/event arms; no box//proc/gdb/binary; no P58 dependency.
 - **NEXT**: P65 DONE; next READY slice on origin/main.
+## Session 356-B44 — B106: LCG draw-use decode
+
+- **ACCEPT** `python3 -u -m sim.lcguse` -> `PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb` (`evidence/b106_lcguse.txt:47`; blob 3762 B); `python3 -u scripts/b106_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b106_mutate.txt:9`).
+- **BYTES** `evidence/b106_sites.txt` sha16 dcce6143a65b5280 (objdump raw bytes via `scripts/b106_capture_sites.py`; local programs/terran.exe, NOT run by accept); shards 013/015/018 sha16 pins in `evidence/b106_lcguse.txt:3-4`.
+- **DECODE** 6 sites, 36 exact-line body anchors (`shard_015.c:1989,2026,2029,2035,2036,2051,22082-22086`; `shard_018.c:4879-4882`; `shard_013.c:8181-8186,8192,8204,8419-8420,8451-8452`): 0x588577 raw slot -0x50 <- call FUN_00584640 -> [ebp-0x50], guard DAT_0091c62c==0, consumer cmp esi,edx jl 0x5888a4, 85 draws; 0x5ebb62 (0,0xffff) while([obj+0x400]==0) store [obj+0x400], 6; 0x519d54 raw imm 100 max global 0x985af4 -> max(100,global) idx*0x130, 7; 0x519dbe (0,0x16) switch 22 arms, 1; 0x51a6fc (0,0x14) draw+1 fallback ring idx 0x67850c after 9-ring loop, 1; 0x5aa212 raw inc slot -4 <- call FUN_005a90a0 -> [ebp-4] (+1), human bit 0x985b10, argmax 0..0x58, 7.
+- **TABLE** G3 per-interval per-site 12x6 parsed from B101 evidence G3 rows (sha16 3ceab8711f8105d7 == log hist, `evidence/b106_lcguse.txt:27-39`); per-turn totals == B95 == B102 [9,6,12,11,7,11,5,14,7,5,16,4]; site totals [85,6,7,1,1,7] sum 107; table sha16 b077ad705c71e392 (`:40`).
+- **ROTATION** NAMED 249,776 -> 248,801 B; settled full blocks B55+M314+M343+B26 moved VERBATIM to `docs/named-archive-b106-b55-rows.md` via `scripts/b106_named_rotate.py` (verify ok, bidirectional tokens, stub/archive idempotency guard); B106 block -> 249,815 B.
+- **PITFALL** bytes `83 fe 59` and `8a 0d 10 5b 98 00` each occur twice in FUN_005aa030 (guard vs tail / two legs): pick the right one; `shl` ModRM reg is /4, operand is rm. Review #513 P1 fixes: raw push + def-chain links, exact anchor lines, B101 evidence row parse, 7 mutants NO-OP MU8.
 
 ## Session 356-P0 — B108: forced-seed per-turn RNG ledger (`sim.rngledger`)
 

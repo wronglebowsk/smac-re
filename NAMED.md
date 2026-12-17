@@ -6,6 +6,16 @@
 |G4 2 callers 0050d140/0056cdf0; G5 5 trace cases|`:16-25`|V MU5 MU6 MU9|
 |G6 x2 digest c58c2c752b8271fe 6403B; G7 gov UNMODELED|`:27-31`|V MU7 MU8|
 |OPEN governor choice/founder capture (P58-ANS/B111)|§B107|OPEN|
+## B106 (s356-b44, P64, 5/5, 7mut NO-OP MU8) — `sim.lcguse`: six live LCG draw sites byte-decoded. `python3 -u -m sim.lcguse` -> **`PASS B106: 5/5 gates  digest 6be3af3f2bdf58cb`** (`evidence/b106_lcguse.txt:47`; mut `evidence/b106_mutate.txt:9`; rot B55/M314/M343/B26).
+| claim | ev | conf |
+|---|---|---|
+| G0 bytes b106_sites sha16 dcce6143a65b5280; 6/6 call+5->625af1; B101/B102 pins | `:42` | V MU1 MU6 |
+| G1 args/range raw push + def-chain: 588577 slot -0x50<-call 0x584640; 519d54 max(0x985af4,100); 5aa212 slot -4+1<-call 0x5a90a0; literals | `evidence/b106_lcguse.txt:17-22,:43` | V MU2 MU7 |
+| G2 loops/consumers (per-site rows) + 36 exact body anchors: reject-zero 0x400; switch 22; ring fallback 9; argmax 0..0x58 | `:17-22,:44` | V MU3 |
+| G3 per-interval per-site 12x6 == B101 evidence hist 3ceab8711f8105d7/B95/B102; table b077ad705c71e392 | `:24-40,:45` | V MU4 MU6 |
+| G4 x2 digest 6be3af3f2bdf58cb 3762 B smac-lcguse/1 | `:46` | V MU5 |
+| OPEN static-only; computed bound runtime values; non-live sites | `:11-14` | OPEN |
+
 ## B108 (s356-p0, P66, 5/5, 7mut NO-OP MU8) — `sim.rngledger`: `python3 -u -m sim.rngledger` -> **`PASS B108: 5/5 gates  digest e7b72ac44cf32bde`** (`evidence/b108_rngledger.txt:123`; mut `evidence/b108_mutate.txt:9`).
 | claim | ev | conf |
 |---|---|---|
@@ -549,13 +559,13 @@
 - ACCEPT digest 53c80686f54baf50; 12/12 NO-OP MU10 (`scripts/b57_mutate.py`) [V MU1-MU12]
 - path tokens: `sim/aidiplo.py` `sim/ai.py` `evidence/b57_aidiplo.txt:41` `evidence/b57_mutate.txt:13` `evidence/b57_aidiplo.txt:8` `evidence/b57_aidiplo.txt:22` `evidence/b57_aidiplo.txt:25` `evidence/b57_aidiplo.txt:28` `evidence/b57_aidiplo.txt:31` `evidence/b57_aidiplo.txt:34` `evidence/b57_aidiplo.txt:37` `evidence/b57_aidiplo.txt:40` `evidence/b57_aidiplo.txt:4`
 
-## B55 - ROTATED VERBATIM to `docs/named-archive-b107-b55-b59-rows.md` (sha1 `6c9d55a51e20984d53de87c9d0ee567edb7a76cb`, 1655 B): (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry. One line per archived claim:
+## B55 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `6c9d55a51e20984d53de87c9d0ee567edb7a76cb`, 1655 B): (s347-b46, P14, Tier B 7/7, 12 mutants NO-OP MU13) — UI pane-flow: headless event dispatch over `script_parsed.json` panes/geometry. One line per archived claim:
 - G0 corpus 1,357 panes; 19 reachable routed; every target exists [V MU1]
 - G1 hit-test on all 19 panes: row/lb/button centers, header/outside NO-OP, ROW_H=20, disjoint [V MU2 MU3]
 - G2 exe/alpha parity: 6 literals ascending + `FUN_005b2970();` call; model edges; alpha WORLDSIZE/DIFF/FACTIONS [V MU4 MU5 MU8]
 - G3 coverage + rivals refused + 114-widget coord sweep lands declared targets; listbox select used [V MU1 MU6 MU7]
 - G4 coordinate walk TOPMENU>MAPMENU>6 worldgen>DIFFICULTY>USERULES>FACTION>PLANETFALL>NEWBASE>INGAME_HUD [V MU5 MU8]
-- G5 branches/cancels/QUICK START bypass/NO-OP [V MU3 MU5 MU6 MU]
+- G5 branches/cancels/QUICK START bypass/NO-OP [V MU3 MU5 MU6 MU7 MU8 MU9 MU10]
 - G6 on-disk PNG bytes hashed == pinned sha256, deterministic vs 2 renders [V MU11 MU12]
 - OPEN: widget coords, chrome OK/Cancel, worldgen order after WORLDSIZE, cancel targets, GENDER/NAME not on exe chain [OPEN]
 - path tokens: `sim/uiflow.py` `evidence/b55_uiflow.txt:51` `evidence/b55_uiflow.txt:49` `scripts/b55_mutate.py` `evidence/b55_mutate.txt:14` `evidence/b55_uiflow.txt:8` `evidence/b55_uiflow.txt:10` `evidence/b55_uiflow.txt:13-16` `evidence/b55_uiflow.txt:36` `evidence/b55_uiflow.txt:41-42` `evidence/b55_uiflow.txt:43-48`
@@ -1228,20 +1238,15 @@ Hygiene rotation at s307 (M329 headroom): 36 lines, 6,734 B, sha1 `9111d3b24758`
 | PUMPB ENTRY: FUN_005186b0 has 0 call/jmp refs and exactly ONE stored u32 (imm32 of `push 0x5186b0` at 0x51892d in FUN_00518820, from init FUN_00580260) | `evidence/m313_event_map.txt:20,21` + `evidence/m313_mutate.txt:22-24` | V census / INFERRED install |
 | CLOSED by M314: the 'dialog-family' census and FUN_004d3f70's band calls (exactly 1 band member, FUN_0050cab0 x2); GOAL game-meaning still open (M310) | `evidence/m314_tour_family.txt` | V |
 this stub governs: one line per claim. Acceptance `python3 -u scripts/m313_event_map.py` -> **21/21**, digest 5e14170de426d127, x2 identical; `scripts/m313_mutate.py` -> **23/23**.
-## M314 (s282, STATIC, 27/27) — FUN_004c5d60 = the token-keyed tour/dialog dispatcher (pick (i'') CLOSED).
+## M314 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `47f2d5645cf9c6cb66595bd7c2a288aa8a6547f0`, 1324 B): (s282, STATIC, 27/27) — FUN_004c5d60 = the token-keyed tour/dialog dispatcher (pick (i'') CLOSED). One line per archived claim:
+- DISPATCHER… [V]
+- WRAPPERS 0x4c2e90/f00/f70/fe0 (112 B each)… [V (census) / INFERRED (clamp role)]
+- RESULT HANDLERS 0x4c5c40/ca0/cf0… [V (bytes) / INFERRED (pane roles)]
+- REGISTRATION… [V]
+- TOUR DRIVERS 0x4c3050/0x4c32f0/0x4c3540/0x4c3760… [INFERRED (semantics)]
+- PUMP CORRECTION… [V]
+- path tokens: `docs/named-archive-m350-rows.md:7` `evidence/m314_tour_family.txt:1,2` `evidence/m314_mutate.txt:2,3,4` `evidence/m314_tour_family.txt:3,4` `evidence/m314_mutate.txt:5,6` `evidence/m314_tour_family.txt:5,6,7,8,9` `evidence/m314_mutate.txt:7,8,9,10,11,12,13` `evidence/m314_tour_family.txt:10,11` `evidence/m314_mutate.txt:14,15,16,17,25,26` `evidence/m314_tour_family.txt` `evidence/m314_tour_family.txt:12,13,14,15,16,17` `evidence/m314_mutate.txt:18,19,20,21,22,23,24,27,28` `scripts/m314_tour_family.py` `scripts/m314_mutate.py`
 
-FULL BLOCK VERBATIM at `docs/named-archive-m350-rows.md:7` (sha1 `decdd34b21f8dadbb475a7648efdca8bcf00f4d6`); these stubs govern nothing the archive does not carry — one line per claim, labels cut mechanically, evidence and confidence copied:
-
-| claim (first clause) | evidence | conf |
-|---|---|---|
-| DISPATCHER… | `evidence/m314_tour_family.txt:1,2` + `evidence/m314_mutate.txt:2,3,4` | V |
-| WRAPPERS 0x4c2e90/f00/f70/fe0 (112 B each)… | `evidence/m314_tour_family.txt:3,4` + `evidence/m314_mutate.txt:5,6` | V (census) / INFERRED (clamp role) |
-| RESULT HANDLERS 0x4c5c40/ca0/cf0… | `evidence/m314_tour_family.txt:5,6,7,8,9` + `evidence/m314_mutate.txt:7,8,9,10,11,12,13` | V (bytes) / INFERRED (pane roles) |
-| REGISTRATION… | `evidence/m314_tour_family.txt:10,11` + `evidence/m314_mutate.txt:14,15,16,17,25,26` | V |
-| TOUR DRIVERS 0x4c3050/0x4c32f0/0x4c3540/0x4c3760… | `evidence/m314_tour_family.txt` (A2 family window) | INFERRED (semantics) |
-| PUMP CORRECTION… | `evidence/m314_tour_family.txt:12,13,14,15,16,17` + `evidence/m314_mutate.txt:18,19,20,21,22,23,24,27,28` | V |
-
-ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_mutate.py` 27/27 (merged #299).
 ## M321 - ROTATED VERBATIM to `docs/named-archive-b61-rows.md` (sha1 `5abfe6de2d42e7416515f0bef44742fd6ad097ba`, 2019 B): (s297, hardened at review #324) - pick (vi) CLOSED: the 2 unnamed memo owners are base STATUS-ICON emitters; the arrival. One line per archived claim:
 - FUN_004ee410 = base FOOD/POPULATION status emitter (7 `0x48f100` calls, sites pinned vs labels) vs FUN_004f41f0 = [V; MU13,MU19]
 - 4 memo sites per M319, fed by `mov R,ds:0x68cbb0`, whole refresh PAIR in pinned order 10-11 B after the store (claim [V; MU1,MU2,MU7,M]
@@ -1436,12 +1441,11 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - UNMODELED: MP/spent never crosses the container; y never moves (dy=0) so the y-bound law is unexercised; no blocking/ZOC/terrain r [lead]
 - path tokens: `evidence/b25_selftest.txt:40-43`
 
-## B26 (s299 BUILD + PR #328 review remediation; settled, ROTATED by s324-chain2) — the composed run crosses a SAVE/LOAD boundary: the container is LOADED, not just written, and the non-carry is counted, not declared away. ACCEPT `PASS 10/10` + harness 19/19 scored + 1 declared NO-OP + selftest 8/8 + entry identity 2/2, anchor `ae43e0ab9c8cfc3d`. FULL-LENGTH BLOCK VERBATIM at `docs/named-archive-b26-governing.md` (sha1 `543c1243f00c`); long-form reasoning at `docs/named-archive-b26-rows.md`; this stub governs
+## B26 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `db8b6629a6ed3638aebfbc37f5c8a89b4e23e257`, 1003 B): (s299 BUILD + PR #328 review remediation; settled, ROTATED by s324-chain2) — the composed run crosses a SAVE/LOAD boundary: the container is LOADED. One line per archived claim:
+- the boundary is a fresh decode checked against an independent second parse: 69/69 unit tiles and 20/20 base records field-wise
+- UNMODELED / OPEN (B26's own): the non-carry is measured on ONE mid-gesture configuration; in-progress turn state beyond the budget not modeled;
+- path tokens: `docs/named-archive-b26-governing.md` `docs/named-archive-b26-rows.md`
 
-| claim | conf |
-|---|---|
-| the boundary is a fresh decode checked against an independent second parse: 69/69 unit tiles and 20/20 base records field-wise | V (archived row 1) |
-| UNMODELED / OPEN (B26's own): the non-carry is measured on ONE mid-gesture configuration; in-progress turn state beyond the budget not modeled; whole-record growth INFERRED; `found_units` 69 -> 0 while `n_units_img` stays 70/71 (printed, NOT gated); smuggler owner 1 vs 2 UNKNOWN; zero box time | lead |
 ## M327 - ROTATED VERBATIM to `docs/named-archive-b48-m327-rows.md` (sha1 `1cc27949f5e62ace0322cfd52d27b2dfe3dacc55`, 3425 B): a unit record's `+10` is its SIGNED TYPE INDEX into the save's own 512x52-B type array (s304/s305 STATIC). One line per archived claim:
 - `.text`: 659 chains `movsx [<base>+0x933282]` → ×0x34 → `+0x98ad88` (774 `+10` word refs, 116 funcs); pinned `0x4bdec4-0x4bded4` a [V; MU1-3, MU17]
 - 67 recs = 42 band-0 + 25 with `+10` ∈ {128,130,131,256,320,321,322,323}; **25/25 owner(+14) == `+10`//64**; 0/67 out-of-grid; repl [V; MU6-8, MU11, MU16, MU18]
@@ -1590,19 +1594,16 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - 7 [lead]
 - path tokens: `scripts/m341_mutate.py`
 
-## M343 (s323-chain2, STATIC 9/9, review #365 hardened) — the M339 OPEN `[obj+0xa40]` writer: THREE dialog-family methods publish the SELECTED item there; the runner only reads it
+## M343 - ROTATED VERBATIM to `docs/named-archive-b106-b55-rows.md` (sha1 `abd0c837d4051dc3154cf1bb967d521f1f06191c`, 1654 B): (s323-chain2, STATIC 9/9, review #365 hardened) — the M339 OPEN `[obj+0xa40]` writer: THREE dialog-family methods publish the SELECTED item there. One line per archived claim:
+- census: 97 refs name 0xa40 = 25 indexed (12 fns) + 72 field, all dword (47 stores / 25 reads); 0 `lea ..+0xa40`, 0 `,0xa40` immediate [V MU1]
+- writers: FUN_005f5759 x4, FUN_005f58fa x3, FUN_005f5a11 x2 (ds:0x9977f0); runner FUN_005f1394 = 1 read, 0 stores; ctor FUN_00405ef0 0 refs [V MU4,MU5,MU2]
+- receiver fingerprint = {[+0x21d0] container, [+0x2350] state}: exactly 4 fns; the '>=3 of {21d0,2350,30a8,3100}' rival admits 2 more [V MU3,MU9]
+- identity chain 0x5f13b2 -> 0x5f3f45 `[ebp-0x394]+0xa40`; 5a11 reloads ds:0x9977f0 and both stores reach it (10 links, adjacency asserted) [V MU7,MU10]
+- value law: each writer publishes {0, `[this+0x2228]->[+8]->+0xec`, `FUN_005fdcf7(+0x21d0)`}; the -1 @0x5f581c needs arg==-2 and `[+0x30a8]&0x40` [V MU6,MU8,MU11]
+- ACCEPT `scripts/m343_a40_writer.py` -> `PASS M343: 9/9` `bcdace84a0352b4a` x2; harness 12/12 `[]` [V MU0]
+- OPEN: dispatcher of the +0x64 slot (19 `call [reg+0x64]`, 0 direct); the container past +0xec; consumers of `[this+0x3100]` [lead]
+- path tokens: `docs/named-archive-m343-a40-rows.md` `evidence/m343_a40_writer.txt:5-22` `evidence/m343_mutate.txt:25`
 
-ROTATED VERBATIM to `docs/named-archive-m343-a40-rows.md` (sha1 `a7f9573ef60c5314`); this stub governs: one line per claim; acceptance `scripts/m343_a40_writer.py` -> **`PASS M343: 9/9`** `bcdace84a0352b4a` x2; harness 12/12 `[]`.
-
-| claim (one line each; full rows in the archive) | evidence | conf |
-|---|---|---|
-| census: 97 refs name 0xa40 = 25 indexed (12 fns) + 72 field, all dword (47 stores / 25 reads); 0 `lea ..+0xa40`, 0 `,0xa40` immediate | `evidence/m343_a40_writer.txt:5-22` | V MU1 |
-| writers: FUN_005f5759 x4, FUN_005f58fa x3, FUN_005f5a11 x2 (ds:0x9977f0); runner FUN_005f1394 = 1 read, 0 stores; ctor FUN_00405ef0 0 refs | `:66-77`,`:24-26` | V MU4,MU5,MU2 |
-| receiver fingerprint = {[+0x21d0] container, [+0x2350] state}: exactly 4 fns; the '>=3 of {21d0,2350,30a8,3100}' rival admits 2 more | `:28-64` | V MU3,MU9 |
-| identity chain 0x5f13b2 -> 0x5f3f45 `[ebp-0x394]+0xa40`; 5a11 reloads ds:0x9977f0 and both stores reach it (10 links, adjacency asserted) | `:79-88` | V MU7,MU10 |
-| value law: each writer publishes {0, `[this+0x2228]->[+8]->+0xec`, `FUN_005fdcf7(+0x21d0)`}; the -1 @0x5f581c needs arg==-2 and `[+0x30a8]&0x40` | `:89-99` | V MU6,MU8,MU11 |
-| ACCEPT `scripts/m343_a40_writer.py` -> `PASS M343: 9/9` `bcdace84a0352b4a` x2; harness 12/12 `[]` | `:118`, `evidence/m343_mutate.txt:25` | V MU0 |
-| OPEN: dispatcher of the +0x64 slot (19 `call [reg+0x64]`, 0 direct); the container past +0xec; consumers of `[this+0x3100]` | - | lead |
 ## M344 - ROTATED VERBATIM to `docs/named-archive-b99-m344-m348-m371-rows.md` (sha1 `70e1cfef2332e7fd0d3a4d974fcccdc560d0ba20`, 1821 B): (s323-chain1, ANALYSE, static; ACCEPT `scripts/m344_completion_caller.py` -> **`PASS M344: 8/8 gates`**, digest `034bf0e1a1606d2c`, 2 runs identical. One line per archived claim:
 - all 27 item args resolve (imm 18 / callret 3 / clamped 2 / loopctr 2 / param 2); split 16 set=1 / 8 set=0 / 3 variable; 0x40dd3c is the only [V MU1,MU2,MU3]
 - 0/27 items' resolved class is QUEUE; 0/8 caller fns calls the pop [V MU4]

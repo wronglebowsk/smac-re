@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0', 'G4']   SITES_SHA16 zeroed: bytes pin red -> G0; artifact shape sites_sha16 != pin -> G4
+ok   MU2 reddens ['G1', 'G4']   site 0x51a6fc hi forced 15 (push byte says 0x14): args range mismatch + flip probe -> G1; artifact moves -> G4
+ok   MU3 reddens ['G2', 'G4']   0x588577 consumer_jl zeroed: feature dict mismatch -> G2; artifact moves -> G4
+ok   MU4 reddens ['G3', 'G4']   interval-5 0x588577 count +1: per-interval totals / table sha16 red -> G3; artifact moves -> G4
+ok   MU5 reddens ['G4']   build digest zeroed (blob unchanged): sha256(blob) != digest / pin -> G4 only
+ok   MU6 reddens ['G3', 'G4']   B102 replay counts interval 0 +1: B102 join mismatch -> G3; artifact moves -> G4
+ok   MU7 reddens ['G1', 'G4']   0x5aa212 raw hi slot -4 re-keyed to -8: def-chain link vs [ebp-4] store mismatch -> G1; artifact moves -> G4
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
