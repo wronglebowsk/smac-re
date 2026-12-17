@@ -136,13 +136,14 @@ audit the NAMED registry by heading identity after the merge).
 - B79: `sim.goldenband` 7/7 `858fc50b0870dd2b` (`b79_goldenband:96`); 8mut MU9 (b79_mutate:10).
 - B80(P39): sim.savemid 8/8 `33e0d9c0c51a0d90` (b80_savemid:26); 12mut MU12 (b80_mutate:14).
 - B77: sim.orders3 6/6 603e23280967a1e3 (b77_orders3:40) 20mut MU20 (b77_mutate:21).
-- P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
+- P29-ANS: RNG clock-seeded CRT+LCG, not .SAV (`p29_rng.txt`).
 - B81: `sim.golden50` 5/5 `37f295086f36d554` (b81_golden50:72); 50t secondary, sim 5, m289 30/30; 5mut MU6 (b81_mutate:7).
 - B84: `sim.bandwork` 7/7 `34c1de2152ea57ee` (`b84_bandwork:47`); 7mut MU8 (b84_mutate:9).
 - B85: `sim.combat3` 9/9 `6bf7ba511743b5ee` (`b85_combat3:22`); 9mut MU10 (b85_mutate:12).
 - B83: `sim.rng` 7/7 `3d66ad0dffa70970` (`b83_rng:12`); 9mut MU10 (b83_mutate:11).
 - B86: `sim.pathfind` 7/7 `a5b065dbbf679437` (b86_pathfind:18); 9mut MU9 (b86_mutate:10).
 - B87: `sim.metaflow` 6/6 `04caca13fdfbe27c` (`b87_metaflow:13`); 14mut MU8 (b87_mutate:16).
-- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); clock 0x12345678 CRT+LCG 305419896; 2x30t equal; 6/30 both; 8mut NO-OP MU9 (b82_mutate:10).
+- B82: `sim.seedpin` 5/5 `24aa5a033cd060ac` (b82_seedpin:29); 6/30 both; 8mut NO-OP MU9 (b82_mutate:10).
 - B91: `sim.board2` 6/6 `4bf04dc2a609cf41` (b91_board2:38); m289 30 b70 5 b82a/b 6; band 129/31/40; 6mut (b91_mutate:8).
 - B89: `sim.rngcensus` 6/6 `ae0194d0912143e7` (`b89_rngcensus:283`); 6mut MU7; 272 sites.
+- B93: `sim.basescreen` `4057d1dc377af633` (b93_basescreen:25); 6mut MU6 (b93_mutate:8).
