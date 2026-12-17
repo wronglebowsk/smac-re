@@ -1,0 +1,25 @@
+G0 PASS
+G1 PASS
+G2 PASS
+G3 PASS
+G4 PASS
+G5 PASS
+TEXT DIGEST
+BASE University Base owner=3 faction=UNIV pop=3 growth=0 storage=0 queue=2 production=Scout Patrol gross=2 c4=4 x=28 y=42
+FACILITIES 1:Children's Creche 8:Biology Lab
+MENU EXPLORE DISCOVER GOVERNOR BUILD CONQUER
+TABS RESOURCE SUPPORT PSYCH
+STATS NUTRIENTS=- MINERALS=0 ENERGY=2
+FACPANEL BASE FACILITIES | Children's Creche | Biology Lab
+PANE PRODQUEUE xs=500 caption='University Base Production Orders' rect=139,402,639,588 buttons=Help,Workshop,Design Unit
+ROW POP 3  GROWTH 0  STORAGE 0
+ROW PRODUCTION: Scout Patrol
+MODEL DIGEST 4057d1dc377af633
+PNG SHA16 876aab3935fa5453
+g0 panes=1357 prodqueue=True pins=True sizes=True ocr_labels=True base_words=('governor', 'nutrients', 'conquer', 'discover') factions=7 facilities=71 ok=True
+g1 bases=18 base0=University Base owner=3 pop=3 growth=0 storage=0 queue=2 fac=[1,8] gross=2 xy=28,42 prod=Scout Patrol faction=UNIV facs=Children's Creche+Biology Lab rival=True ok=True
+g2 caption='University Base Production Orders' xs=500 rect=[139, 402, 639, 588] buttons=['Help', 'Workshop', 'Design Unit'] okcancel=True children_in=True alt_caption=True alt_rows_changes_height=True ok=True
+g3 menu=True tabs=True stats=True facpanel=True name_prod=True rects_in=22 alt_digest_differs=True ok=True
+g4 png_bytes=39362 png_sha=876aab3935fa5453 pin=876aab3935fa5453 size=(800, 600) mode=RGB differs_from_icons=True digest=4057d1dc377af633 pin=4057d1dc377af633 text_lines=9 ok=True
+g5 same_model=True digest1=4057d1dc377af633 digest2=4057d1dc377af633 x2=True png_same=True lines=9 ok=True
+digest 4057d1dc377af633
