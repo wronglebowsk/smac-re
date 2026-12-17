@@ -140,7 +140,6 @@ audit the NAMED registry by heading identity after the merge).
 - B95: drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
 - B100-B105.
 - B105: reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
-
 - B103: regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
 - B101: drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
 - B100: foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
@@ -152,12 +151,13 @@ audit the NAMED registry by heading identity after the merge).
 - B109: diplo2 8/8 5243883b33d00232 (b109_diplo2:70, b109_mutate:12); 9mut MU10.
 - B107: prodvisit 8/8 c58c2c752b8271fe (b107_prodvisit:33, b107_mutate:11); 9mut NO-OP MU10.
 - B108: rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); 7mut NO-OP MU8 (b108_mutate:9).
-- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11); founders 12,16,19,25,29, destroy 15.
+- P58-ANS: prod calendar 6/6 5eca84b5e553b6ee (p58_prod.txt:202; p58_mutate.txt:11).
 - r12: P58 P69-P73
 - B111: foundtime 7/7 123bf955e3225459 (evidence/b111_foundtime.txt:28); 8mut NO-OP MU8 (evidence/b111_mutate.txt:10).
 - B115: screens 6/6 524938965f524c18 (evidence/b115_screens.txt:29); 7mut NO-OP MU8 (evidence/b115_mutate.txt:9).
 - B113: calendar 7/7 88f4713ae2b865af (evidence/b113_calendar.txt:27); 8mut NO-OP MU8 (evidence/b113_mutate.txt:10).
 - B114: destroy 7/7 fd8ae4a37bb8affe (evidence/b114_destroy.txt:32); 14mut NO-OP MU16 (evidence/b114_mutate.txt:16).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
-- B119: sim.govstate 8/8 a23b95e994b1434f (evidence/b119_govstate.txt:22; b119_mutate.txt:14); 12mut NO-OP MU14; layout :23-31.
+- B119: govstate 8/8 a23b95e994b1434f (b119_govstate.txt:22; b119_mutate.txt:14); 12mut NO-OP MU14.
+- B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - **r13**: P69-ANS P74-P78
