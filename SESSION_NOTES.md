@@ -281,6 +281,31 @@ reseed events.
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
 
+## Session 358-b41 — B121: pact execution (`sim.pacts`)
+
+- **PICK/ACCEPT**: P77/B121 READY; branch `milestone/b121`; spine §B121 authored first.
+  `python3 -u -m sim.pacts` -> `PASS B121: 8/8 gates  digest f6914ed272891e1b`
+  (`evidence/b121_pacts.txt:104`, 13025 B), x2 identical; `python3 -u scripts/b121_mutate.py`
+  -> `RUN PASS 20 mutants, NO-OP MU20` (`evidence/b121_mutate.txt:23`). Review #527: all 10
+  findings fixed (G2 evidence schedule/head literal; G3 full-stream + gate-local tag list + slot
+  biconditional; G4 raw-matrix final snapshot; G5 arm cell_post 50 + diff -1; G6 parsed guard;
+  G7 evidence-parsed B57 digests; rotate stubs keep claims; MU21 breaks the PASS contract).
+- **MODEL**: `sim/pactscore.py` + `sim/pacts.py`: synthetic 3-faction world (0,1,2; human -1)
+  50 turns from B109 table + B57 SCHEDULE -> 134 events (45/45/44 per actor; lease 2; contact
+  39, truce 21, treaty 18, pact 18, vendetta 18, expel 18); `plan_for` == `ai_rows` 100/100,
+  actor 2 KeyError declared; 114 scheduled actions replay through the dump byte program, 2
+  leases 0x40/cell 50, 18 expels B|2/A|0x100000; 18 vendettes end 0x80000118 (12 new, 12 ladder,
+  2 slot); 12 ends_war; lease cells 49..0 expire t49; 150 snapshots tally N250 C4 TR28 TY24 P24
+  W120; stream digest 02654765573e6134, snap eec617e3b827daf6, matrix 3ea13cfcaeb15089. G6
+  FUN_004cca50 guard parsed from `ghidra_out/shard_012.c:595-605`: 0x11 / 2 / 0x10, human mask,
+  contact flag; 12/12 cases.
+- **ROTATION**: NAMED 249,984 -> 249,420 B; rotated 15 settled blocks VERBATIM (B61 B88 B99
+  B75 B97 B91 P3-ANS M272 M273 B101 B81 B79 B72 M372 B94) to
+  `docs/named-archive-b121-rows.md`; `scripts/b121_named_rotate.py --verify` PASS (claims kept:
+  40-char table claim prefixes + bullet lines); B121 block 754 B.
+- **UNMODELED**: live AI attitude; slot content seeded 1; no bases/units/pop/energy; B39/B40
+  word-B beyond vectors; query branch named not executed.
+- **NEXT**: P77 DONE; READY P74/B118, P75/B119, P76/B120, P78/B122.
 ## Session 358-p0 — B120: trace label-consistency audit (`sim.labels`)
 
 - **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
