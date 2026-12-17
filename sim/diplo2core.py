@@ -87,8 +87,9 @@ def ai_rows(rnd, f, actors, partner_of, allowed):
     if rnd == 0 and f in actors:
         out.append(("lease", partner_of[f]))
     kind = SCHEDULE[rnd % 8]
-    if kind:
-        others = allowed[f]
-        partner = others[((rnd // 8) + actors.index(f)) % len(others)]
-        out.append((kind, partner))
+    if kind and f in actors:
+        others = allowed.get(f) or []
+        if others:
+            partner = others[((rnd // 8) + actors.index(f)) % len(others)]
+            out.append((kind, partner))
     return out

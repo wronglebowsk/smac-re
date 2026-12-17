@@ -141,7 +141,7 @@ audit the NAMED registry by heading identity after the merge).
 - B88: sim.seedpin50 5/5 86125120165cd9c7 (b88_seedpin50:31); 9mut MU10 (b88_mutate:11).
 - B96: sim.rngattr 4/4 9a4ac988e66311e2 (b96_rngattr:149); 4mut MU5.
 - B99: sim.unitscreen 6/6 e97a6b4caf4dd977 (b99_unitscreen:28); PNG b722271395684180; 8mut NO-OP MU6 (b99_mutate:10).
-- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9; m289 30/30.
+- B94: sim.playai 6/6 08b19713d110adbf (b94_playai:29); 8mut MU9.
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
@@ -150,8 +150,8 @@ audit the NAMED registry by heading identity after the merge).
 
 - B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
 - B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
-- B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED (FUN_004f6030); 7mut MU8.
+- B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
-- B109: sim.diplo2 8/8 5243883b33d00232 (b109_diplo2:70); 9mut NO-OP MU10 (b109_mutate:12).
+- B109: sim.diplo2 8/8 5243883b33d00232 (evidence/b109_diplo2.txt:70); 9mut MU10 (evidence/b109_mutate.txt:12).

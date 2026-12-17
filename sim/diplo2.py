@@ -121,12 +121,17 @@ def gate_g1():
         st, act, pre, m, wb, wba, wm, wma, nst = r
         if m != R.ACTIONS[act]:
             laws = False
-        if (wb & R.AT_WAR) and (wb & R.WAR_SET) != R.WAR_SET:
-            laws = False
-        if nst == "PACT" and not (wb & R.TREATY):
-            laws = False
-        if act in X.PEACE and (wb & R.AT_WAR):
-            laws = False
+        for w in (wb, wba, wm, wma):
+            if (w & R.AT_WAR) and (w & R.WAR_SET) != R.WAR_SET:
+                laws = False
+            if act in X.PEACE and (w & R.AT_WAR):
+                laws = False
+        for w in (wb, wba):
+            if X.state_of(w) == "PACT" and not (w & R.TREATY):
+                laws = False
+        for w in (wm, wma):
+            if X.state_of(w) == "PACT" and not (w & R.TREATY):
+                laws = False
         if (wb & 0x1F) != (wba & 0x1F):
             laws = False
     rec = D.parse_b36()
@@ -175,6 +180,20 @@ def gate_g2():
             exp = True if ld is None else bool(ld & want)
             if R.Relations.classify(cur, want) != exp:
                 cls_bad += 1
+    cb2 = dir_bad = 0
+    for cur in range(256):
+        st = X.state_of(cur)
+        if st in ("PACT", "TREATY", "TRUCE"):
+            bit = {"PACT": R.PACT, "TREATY": R.TREATY, "TRUCE": R.TRUCE}[st]
+            for want in (R.PACT, R.TREATY, R.TRUCE):
+                cb2 += 1
+                if R.Relations.classify(cur, want) != (want == bit):
+                    dir_bad += 1
+        elif st in ("NONE", "CONTACT"):
+            for want in (R.PACT, R.TREATY, R.TRUCE):
+                cb2 += 1
+                if R.Relations.classify(cur, want) is not True:
+                    dir_bad += 1
     rows = _table()
     keys = [(r[0], r[1]) for r in rows]
     total = (len(keys) == 30 and len(set(keys)) == 30
@@ -184,8 +203,8 @@ def gate_g2():
     peace_war = sum(1 for r in rows if r[1] in X.PEACE and r[8] == "WAR")
     det = all(X.build_table(table_exec_byte, table_exec_model, mask_of)[i][8]
               == rows[i][8] for i in range(30))
-    ok = (bad == 0 and cls_bad == 0 and total and pact_bad == 0
-          and peace_war == 0 and det and n == 2560 and cb == 768)
+    ok = (bad == 0 and cls_bad == 0 and dir_bad == 0 and cb2 > 0 and total
+          and pact_bad == 0 and peace_war == 0 and det and n == 2560 and cb == 768)
     return ok, [
         "    classifier %d words 0 mismatches=%s; classify %d (cur,want) pairs "
         "0 disagreements=%s; table keys total %s; PACT-without-treaty rows %d; "
@@ -214,7 +233,8 @@ def gate_g3():
                 and st_pre == X.state_of(pre) and st_post == X.state_of(post)
                 and st_post == tbl.get((st_pre, name)))
         sym = (got & 0x1F) == (mirror & 0x1F)
-        ok += 1 if (good and sym) else 0
+        full_sym = got == mirror
+        ok += 1 if (good and sym and full_sym) else 0
         rows.append((i, a, b, name, st_pre, st_post, got))
     untouched = all(M[a][b] == 0 for M in (d.A, d.B, d.C)
                     for (a, b) in ((5, 6), (6, 5)))
@@ -233,8 +253,11 @@ def gate_g4():
     m = X.Diplomacy2(d)
     m.apply(1, 2, "pact")
     w, c, st = X.lease_transition(d, 1, 2)
-    lease_ok = (len(w) == 51 and w[0] == 0x43 and c[0] == 50 and st[0] == "PACT"
-                and w[49] == 0x43 and c[49] == 1 and w[50] == 0x3 and c[50] == 0
+    lease_mid = all(w[i] == 0x43 and c[i] == 50 - i and (w[i] & 0x40)
+                    for i in range(50))
+    lease_ok = (len(w) == 51 and lease_mid and w[0] == 0x43 and c[0] == 50
+                and st[0] == "PACT" and w[49] == 0x43 and c[49] == 1
+                and w[50] == 0x3 and c[50] == 0
                 and all(s == "PACT" for s in st))
     w50 = w[50] if len(w) > 50 else -1
     c50 = c[50] if len(c) > 50 else -1
@@ -250,15 +273,36 @@ def gate_g4():
     x.peace_host(0, 1, 0x0)
     h3 = (x.B[0][1], x.B[1][0])
     x = D.Diplomacy()
-    x.peace_host(0, 1, 0x2000001)
+    r4 = x.peace_host(0, 1, 0x2000001)
     h4 = (x.B[0][1], x.B[1][0])
     x = D.Diplomacy()
     x.peace_host(0, 1, 0x2000000)
     h5 = (x.B[0][1], x.B[1][0])
-    host_ok = (p39["host"] is not None and p39["h5"] is not None
-               and h1[0:2] == p39["host"][0:2] and h1[2:4] == (0x3, 0x3)
+    x = D.Diplomacy()
+    x.b_sym(0, 1, 0x2000)
+    v1 = (x.B[0][1], x.B[1][0])
+    x = D.Diplomacy()
+    x.B[2][3] = x.B[3][2] = 0x2050
+    x.b_sym(2, 3, 0x2020)
+    v2 = (x.B[2][3], x.B[3][2])
+    x = D.Diplomacy()
+    x.arm_lease(0, 1, 0x40)
+    v3 = (x.A[0][1], x.C[0][1], x.A[1][0], x.B[0][1])
+    x = D.Diplomacy()
+    x.api_b(4, 5, 0x2, 1)
+    x.api_b(4, 5, 0x2, 0)
+    v4 = (x.B[4][5], x.B[5][4])
+    host_ok = (p39["v1"] is not None and p39["v2"] is not None
+               and p39["v3"] is not None and p39["v4"] is not None
+               and p39["host"] is not None and p39["h5"] is not None
+               and v1 == p39["v1"] and v2 == (p39["v2"], p39["v2"])
+               and v3 == (p39["v3"][0], p39["v3"][1], 0, 0)
+               and v4 == (p39["v4"], p39["v4"])
+               and h1[0:2] == p39["host"][0:2]
+               and h1[2:4] == ((R.ACTIONS["pact"] | R.UPGRADE),) * 2
                and h2 == p39["host"][2:4] and h3 == p39["host"][4:6]
-               and h4 == (0, 0) and h5 == p39["h5"])
+               and r4.startswith(p39["skip"] or "@") and h4 == (0, 0)
+               and h5 == p39["h5"])
     tiles = {(10, 10): EH.LAND(1)}
     for k in range(8):
         tiles[(10 + EH.RING_DX[k], 10 + EH.RING_DY[k])] = EH.LAND(1)

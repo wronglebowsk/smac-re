@@ -2,10 +2,10 @@
 | claim | ev | conf |
 |---|---|---|
 | G0 161i b20f5818dee2d861 pins | `:3` | V MU1 |
-| G1 30/30 digest dfa17ce451cf8b29==bytes;16/16 | `:36` | V MU2 MU3 |
+| G1 30/30 dfa17ce451cf8b29==bytes;16/16 | `:36` | V MU2 MU3 |
 | G2 2560w;G3 16ev | `:38`,`:56` | V MU4 MU5 |
 | G4 lease50/expelS1; G5 B57 digest e309f628c0c0e92a 270r | `:60`,`:63` | V MU5 MU6 MU7 |
-| G6 x2 5243883b33d00232; G7 B36/B51/B57 | `:70`,`:65` | V MU8 MU9 |
+| G6 x2 5243883b33d00232; G7 B36/B51/B57 | `:68-69`,`:65` | V MU8 MU9 |
 | OPEN AI=B57; B-bits | `:70` | OPEN |
 
 ## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
