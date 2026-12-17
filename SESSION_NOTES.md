@@ -267,3 +267,21 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 - **REVIEW #512** 10 findings fixed: occupancy lowest-index tuples + owner probe (MU9); bar geometry from sim.hud + no-view-pane gate; residual prose; palette wording; hidden-tile model marker; owner_rows gated; used-colour PNG gate; tautology removed; rotation conf/B78 parser + per-claim verify; extra rotations.
 - **UNMODELED**: no Script.txt map-view pane (HUD-inset rect, flat colour tiles); no terrain art/minimap/fog/cursor/selection; unknown mask bits ignored; save grid not planet.MP; one sim round, no input.
 - **NEXT**: P68 DONE; next READY slice on origin/main.
+
+## Session 356-P0 — B108: forced-seed per-turn RNG ledger (`sim.rngledger`)
+
+Slice P66. Rung authored at end of `BUILD_SPINE.md` (B108). `python3 -u -m sim.rngledger` ->
+`PASS B108: 5/5 gates  digest e7b72ac44cf32bde` (`evidence/b108_rngledger.txt:123`), run x2 identical.
+`python3 -u scripts/b108_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b108_mutate.txt:9`).
+Ledger: 107 events over 12 intervals (interval, position, site, caller fn, raw value), joining B95
+boundary states (`evidence/b95_draws.txt:13-27`), B101 per-interval per-site histogram (23 rows, sha16
+3ceab8711f8105d7, `evidence/b101_drawcalls.txt:13-37`) and B102 reconstructed values
+(`evidence/b102_rngreplay.txt:19-32`, digest 9a6a9efdeb249dbd). Gates: G0 pins + three-source parse;
+G1 per-interval per-site counts == B101 histogram (23 blocks, total 107); G2 ledger values == B102
+reconstruction (0 mismatches); G3 structure + R-ORD1; G4 x2 digest, blob 10116 B, schema
+smac-rngledger/1. RECONSTRUCTION RULE R-ORD1 stated in rung/evidence/artifact: B101 pins per-interval
+counts only, so within-interval order = ascending-site blocks in B102 draw order — deterministic
+reconstruction, NOT claimed literal hook-log order. Rotated CHAIN-BUILDS verbatim to
+`docs/named-archive-b108-chainbuilds-rows.md` (sha1 502d6ada239daf91af78c5f62a729f448ee63772, verify
+PASS) for NAMED headroom (248,929 B). UNMODELED: hook-log order, per-call (lo,hi) args, CRT stream,
+reseed events.
