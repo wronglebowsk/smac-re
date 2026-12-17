@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import inspect
 import os
+import re
 import sys
 
 from . import playlawcore as pl
@@ -24,7 +25,7 @@ BLOB_PIN = pl.BLOB_PIN
 EXPECTED_SERIES = ([18] * 12 + [19, 19, 19, 18, 19, 19, 19]
                    + [20] * 6 + [21] * 4 + [22])
 FORBIDDEN = ("trace_b", ".jsonl", "forced30", "forced50", "n_bases",
-             "load_forced", "score_obs", "trace_delta")
+             "load_forced", "score_obs", "trace_delta", "foundtime")
 SYNTH_SNAPS = "\n".join([
     "BASESNAP y=2151 r=51 i=0 owner=1 pop=1 x=1 y2=1 head=0 min=0",
     "BASESNAP y=2152 r=52 i=0 owner=1 pop=1 x=1 y2=1 head=0 min=0",
@@ -57,25 +58,60 @@ def div_str(div):
         div["turn"], div["turn"] - 1, div["field"], div["sim"], div["golden"])
 
 
-def expected_events():
+def expected_events(sched):
     out = []
-    for live, owner, x, y, _res in pl.EXPECTED_SCHED["founders"]:
+    for live, owner, x, y, _res in sched["founders"]:
         out.append((live, owner, "found", x, y))
-    for live, src, dst, x, y in pl.EXPECTED_SCHED["transfers"]:
+    for live, src, dst, x, y in sched["transfers"]:
         out.append((live, dst, "transfer", x, y))
-    for live, owner, x, y in pl.EXPECTED_SCHED["destroys"]:
+    for live, owner, x, y in sched["destroys"]:
         out.append((live, owner, "destroy", x, y))
     return sorted(out)
 
 
-def expected_series():
+def expected_full(sched):
+    out = []
+    for live, owner, x, y, _res in sched["founders"]:
+        out.append((live, owner, "found", x, y, None))
+    for live, src, dst, x, y in sched["transfers"]:
+        out.append((live, dst, "transfer", x, y, src))
+    for live, owner, x, y in sched["destroys"]:
+        out.append((live, owner, "destroy", x, y, None))
+    return sorted(out)
+
+
+def expected_series(sched):
     out = []
     for t in range(pl.TURNS30):
         n = 18
-        n += sum(1 for f in pl.EXPECTED_SCHED["founders"] if f[0] <= t)
-        n -= sum(1 for d in pl.EXPECTED_SCHED["destroys"] if d[0] <= t)
+        n += sum(1 for f in sched["founders"] if f[0] <= t)
+        n -= sum(1 for d in sched["destroys"] if d[0] <= t)
         out.append(n)
     return out
+
+
+def indep_score(sim_obs, gold_obs, fields=None):
+    """First divergence computed directly from the observable rows (not sim.play.score)."""
+    fields = fields or ("year", "n_bases", "bases_ours", "units_ours")
+    n = min(len(sim_obs), len(gold_obs))
+    for i in range(n):
+        s, g = sim_obs[i], gold_obs[i]
+        if s["turn"] != g["turn"]:
+            return i, {"turn": i + 1, "field": "turn", "sim": s["turn"],
+                       "golden": g["turn"]}
+        for f in fields:
+            if s[f] != g[f]:
+                return i, {"turn": i + 1, "field": f, "sim": s[f], "golden": g[f]}
+    return n, None
+
+
+def snap_slice(text, years):
+    out = []
+    for ln in text.splitlines():
+        m = re.match(r"^BASESNAP y=(\d+) ", ln)
+        if m and int(m.group(1)) in years:
+            out.append(ln)
+    return "\n".join(out)
 
 
 def evaluate(out_path=EVID, write=True):
@@ -106,20 +142,25 @@ def evaluate(out_path=EVID, write=True):
     start_ok = all(starts[m] == (2150, 18, 3, 30, 50) for m in pl.MODES)
     img_ok = (runs["new"]["r30"]["img_sha"] == pl.PINS["sav"]
               and runs["sav"]["r30"]["img_sha"] is None)
+    start_shas = {m: runs[m]["r30"]["start_roster_sha"] for m in pl.MODES}
+    roster_ok = (all(start_shas[m] == pl.START_ROSTER_PIN for m in pl.MODES)
+                 and start_shas["new"] == start_shas["sav"])
     R.say("")
     R.say("G0  pins bad %s | forced30 rows %d nb0 %d years %d..%d | forced50 rows %d nb0 %d "
-          "years %d..%d | start %s img_sha %s"
+          "years %d..%d | start %s img_sha %s roster %s"
           % (bad, len(f30["obs"]), f30["nb"][0], f30["obs"][0]["year"],
              f30["obs"][-1]["year"], len(f50["obs"]), f50["nb"][0],
              f50["obs"][0]["year"], f50["obs"][-1]["year"],
-             {m: starts[m][:3] for m in pl.MODES}, runs["new"]["r30"]["img_sha"]))
+             {m: starts[m][:3] for m in pl.MODES}, runs["new"]["r30"]["img_sha"],
+             start_shas))
     R.gate("G0 pins + inputs + golden turn-0 start", not bad and struct30 and struct50
-           and start_ok and img_ok,
+           and start_ok and img_ok and roster_ok,
            "9 sha256[:16] input pins match (p58_prod 9e0f1a60694070c7, gdb_a/gdb_b, "
            "forced30 A/B, forced50 A/B, m289, sav 74d0f44ab9b9290b); forced30 30 rows "
            "2151..2180 nb0 18, forced50 50 rows 2151..2200 nb0 18, A/B rows equal; both "
            "modes start year 2150 / 18 bases / player 3, --new start image sha == sav pin; "
-           "30/50 snapshots per mode")
+           "both modes' independently observed start base-roster digest == pin %s; "
+           "30/50 snapshots per mode" % (pl.START_ROSTER_PIN,))
 
     # ---------------- G1: schedule from captured production state (anti-copy) --------
     sched_snaps = st["sched_snaps"]
@@ -145,33 +186,65 @@ def evaluate(out_path=EVID, write=True):
                    and [12, 6, 20, 48, 18] not in sched_pp["founders"])
     sched_syn = pl.schedule_from_snaps(SYNTH_SNAPS)
     reacts_snaps = sched_syn == SYNTH_SCHED
+    sl2163 = pl.schedule_from_snaps(snap_slice(st["snap_text"], {2162, 2163}))
+    sl2166 = pl.schedule_from_snaps(snap_slice(st["snap_text"], {2165, 2166}))
+    sl2156 = pl.schedule_from_snaps(snap_slice(st["snap_text"], {2155, 2156}))
+    real_ok = (sl2163 == {"founders": [[12, 6, 20, 48, 18]], "destroys": [],
+                          "transfers": []}
+               and sl2166 == {"founders": [], "destroys": [[15, 5, 16, 4]],
+                              "transfers": []}
+               and sl2156 == {"founders": [], "destroys": [],
+                              "transfers": [[5, 1, 2, 15, 11]]})
+    try:
+        snaps_all = pl.parse_snaps(st["snap_text"])
+        rows_n = sum(len(v) for v in snaps_all.values())
+        tbidx = (len(snaps_all) == 30 and rows_n == 574
+                 and all(snaps_all[2151 + tr[0]][(tr[3], tr[4])][0]
+                         == snaps_all[2150 + tr[0]][(tr[3], tr[4])][0]
+                         for tr in pl.EXPECTED_SCHED["transfers"]))
+    except Exception:
+        rows_n, tbidx = 0, False
     R.say("")
     R.say("G1  schedule founders %s | destroys %s | transfers %s | digest %s"
           % (sched["founders"], sched["destroys"], sched["transfers"], sdg))
-    R.say("    trace deltas founders %s destroys %s | perturb prod %s snaps %s | forbidden %s"
-          % (td["founders"], td["destroys"], reacts_prod, reacts_snaps, forb))
+    R.say("    trace deltas founders %s destroys %s | perturb prod %s snaps %s | real-slice %s "
+          "| corpus rows %d tbidx %s | forbidden %s"
+          % (td["founders"], td["destroys"], reacts_prod, reacts_snaps, real_ok,
+             rows_n, tbidx, forb))
     R.gate("G1 schedule solely from captured production state (anti-copy)",
            eq and sdg == pl.SCHED_DIGEST and not forb and anticopy
-           and reacts_prod and reacts_snaps,
+           and reacts_prod and reacts_snaps and real_ok and tbidx,
            "primary B113-calendar schedule == independent BASESNAP snapshot-diff schedule "
            "== pinned literal (5 founders live 12,16,19,25,29 with owners/tiles/results; "
-           "destroy live 15 (16,4) owner 5; 4 transfers live 5,13,16,23); schedule digest "
-           "%s == pin; derivation sources carry none of the forbidden tokens (%s); trace-"
-           "delta schedule (founders [12,16,19,25,28], destroy [14]) differs on both sets; "
-           "perturbed prod text moves the r62 founder live 12->11 and a synthetic "
-           "574-format snapshot text yields its planted founder/destroy schedule"
-           % (sdg, forb))
+           "destroy live 15 (16,4) owner 5; 4 transfers live 5,13,16,23, each keeping the "
+           "same base index before/after); 574 unique BASESNAP rows over 30 boundaries; "
+           "schedule digest %s == pin; derivation sources carry none of the forbidden "
+           "tokens (%s, incl. foundtime); trace-delta schedule (founders [12,16,19,25,28], "
+           "destroy [14]) differs on both sets; perturbed prod text moves the r62 founder "
+           "live 12->11; synthetic snapshot text yields its planted schedule; real corpus "
+           "slices 2162->2163, 2165->2166, 2155->2156 yield exactly the planted founder, "
+           "destroy and transfer rows" % (sdg, forb))
 
     # ---------------- G2: PlayLaw loop applies the law calendar ----------------
-    exp_ev = expected_events()
-    exp_ser = expected_series()
+    exp_ev = expected_events(sched)
+    exp_ser = expected_series(sched)
+    exp_full = expected_full(sched)
     g2_bad = []
     for mode in pl.MODES:
         r30, r50 = runs[mode]["r30"], runs[mode]["r50"]
         got_ev = [(e["turn"], e["faction"], e["kind"], e["x"], e["y"])
                   for e in r30["events"]]
+        got_full = sorted((e["turn"], e["faction"], e["kind"], e["x"], e["y"],
+                           e.get("from")) for e in r30["events"])
+        roster_ev = []
+        for i, (b, a) in enumerate(zip(r30["rosters_before"], r30["rosters_after"])):
+            for kind, fac, x, y, src in pl.roster_events(b, a):
+                roster_ev.append((i, fac, kind, x, y, src))
+        roster_ev = sorted(roster_ev)
         ok = (r30["series"] == pl.snap_nb(r30["snaps"]) == exp_ser == EXPECTED_SERIES
-              and got_ev == exp_ev
+              and got_ev == exp_ev and got_full == roster_ev == exp_full
+              and len(r30["rosters_before"]) == len(r30["rosters_after"]) == 30
+              and len(r50["rosters_before"]) == len(r50["rosters_after"]) == 50
               and r30["series"][:30] == r50["series"][:30]
               and pl.snap_nb(r50["snaps"])[:30] == r30["series"]
               and r30["obs"] == r50["obs"][:30]
@@ -191,16 +264,18 @@ def evaluate(out_path=EVID, write=True):
     R.say("")
     R.say("G2  series30 %s" % (runs["new"]["r30"]["series"],))
     R.say("    events %s" % (exp_ev,))
-    R.say("    first n_bases divergence vs forced30 %s | modes equal %s | calls %s"
-          % (pl.first_nb_div(runs["new"]["r30"]["series"], f30["nb"]), same_modes,
-             runs["new"]["r30"]["calls"]))
+    R.say("    roster-diff events %s | first n_bases divergence vs forced30 %s | modes equal %s "
+          "| calls %s"
+          % (sorted(set(roster_ev)), pl.first_nb_div(runs["new"]["r30"]["series"], f30["nb"]),
+             same_modes, runs["new"]["r30"]["calls"]))
     R.gate("G2 PlayLaw loop applies the derived calendar", not g2_bad and same_modes,
-           "both modes: n_bases series == len(world.bases) == 18 + cumulative law events == "
-           "pinned %s; applied events == schedule rounds/tiles/owners/kinds (founders "
-           "12,16,19,25,29 legal, destroy 15, transfers 5,13,16,23), calls found/destroy/"
-           "transfer = 5/1/4; series first n_bases divergence vs forced30 at turn 15 "
-           "(sim 19 vs golden 18); 30t obs == first 30 of 50t run; new==sav"
-           % (EXPECTED_SERIES,))
+           "both modes: n_bases series == len(world.bases) == 18 + cumulative derived law "
+           "events == pinned %s; applied events == independent roster-diff events observed "
+           "from live w.bases BEFORE/AFTER each round (hooks.round_start/on_round) == "
+           "derived schedule events (founders 12,16,19,25,29 legal, destroy 15, transfers "
+           "5,13,16,23 with from-owner); calls found/destroy/transfer = 5/1/4; series "
+           "first n_bases divergence vs forced30 at turn 15 (sim 19 vs golden 18); 30t obs "
+           "== first 30 of 50t run; new==sav" % (EXPECTED_SERIES,))
 
     # ---------------- G3: m289 30/30 both modes intact via sim.play ----------------
     lit_ok = tuple(reg["literals"]) == pl.SCORE_LITERALS == (30, 30)
@@ -224,10 +299,17 @@ def evaluate(out_path=EVID, write=True):
 
     # ---------------- G4: honest score + first divergence + delta vs B94 ----------
     g4_bad = []
+    ind = {}
     for mode in pl.MODES:
+        r30, r50 = runs[mode]["r30"], runs[mode]["r50"]
+        ind30 = indep_score(r30["obs"], f30["obs"])
+        ind50 = indep_score(r50["obs"], f50["obs"])
+        ind[mode] = (ind30, ind50)
         sc30, sc50 = scores[mode]["forced30"], scores[mode]["forced50"]
         ok = (sc30["score"] == pl.SCORE_FORCED30 == pl.SCORE_FORCED50 == sc50["score"]
               and sc30["div"] == pl.FIRST_DIV and sc50["div"] == pl.FIRST_DIV
+              and (sc30["score"], sc30["div"]) == ind30 == (pl.SCORE_FORCED30, pl.FIRST_DIV)
+              and (sc50["score"], sc50["div"]) == ind50 == (pl.SCORE_FORCED50, pl.FIRST_DIV)
               and sc30["score"] - pl.B94_SCORES["forced30"] == pl.DELTA_VS_B94["forced30"]
               and sc50["score"] - pl.B94_SCORES["forced50"] == pl.DELTA_VS_B94["forced50"])
         if not ok:
@@ -236,19 +318,22 @@ def evaluate(out_path=EVID, write=True):
     R.say("")
     for mode in pl.MODES:
         R.say("G4  %s vs forced30 %d/30 (%s) | forced50 %d/50 (%s) | delta vs B94 (%d/%d) "
-              "= %+d/%+d"
+              "= %+d/%+d | indep %s/%s"
               % (mode, scores[mode]["forced30"]["score"], div_str(scores[mode]["forced30"]["div"]),
                  scores[mode]["forced50"]["score"], div_str(scores[mode]["forced50"]["div"]),
                  pl.B94_SCORES["forced30"], pl.B94_SCORES["forced50"],
                  scores[mode]["forced30"]["score"] - pl.B94_SCORES["forced30"],
-                 scores[mode]["forced50"]["score"] - pl.B94_SCORES["forced50"]))
+                 scores[mode]["forced50"]["score"] - pl.B94_SCORES["forced50"],
+                 ind[mode][0][0], ind[mode][1][0]))
     R.gate("G4 honest score vs forced30/50 + first divergence + delta vs B94",
            not g4_bad and same_scores,
            "both modes: honest SLICE SCORE vs forced30 = %d/30, vs forced50 = %d/50 "
-           "(pinned literals); first divergence pinned turn 10 (1-based; trace turn 9) "
-           "units_ours sim 6 vs golden 7 for both traces; delta vs B94 (3/30, 3/50) is "
-           "+6/30 and +6/50; --new and --sav scores identical; a score-changing mutant "
-           "reddens (MU7)" % (pl.SCORE_FORCED30, pl.SCORE_FORCED50))
+           "(pinned literals); first divergence re-computed independently row-by-row from "
+           "sim observables vs pinned forced trace rows (not sim.play.score) == the "
+           "comparator result == pinned turn 10 (1-based; trace turn 9) units_ours sim 6 "
+           "vs golden 7 for both traces; delta vs B94 (3/30, 3/50) is +6/30 and +6/50; "
+           "--new and --sav scores identical; score-change (MU7) and FIRST_DIV-literal "
+           "(MU13) mutants redden" % (pl.SCORE_FORCED30, pl.SCORE_FORCED50))
 
     # ---------------- G5: determinism x2 + artifact digest ----------------
     st_b = pl.build_all()
@@ -263,10 +348,11 @@ def evaluate(out_path=EVID, write=True):
     R.say("G5  determinism x2 digest %s [sha256(blob)[:16]] | len %d pin %s/%s"
           % (dg, len(b1), DIGEST_PIN, BLOB_PIN))
     R.gate("G5 determinism + smac-playlaw/1 digest", g5,
-           "two independent builds give the identical canonical smac-playlaw/1 blob digest "
-           "%s == sha256(blob)[:16] == pin, %d B == pin; blob carries the schedule, both "
-           "modes' 30/50 series + events + digests, scores and m289 regression"
-           % (dg, len(b1)))
+           "two independent builds give the identical canonical smac-playlaw/1 result-table "
+           "digest %s == sha256(blob)[:16] == pin, %d B == pin (this digest is over the "
+           "canonical result table, not over this evidence file); blob carries the "
+           "schedule, both modes' start-roster sha + 30/50 series + events + digests, "
+           "scores and m289 regression" % (dg, len(b1)))
 
     ng = sum(1 for _n, ok in R.gates if ok)
     nt = len(R.gates)

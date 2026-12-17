@@ -23,6 +23,7 @@ from sim import playlawcore as pl  # noqa: E402
 
 BASE = {
     "PINS": copy.deepcopy(pl.PINS),
+    "FIRST_DIV": copy.deepcopy(pl.FIRST_DIV),
     "schedule_from_prod": pl.schedule_from_prod,
     "schedule_from_snaps": pl.schedule_from_snaps,
     "regression": pl.regression,
@@ -37,6 +38,8 @@ def reset():
     cur = pl.PINS
     cur.clear()
     cur.update(copy.deepcopy(BASE["PINS"]))
+    pl.FIRST_DIV.clear()
+    pl.FIRST_DIV.update(copy.deepcopy(BASE["FIRST_DIV"]))
     for n in ("schedule_from_prod", "schedule_from_snaps", "regression",
               "score_obs", "digest_of"):
         setattr(pl, n, BASE[n])
@@ -133,6 +136,66 @@ def m8():
     pl.digest_of = fake
 
 
+def m9():
+    """Destroy skipped: the expansion leaves the destroyed base in place."""
+    base = BASE_APPLY
+
+    def apply_round(self, w, rnd, events, counts):
+        saved = self.destroys
+        self.destroys = []
+        try:
+            return base(self, w, rnd, events, counts)
+        finally:
+            self.destroys = saved
+    pl.PlayLawExpansion.apply_round = apply_round
+
+
+def m10():
+    """Transfers skipped: the expansion never changes a base owner."""
+    base = BASE_APPLY
+
+    def apply_round(self, w, rnd, events, counts):
+        saved = self.transfers
+        self.transfers = []
+        try:
+            return base(self, w, rnd, events, counts)
+        finally:
+            self.transfers = saved
+    pl.PlayLawExpansion.apply_round = apply_round
+
+
+def m11():
+    """Transfer misclassified: snapshot diff turns owner changes into destroy+found."""
+    base = BASE["schedule_from_snaps"]
+
+    def bad(text):
+        s = base(text)
+        f = list(s["founders"])
+        d = list(s["destroys"])
+        for live, src, dst, x, y in s["transfers"]:
+            d.append([live, src, x, y])
+            f.append([live, dst, x, y, 0])
+        return {"founders": sorted(f), "destroys": sorted(d), "transfers": []}
+    pl.schedule_from_snaps = bad
+
+
+def m12():
+    """Regression score changed: m289 reported 29 for both modes (literals stay 30)."""
+    base = BASE["regression"]
+
+    def fake():
+        r = dict(base())
+        r["new"] = dict(r["new"], score=29)
+        r["sav"] = dict(r["sav"], score=29)
+        return r
+    pl.regression = fake
+
+
+def m13():
+    """FIRST_DIV literal tampered: pinned divergence turn 10 -> 11."""
+    pl.FIRST_DIV["turn"] = 11
+
+
 MUTANTS = [
     ("MU1", m1, ["G0"], "PINS p58_prod pin zeroed -> G0 red"),
     ("MU2", m2, ["G1", "G2", "G5"],
@@ -143,7 +206,12 @@ MUTANTS = [
     ("MU6", m6, ["G3", "G5"], "regression literals (29,30) -> G3 red; artifact moves G5"),
     ("MU7", m7, ["G4", "G5"], "score_obs +1 -> G4 red; artifact scores move G5"),
     ("MU8", m8, ["G5"], "digest salted with id(table) -> G5 red"),
-    ("MU9", lambda: None, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G2", "G5"], "expansion skips destroy -> G2 red; artifact moves G5"),
+    ("MU10", m10, ["G2", "G5"], "expansion skips transfers -> G2 red; artifact moves G5"),
+    ("MU11", m11, ["G1"], "snapshot diff misclassifies transfer as destroy+found -> G1 red"),
+    ("MU12", m12, ["G3", "G5"], "regression actual score 29 -> G3 red; artifact moves G5"),
+    ("MU13", m13, ["G4"], "FIRST_DIV literal turn 10->11 -> G4 red"),
+    ("MU14", lambda: None, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -160,7 +228,7 @@ def main():
         lines.append("%-4s red %-14s expect %-14s %s  %s"
                      % (mid, ",".join(got) or "-", ",".join(exp) or "-",
                         "ok" if ok else "MISMATCH", why))
-    lines.append("RUN %s %d mutants, NO-OP MU9" % ("PASS" if ok_all else "FAIL",
+    lines.append("RUN %s %d mutants, NO-OP MU14" % ("PASS" if ok_all else "FAIL",
                                                    len(MUTANTS) - 1))
     with open(EVID, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")

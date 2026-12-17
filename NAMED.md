@@ -1,8 +1,12 @@
-## B118 (s358-b42 P74 6/6, 8mut) — `sim.playlaw` PASS B118 6/6 digest 41ea6380ad620e95 (`evidence/b118_playlaw.txt:29`; `evidence/b118_mutate.txt:11`); rot B113.
+## B118 (s358-b42 6/6) sim.playlaw PASS digest cf5dea41c46b64a5 (evidence/b118_playlaw.txt:29; evidence/b118_mutate.txt:16); rot B113.
 |claim|ev|conf|
 |---|---|---|
-|G0 pins+forced; G1 law 12,16,19,25,29+d15, B113==snaps, anti-copy|`evidence/b118_playlaw.txt:8`,`:12`|V MU1-MU4|
-|G2 loop; G3 m289 30/30; G4 9/30 9/50 t10 uo 6v7 +6/+6; G5 digest 41ea6380ad620e95|`:17`,`:20`,`:24`,`:27`|V MU5-MU8|
+|G0 pins+roster|evidence/b118_playlaw.txt:8|V MU1|
+|G1 law 12,16,19,25,29+d15 B113==snaps anti-copy|:12|V MU2 MU3 MU4|
+|G2 loop/roster|:17|V MU5 MU9 MU10|
+|G3 m289 30/30|:20|V MU6 MU12|
+|G4 9/30 9/50 t10 6v7 +6/+6|:24|V MU7 MU13|
+|G5 cf5dea41c46b64a5|:27|V MU8|
 
 ## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` 50t capture; `PASS B116: 6/6` `d92d900d52639612` (`evidence/b116_cal50.txt:434`; `evidence/b116_mutate.txt:33`); rot B105+B102+B108.
 - G0 `evidence/b116_cal50.txt:2` 6 sha16s+clock, A==B 2428 ev, 51 bounds [V MU1-MU6 MU9]

@@ -63,8 +63,9 @@ EXPECTED_SCHED = {
                   [23, 5, 2, 4, 4]],
 }
 SCHED_DIGEST = "0089f51b505692a3"
-DIGEST_PIN = "41ea6380ad620e95"
-BLOB_PIN = 2351
+DIGEST_PIN = "cf5dea41c46b64a5"
+BLOB_PIN = 2427
+START_ROSTER_PIN = "860fb632e50c1386"
 SNAP_RE = re.compile(
     r"^BASESNAP y=(\d+) r=(-?\d+) i=(\d+) owner=(\d+) pop=(\d+) x=(\d+) "
     r"y2=(\d+) head=(-?\d+) min=(-?\d+)$")
@@ -98,8 +99,10 @@ def parse_snaps(text):
         if not m:
             continue
         y = int(m.group(1))
-        snap.setdefault(y, {})[(int(m.group(6)), int(m.group(7)))] = (
-            int(m.group(3)), int(m.group(4)))
+        tile = (int(m.group(6)), int(m.group(7)))
+        if tile in snap.setdefault(y, {}):
+            raise ValueError("duplicate BASESNAP tile %s at year %d" % (tile, y))
+        snap[y][tile] = (int(m.group(3)), int(m.group(4)))
     return snap
 
 
@@ -116,7 +119,11 @@ def schedule_from_snaps(text):
             if t not in prev:
                 founders.append([live, owner, t[0], t[1], idx])
             elif prev[t][1] != owner:
-                transfers.append([live, prev[t][1], owner, t[0], t[1]])
+                if prev[t][0] == idx:
+                    transfers.append([live, prev[t][1], owner, t[0], t[1]])
+                else:
+                    destroys.append([live, prev[t][1], t[0], t[1]])
+                    founders.append([live, owner, t[0], t[1], idx])
         for t in sorted(prev):
             if t not in cur:
                 destroys.append([live, prev[t][1], t[0], t[1]])
@@ -161,6 +168,22 @@ def trace_delta_turns(path):
 def sched_turns(sched):
     return {"founders": sorted(int(f[0]) for f in sched["founders"]),
             "destroys": sorted(int(d[0]) for d in sched["destroys"])}
+
+
+def roster_events(before, after):
+    """Independent event derivation from live world base rosters (before -> after)."""
+    b = {(x, y): o for x, y, o in before}
+    a = {(x, y): o for x, y, o in after}
+    out = []
+    for t in sorted(a):
+        if t not in b:
+            out.append(("found", a[t], t[0], t[1], None))
+        elif b[t] != a[t]:
+            out.append(("transfer", a[t], t[0], t[1], b[t]))
+    for t in sorted(b):
+        if t not in a:
+            out.append(("destroy", b[t], t[0], t[1], None))
+    return sorted(out)
 
 
 class PlayLawExpansion:
@@ -235,9 +258,22 @@ def load_forced(path):
 
 
 def run_mode(mode, turns, sched):
-    """Play the loop in one mode with the law schedule applied."""
+    """Play the loop in one mode with the law schedule applied.
+
+    Independent observers: hooks.round_start snapshots the live world base roster BEFORE
+    the expansion each round; on_round snapshots it AFTER the round.  Their diff is a
+    second, expansion-independent record of which bases were added/removed/re-owned.
+    """
     exp = PlayLawExpansion(sched)
     snaps = []
+    before, after = [], []
+    hooks = {"round_start": lambda w, rnd, events, counts: before.append(
+        sorted((b["x"], b["y"], b["owner"]) for b in w.bases))}
+
+    def on_round(w, eng, rnd, counts, events, econ_log, research_log,
+                 expansion, slot_hook):
+        after.append(sorted((b["x"], b["y"], b["owner"]) for b in w.bases))
+
     if mode == "new":
         img = sonew.start_image(sonew.DEFAULTS)
         img_sha = hashlib.sha256(img).hexdigest()[:16]
@@ -247,16 +283,19 @@ def run_mode(mode, turns, sched):
                 fh.write(img)
             slot = sohp.human_model(p)
             res = soai.simulate(p, sop.DEFAULT_MAP, sop.DEFAULT_RULES, turns,
-                                snapshots=snaps, expansion=exp, slot_hook=slot)
+                                snapshots=snaps, expansion=exp, hooks=hooks,
+                                slot_hook=slot, on_round=on_round)
     else:
         img_sha = None
         slot = sohp.human_model(SAV)
         res = soai.simulate(SAV, sop.DEFAULT_MAP, sop.DEFAULT_RULES, turns,
-                            snapshots=snaps, expansion=exp, slot_hook=slot)
+                            snapshots=snaps, expansion=exp, hooks=hooks,
+                            slot_hook=slot, on_round=on_round)
     w = res["world"]
     for s in snaps:
         s["human"] = w.sv.own_player
     obs = sop.trace_obs(snaps)
+    start_sha = digest16(before[0]) if before else None
     trace = {"schema": sop.SCHEMA, "mode": mode, "turns": turns,
              "expansion": "p58-timing-law", "observables": snaps,
              "events": res["events"],
@@ -266,6 +305,8 @@ def run_mode(mode, turns, sched):
     return {"mode": mode, "turns": turns, "snaps": snaps, "obs": obs, "exp": exp,
             "series": list(exp.series), "events": list(exp.events),
             "calls": dict(exp.calls), "img_sha": img_sha,
+            "rosters_before": before, "rosters_after": after,
+            "start_roster_sha": start_sha,
             "start_year": w.sv.year, "start_nb": w.sv.n_bases,
             "start_own": w.sv.own_player, "digest": sha16_text(blob)}
 
@@ -352,7 +393,8 @@ def build_all():
                                   for e in runs[m]["r30"]["events"]],
                      "digest30": runs[m]["r30"]["digest"],
                      "digest50": runs[m]["r50"]["digest"],
-                     "img_sha": runs[m]["r30"]["img_sha"]} for m in MODES},
+                     "img_sha": runs[m]["r30"]["img_sha"],
+                     "start_roster_sha": runs[m]["r30"]["start_roster_sha"]} for m in MODES},
         "scores": scores,
         "regression": {"new": {"score": reg["new"]["score"],
                                "digest": reg["new"]["digest"]},
