@@ -1,0 +1,23 @@
+B85  combat batch 3 - base-capture overrun + FUN_00501fc0 cleanup + probe-0x0b/facility morale + COMBAT messages
+    alpha: {'PLANS': 13, 'MORALE': 7, 'FACILITIES': 71, 'WEAPONS': 21, 'DEFENSES': 10}; PLANS[11]=Covert Ops, PROBE mode 11; shard anchors: {'probe': True, 'wonder': True, 'facility': True, 'native': True, 'cleanup': True, 'overrun': True, 'messages': True}; B69 raw sha16 0d837676bce64596 == 0d837676bce64596
+ok   G0 pins + alpha rows PLANS 13/11 Covert Ops, MORALE 7, FACILITIES 71, WEAPONS 21, DEFENSES 10; shard anchors for probe 0x0b, wonder 0x5a6cd0, facility terms, native fallback, FUN_00501fc0 cleanup, FUN_00502cd0 overrun, message strings; B69 sha16
+    wonder count owner3=4 owner2=1 owner0=0; probe_morale [6, 3, 2, 6, 6, 2, 6, 2]; native_morale [0, 1, 1, 2, 2, 3, 3, 4, 4, 6, 5, 6, 0]
+ok   G1 probe-plan 0x0b morale: FUN_005a6cd0 prereq arms (A==-1 guard, B>=-1, A<-1 reject), enabled&2 + owned bit; field clamp 0..3, current-base owner +2, +1/wonder; floor 2, cap 6; owner-0 native thresholds 45/90/170/250/329 + boni
+    facility_morale [3, 6, 1, 0, 2, 4, 2, 0, 3, 3, 3, 6, 0, 4, 0]; c_div2(-3,-4,3,-1) = -1,-2,1,0
+ok   G2 FUN_005ac0a0 facility terms: tier early exit, SE spread, 0x927a68 neg/pos, home facility bit 2 halve with C trunc (-3 -> -1), 0x927a98 0x8000 floor, base flag & 2 -1, clamp 0..6
+    capture=True deny=True counters=1 native p4=50/0; flags=0xfcffbdff
+ok   G3 FUN_00501fc0 cleanup: casualty 0x94e084; capture plan 12 + winner owner + mode 0 + (tile>0x5f | ability8 | word 0x20) -> owner/damage0/flags 0xfcffbdff/counters/move/p3/ret0; denied arms ret1; 0x94f4a4 counter; native score (morale3+1)*10; p2
+    retreat flags=0x40000/0x40000 notify=[(6, 0, 1, 0)]; home=True; gates=True; dist [1, 1, 7]
+ok   G4 FUN_00501fc0 retreat-move: flags & 0x800000, winner owner base (home else nearest metric), base flags |= 0x40000, faction |= 0x1000, notify(6,base,1,0); blocked by winner<0 or DAT_00985ab8 & 0x40000 or no base; game distance metric
+    overrun: normal=(4, 8, False, 4, True) fast=(5, 8, False, None, True) sparse=(1, 8, False, None, True) prot_pop=5 destroy=(True, 255) ng4=2 ng5=2 ng1=(0, True) ng1kind=1 nongas=4
+ok   G5 FUN_00502cd0 base-capture overrun: flags |= 8; attacker tile & 0xe0 < 0x60 or sparse pop<2 or protected skips pop hit; pop>1 -> -1 (+reserve); pop 1 -> destroy owner 0xff + 8 tiles; nerve gas (pop+1)//2, base-kind floor 1, destroy at 0; no gas leaves pop with auto-state
+    messages: survive=COMBATSURVIVE win=COMBATWIN loss=COMBATLOSS ret=COMBATRETREATED off=None other=None nores=None; args=['def_design', 'def_unit', 'att_faction', 'att_design', 'att_unit', 'target_base']
+ok   G6 FUN_00502cd0 messages: only human_present and defender==human; both alive COMBATSURVIVE; no-retreat defender win COMBATWIN / attacker win COMBATLOSS; retreated COMBATRETREATED; 6-arg template (def design, def unit, att faction, att design, att unit, target base)
+    determinism: two in-process measurements rows equal=True digest bd971ce76a5984d3 == bd971ce76a5984d3
+ok   G7 determinism: two in-process runs equal rows and digest
+    regress: B52 2269ba678d88a622 == 2269ba678d88a622; B69 5867277359c94474 == 5867277359c94474; B76 e7b2e22816a2750a == e7b2e22816a2750a; all 6/6 5/5 9/9
+ok   G8 B52/B69/B76 live re-measure unchanged after the B85 arms
+DIGEST 27b74f9a6d162e01
+SECOND PASS DIGEST 27b74f9a6d162e01
+PASS B85: 9/9 gates  digest 27b74f9a6d162e01
+DECLARED UNMODELED: message string formatting/name rendering beyond the 6-arg template and the dialog/HUD flow; faction facility dwords 0x927a68/0x927a98/0x94d6c8/0x94d608 and the 89-entry table + 0x985c1c mask are caller inputs; FUN_0047fa90 council state beyond the call condition; 8-direction retreat chooser (0x502cd0 32880-32930); base-destroy residue (FUN_004e4e10/FUN_00582fc0) = owner 0xff + 8 cleared tiles; ability/mode tables as booleans; PRNG/seed; no box, /proc, gdb, game-binary load

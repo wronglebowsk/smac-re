@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s352 round 7 (kickoff lane-<lane>.md IS the round)**: b43 P40/B82 seed-pinned recording (force timeGetTime at seed sites, box n100; `sim.seedpin`); b44 P41/B83 `sim.rng` LCG law; p0 P42/B84 `sim.bandwork`; b42 P43/B85 combat3; b41 P44/B86 pathfinder MP; b46 P45/B87 `sim.metaflow`. NAMED ~150 B under the 250,000 cap (`evidence.py budget`): rotate a FULL block first.
+- **s352 round 7 (kickoff lane-<lane>.md IS the round)**: b43 P40/B82 seed-pinned recording (`sim.seedpin`); b44 P41/B83 `sim.rng` LCG law; p0 P42/B84 `sim.bandwork`; b42 P43/B85 combat3; b41 P44/B86 pathfinder MP; b46 P45/B87 `sim.metaflow`. NAMED near cap: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -141,3 +141,4 @@ audit the NAMED registry by heading identity after the merge).
 - B77: sim.orders3 PASS 6/6 603e23280967a1e3 (b77_orders3.txt:40) 20mut MU20
 - P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`p29_rng.txt`); P29 -> B81.
 - B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
+- B85 (P43): `sim.combat3` PASS 9/9 `27b74f9a6d162e01` (`b85_combat3.txt:22`); 8mut NO-OP MU9.

@@ -1,0 +1,11 @@
+ok  MU1  reddens ['G0']   MU1: G0 pin tamper (B69 sha16 zeroed)
+ok  MU2  reddens ['G1']   MU2: G1 wonder owner/prereq gate false
+ok  MU3  reddens ['G2']   MU3: G2 facility halving floor instead of C trunc
+ok  MU4  reddens ['G3']   MU4: G3 capture plan 12 -> 13
+ok  MU5  reddens ['G4']   MU5: G4 distance metric -> max(dx,dy)
+ok  MU6  reddens ['G5']   MU6: G5 nerve-gas halving (pop+1)//2 -> pop//2
+ok  MU7  reddens ['G6']   MU7: G6 COMBATWIN/LOSS swapped
+ok  MU8  reddens ['G8']   MU8: G8 B76 regress digest pin zeroed
+ok  MU9  reddens []   NO-OP: NO-OP docstring space
+ok  NO-OP control all gates green True
+RUN PASS 8 mutants, NO-OP MU9
