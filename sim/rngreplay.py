@@ -38,8 +38,10 @@ BLOB_BYTES_PIN = 2828
 SEED_TURNS = (5, 6, 7, 8, 9, 10, 11)
 TOTAL_CRT = 7092
 TOTAL_Lcg = 107
-FIRST_PINS = ((0, 10103), (5, 12871), (11, 19005))
-LAST_PINS = ((0, 30207), (11, 36458))
+FIRST_PINS = ((0, 10103), (1, 35666), (2, 35016), (3, 13220), (4, 30885), (5, 12871),
+              (6, 24816), (7, 36761), (8, 48706), (9, 60651), (10, 7060), (11, 19005))
+LAST_PINS = ((0, 30207), (1, 4557), (2, 11545), (3, 40670), (4, 6083), (5, 65497),
+             (6, 52004), (7, 43584), (8, 47160), (9, 37199), (10, 13145), (11, 36458))
 
 # Gate-local byte constants (independent of the module under test).
 B_LCG_MUL, B_LCG_ADD = 0x19660d, 0x3c6ef35f
@@ -157,7 +159,7 @@ def gate_g1(st):
         if (len(ch["values"]) != r["lcg_steps"] or ch["end"] != r["lcg_state"]
                 or ch["start"] != start or ch["states"][-1] != r["lcg_state"]):
             walk_ok = False
-        if r["seed"] is None and start != bounds[i]["lcg"]:
+        if ch["start"] != (r["seed"]["arg"] if r["seed"] else bounds[i]["lcg"]):
             walk_ok = False
         s = r["lcg_state"]
         for _ in range(r["lcg_steps"]):
