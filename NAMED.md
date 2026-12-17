@@ -1,3 +1,15 @@
+## B104 (s355-b41, P62, 8/8, 11mut NO-OP MU12) — `sim.combat6`: air-drop dir `local_c^4` + combat message layer. `PASS B104: 8/8 gates  digest 8c95574833afef75` (`evidence/b104_combat6.txt:20`; mut `b104_mutate.txt:14`).
+| claim | ev | conf |
+|---|---|---|
+| G0 spans/anchors/17 sites; live ADVISOR/PANE id | `:3` | V MU1 |
+| G1 dir=ring^4; arrival->target; facing 0x9332a1 | `:5` | V MU2 MU3 |
+| G2 16 tokens sink/dur/pcx; captions 15/16 | `:7` | V MU4 MU7 |
+| G3 4 COMBAT* 5000 6 slots flag_920434&def | `:9` | V MU5 |
+| G4 6 refusals -5000 iff marks&1&human; AI script pane | `:11` | V MU6 MU7 |
+| G5 MORALE/2, SURPRISE, AIRSCRAMBLE, HUSKS | `:13` | V MU8 MU9 |
+| G6 x2; G7 B52..B98 unchanged | `:15`,`:17` | V MU10 MU11 |
+| OPEN DAT_00920434 label; 0x8f7944 lists | `:21` | OPEN |
+
 ## B98 (s354-b41, P56, 8/8, 12mut NO-OP MU13) — `sim.combat5`: fe310 base factor + cf4c0 8-ring tail. `python3 -u -m sim.combat5` -> **`PASS B98: 8/8 gates  digest 2f7904f935ffe721`** (`evidence/b98_combat5.txt:20`); `b98_mutate.txt:15`; rot Method (`b98_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|

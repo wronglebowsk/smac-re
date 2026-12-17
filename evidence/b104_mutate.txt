@@ -1,0 +1,14 @@
+ok  MU1  reddens ['G0']   MU1: G0 FUN_00550350 span pin shifted
+ok  MU2  reddens ['G1']   MU2: G1 airdrop_dir drops the ^4
+ok  MU3  reddens ['G1']   MU3: G1 facing store unconditional
+ok  MU4  reddens ['G2']   MU4: G2 HUSKS caption placeholder pin broken
+ok  MU5  reddens ['G3']   MU5: G3 COMBAT* gate ignores flag_920434
+ok  MU6  reddens ['G4']   MU6: G4 refusal gate drops marks&1
+ok  MU7  reddens ['G2', 'G4']   MU7: G2/G4 MADEAIRDROP sink moved to advisor
+ok  MU8  reddens ['G5']   MU8: G5 MORALE2 chosen regardless of native psi
+ok  MU9  reddens ['G5']   MU9: G5 SURPRISE gate dropped
+ok  MU10 reddens ['G6']   MU10: G6 gate row text salted
+ok  MU11 reddens ['G7']   MU11: G7 B98 regress pin zeroed
+ok  MU12 reddens []   NO-OP: NO-OP docstring space
+ok  NO-OP control all gates green True
+RUN PASS 11 mutants, NO-OP MU12
