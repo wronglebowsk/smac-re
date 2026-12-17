@@ -1,2 +1,0 @@
-B36: archived 1866 B  sha1 computed 6f713211597e7b0fa116d843fa57143eb4f4b3ae stub 6f713211597e7b0fa116d843fa57143eb4f4b3ae match=True  tokens body 8 stub 9 lost 0 invented 0  claims archived 7 stub-bullets 8
-VERIFY PASS

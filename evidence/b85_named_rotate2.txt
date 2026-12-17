@@ -1,2 +1,0 @@
-M325: archived 1395 B sha1 1c76bf73396a6c996eed85e9829a706219a3b38c stub 1c76bf73396a6c996eed85e9829a706219a3b38c match=True tokens lost 0 invented 0 claims 7 bullets 8 lost_cites 0 bad_ticks 0 head_nonempty=True
-VERIFY PASS

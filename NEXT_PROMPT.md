@@ -52,8 +52,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 - **BOX**: RE-CHECK `accept_ready.py` + `smac_preflight.py`.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save*.py`; UI = `UI_MAP.md`, `script_parsed.json`; faction = `docs/field-atlas-faction.md`.
-- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play + ui/uiwalk/uiinput/
-  session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
+- **What `sim/` runs today**: `python3 -u -m sim.play --new|--sav --turns N` (`smac-sim-state/2`, SLICE SCORE).
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL: `docs/pick-archive.md` §s242-traps; skill `instrument-laws.md`, `wine-pitfalls.md`, `wine-operations.md`)
@@ -73,8 +72,7 @@ SKILL.md warn 55,000; SESSION_NOTES warn 110 k; NAMED fail 250,000. Split: settl
 25. `milestone.py start` dies in a linked worktree (runs `git checkout main`) — create the branch
    directly (`git checkout -b milestone/<id> origin/main`); review sidecars are
    TRACKED under `evidence/ai_review/` (never `mv` them out; `git checkout -- evidence/ai_review/`).
-26. `ai_review.py` resolves the served model at runtime (`$AI_REVIEW_MODEL` -> `/v1/models`
-   loaded -> constant); llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
+26. `ai_review.py` resolves the served model at runtime; llama-swap swaps ids, a hardcoded alias 404s. `gh pr edit` is unusable — patch
    titles with `gh api -X PATCH .../pulls/<n> -f title=...` and read it back BEFORE merge.
 
 ## CLOSING ORDER (`docs/pick-archive.md` §trim-s269)
@@ -145,13 +143,15 @@ audit the NAMED registry by heading identity after the merge).
 - B97: sim.regress 5/5 1bc9caf8dae6b694 (b97_regress:63); 10mut NO-OP MU9.
 - B98: sim.combat5 8/8 2f7904f935ffe721 (b98_combat5:20); 12mut MU13 (b98_mutate:15).
 - B95: sim.drawsched 5/5 4969e47eb6ed5dd7 (b95_draws:34); 12mut MU13.
-- **s355 round 10**: b42 B100; b43 B101; b44 B102; p0 B103; b41 B104; b46 B105.
-- B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut NO-OP MU6 (b105_mutate:11).
+- **s355**: b42 B100 b43 B101 b44 B102 p0 B103 b41 B104 b46 B105.
+- B105: sim.reportscreen 6/6 7833abaa032e0863 (b105_reportscreen:24); 9mut MU6.
 
 - B103: sim.regress 6/6 195261c7dac6917b (b103_drift:80); 25mut NO-OP MU14.
 - B101: sim.drawcalls 6/6 c57ca2bad13f76be (b101_drawcalls:51); 8mut MU10.
 - B100: sim.foundtime 7/7 6ceb163b990935f0 BLOCKED; 7mut MU8.
 - B102: sim.rngreplay 5/5 9a6a9efdeb249dbd (b102_rngreplay:39); 8mut MU9 (b102_mutate:10).
+- B106: sim.lcguse 5/5 6be3af3f2bdf58cb (b106_lcguse:47); 7mut.
 - B104: sim.combat6 8/8 8c95574833afef75 (b104_combat6:20); 11mut MU12 (b104_mutate:14).
 - **r11**: b43 P58-ANS; b44 P64/B106 lcguse; b42 P65/B107 prodvisit; p0 P66/B108 rngledger; b41 P67/B109 diplo2; b46 P68/B110 mapscreen.
 - B109: sim.diplo2 8/8 5243883b33d00232 (evidence/b109_diplo2.txt:70); 9mut MU10 (evidence/b109_mutate.txt:12).
+- B108: sim.rngledger 5/5 e7b72ac44cf32bde (b108_rngledger:123); R-ORD1 recon; 7mut NO-OP MU8 (b108_mutate:9).
