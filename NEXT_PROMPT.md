@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s351 round 6**: P29 ANALYSIS fire (b43, box) -> B81. p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV.
+- **s351 round 6**: all DONE (P29-ANS, B76-B81); next = queue head.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -139,4 +139,5 @@ audit the NAMED registry by heading identity after the merge).
 - B79 (P38): `sim.goldenband` PASS 7/7 `858fc50b0870dd2b` (`evidence/b79_goldenband.txt:96`); 8mut MU9 (`evidence/b79_mutate.txt:10`).
 - B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:26); 12mut MU12.
 - B77: sim.orders3 PASS 6/6 603e23280967a1e3 (evidence/b77_orders3.txt:40) 20mut MU20
-- P29-ANS: original RNG = timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`evidence/p29_rng.txt`); P29 READY -> B81 (`sim.golden50`).
+- P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`evidence/p29_rng.txt`); P29 -> B81.
+- B81 (P29): `sim.golden50` PASS 5/5 `a9aa540c4d7ecd20` (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.

@@ -1,2 +1,2 @@
 B78 | `python3 -u -m sim.session` -> `PASS B78: 7/7 gates  digest 1638da348cc1b66e` (`evidence/b78_session.txt:15`); `scripts/b78_mutate.py` 7/7 NO-OP MU8 | click-to-order session (`sim/session.py`) | next: see queue
-P29-ANS | docs/golden-policy.md + evidence/p29_rng.txt | original RNG timeGetTime-seeded (CRT `_rand` + LCG 0x999fa0), not in .SAV; m289 30/30 primary, 50t 7e9a0c60b2b30c43 secondary score 5 | next: P29/B81 sim.golden50
+B81 | `python3 -u -m sim.golden50` -> `PASS B81: 5/5 gates  digest a9aa540c4d7ecd20` (`evidence/b81_golden50.txt:72`); `scripts/b81_mutate.py` 5/5 NO-OP MU6 (`evidence/b81_mutate.txt:7`) | 50-turn golden mode: trace_b70_50t secondary golden, sim 5 both modes, m289 30/30 primary | next: see queue
