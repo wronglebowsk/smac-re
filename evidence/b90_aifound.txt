@@ -1,0 +1,30 @@
+B90  sim.aifound: AI base-founding decision law (predicate + site chooser + RNG)
+     decoded from ghidra_out shard_014.c (FUN_0055f650) / shard_015.c (FUN_0059ce10,
+     FUN_005aa030); forced-seed trace evidence/trace_b82a.jsonl 30 turns.
+UNMODELED: forced trace event TIMING from its recorded n_bases deltas; sites chosen
+     by the decoded chooser; startup placement statically decoded, not run.
+
+G0  pins [] | trace_a e4bf6767cc3168ec trace_b f31ddcfcd3f649be sav 74d0f44ab9b9290b shards f2d37c1231a38f1b/fcfcc641560d1d64 | rows 30 years 2151..2180 start nb 18 | m54b ledger 18 bases human 3
+ok   G0 pins + forced trace structure  6 input sha256[:16] pinned; trace A/B 30 rows, years 2151..2180, start n_bases 18, trace B n_bases series == trace A; m54b_clean ledger parses to 18 unique base tiles, human player 3
+
+G1  FUN_0055f650 len 337051 plan_load True plan8 True ring_loop True tables True founder True own_tile True rng_refs []
+    FUN_0059ce10 len 27520 _rand%3 True slot%8 True score True loop420 True founder True parsed [(30, 6, 2, 3, 5), (60, 12, 3, 4, 6), (80, 16, 4, 5, 6)] caps True
+    FUN_005aa030 len 2819 AI_leg(bit clear)->CRT True/True human_leg->LCG True/lcg order True | false []
+ok   G1 decoded predicate/chooser bytes  FUN_0055f650 has plan-byte load, case-8 predicate, 25-ring tables/loop, own-tile founder call and ZERO CRT/LCG refs (regex scanner, non-vacuous on spaced forms); FUN_0059ce10 bytes parse to tuples (0x1e,6,2,3,5)/(0x3c,c,3,4,6)/(0x50,10,4,5,6) with caps 3/4/5, %8 slot skip, score ((base+val)*0x20), 0x420 scan and founder call; FUN_005aa030 AI leg CRT before the else human leg LCG (order gated)
+
+G2  m289 scan self-argmax 7/7 ungated 6/7 (loses [(1, 27, 29)]) | predicate tests True | chooser parity (evolving occ) sample 26 mism 0 diff-tile (13, 1, 15, 2) ok True
+ok   G2 executable predicate + site chooser  7/7 recorded m289 foundings self-argmax (own-tile esi==0) on the grown occupancy; owner-gate rival loses fac1(27,29) (6/7); predicate rejects non-colony case 2 and non-own esi; decoded chooser matches an independent brute argmax on 26 tiles (base tiles at start occupancy + m289 sites on the grown occupancy + diff tile) AND differs from a first-better rival at (13, 1, 15, 2)
+
+G3  forced nb [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 22, 22]
+    replay series [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19, 19, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 20, 21, 21, 21, 22, 22] | founds [12, 16, 19, 25, 28] destroys [14] legal True predicate True complete True end 22
+    old m289-fixture first divergence new {'idx': 6, 'div': {'turn': 7, 'sim': 19, 'golden': 18}} sav {'idx': 6, 'div': {'turn': 7, 'sim': 19, 'golden': 18}} | synthetic probe (2, {'turn': 3, 'sim': 20, 'golden': 18})
+ok   G3 forced-seed n_bases series past turn 6  decoded replay from the m54b_clean 18-base ledger follows forced trace n_bases 30/30 (turns 7..30 exact); founds at rounds 12,16,19,25,28 (5), destroy round 14 (1); every founding site passes the decoded predicate (case==8, esi==0 self-argmax) and legality via the decoded chooser (end 22); the old recorded-m289 fixture diverges at 1-based turn 7 n_bases 19 vs 18 (both modes), and the divergence probe bites
+
+G4  sim.play m289 scores new 30/None sav 30/None | literals (30, 30) == (30, 30) | golden_nb 30/30 True
+    digests new 60350ca38ad13e3d sav dc80dd91bdec42ad
+ok   G4 regression sim.play m289 30/30 both modes  m289 exact SLICE SCORE 30/30 in --new and --sav (divergence none), SCORE_NEW/SCORE_SAV literals == 30 verified in this accept, n_bases == GOLDEN_NB 30/30 both modes
+
+G5  determinism x2 ac9f2ef69a4b6e72/ac9f2ef69a4b6e72 digest ac9f2ef69a4b6e72 == sha256 ac9f2ef69a4b6e72 | len 2240 pin ac9f2ef69a4b6e72/2240
+ok   G5 determinism + smac-aifound/1 digest  two independent builds give the same canonical smac-aifound/1 blob digest ac9f2ef69a4b6e72 == sha256(blob)[:16] == pin, 2240 B == pin
+
+PASS B90: 6/6 gates  digest ac9f2ef69a4b6e72

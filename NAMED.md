@@ -29,6 +29,17 @@
 | G4 91 fns; ctx top 15/cond 257 | `evidence/b89_rngcensus.txt:281` | V MU3 MU4 MU5 |
 | G5 digest 48266 B x2 shape | `evidence/b89_rngcensus.txt:282` | V MU6 |
 | OPEN static only; 272 sites/91 fns/42 shards | `evidence/b89_rngcensus.txt:1` | OPEN |
+## B90 (s353-b42, P48, 6/6, 10mut NO-OP MU11) — `sim/aifound*.py`; **`PASS B90: 6/6 gates  digest ac9f2ef69a4b6e72`** (`evidence/b90_aifound.txt:30`); mut `evidence/b90_mutate.txt:12`.
+| claim | ev | conf |
+|---|---|---|
+| G0 pins trace/sav/shards sha16 | `evidence/b90_aifound.txt:7` | V MU1 |
+| G1 FUN_0055f650 plan8, 25-ring chooser, own-tile founder, 0 RNG | `evidence/b90_aifound.txt:10` | V MU2 MU3 |
+| G1 FUN_0059ce10 tuples caps 3/4/5 parsed, %8 slot, AI CRT / human LCG | `evidence/b90_aifound.txt:11-12` | V MU4 |
+| G2 m289 7/7 self-argmax; ungated 6/7; chooser parity 26t diff (13,1,15,2) | `evidence/b90_aifound.txt:15` | V MU5 MU6 |
+| G3 forced n_bases 30/30; founds r12,16,19,25,28; destroy r14; old m289 div t7 19v18 | `evidence/b90_aifound.txt:18-20` | V MU7 MU8 |
+| G4 sim.play m289 30/30 both + literals | `evidence/b90_aifound.txt:23` | V MU9 |
+| G5 x2 digest ac9f2ef69a4b6e72 2240 B | `evidence/b90_aifound.txt:27-28` | V MU10 |
+| OPEN timing from deltas; startup static | `evidence/b90_aifound.txt:4-5` | OPEN |
 
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |
