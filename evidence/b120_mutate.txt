@@ -1,0 +1,12 @@
+B120 mutant harness (in-process): each mutant must redden exactly its declared gates
+baseline gates 6/6 green
+ok   MU1 want ['G0 pins'] got ['G0 pins'] | m289 trace sha16 pin zeroed
+ok   MU2 want ['G1 chronology/continuity'] got ['G1 chronology/continuity'] | pinned continuity anomalies for p58_50t_a dropped
+ok   MU3 want ['G2 live boundary series'] got ['G2 live boundary series'] | 30t series digest pin zeroed
+ok   MU4 want ['G3 flag criterion + pinned lists'] got ['G3 flag criterion + pinned lists'] | b82a flagged list drops turn 28
+ok   MU5 want ['G3 flag criterion + pinned lists'] got ['G3 flag criterion + pinned lists'] | b82a corrected boundary year 2166 -> 2167
+ok   MU6 want ['G4 derivation'] got ['G4 derivation'] | live delta pin reverts to raw 28 not 29
+ok   MU7 want ['G5 determinism + artifact'] got ['G5 determinism + artifact'] | artifact digest pin zeroed
+ok   MU8 want [] got [] | NO-OP control
+
+RUN PASS 8 mutants, NO-OP MU8

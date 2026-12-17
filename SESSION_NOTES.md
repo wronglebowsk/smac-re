@@ -280,3 +280,29 @@ reseed events.
   missing from P58 capture (evidence/b112_govchoice.txt header; P69 blocked_on).
 - s358 prep: b43 P69-ANS (extended capture, then P69 -> READY B117); P74/B118 sim.playlaw (b42); P75/B119
   sim.govstate (b44); P76/B120 sim.labels (p0); P77/B121 sim.pacts (b41); P78/B122 sim.uiwalk2 (b46).
+
+## Session 358-p0 — B120: trace label-consistency audit (`sim.labels`)
+
+- **PICK**: P76/B120 READY; branch `milestone/b120`; spine §B120 authored first.
+- **ACCEPT**: `python3 -u -m sim.labels` -> `PASS B120: 7/7 gates  digest e0d8872a6735d759`
+  (`evidence/b120_labels.txt:59`; file sha16 d27915da1078c4d1), x2 identical; `python3 -u
+  scripts/b120_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU8` (`evidence/b120_mutate.txt:12`): MU1 G0,
+  MU2 G1, MU3 G2, MU4+MU5 G3, MU6 G4, MU7 G5, MU8 NO-OP.
+- **CRITERION** (year-advance-at-start, BUILD_SPINE §B120): row t boundary year `state_after.year` =
+  2151+t, live turn = year-2151; delta row flagged when capture boundary series `L[state_after.year]
+  != state_after.n_bases`; corrected live turn = first `Y>=label` with `L[Y]==new count`, `Y-2151`.
+  `L` from `evidence/p58_gdb_a.log` (30t, series sha16 1dea96bacbd13203) and `evidence/p58_50t_a.log`
+  (50t, 7438fa64a98d4f98; first 30 == 30t).
+- **FLAGGED LISTS** (`evidence/b120_labels.txt:14`): b82a/b/p58a/b `[14,28]`, corrected 14->2166/15,
+  28->2180/29; p58_50t_a/b `[14,28,36,38,40]`, + 36->2188/37, 38->2192/41, 40->2192/41; m289 and
+  b70_50t `[]` (no forced capture: self-reference, invariants only). Continuity anomalies
+  (`:8`): p58_50t_a `[30,32]`, p58_50t_b `[30]`; G4 re-labelled 30t deltas `[12,15,16,19,25,29]`
+  == B111 live set (`:17`).
+- **ROTATION**: NAMED 249,984 -> 249,047 B before block; B113+B115+B111 rotated VERBATIM to
+  `docs/named-archive-b120-b113-b115-b111-rows.md` (`scripts/b120_named_rotate.py --verify` PASS:
+  sha1 B113 7f4330bf4a29467e7bc9aa85b8eacb09da333560, B115 d88730c0fac15b4ba6fdbced6c35b1afee9ce7d7,
+  B111 9b6bce10a69493b5d0f155d68bc11cdbdabfbd1f; bidirectional token coverage); B120 block 769 B ->
+  NAMED 249,816 B.
+- **UNMODELED**: only `n_bases` audited; m289/b70_50t have no capture so label test
+  self-referential; no box/proc/gdb/binary.
+- **NEXT**: P76 DONE.

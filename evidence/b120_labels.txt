@@ -1,0 +1,60 @@
+B120 sim.labels: trace label-consistency audit (year-advance-at-start; live boundary year from forced captures)
+criterion: delta row t flagged when L[state_after.year(t)] != state_after.n_bases(t); corrected live turn = first Y>=label with L[Y]==new count, live Y-2151
+
+G0  pins m289=0af0c4bdce180038/30, b70_50t=7e9a0c60b2b30c43/50, b82a=e4bf6767cc3168ec/30, b82b=f31ddcfcd3f649be/30, p58_50t_a=ba1229b18a67a8d1/50, p58_50t_b=9c1cf07d64f25908/50, p58a=53d98f53832f6b44/30, p58b=b9283909573a23e8/30 | captures True | header 2150/18 True
+ok   G0 pins  8 trace sha16+row-count pins match (m289=0af0c4bdce180038/30, b70_50t=7e9a0c60b2b30c43/50, b82a=e4bf6767cc3168ec/30, b82b=f31ddcfcd3f649be/30, p58_50t_a=ba1229b18a67a8d1/50, p58_50t_b=9c1cf07d64f25908/50, p58a=53d98f53832f6b44/30, p58b=b9283909573a23e8/30); capture pins p58_gdb_a.log=fcbec079caa07052, p58_50t_a.log=4d7ec26c3ff5aeaa match; every trace header year 2150 n_bases 18
+
+G1  chronology+continuity  m289 anomalies [] turns True deltas [6, 9, 18, 19, 22, 23, 29] | b70_50t anomalies [] turns True deltas [5, 11, 12, 14, 19, 26, 27, 31, 36, 43, 45, 48] | b82a anomalies [] turns True deltas [12, 14, 16, 19, 25, 28] | b82b anomalies [] turns True deltas [12, 14, 16, 19, 25, 28] | p58_50t_a anomalies [30, 32] turns True deltas [12, 14, 16, 19, 25, 28, 30, 34, 35, 36, 38, 39, 40, 46] | p58_50t_b anomalies [30] turns True deltas [12, 14, 16, 19, 25, 28, 30, 34, 35, 36, 38, 39, 40, 46] | p58a anomalies [] turns True deltas [12, 14, 16, 19, 25, 28] | p58b anomalies [] turns True deltas [12, 14, 16, 19, 25, 28]
+ok   G1 chronology/continuity  all 8 traces: turns contiguous 0..N-1, state_before.year 2150+t, state_after.year 2151+t, delta dict agrees with state; continuity anomalies equal pins (p58_50t_a [30, 32], p58_50t_b [30], rest []); delta rows recomputed from state == audited change rows
+
+G2  live boundary series 30t sha16 1dea96bacbd13203 (30) | 50t sha16 7438fa64a98d4f98 (50) | 50t first30==30t True
+ok   G2 live boundary series  capture-derived boundary count series: 30t 30 years sha16 1dea96bacbd13203 == pin 1dea96bacbd13203; 50t 50 years sha16 7438fa64a98d4f98 == pin 7438fa64a98d4f98; first 30 years of 50t equal 30t series True
+
+G3  flagged+corrected  m289 flagged [] corrected [] | b70_50t flagged [] corrected [] | b82a flagged [14, 28] corrected [[14, 2166, 15], [28, 2180, 29]] | b82b flagged [14, 28] corrected [[14, 2166, 15], [28, 2180, 29]] | p58_50t_a flagged [14, 28, 36, 38, 40] corrected [[14, 2166, 15], [28, 2180, 29], [36, 2188, 37], [38, 2192, 41], [40, 2192, 41]] | p58_50t_b flagged [14, 28, 36, 38, 40] corrected [[14, 2166, 15], [28, 2180, 29], [36, 2188, 37], [38, 2192, 41], [40, 2192, 41]] | p58a flagged [14, 28] corrected [[14, 2166, 15], [28, 2180, 29]] | p58b flagged [14, 28] corrected [[14, 2166, 15], [28, 2180, 29]]
+ok   G3 flag criterion + pinned lists  per-trace flagged lists equal pins for ALL 8 traces (m289=[], b70_50t=[], b82a=[14, 28], b82b=[14, 28], p58_50t_a=[14, 28, 36, 38, 40], p58_50t_b=[14, 28, 36, 38, 40], p58a=[14, 28], p58b=[14, 28]) and corrected live labels equal pins (30t 14->boundary 2166/live 15, 28->2180/29; 50t 36->2188/37, 38->2192/41, 40->2192/41); anomalies pinned
+
+G4  derivation  b82a corrected live delta turns [12, 15, 16, 19, 25, 29] == [12, 15, 16, 19, 25, 29] True | synthetic flagged [1] corrected [{'turn': 1, 'boundary_year': 2153, 'live_turn': 2}] True
+ok   G4 derivation  30t trace delta rows re-labelled by the corrected live turns give [12, 15, 16, 19, 25, 29] == B111 law live set [12, 15, 16, 19, 25, 29]; a synthetic 3-row trace whose row 1 carries the next boundary count is flagged [1] and corrected to boundary 2153/live 2 by the same pure function
+
+G5  determinism x2 digest e0d8872a6735d759 [sha256(blob)[:16]] | len 9538 pin e0d8872a6735d759/9538 | schema smac-labels/1
+ok   G5 determinism + artifact  two independent builds give the identical canonical smac-labels/1 blob digest e0d8872a6735d759 == pin, 9538 B == pin; schema
+
+TRACE m289 oracle=self rows=30
+  flagged=[] anomalies=[]
+TRACE b70_50t oracle=self rows=50
+  flagged=[] anomalies=[]
+TRACE b82a oracle=capture rows=30
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  flagged=[14, 28] anomalies=[]
+TRACE b82b oracle=capture rows=30
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  flagged=[14, 28] anomalies=[]
+TRACE p58_50t_a oracle=capture rows=50
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  FLAG turn=36 label_year=2187 n_bases 26->25 corrected_boundary=2188 live_turn=37
+  FLAG turn=38 label_year=2189 n_bases 25->26 corrected_boundary=2192 live_turn=41
+  FLAG turn=40 label_year=2191 n_bases 27->26 corrected_boundary=2192 live_turn=41
+  flagged=[14, 28, 36, 38, 40] anomalies=[30, 32]
+TRACE p58_50t_b oracle=capture rows=50
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  FLAG turn=36 label_year=2187 n_bases 26->25 corrected_boundary=2188 live_turn=37
+  FLAG turn=38 label_year=2189 n_bases 25->26 corrected_boundary=2192 live_turn=41
+  FLAG turn=40 label_year=2191 n_bases 27->26 corrected_boundary=2192 live_turn=41
+  flagged=[14, 28, 36, 38, 40] anomalies=[30]
+TRACE p58a oracle=capture rows=30
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  flagged=[14, 28] anomalies=[]
+TRACE p58b oracle=capture rows=30
+  FLAG turn=14 label_year=2165 n_bases 19->18 corrected_boundary=2166 live_turn=15
+  FLAG turn=28 label_year=2179 n_bases 21->22 corrected_boundary=2180 live_turn=29
+  flagged=[14, 28] anomalies=[]
+
+ok   G5 disk readback  evidence/b120_labels.txt written (6044 B, sha16 55172e506373f65e) and read back from disk equal
+
+PASS B120: 7/7 gates  digest e0d8872a6735d759
+DISK ok path=evidence/b120_labels.txt bytes=6210 sha16=a9a1175fc0be7b41
