@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   chip-table sha pin zeroed: G0 chip_sha fails
+ok   MU2 reddens ['G1']   TOPMENU setup click action GOTO:WRONG: G1 action sequence fails
+ok   MU3 reddens ['G2']   turn-1 LABS/cancel pair dropped from SCRIPT: G2 step/region/action sequence fails
+ok   MU4 reddens ['G3']   build entry turn ui_turn (off-by-one): G3 entries pin fails
+ok   MU5 reddens ['G4']   HUD redraw forced to base energy 11: G4 png pins + changed-energy control fail
+ok   MU6 reddens ['G5']   second run transcript jitter: G5 determinism fails
+ok   MU7 reddens ['G6']   chip click not refused off the HUD: G6 chip_refused fails
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8

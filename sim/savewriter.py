@@ -58,17 +58,25 @@ def modeled_spans(extra=None):
 
 def build_image(sv, year=None, cur=None, tf=None, moves=None, unit_len=None,
                 lift_all=False, bases_override=None, orig_n_bases=None,
-                append_units=None, block_writes=None, base_writes=None):
+                append_units=None, block_writes=None, base_writes=None,
+                unit_records=None):
     """Recompose the container. Defaults are the model values read from the loaded image,
     so an unmutated build is the identity map iff every layout constant is right.
     lift_all=True builds the rival 'pure re-emitter' (composes regions, lifts every byte);
     unit_len= is the rival with a perturbed record stride.
     append_units= grows the unit array by the given complete 52-B records (rung
     B12's written-image leg: only the units-count dword + the new records may
-    differ from the original)."""
+    differ from the original).
+    unit_records= (rung B80) replaces the WHOLE unit array with the given complete
+    52-B records (array may shrink, grow or reorder); it is mutually exclusive with
+    moves/append_units and leaves every existing call byte-identical."""
     d = sv.data
     ulen = so.UNIT_LEN if unit_len is None else unit_len
+    if unit_records is not None and (append_units or moves):
+        raise ValueError("unit_records overrides moves/append_units")
     n_units = sv.n_units + (len(append_units) if append_units else 0)
+    if unit_records is not None:
+        n_units = len(unit_records)
     if bases_override is not None:
         n_bases = len(bases_override)
     else:
@@ -126,6 +134,13 @@ def build_image(sv, year=None, cur=None, tf=None, moves=None, unit_len=None,
     # then append any grown records (rung B12) verbatim after the originals
     uoff = sv.units_off
     for i in range(n_units):
+        if unit_records is not None:
+            rec = bytes(unit_records[i])
+            if len(rec) != so.UNIT_LEN:
+                raise ValueError("unit_records[%d] is %d B, need %d"
+                                 % (i, len(rec), so.UNIT_LEN))
+            out += rec
+            continue
         if append_units and i >= sv.n_units:
             out += append_units[i - sv.n_units]
             continue

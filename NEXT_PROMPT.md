@@ -5,7 +5,7 @@ Overflow: `docs/OPERATING-MODEL.md` (canonical), `SLICE_QUEUE.md` (the pick), `B
 
 ## BUDGET — read before anything else (compression CANNOT be relied on)
 
-Compression CANNOT be relied on: what is not done by ~150k tokens is not done. TOOL CALLS:
+TOOL CALLS:
 **0-6** brief + this file + notes tail; **6-30** the slice, **commit by call 15**; **30-40** STOP
 (an ungreen acceptance IS the finding); **40-50** CLOSING ORDER, terse. JSON only, no XML; branch +
 skeleton commit BEFORE probing. Survivability: cursor <=600 B before any >2-min step; never
@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s351 round 6 (kickoff lane-<lane>.md IS the round)**: head P29 BLOCKED = ANALYSIS fire (b43, box): answer the queue's blocked_on (golden policy under the original's run-to-run non-determinism; RNG seeding), set P29 READY, then build P29/B81. p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV. NAMED 249,177/250,000: rotate a FULL block first.
+- **s351 round 6**: P29 ANALYSIS fire (b43, box) -> B81. p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -55,10 +55,9 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
 - **Where things live:** map = `MAP_FORMAT.md`; rules = `data/alpha.json` (45 sections) + `ALPHA_RULES.md`;
   save = `SAVE_FORMAT.md` + `sim/save.py`/`sim/savewriter.py`; UI = `UI_MAP.md`, `script_parsed.json`;
   faction fields = `docs/field-atlas-faction.md`.
-- **What `sim/` runs today**: map/rules/save/
-  turn (B3), economy+base (B4, B27-B30), savewriter (B8), units/movesim (B7, B25), headless (B6),
-  basefound/hubfound/podscan (B10/B13/B14/B35), queue/production (B11/B12), **play (B45) = end-to-end
-  entry**: `python3 -u -m sim.play --new|--sav --turns N`, `smac-sim-state/2`, SLICE SCORE.
+- **What `sim/` runs today**: map/rules/save/turn/economy/units/headless/founders/queue/play (B45)
+  + ui/uiwalk/uiinput/session/playcli/orders/combat/diplo: `python3 -u -m sim.play --new|--sav --turns N`,
+  `smac-sim-state/2`, SLICE SCORE.
 - **ISOLATION (s254)**: work only in your own worktree; NEVER `git add -A`.
 
 ## TRAPS — rules (FULL s241 text: `docs/pick-archive.md` §s242-traps; laws: skill `instrument-laws.md`,
@@ -105,7 +104,7 @@ audit the NAMED registry by heading identity after the merge).
 - B47 (P7): `python3 -m sim.terrain` PASS 9/9 `35b4451418c28f5f` (evidence/b47_terrain.txt:39); 20 mutants.
 - B57 (P16): `python3 -m sim.aidiplo` PASS 8/8 `53c80686f54baf50` (evidence/b57_aidiplo.txt:41); mutants 12/12 NO-OP MU10.
 - B42: PASS 7/7 `d53e4aa1f5cb07a0` (evidence/b42_research.txt:10); 11/11.
-- B44: PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 50 turns 2150->2200; 10/10 (evidence/b44_mutate.txt:11).
+- B44: PASS 9/9 `4c5edb1a92011258` (evidence/b44_ai.txt:44); 10/10 (evidence/b44_mutate.txt:11).
 - B48: PASS 10/10 `71c8184032c26df1` (evidence/b48_roundtrip.txt:25); 11/11 NO-OP MU11 (evidence/b48_mutate.txt:12).
 - B50: PASS 7/7 `a030db9cfbe73b9b` (evidence/b50_support.txt:10); 8/8.
 - B49: PASS 7/7 `edd7dba239cd5db7` (evidence/b49_growth.txt:11); 10/10 (evidence/b49_mutate.txt:11).
@@ -129,10 +128,15 @@ audit the NAMED registry by heading identity after the merge).
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
 - B69 (P28): sim.combatrecord PASS 5/5 `5867277359c94474` (evidence/b69_combatrecord.txt:17); 9/9 MU9.
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
-- B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
+- B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut MU7.
 - B73: sim.playcli PASS 6/6 `73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.
 - B75 (P34): `sim.checkpoint` PASS 7/7 `953df090e2ab3b41` (evidence/b75_checkpoint.txt:22); 8/8 MU8.
+- B78 (P37): `sim.session` 7/7 `1638da348cc1b66e` (`evidence/b78_session.txt:15`).
 
 - B72 (P31): `python3 -u -m sim.orders2` PASS 6/6 `e3c5f704d867e175` (`evidence/b72_orders2.txt:51`); 15/15 NO-OP MU15 (`evidence/b72_mutate.txt:16`).
-- B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 NO-OP MU12 (`evidence/b71_mutate.txt:13`).
-- P29-ANS (s351-b43): original RNG = timeGetTime-seeded CRT `_rand` + LCG ds:0x999fa0, not in .SAV (`evidence/p29_rng.txt`); policy `docs/golden-policy.md`; P29 READY -> B81 (`sim.golden50`).
+- B71 (P30): `sim.goldens` PASS 7/7 `b69d138026a14a02` (`evidence/b71_goldens.txt:37`); 11/11 MU12 (`evidence/b71_mutate.txt:13`).
+- B76 (P35): `sim.combat2` PASS 9/9 `e7b2e22816a2750a` (evidence/b76_combat2.txt:23); 8mut MU9 (evidence/b76_mutate.txt:11).
+- B79 (P38): `sim.goldenband` PASS 7/7 `858fc50b0870dd2b` (`evidence/b79_goldenband.txt:96`); 8mut MU9 (`evidence/b79_mutate.txt:10`).
+- B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:26); 12mut MU12.
+- B77: sim.orders3 PASS 6/6 603e23280967a1e3 (evidence/b77_orders3.txt:40) 20mut MU20
+- P29-ANS: original RNG = timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`evidence/p29_rng.txt`); P29 READY -> B81 (`sim.golden50`).
