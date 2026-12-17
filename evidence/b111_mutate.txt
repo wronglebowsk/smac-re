@@ -1,7 +1,7 @@
 B111 sim.foundtime mutant harness: one named defect per gate + NO-OP
 MU1  G0+G6 p58_prod pin zeroed                               red G0,G6          expect G0,G6          ok
 MU2  G1 law-bytes founder-call anchor reported false         red G1             expect G1             ok
-MU3  G2 queue calendar drops one item0 choice                red G2,G6          expect G2,G6          ok
+MU3  G0+G2+G6 queue calendar drops one item0 choice          red G0,G2,G6       expect G0,G2,G6       ok
 MU4  G3 destroy round off-by-one in the timing law           red G3,G6          expect G3,G6          ok
 MU5  G4 trace target uses raw delta turns (no live mapping)  red G4,G5,G6       expect G4,G5,G6       ok
 MU6  G5 predictor ignores snapshot state (cached prediction) red G5             expect G5             ok

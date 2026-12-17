@@ -126,7 +126,8 @@ def m7():
 MUTANTS = [
     ("MU1", "G0+G6 p58_prod pin zeroed", m1, ["G0", "G6"]),
     ("MU2", "G1 law-bytes founder-call anchor reported false", m2, ["G1"]),
-    ("MU3", "G2 queue calendar drops one item0 choice", m3, ["G2", "G6"]),
+    ("MU3", "G0+G2+G6 queue calendar drops one item0 choice", m3,
+     ["G0", "G2", "G6"]),
     ("MU4", "G3 destroy round off-by-one in the timing law", m4, ["G3", "G6"]),
     ("MU5", "G4 trace target uses raw delta turns (no live mapping)", m5,
      ["G4", "G5", "G6"]),

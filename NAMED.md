@@ -5,7 +5,7 @@
 |G1 law bytes 0056cdf0->0055f650->004cca50 plan8 zero RNG|`evidence/b111_foundtime.txt:8`|V MU2|
 |G3 law founders 12,16,19,25,29 + destroy 15; series 30 turns|`evidence/b111_foundtime.txt:16`|V MU4|
 |G4 trace live map 14->15, 28->29; 0 missing/extra|`evidence/b111_foundtime.txt:19`|V MU5|
-|G5 anti-copy state only; G6 digest 123bf955e3225459 1805 B|`evidence/b111_foundtime.txt:22`|V MU6 MU7|
+|G5 anti-copy state only; G6 digest 123bf955e3225459 1805 B|`evidence/b111_foundtime.txt:22`,`evidence/b111_foundtime.txt:25`|V MU6 MU7|
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|

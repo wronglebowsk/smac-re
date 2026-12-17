@@ -295,11 +295,18 @@ def law_bytes():
                 out.append(ln)
         return "".join(out)
 
-    b14 = open(os.path.join(ROOT, SHARD14), encoding="utf-8", errors="replace").read()
     cdf = body(SHARD14, "FUN_0056cdf0")
     pred = body(SHARD14, "FUN_0055f650")
-    sites = [i + 1 for i, ln in enumerate(b14.splitlines())
-             if "FUN_0055f650(" in ln and "=====" not in ln]
+    sites = []
+    for fn in sorted(os.listdir(os.path.join(ROOT, "ghidra_out"))):
+        if not (fn.startswith("shard_") and fn.endswith(".c")):
+            continue
+        rel = os.path.join("ghidra_out", fn)
+        for i, ln in enumerate(open(os.path.join(ROOT, rel), encoding="utf-8",
+                                    errors="replace"), 1):
+            t = ln.strip()
+            if "FUN_0055f650(" in t and not t.startswith("undefined4 FUN_0055f650"):
+                sites.append("%s:%d" % (fn, i))
     cdf_sites = [i + 1 for i, ln in enumerate(cdf.splitlines())
                  if "FUN_0055f650(param_1)" in ln]
     p = {
@@ -315,6 +322,7 @@ def law_bytes():
         "cdf_dispatch_order": pred.find("(local_48 == 8)") >= 0
         and pred.find("FUN_004cca50(param_1,0)") > pred.find("(local_48 == 8)"),
     }
-    return {"facts": p, "sites": len(sites), "cdf_call_lines": len(cdf_sites),
+    return {"facts": p, "sites": len(sites), "site_list": sites,
+            "cdf_call_lines": len(cdf_sites),
             "shards": len([f for f in os.listdir(os.path.join(ROOT, "ghidra_out"))
                            if f.startswith("shard_") and f.endswith(".c")])}

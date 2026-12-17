@@ -143,7 +143,7 @@ def evaluate(write=True):
     g0 = (pins == fc.PINS and len(st["snap"]) == 30
           and sum(len(v) for v in st["snap"].values()) == 574
           and years[0] == 2151 and years[-1] == 2180
-          and st["qc"]["events"] == 216
+          and st["qc"]["events"] == 216 and st["qc"]["item0_n"] == 21
           and st["chn"]["aipod"] == 149 and st["chn"]["podcall"] == 128
           and st["chn"]["foundcall"] == 5 and st["chn"]["foundres"] == 5
           and len(st["prod"]["cal"]) == 30 and len(st["prod"]["founders"]) == 5
@@ -156,17 +156,18 @@ def evaluate(write=True):
              st["chn"]["foundcall"], st["chn"]["foundres"],
              len(st["prod"]["cal"])))
     R.gate("G0 pins + capture shape", g0,
-           "p58_prod sha16 9e0f1a60694070c7 + hook/gdb/trace/shard pins match; 574 snapshots over 30 boundaries 2151..2180; QUEUE 216; AIPOD 149 PODCALL 128 FOUNDCALL 5 FOUNDRES 5; p58_prod calendar 30 years, 5 founder rows, transitions and destroy drop match")
+           "p58_prod sha16 9e0f1a60694070c7 + hook/gdb/trace/shard pins match; 574 snapshots over 30 boundaries 2151..2180; QUEUE 216 (21 item0); AIPOD 149 PODCALL 128 FOUNDCALL 5 FOUNDRES 5; p58_prod calendar 30 years, 5 founder rows, transitions and destroy drop match")
 
     # G1 decoded law bytes
     lb = fc.law_bytes()
     f = lb["facts"]
     g1 = (all(f.values()) and lb["shards"] == 42 and lb["sites"] == 2
+          and lb["site_list"] == ["shard_013.c:2170", "shard_014.c:13716"]
           and lb["cdf_call_lines"] == 1)
     R.say("G1  law bytes %s | sites %d cdf_calls %d shards %d"
           % (f, lb["sites"], lb["cdf_call_lines"], lb["shards"]))
     R.gate("G1 decoded founder-call law bytes", g1,
-           "shard_014.c FUN_0056cdf0 calls FUN_0055f650(param_1) (1 line in body, 2 FUN_0055f650( sites in shard: FUN_0050d140 + FUN_0056cdf0); FUN_0055f650 body anchors plan-load/plan==8/25-ring loop+ring tables/FUN_004cca50(param_1,0) after the plan-8 test/self-argmax own-tile/zero RNG refs; 42 shards")
+           "42 shards scanned; exactly 2 FUN_0055f650( call sites (excluding the definition): shard_013.c:2170 (FUN_0050d140) and shard_014.c:13716 (FUN_0056cdf0), the latter 1 line in the FUN_0056cdf0 body; FUN_0055f650 body anchors plan-load/plan==8/25-ring loop+ring tables/FUN_004cca50(param_1,0) after the plan-8 test/self-argmax own-tile/zero RNG refs")
 
     # G2 production calendar: QUEUE chains
     qc = st["qc"]
@@ -245,10 +246,19 @@ def evaluate(write=True):
     import inspect
     src = inspect.getsource(fc.timing_law).lower()
     forb = [t for t in FORBIDDEN if t.lower() in src]
-    ev2 = [e for e in st["ev"] if e["k"] not in ("FOUNDCALL", "FOUNDRES", "AIPOD", "PODCALL")]
-    rows2 = fc.snap_rows(fc.snapshots(ev2))
-    law2 = fc.timing_law(rows2, sorted(rows2))
-    same_wo = law2 == {"events": law["events"], "series": law["series"]}
+    rows_syn = {
+        2151: [{"i": 0, "owner": 1, "xy": (1, 1)}],
+        2152: [{"i": 0, "owner": 1, "xy": (1, 1)},
+               {"i": 1, "owner": 2, "xy": (2, 2)}],
+        2153: [{"i": 1, "owner": 2, "xy": (2, 2)}],
+        2154: [{"i": 1, "owner": 2, "xy": (2, 2)},
+               {"i": 2, "owner": 2, "xy": (3, 3)}],
+    }
+    lawsyn = fc.timing_law(rows_syn, sorted(rows_syn))
+    syn_events = [(e["kind"], e["live"], e["xy"]) for e in lawsyn["events"]]
+    syn_ok = (syn_events == [("add", 1, (2, 2)), ("drop", 2, (1, 1)),
+                             ("add", 3, (3, 3))]
+              and lawsyn["series"] == [1, 2, 1, 2])
     pert = {y: list(v) for y, v in st["rows"].items()}
     pert[2163] = [b for b in pert[2163] if b["xy"] != (20, 48)]
     lawp = fc.timing_law(pert, years)
@@ -256,12 +266,12 @@ def evaluate(write=True):
     reacts = (not any(e["live"] == 12 for e in adds_p)
               and any(e["live"] == 13 and e["xy"] == (20, 48) for e in adds_p))
     not_trace = sorted(set(live_f) | set(live_d)) != sorted(raw_turns)
-    g5 = (not forb and same_wo and reacts and not_trace
+    g5 = (not forb and syn_ok and reacts and not_trace
           and len(set(e["live"] for e in st["adds"])) == 5)
-    R.say("G5  forbidden tokens %s | same without call rows %s | perturbation reacts %s | live != raw deltas %s"
-          % (forb, same_wo, reacts, not_trace))
+    R.say("G5  forbidden tokens %s | synthetic-rows law %s | perturbation reacts %s | live != raw deltas %s"
+          % (forb, syn_ok, reacts, not_trace))
     R.gate("G5 anti-copy (predictor reads production state only)", g5,
-           "timing_law source contains none of trace/FOUND*/founder/gdb/p58_prod tokens; deleting FOUNDCALL/FOUNDRES/AIPOD/PODCALL events leaves the prediction identical; removing base (20,48) from snapshot 2163 moves its founder from live 12 to live 13 so it derives from base-presence state; predicted live set [12,15,16,19,25,29] differs from the raw trace delta set [12,14,16,19,25,28]")
+           "timing_law source contains none of trace/FOUND*/founder/gdb/p58_prod tokens; a hand-built 4-boundary synthetic rows dict (no evidence at all) yields exactly the expected add/drop events and series [1,2,1,2]; removing base (20,48) from snapshot 2163 moves its founder from live 12 to live 13 so it derives from base-presence state; predicted live set [12,15,16,19,25,29] differs from the raw trace delta set [12,14,16,19,25,28]")
 
     # G6 determinism + digest
     art1 = artifact(st)
