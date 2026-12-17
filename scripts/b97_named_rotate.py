@@ -4,7 +4,7 @@ give B97 (s354 lane p0) registry headroom (NAMED 249,495 B; B97 block ~850 B).
 
 The M381 block is full (not a stub) and not a footing-cited row (B39/B34/B35/M327/M310/M368/M354).
 The block is moved BYTE-FOR-BYTE (including trailing blank lines) into
-docs/named-archive-b97-m381-rows.md between ~~~M381 sentinels; the sha1 is over exactly those
+docs/named-archive-b96-m381-rows.md between ~~~M381 sentinels; the sha1 is over exactly those
 bytes.  The stub keeps one line per archived claim plus every evidence/ + scripts/ + sim/ +
 docs/ path token.
 
@@ -19,8 +19,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMED = os.path.join(ROOT, "NAMED.md")
-ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b97-m381-rows.md")
-ARCHIVE_REL = "docs/named-archive-b97-m381-rows.md"
+ARCHIVE = os.path.join(ROOT, "docs", "named-archive-b96-m381-rows.md")
+ARCHIVE_REL = "docs/named-archive-b96-m381-rows.md"
 TAGS = ["M381"]
 HEADER = ("# NAMED.md `## M381` - ROTATED VERBATIM (byte-exact) by scripts/b97_named_rotate.py "
           "(s354 lane p0, B97 merge headroom rotation)\n\n")

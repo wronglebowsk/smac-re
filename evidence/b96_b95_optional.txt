@@ -1,0 +1,2 @@
+optional B95 comparison (never a gate, not in digest):
+  B95 (sim.drawsched / evidence/b95_draws.txt) not present at run time - skipped.

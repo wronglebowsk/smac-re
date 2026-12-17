@@ -1,1 +1,4 @@
 B97 | `python3 -u -m sim.regress` -> `PASS B97: 5/5 gates  digest 1bc9caf8dae6b694` (`evidence/b97_regress.txt:63`); `scripts/b97_mutate.py` 10mut NO-OP MU9 (`evidence/b97_mutate.txt:12`) | campaign regression board: data/regress_manifest.json 48 rungs B42-B93 pins, runs each accept 30s timeout, OK/CHANGED/FAIL + SUMMARY 37/9/2 (B49/B56 FAIL autosaves) | next: see queue
+B99 | `python3 -u -m sim.unitscreen` -> `PASS B99: 6/6 gates  digest e97a6b4caf4dd977` (`evidence/b99_unitscreen.txt:28`); 8mut MU6 (`evidence/b99_mutate.txt:10`) | unit screen | P57 DONE
+B96 | `python3 -u -m sim.rngattr` -> `PASS B96: 4/4 gates  digest 9a4ac988e66311e2` (`evidence/b96_rngattr.txt:149`); 4mut MU5 (`evidence/b96_mutate.txt:6`) | 272/91 | P54 DONE
+B94 | `python3 -u -m sim.playai` -> `PASS B94: 6/6 gates  digest 08b19713d110adbf` (`evidence/b94_playai.txt:29`); 8mut MU9 (`evidence/b94_mutate.txt:10`) | f6 founds r3-6; f30 3/30 f50 3/50 div t4 nb20v18; m289 30/30 | next READY

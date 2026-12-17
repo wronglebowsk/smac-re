@@ -55,7 +55,7 @@ OK      B91 pin=4bf04dc2a609cf41 got=4bf04dc2a609cf41 printed=B91 gates=6/6 rc=0
 OK      B92 pin=ca850e1e579de04b got=ca850e1e579de04b printed=B92 gates=8/8 rc=0
 OK      B93 pin=4057d1dc377af633 got=4057d1dc377af633 printed=B93 gates=6/6 rc=0
 SUMMARY rungs=48 ok=37 changed=9 fail=2
-g0 manifest_sha=be03a096fc89607f pin=be03a096fc89607f rungs=48 span=True nextprompt=49 outside=1 self=True unique=True digests=True gates_stated=46/48 gates=True cmd=True ev=True drift=11/11 drift_ok=True ok=True
+g0 manifest_sha=be03a096fc89607f pin=be03a096fc89607f rungs=48 span=True nextprompt=52 outside=4 self=True unique=True digests=True gates_stated=46/48 gates=True cmd=True ev=True drift=11/11 drift_ok=True ok=True
 g1 cases=8 mism=0 all-ok
 g2 selfchecks=3 control_ok=OK corrupt_pin_changed=CHANGED exit_nonzero_fail=FAIL ok=True
 g3 rungs=48 ok=37 changed=9 fail=2 derived_mism=0 legal=True counts_pin=True summary=True ledger_ok=True ledger_eq=True ok_floor=True new_red_probe=caught x2=True ok=True
