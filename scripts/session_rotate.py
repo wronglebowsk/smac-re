@@ -143,8 +143,7 @@ def main():
     body = (f"# Session notes archive — sessions {span}\n\n"
             f"Rotated out of `SESSION_NOTES.md` by `scripts/session_rotate.py` to keep the hot\n"
             f"file readable in one context window. Same evidence file paths apply.\n"
-            + (f"\nOlder sessions: `docs/sessions/{prev}` — the hot file cites only THIS archive, so\n"
-               f"the chain onward lives here; without this line the older archives are orphans (s292).\n"
+            + (f"\nOlder sessions: `docs/sessions/{prev}` — the chain of older archives continues there.\n"
                if prev else "")
             + "\n"
             + "\n".join(old))
