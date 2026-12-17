@@ -1,0 +1,14 @@
+B80 mutant harness: 12 mutants, NO-OP MU12
+ok   MU1 reddens ['G0']   the golden sha pin is broken: G0's pins check reddens
+ok   MU2 reddens ['G1', 'G2', 'G3']   the captured boundary engine year is +1: G1's live-state literal, G2's year and engine comparisons and G3's reload-engine equality redden
+ok   MU3 reddens ['G2', 'G3', 'G4', 'G6', 'G7']   the written header year is +1: G2/G3 re-parse and reload comparisons redden, the continued run ends a year late (G4), the mid sha pin moves (G6) and the golden years no longer match (G7)
+ok   MU4 reddens ['G2', 'G3', 'G4', 'G6']   the block-A tech index is not written: G2's array compare, G3's reloaded tech/techs, G4's observables and the G6 sha pin redden
+ok   MU5 reddens ['G2', 'G3', 'G4', 'G6', 'G7']   base mineral storage is written 0: G2 parsed storage, G3 reloaded bases, G4 build timing, the G6 sha pin and G7's units_ours score redden
+ok   MU6 reddens ['G2', 'G3', 'G4', 'G6']   grown unit records carry owner 0: G2 unit owner compare, G3 reloaded units, G4 faction unit counts and the G6 sha pin redden
+ok   MU7 reddens ['G3', 'G4', 'G6']   the reload derives no discovery counts: G3's techs compare, G4's continued observables and G6's second-continue equality redden
+ok   MU8 reddens ['G3', 'G4', 'G5', 'G6', 'G7']   the rebuilt human slot starts with storage 0: G3 slot.storage, G4's continued run, G5's human-base tamper (the reload ignores the image storage), G6's second continue and G7's score redden
+ok   MU9 reddens ['G5']   the tamper helper is a no-op: G5's year/energy/storage controls no longer change the continued digest
+ok   MU10 reddens ['G6']   each compose writes a per-call pass-through byte: two independent runs no longer produce byte-identical mid images, G6 reddens
+ok   MU11 reddens ['G7']   the observable reader reports units_ours 0: the Tier-A golden score gate reddens
+ok   MU12 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 12 mutants, NO-OP MU12

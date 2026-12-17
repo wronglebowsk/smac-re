@@ -298,3 +298,13 @@ Older sessions: `docs/sessions/sessions-347-347.md` (7 sessions: Session 347-b46
 - **NAMED**: rotated B37 (1447 B, sha1 5a3ca8921f24935da004e97b54b64c8c446ad8a0) via `scripts/b76_named_rotate.py` and M391 (1975 B, sha1 e1275f249ee8305093dc197c04c640d3a88642d9) via `scripts/b76_named_rotate2.py`, both VERBATIM `--verify` PASS (0 lost/invented tokens, `evidence/b76_named_rotate.txt:2`, `evidence/b76_named_rotate2.txt:2`); NAMED 249,932 B.
 - **UNMODELED**: modifier trigger rows, dialog/overrun flow, facility/ability morale terms, stack cleanup, PRNG, messages.
 - **NEXT**: P35 DONE; next READY slice on origin/main.
+## Session 351-b41 — B80: mid-run SAV save/reload roundtrip
+
+- **PICK**: P39/B80 READY on origin/main; branch `milestone/b80`; spine §B80 first.
+- **ACCEPT**: `python3 -u -m sim.savemid` -> `PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90` (`evidence/b80_savemid.txt:26`), x2; `python3 -u scripts/b80_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU12` (`evidence/b80_mutate.txt:14`).
+- **MODEL**: `sim/savemidcore.py` `compose_mid` = savewriter.build_image over live World (header, 6 block-A dwords, 18 lifted + 4 grown bases, 116 unit records via additive `unit_records=`); `read_mid` = sim.save; `reload_from_mid` = World + Engine from header + `techs = tech - tech0` + HumanSlot via humanparity.save_state; `continue_from_mid` via checkpoint capture_run + ai.simulate resume. `sim/savemid.py` G0-G7.
+- **NUMBERS**: boundary N=20: y2170 cur3 tf0 nb22 nu116 uo3 ev140 econ160 slot homed3/unhomed0; mid 54620cfe5c38e7a0; G2/G3 0 mismatch; G4 reload-continue body 33e0d9c0c51a0d90 == uninterrupted both modes; G5 noop same digest, year+1 3ef9bc277805a080, energy+1 8e0b9300727614bc, AI base+100 0399e1b9c1a2783b, human base+100 647bd9737c9684e4; G6 mid sha x2 + body x2; G7 Tier A SCORE 30 both modes div None nb/uo 30/30.
+- **NAMED**: rotated settled full `## B71` (->`docs/named-archive-b80-b71-rows.md`, `evidence/b80_named_rotate.txt:2`); merge origin (B76+B79): rotated `## B13` (1463->385 B, `docs/named-archive-b80-b13-rows.md`, `evidence/b80_named_rotate2.txt:2`); B80 block ~900 B; NAMED 249,445 B.
+- **REVIEW #476** 10 findings fixed: measured PASS digest; G0/G7 mutant row; G2 direct home + pass-through nonzero pins + 64/52/size; G3 non-vacuous; G5 dynamic human base; rotate bullets; mutate src sha pins; OPEN line; MU1 on G0 row.
+- **UNMODELED**: container carries loop-read fields only; expansion stream re-installed; trace history re-attached; techs = tech index delta; unit ids renumbered; cursor 0; human c0/e0/f0/box/cc lifted; no RNG.
+- **NEXT**: P39 DONE; next fire picks the next READY slice on origin/main.

@@ -1,1 +1,2 @@
 B76 | `python3 -u -m sim.combat2` -> `PASS B76: 9/9 gates  digest e7b2e22816a2750a` (`evidence/b76_combat2.txt:23`); `scripts/b76_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b76_mutate.txt:11`) | combat depth: 0x92ae85 x3/2 + 0x0b probe arms, SE-morale caller, stack pick/bombard/retreat, B69 parity 47/47, B52/B69 live regress | next: P36/B77 orders3
+B80 | `python3 -u -m sim.savemid` -> `PASS B80: 8/8 gates  digest 33e0d9c0c51a0d90` (`evidence/b80_savemid.txt:26`); 12mut MU12 | mid-run SAV reload == uninterrupted x2 | next: P39 DONE
