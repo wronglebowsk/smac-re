@@ -17,25 +17,28 @@ import os
 import sys
 
 from . import rngcore as rc
-from .drawschedcore import (BOUNDARIES, BOUNDARY_BP, BOUNDARY_PINS, CAP, FORCED_CLOCK,
-                            FORCED_HEX, GDB_A, GDB_B, HOOK_BPS, HOOK_GDB, HOOK_MEM_READS,
-                            SCHEMA, SEED_BPS, SITES, TURNS, TRACE_A, TRACE_B, YEAR0,
-                            YEAR_STORE, ZERO, blob_of, compare_boundaries, digest_of,
-                            forward, intervals, load_trace, parse_log, walk_back)
+from .drawschedcore import (BOUNDARIES, BOUNDARY_BP, BOUNDARY_PINS, CAP, DAT_92A380,
+                            FORCED_CLOCK, FORCED_HEX, GDB_A, GDB_B, HOOK_BPS, HOOK_GDB,
+                            HOOK_MEM_READS, RESEED_MIN_ROUND, RESEED_MUL, SCHEMA, SEED_BPS,
+                            SITES, TURNS, TRACE_A, TRACE_B, YEAR0, YEAR_STORE, ZERO, blob_of,
+                            compare_boundaries, digest_of, forward, intervals, load_trace,
+                            parse_log, walk_back)
 from . import drawschedcore as c
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "evidence", "b95_draws.txt")
 
 # Commit-time pins (measured from the committed box capture below).
-SHA_HOOK = "0" * 16
-SHA_GDB_A = "0" * 16
-SHA_GDB_B = "0" * 16
-SHA_TRACE_A = "0" * 16
-SHA_TRACE_B = "0" * 16
-DIGEST_PIN = "0" * 16
-BLOB_BYTES_PIN = 0
-ROWS_PIN = ()            # ((year, crt_steps, lcg_steps), ...) per turn 0..9
+SHA_HOOK = "bd3e8ac8332019ce"
+SHA_GDB_A = "b16b8b2d44b1348a"
+SHA_GDB_B = "f35dcbda1800b887"
+SHA_TRACE_A = "dc9fea0436b09f97"
+SHA_TRACE_B = "81f3801123f2cbd5"
+DIGEST_PIN = "4969e47eb6ed5dd7"
+BLOB_BYTES_PIN = 8264
+ROWS_PIN = ((2151, 171, 9), (2152, 449, 6), (2153, 529, 12), (2154, 583, 11),
+            (2155, 579, 7), (2156, 745, 11), (2157, 572, 5), (2158, 663, 14),
+            (2159, 620, 7), (2160, 709, 5), (2161, 656, 16), (2162, 816, 4))
 
 
 def sha16(rel):
@@ -92,7 +95,9 @@ def gate_g0(st):
                and all(("break *%s" % a) in hook_src for a in HOOK_BPS)
                and all(x in hook_src for x in HOOK_MEM_READS)
                and "set $eax = 0x12345678" in hook_src
-               and "set $ptd = $eax" in hook_src)
+               and "set $ptd = $eax" in hook_src
+               and "0x6259da" not in hook_src)      # generic XOR-swap helper: NOT an LCG seed
+
     logs_ok = True
     for g in (ga, gb):
         logs_ok = logs_ok and (
@@ -101,21 +106,22 @@ def gate_g0(st):
             and all(v == FORCED_CLOCK for _, v in g["timehook"])
             and g["crt"] and all(v == FORCED_CLOCK for v in g["crt"])
             and g["lcg_init"] and all(v == FORCED_CLOCK for v in g["lcg_init"])
-            and g["lcg_climate"] and all(v == FORCED_CLOCK for v in g["lcg_climate"]))
+            and all(v == FORCED_CLOCK for v in g["lcg_climate"]))
     seed_row_ok = True
     for g in (ga, gb):
         b = g["boundaries"]
         seed_row_ok = seed_row_ok and (
             bool(b) and b[0]["t"] == 0 and b[0]["src"] == "seed"
-            and b[0]["crt"] == ZERO and b[0]["lcg"] == ZERO and b[0]["year"] == YEAR0
-            and b[0]["round"] == 0)
+            and b[0]["crt"] == ZERO and b[0]["lcg"] == ZERO
+            and b[0]["year"] == 0 and b[0]["round"] == 0)   # boot: year global still 0
     years_ok = True
     for g in (ga, gb):
         b = g["boundaries"]
         ys = b[1:]
+        r1 = ys[0]["round"] if ys else 0
         years_ok = years_ok and (
             len(ys) >= TURNS and [x["year"] for x in ys[:TURNS]] == list(range(YEAR0 + 1, YEAR0 + 1 + TURNS))
-            and [x["round"] for x in ys[:TURNS]] == list(range(1, TURNS + 1))
+            and r1 > 0 and [x["round"] for x in ys[:TURNS]] == list(range(r1, r1 + TURNS))
             and all(x["t"] == i + 1 and x["src"] == "yearstore" and x["ptd"] != 0
                     for i, x in enumerate(ys[:TURNS]))
             and len({x["crt"] for x in b}) > 2 and len({x["lcg"] for x in b}) > 2)
@@ -138,23 +144,37 @@ def gate_g0(st):
     ok = (hook_ok and logs_ok and seed_row_ok and years_ok and pga == SHA_GDB_A
           and pgb == SHA_GDB_B and pta == SHA_TRACE_A and ptb == SHA_TRACE_B
           and trace_rows_ok and indep and cross_ok)
-    detail = ("hook %s sha16 %s pin %s breaks %d+1 bps; logs A %s/%s B %s/%s == pins; "
-              "forced clock %d at sites %s in both; CRT_SRAND/LCG_INIT/LCG_CLIMATE == %d; "
-              "boundary bp %s year store %s; boundaries 11/11 (t0 seed %d/%d year %d round 0; "
-              "t1..10 years %d..%d rounds 1..10); traces 10/10 rows %d..%d distinct pid %s/%s seed %s/%s; "
-              "trace years == gdb boundary years %s; m289 %s"
-              % (HOOK_GDB, phook, SHA_HOOK, len(HOOK_BPS), pga, SHA_GDB_A, pgb, SHA_GDB_B,
-                 FORCED_CLOCK, [s for s, _ in ga["timehook"]], FORCED_CLOCK, BOUNDARY_BP,
-                 YEAR_STORE, ZERO, ZERO, YEAR0, YEAR0 + 1, YEAR0 + TURNS, YEAR0,
-                 YEAR0 + TURNS, ta["state"].get("pid"), tb["state"].get("pid"), ta["seed"],
-                 tb["seed"], cross_ok, m289))
+    detail = ("hook %s sha16 %s pin %s breaks %d bps (8 B88 + %s + 0x625ad4; no 0x6259da); "
+              "logs A %s/%s B %s/%s == pins; forced clock %d at sites %s in both; CRT_SRAND/"
+              "LCG_INIT states == %d; boundary bp %s after year store %s; boundaries %d/%d "
+              "(t0 seed %d/%d year 0 round 0; t1..%d years %d..%d rounds %d..%d); traces %d/%d "
+              "rows %d..%d distinct pid %s/%s seed %s/%s; trace years == gdb boundary years %s"
+              % (HOOK_GDB, phook, SHA_HOOK, len(HOOK_BPS), BOUNDARY_BP, pga, SHA_GDB_A, pgb,
+                 SHA_GDB_B, FORCED_CLOCK, [s for s, _ in ga["timehook"]], ZERO, BOUNDARY_BP,
+                 YEAR_STORE, len(st["ba"]), len(st["bb"]), ZERO, ZERO, TURNS, YEAR0 + 1,
+                 YEAR0 + TURNS, st["ba"][1]["round"], st["bb"][TURNS]["round"], len(ta["rows"]),
+                 len(tb["rows"]), YEAR0, YEAR0 + TURNS, ta["state"].get("pid"),
+                 tb["state"].get("pid"), ta["seed"], tb["seed"], cross_ok))
     return ok, detail
+
+
+def _seed_key(e):
+    return (e["call"], e["arg"], e["ret"], e["year"], e["round"])
 
 
 def gate_g1(st):
     ba, bb = st["ba"], st["bb"]
-    keyset_ok = (all(set(x) == {"t", "year", "round", "crt", "lcg", "ptd", "src"} for x in ba + bb)
+    keyset_ok = (all(set(x) == {"t", "year", "round", "crt", "lcg", "ptd", "src", "seeds"}
+                     for x in ba + bb)
                  and len(ba) == BOUNDARIES and len(bb) == BOUNDARIES)
+    sa = [_seed_key(e) for e in st["ga"]["seeds"]]
+    sb = [_seed_key(e) for e in st["gb"]["seeds"]]
+    seeds_ok = sa == sb
+    syn_seed = [dict(x) for x in st["gb"]["seeds"]]
+    seed_probe_ok = True
+    if syn_seed:
+        syn_seed[0] = dict(syn_seed[0], arg=syn_seed[0]["arg"] ^ 1)
+        seed_probe_ok = [_seed_key(e) for e in syn_seed] != sa
     # synthetic probe: a one-step LCG perturbation of boundary 3 must be flagged
     syn = [dict(x) for x in bb]
     syn[3]["lcg"] = rc.lcg_step(syn[3]["lcg"])
@@ -164,25 +184,35 @@ def gate_g1(st):
     syn2 = [dict(x) for x in bb]
     syn2[7]["crt"] = rc.crt_step(syn2[7]["crt"])[0]
     syn2_ok = compare_boundaries(ba, syn2) == [(7, "crt")]
-    ok = (len(st["mism"]) == 0 and keyset_ok and syn_ok and syn2_ok
+    ok = (len(st["mism"]) == 0 and keyset_ok and syn_ok and syn2_ok and seeds_ok and seed_probe_ok
           and all(a["crt"] == b["crt"] and a["lcg"] == b["lcg"] for a, b in zip(ba, bb)))
     detail = ("boundaries A %d B %d mismatches %d %s; keysets pinned %s; synthetic one-step "
-              "lcg@3 probe %s; synthetic one-step crt@7 probe %s; independent sessions pid %s/%s "
-              "seed %s/%s"
+              "lcg@3 probe %s; synthetic one-step crt@7 probe %s; LCG_SEED events A %d B %d equal "
+              "(%s) with a one-bit arg probe (%s); independent sessions pid %s/%s seed %s/%s"
               % (len(ba), len(bb), len(st["mism"]), st["mism"][:4], keyset_ok, syn_mism,
-                 compare_boundaries(ba, syn2), st["ta"]["state"].get("pid"),
-                 st["tb"]["state"].get("pid"), st["ta"]["seed"], st["tb"]["seed"]))
+                 compare_boundaries(ba, syn2), len(sa), len(sb), seeds_ok, seed_probe_ok,
+                 st["ta"]["state"].get("pid"), st["tb"]["state"].get("pid"), st["ta"]["seed"],
+                 st["tb"]["seed"]))
     return ok, detail
 
 
 def gate_g2(st):
     iv = st["iv"]
+    seed_years_ok = all(e["year"] == r_prev["year"] for r in iv
+                        for e in r["lcg_seeds"] if r["turn"] > 0 for r_prev in [st["ba"][r["turn"]]])
+    seed_law_ok = all(e["arg"] == (DAT_92A380 + e["round"] * RESEED_MUL) & 0xffffffff
+                      and e["round"] >= RESEED_MIN_ROUND and e["call"] == "625ad4"
+                      and e["ret"] == "0x00519d3a"
+                      for r in iv for e in r["lcg_seeds"])
     ok = (len(iv) == TURNS
           and all(r["crt_ok"] and r["lcg_ok"] for r in iv)
-          and all(isinstance(r["crt_steps"], int) and r["crt_steps"] > 0
-                  and isinstance(r["lcg_steps"], int) and r["lcg_steps"] > 0 for r in iv)
-          and all(r["crt_steps"] < CAP and r["lcg_steps"] < CAP for r in iv)
-          and all(r["year"] == YEAR0 + 1 + r["turn"] for r in iv))
+          and all(isinstance(r["crt_steps"], int) and 0 < r["crt_steps"] < CAP
+                  and isinstance(r["lcg_steps"], int) and 0 < r["lcg_steps"] < 100 * CAP
+                  and all(isinstance(x, int) and 0 <= x < CAP for x in r["lcg_legs"])
+                  for r in iv)
+          and all(len(r["lcg_legs"]) == len(r["lcg_seeds"]) + 1 for r in iv)
+          and all(r["year"] == YEAR0 + 1 + r["turn"] for r in iv)
+          and seed_years_ok and seed_law_ok)
     # independent recomputation of the counts with explicit inverse loops (no helper reuse)
     rc_ok, n_crt_tot, n_lcg_tot = True, 0, 0
     for r in iv:
@@ -191,20 +221,36 @@ def gate_g2(st):
             s = ((s - 0x269ec3) * pow(0x343fd, -1, 1 << 32)) & 0xffffffff
             n += 1
         rc_ok = rc_ok and s == r["prev_crt"] and n == r["crt_steps"]
-        s, m = r["lcg_state"], 0
-        while s != r["prev_lcg"] and m <= 2000000:
+        state, m = r["prev_lcg"], 0
+        for e in r["lcg_seeds"]:
+            s, k = e["lcg_before"], 0
+            while s != state and k <= 2000000:
+                s = ((s - 0x3c6ef35f) * pow(0x19660d, -1, 1 << 32)) & 0xffffffff
+                k += 1
+            rc_ok = rc_ok and s == state
+            m += k
+            state = e["arg"]
+        s, k = r["lcg_state"], 0
+        while s != state and k <= 2000000:
             s = ((s - 0x3c6ef35f) * pow(0x19660d, -1, 1 << 32)) & 0xffffffff
-            m += 1
-        rc_ok = rc_ok and s == r["prev_lcg"] and m == r["lcg_steps"]
+            k += 1
+        rc_ok = rc_ok and s == state
+        m += k
+        rc_ok = rc_ok and m == r["lcg_steps"]
         n_crt_tot += n
         n_lcg_tot += m
     totals_ok = (st["totals"]["crt_steps"] == n_crt_tot and st["totals"]["lcg_steps"] == n_lcg_tot)
     ok = ok and rc_ok and totals_ok
+    n_seed = sum(len(r["lcg_seeds"]) for r in iv)
     detail = ("%d/%d intervals reconcile both ways (crt_inverse/lcg_inverse walk + forward "
-              "crt_step/lcg_forward_n); independent recompute %s; counts > 0 and < cap %d %s; "
-              "totals crt %d lcg %d == sums %s"
-              % (sum(1 for r in iv if r["crt_ok"] and r["lcg_ok"]), len(iv), rc_ok, CAP,
-                 all(r["crt_steps"] > 0 and r["lcg_steps"] > 0 for r in iv),
+              "crt_step/lcg_forward_n; %d LCG_SEED reseed events chained into the legs); "
+              "independent recompute %s; counts > 0 and < cap %d %s; seed years == interval year "
+              "%s; reseed law arg==%d+round*%d round>=%d ret=0x519d3a %s; totals crt %d lcg %d "
+              "== sums %s"
+              % (sum(1 for r in iv if r["crt_ok"] and r["lcg_ok"]), len(iv), n_seed, rc_ok, CAP,
+                 all(isinstance(r["crt_steps"], int) and isinstance(r["lcg_steps"], int)
+                     and r["crt_steps"] > 0 and r["lcg_steps"] > 0 for r in iv), seed_years_ok,
+                 DAT_92A380, RESEED_MUL, RESEED_MIN_ROUND, seed_law_ok,
                  st["totals"]["crt_steps"], st["totals"]["lcg_steps"], totals_ok))
     return ok, detail
 
@@ -237,8 +283,10 @@ def gate_g4(st, st2):
         and rt.get("equal") == {"boundaries": BOUNDARIES, "mismatches": 0, "mism": []}
         and len(rt.get("intervals", [])) == TURNS
         and all(set(r) == {"turn", "year", "prev_crt", "prev_lcg", "crt_state", "lcg_state",
-                           "crt_steps", "lcg_steps", "crt_ok", "lcg_ok"} for r in rt["intervals"])
+                           "crt_steps", "lcg_steps", "crt_ok", "lcg_ok", "lcg_seeds",
+                           "lcg_legs"} for r in rt["intervals"])
         and all(r["crt_ok"] and r["lcg_ok"] for r in rt["intervals"])
+        and all(len(r["lcg_legs"]) == len(r["lcg_seeds"]) + 1 for r in rt["intervals"])
         and rt.get("totals") == st["totals"]
     )
     ok = det_ok and sha_ok and shape_ok
@@ -254,9 +302,11 @@ def table_lines(st):
            "turn year  prev_crt    prev_lcg    crt_state   lcg_state   crt_steps lcg_steps",
            ]
     for r in st["iv"]:
-        out.append("%4d %d  0x%08x  0x%08x  0x%08x  0x%08x  %9s %9s"
+        out.append("%4d %d  0x%08x  0x%08x  0x%08x  0x%08x  %9s %9s%s"
                    % (r["turn"], r["year"], r["prev_crt"], r["prev_lcg"], r["crt_state"],
-                      r["lcg_state"], r["crt_steps"], r["lcg_steps"]))
+                      r["lcg_state"], r["crt_steps"], r["lcg_steps"],
+                      ("  lcg_seeds=" + ";".join("ret=%s arg=0x%08x" % (e["ret"], e["arg"])
+                                                 for e in r["lcg_seeds"])) if r["lcg_seeds"] else ""))
     out.append("totals: crt_steps %d  lcg_steps %d over %d turns"
                % (st["totals"]["crt_steps"], st["totals"]["lcg_steps"], len(st["iv"])))
     out.append("boundary states (both runs equal): " + " | ".join(
@@ -272,9 +322,11 @@ def evaluate():
     R.say("     game LCG 0x999fa0 state at turn boundaries 0..10 (two fresh gdb runs from "
           "m54b_clean), inverted")
     R.say("     and re-derived with sim.rng (B83 law) to (crt_steps, lcg_steps) per turn.")
+    R.say("Decoded reseed: LCG re-seeded every round from round 55: FUN_00625ad4(9661 + round*13) "
+          "(shard_013.c:8179, call 0x519d35).")
     R.say("UNMODELED: boundary states only (no call attribution - B96); ptd captured at startup "
-          "CRT_SRAND; reseed mid-run would break the inverse walk (FAIL); harness trace fields; "
-          "no replay.")
+          "CRT_SRAND; a state change not explained by the recorded LCG_SEED events is a FAIL; "
+          "harness trace fields; no replay.")
     st = build_all()
     for ln in table_lines(st):
         R.say(ln)

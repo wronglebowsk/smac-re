@@ -3,6 +3,15 @@ set confirm off
 set breakpoint pending on
 handle SIGSTOP nostop noprint pass
 handle SIGCONT nostop noprint pass
+handle SIGUSR1 nostop noprint pass
+handle SIGUSR2 nostop noprint pass
+handle SIGPIPE nostop noprint pass
+handle SIGALRM nostop noprint pass
+handle SIGCHLD nostop noprint pass
+handle SIGIO nostop noprint pass
+handle SIGURG nostop noprint pass
+handle SIGWINCH nostop noprint pass
+handle SIGVTALRM nostop noprint pass
 set $ptd = 0
 break *0x5804b6
 commands
@@ -63,6 +72,12 @@ break *0x51f554
 commands
 silent
 printf "BOUNDARY year=%u round=%u crt=0x%08x (%u) lcg=0x%08x (%u) ptd=0x%08x src=yearstore\n", *(unsigned int*)0x985b00, *(unsigned int*)0x985afc, *(unsigned int*)($ptd+0x14), *(unsigned int*)($ptd+0x14), *(unsigned int*)0x999fa0, *(unsigned int*)0x999fa0, $ptd
+continue
+end
+break *0x625ad4
+commands
+silent
+printf "LCG_SEED call=625ad4 arg=0x%08x (%u) ret=0x%08x year=%u round=%u lcg_before=0x%08x\n", *(unsigned int*)($esp+4), *(unsigned int*)($esp+4), *(unsigned int*)$esp, *(unsigned int*)0x985b00, *(unsigned int*)0x985afc, *(unsigned int*)0x999fa0
 continue
 end
 continue

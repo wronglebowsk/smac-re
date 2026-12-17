@@ -1,0 +1,34 @@
+B95  per-turn RNG draw schedule (drawsched) - evidence
+accept: python3 -u -m sim.drawsched
+box capture: evidence/b95_gdb_a.log + evidence/b95_gdb_b.log (gdb hook evidence/b95_hook.gdb on n100 Wine terran.exe), traces evidence/trace_b95a.jsonl + trace_b95b.jsonl
+forced clock 0x12345678 (305419896); boundary 0 = seeded state; boundary k = post year-store 0x985b00
+
+B95  sim.drawsched: per-turn RNG draw schedule on the box - forced clock 0x12345678, CRT srand state +
+     game LCG 0x999fa0 state at turn boundaries 0..10 (two fresh gdb runs from m54b_clean), inverted
+     and re-derived with sim.rng (B83 law) to (crt_steps, lcg_steps) per turn.
+Decoded reseed: LCG re-seeded every round from round 55: FUN_00625ad4(9661 + round*13) (shard_013.c:8179, call 0x519d35).
+UNMODELED: boundary states only (no call attribution - B96); ptd captured at startup CRT_SRAND; a state change not explained by the recorded LCG_SEED events is a FAIL; harness trace fields; no replay.
+
+G3  per-turn RNG draw schedule (forced clock 0x12345678), boundary -> boundary+1:
+turn year  prev_crt    prev_lcg    crt_state   lcg_state   crt_steps lcg_steps
+   0 2151  0x12345678  0x12345678  0xcb650cb5  0xa63075ff        171         9
+   1 2152  0xcb650cb5  0xa63075ff  0x0b59e864  0xb20611cd        449         6
+   2 2153  0x0b59e864  0xb20611cd  0xa25c18e7  0x995d2d19        529        12
+   3 2154  0xa25c18e7  0x995d2d19  0x4bbffd7c  0x98719ede        583        11
+   4 2155  0x4bbffd7c  0x98719ede  0x55716881  0xa44217c3        579         7
+   5 2156  0x55716881  0xa44217c3  0x811eade8  0xa76fffd9        745        11  lcg_seeds=ret=0x00519d3a arg=0x00002888
+   6 2157  0x811eade8  0xa76fffd9  0x7930fe24  0x4d51cb24        572         5  lcg_seeds=ret=0x00519d3a arg=0x00002895
+   7 2158  0x7930fe24  0x4d51cb24  0xa0e31e6d  0xb128aa40        663        14  lcg_seeds=ret=0x00519d3a arg=0x000028a2
+   8 2159  0xa0e31e6d  0xb128aa40  0x052e4e89  0x982bb838        620         7  lcg_seeds=ret=0x00519d3a arg=0x000028af
+   9 2160  0x052e4e89  0x982bb838  0x0199612c  0x4b51914f        709         5  lcg_seeds=ret=0x00519d3a arg=0x000028bc
+  10 2161  0x0199612c  0x4b51914f  0x8a4b313c  0x03d63359        656        16  lcg_seeds=ret=0x00519d3a arg=0x000028c9
+  11 2162  0x8a4b313c  0x03d63359  0x23a978ec  0xa30f8e6a        816         4  lcg_seeds=ret=0x00519d3a arg=0x000028d6
+totals: crt_steps 7092  lcg_steps 107 over 12 turns
+boundary states (both runs equal): t0 y0 crt=0x12345678 lcg=0x12345678 | t1 y2151 crt=0xcb650cb5 lcg=0xa63075ff | t2 y2152 crt=0x0b59e864 lcg=0xb20611cd | t3 y2153 crt=0xa25c18e7 lcg=0x995d2d19 | t4 y2154 crt=0x4bbffd7c lcg=0x98719ede | t5 y2155 crt=0x55716881 lcg=0xa44217c3 | t6 y2156 crt=0x811eade8 lcg=0xa76fffd9 | t7 y2157 crt=0x7930fe24 lcg=0x4d51cb24 | t8 y2158 crt=0xa0e31e6d lcg=0xb128aa40 | t9 y2159 crt=0x052e4e89 lcg=0x982bb838 | t10 y2160 crt=0x0199612c lcg=0x4b51914f | t11 y2161 crt=0x8a4b313c lcg=0x03d63359 | t12 y2162 crt=0x23a978ec lcg=0xa30f8e6a
+
+ok   G0 pins + forced seed states + boundaries  hook evidence/b95_hook.gdb sha16 bd3e8ac8332019ce pin bd3e8ac8332019ce breaks 10 bps (8 B88 + 0x51f554 + 0x625ad4; no 0x6259da); logs A b16b8b2d44b1348a/b16b8b2d44b1348a B f35dcbda1800b887/f35dcbda1800b887 == pins; forced clock 305419896 at sites ['5804b6', '5804c1'] in both; CRT_SRAND/LCG_INIT states == 305419896; boundary bp 0x51f554 after year store 0x51f54f; boundaries 13/13 (t0 seed 305419896/305419896 year 0 round 0; t1..12 years 2151..2162 rounds 51..62); traces 12/12 rows 2150..2162 distinct pid 470027/475165 seed 496579126/1486569968; trace years == gdb boundary years True
+ok   G1 two box runs equal  boundaries A 13 B 13 mismatches 0 []; keysets pinned True; synthetic one-step lcg@3 probe [(3, 'lcg')]; synthetic one-step crt@7 probe [(7, 'crt')]; LCG_SEED events A 9 B 9 equal (True) with a one-bit arg probe (True); independent sessions pid 470027/475165 seed 496579126/1486569968
+ok   G2 inverse counts + forward re-derivation  12/12 intervals reconcile both ways (crt_inverse/lcg_inverse walk + forward crt_step/lcg_forward_n; 7 LCG_SEED reseed events chained into the legs); independent recompute True; counts > 0 and < cap 1000000 True; seed years == interval year True; reseed law arg==9661+round*13 round>=55 ret=0x519d3a True; totals crt 7092 lcg 107 == sums True
+ok   G3 per-turn table + pinned rows  table rows 12 == pinned rows 12 True; totals crt 7092 lcg 107; table sha16 841a05b2b61764d4
+ok   G4 determinism + artifact  build1 4969e47eb6ed5dd7 build2 4969e47eb6ed5dd7 blob equal True | sha256(blob)[:16] 4969e47eb6ed5dd7 pin 4969e47eb6ed5dd7 | 8264 B (pin 8264) shape True
+PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7

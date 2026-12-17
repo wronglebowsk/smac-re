@@ -92,8 +92,8 @@ def m4():
 
 
 def m5():
-    """Forward re-derivation disabled: forward() returns the state unchanged."""
-    b.forward = lambda state, n, step: state
+    """Forward re-derivation disabled: drawschedcore.forward() returns the state unchanged."""
+    c.forward = lambda state, n, step: state
 
 
 def m6():
@@ -122,19 +122,33 @@ def m9():
 
 
 def m10():
+    """Seed-chain defect: parse_log drops the LCG_SEED events."""
+    base = BASE["parse_log"]
+
+    def fake(path):
+        g = base(path)
+        g["seeds"] = []
+        for bd in g["boundaries"]:
+            bd["seeds"] = []
+        return g
+    b.parse_log = fake
+
+
+def m11():
     pass
 
 
 MUTANTS = [
     ("MU1", m1, ["G0", "G4"], "FORCED_CLOCK changed to 1: box-read states no longer equal "
                               "the forced value -> G0; artifact forced_clock moves G4 digest"),
-    ("MU2", m2, ["G0", "G4"], "parse_log zeroes CRT/LCG seed reads -> G0; artifact hook/seed "
-                              "states move the G4 digest"),
+    ("MU2", m2, ["G0"], "parse_log zeroes CRT/LCG seed reads: box-read seeded states no longer "
+                        "equal the forced value -> G0 (seed reads are not in the artifact)"),
     ("MU3", m3, ["G0"], "SHA_HOOK zeroed: hook sha16 != pin -> G0"),
     ("MU4", m4, ["G1"], "compare_boundaries blinded to crt: synthetic crt@7 probe no longer "
                         "flagged -> G1"),
-    ("MU5", m5, ["G2", "G4"], "forward() returns the state unchanged: forward re-derivation "
-                              "fails -> G2; intervals ok flags move the G4 digest"),
+    ("MU5", m5, ["G2", "G3", "G4"], "drawschedcore.forward() returns the state unchanged: "
+                                    "forward re-derivation fails -> G2; intervals ok flags drop "
+                                    "lcg_steps to None -> G3 rows + G4 digest"),
     ("MU6", m6, ["G3"], "ROWS_PIN row 3 counts shifted: pinned (year, crt_steps, lcg_steps) "
                         "table no longer matches -> G3"),
     ("MU7", m7, ["G4"], "digest salted with id(art): build digest != sha256(blob) and two "
@@ -142,7 +156,10 @@ MUTANTS = [
     ("MU8", m8, ["G2", "G3", "G4"], "intervals() drops the last turn: G2 row count, G3 pinned "
                                     "rows, G4 interval count all redden"),
     ("MU9", m9, ["G0"], "SHA_GDB_A zeroed: gdb A log sha16 != pin -> G0"),
-    ("MU10", m10, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU10", m10, ["G2", "G3", "G4"], "parse_log drops the LCG_SEED events: the reseed intervals "
+                                       "no longer reconcile -> G2; counts drop to None -> G3 rows; "
+                                       "artifact seed lists move G4 digest"),
+    ("MU11", m11, [], "NO-OP: no defect applied, every gate must stay green"),
 ]
 
 
@@ -164,7 +181,7 @@ def main():
         ok = red == want
         if not ok:
             bad += 1
-        if mid == "MU10":
+        if mid == "MU11":
             rows.append("ok   NO-OP %s" % why if ok
                         else "BAD  %s reddens %r want []  %s" % (mid, red, why))
         else:
@@ -175,7 +192,7 @@ def main():
         rows.append("RUN FAIL %d mutants off their declared gate set" % bad)
         print(rows[-1])
     else:
-        rows.append("RUN PASS %d mutants, NO-OP MU10" % (len(MUTANTS) - 1))
+        rows.append("RUN PASS %d mutants, NO-OP MU11" % (len(MUTANTS) - 1))
         print(rows[-1])
     with open(os.path.join(ROOT, "evidence", "b95_mutate.txt"), "w") as f:
         f.write("\n".join(rows) + "\n")

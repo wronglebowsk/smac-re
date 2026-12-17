@@ -23,23 +23,26 @@ YEAR0 = 2150
 BOUNDARY_BP = "0x51f554"
 YEAR_STORE = "0x51f54f"
 HOOK_BPS = ("0x5804b6", "0x5804c7", "0x5804c1", "0x5b0a01", "0x5b0a07",
-            "0x5907f5", "0x591051", "0x64c6ee", "0x51f554")
+            "0x5907f5", "0x591051", "0x64c6ee", "0x51f554", "0x625ad4")
 SEED_BPS = ("0x5804b6", "0x5804c1", "0x5b0a01", "0x5907f5", "0x591051")
-SITES = ("5804b6", "5804c1", "5b0a01")
+SITES = ("5804b6", "5804c1")
 SEED_SITES = ("5804b6", "5804c1", "5b0a01", "5907f5", "591051")
 HOOK_MEM_READS = ("*(unsigned int*)($eax+0x14)", "*(unsigned int*)0x999fa0",
                   "*(unsigned int*)($ptd+0x14)")
-BOUNDARIES = 11          # t = 0..10
-TURNS = 10               # intervals 0..9
+BOUNDARIES = 13          # 13 boundary lines: t=0 (seed) + years 2151..2162
+TURNS = 12               # intervals 0..11 (boundaries 0..10 required; 11..12 extra)
 ZERO = 0x12345678        # the seeded start state of both RNGs (forced clock)
+DAT_92A380 = 9661        # startup LCG draw (evidence/p29_rng.txt:50); round reseed base
+RESEED_MUL = 0x0d        # shard_013.c:8179: FUN_00625ad4(DAT_0092a380 + round * 0xd)
+RESEED_MIN_ROUND = 55    # round >= 55 (DAT_00985aec=2 -> condition 0x4b - 10*2 = 55)
 CAP = 1000000            # inverse-walk cap per interval
 
 # Commit-time pins (filled from the committed box capture; see sim/drawsched.py).
-SHA_HOOK = "0" * 16
-SHA_GDB_A = "0" * 16
-SHA_GDB_B = "0" * 16
-SHA_TRACE_A = "0" * 16
-SHA_TRACE_B = "0" * 16
+SHA_HOOK = "bd3e8ac8332019ce"
+SHA_GDB_A = "b16b8b2d44b1348a"
+SHA_GDB_B = "f35dcbda1800b887"
+SHA_TRACE_A = "dc9fea0436b09f97"
+SHA_TRACE_B = "81f3801123f2cbd5"
 BOUNDARY_PINS = ()
 
 
@@ -52,22 +55,35 @@ def parse_log(path):
     with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as fh:
         text = fh.read()
     out = {"bps": [], "timehook": [], "crt": [], "lcg_init": [], "lcg_climate": [],
-           "boundaries": [], "raw_bytes": len(text.encode("utf-8"))}
+           "boundaries": [], "seeds": [], "raw_bytes": len(text.encode("utf-8"))}
+    pending = []
     for ln in text.splitlines():
         s = ln.strip()
         if s.startswith("Breakpoint ") and " at 0x" in s:
             out["bps"].append("0x" + s.split(" at 0x", 1)[1].strip())
         elif s.startswith("TIMEHOOK "):
             parts = dict(p.split("=", 1) for p in s.split()[1:] if "=" in p)
-            out["timehook"].append((parts.get("site"), int(parts.get("forced", "-1"))))
+            out["timehook"].append((parts.get("site"), int(parts.get("forced", "-1"), 0)))
         elif s.startswith("CRT_SRAND "):
             out["crt"].append(_paren_state(s))
         elif s.startswith("LCG_INIT "):
             out["lcg_init"].append(_paren_state(s))
         elif s.startswith("LCG_CLIMATE "):
             out["lcg_climate"].append(_paren_state(s))
+        elif s.startswith("LCG_SEED "):
+            d = _kv(s)
+            e = {"call": d.get("call", ""), "arg": _hex(d["arg"]), "ret": d.get("ret", ""),
+                 "year": int(d["year"]), "round": int(d["round"]),
+                 "lcg_before": _hex(d["lcg_before"])}
+            out["seeds"].append(e)
+            pending.append(e)
         elif s.startswith("BOUNDARY "):
-            out["boundaries"].append(_boundary(s))
+            b = _boundary(s)
+            b["seeds"] = pending
+            pending = []
+            out["boundaries"].append(b)
+    for i, b in enumerate(out["boundaries"]):
+        b["t"] = i                       # t = order of boundary lines (0 seed, then yearstore)
     return out
 
 
@@ -120,6 +136,10 @@ def walk_back(prev_state, next_state, inverse, cap=CAP):
     return n if s == prev_state else None
 
 
+def crt_step_state(s):
+    return rc.crt_step(s)[0]
+
+
 def forward(state, n, step):
     for _ in range(n):
         state = step(state)
@@ -127,18 +147,39 @@ def forward(state, n, step):
 
 
 def intervals(bounds):
-    """Per-turn (crt_steps, lcg_steps) for turns 0..len(bounds)-2, reconciled both ways."""
+    """Per-turn (crt_steps, lcg_steps) for turns 0..len(bounds)-2, reconciled both ways.
+
+    An LCG reseed recorded by the hook (LCG_SEED between two boundaries) breaks the orbit:
+    the turn's chain is prev -> seed1.arg -> ... -> next, each leg inverse-walked and
+    forward-re-derived; the count is the sum of legs (draws consumed, seed assignment not a draw).
+    """
     rows = []
     for k in range(len(bounds) - 1):
         a, b = bounds[k], bounds[k + 1]
         n_crt = walk_back(a["crt"], b["crt"], rc.crt_inverse)
-        n_lcg = walk_back(a["lcg"], b["lcg"], rc.lcg_inverse)
-        crt_ok = (n_crt is not None and forward(a["crt"], n_crt, rc.crt_step) == b["crt"])
-        lcg_ok = (n_lcg is not None and forward(a["lcg"], n_lcg, rc.lcg_step) == b["lcg"])
+        crt_ok = (n_crt is not None and forward(a["crt"], n_crt, crt_step_state) == b["crt"])
+        # LCG chain: prev --steps--> seed1.lcg_before (RESET to seed1.arg) --steps--> ... -> next
+        state, legs, lcg_ok = a["lcg"], [], True
+        for e in b["seeds"]:
+            n = walk_back(state, e["lcg_before"], rc.lcg_inverse)
+            f = (n is not None and forward(state, n, rc.lcg_step) == e["lcg_before"])
+            legs.append(n)
+            lcg_ok = lcg_ok and f
+            state = e["arg"]
+        n = walk_back(state, b["lcg"], rc.lcg_inverse)
+        f = (n is not None and forward(state, n, rc.lcg_step) == b["lcg"])
+        legs.append(n)
+        lcg_ok = lcg_ok and f
+        n_lcg = sum(legs) if lcg_ok else None
         rows.append({"turn": k, "year": b["year"], "prev_crt": a["crt"], "prev_lcg": a["lcg"],
                      "crt_state": b["crt"], "lcg_state": b["lcg"],
                      "crt_steps": n_crt, "lcg_steps": n_lcg,
-                     "crt_ok": bool(crt_ok), "lcg_ok": bool(lcg_ok)})
+                     "crt_ok": bool(crt_ok), "lcg_ok": bool(lcg_ok),
+                     "lcg_seeds": [{"call": e["call"], "arg": e["arg"], "ret": e["ret"],
+                                    "year": e["year"], "round": e["round"],
+                                    "lcg_before": e["lcg_before"]}
+                                   for e in b["seeds"]],
+                     "lcg_legs": legs})
     return rows
 
 

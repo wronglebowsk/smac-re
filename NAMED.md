@@ -1,3 +1,13 @@
+## B95 (s354-b43, P53, 5/5, 10mut NO-OP MU11) — `sim/drawsched*.py` `python3 -u -m sim.drawsched` -> **`PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7`** (`evidence/b95_draws.txt:34`).
+| claim | ev | conf |
+|---|---|---|
+| G0 clock 0x12345678; CRT+LCG 305419896; hook bd3e8ac8332019ce 10 bps; logs b16b8b2d44b1348a/f35dcbda1800b887; traces dc9fea0436b09f97/81f3801123f2cbd5 | `evidence/b95_draws.txt:29` | V MU1 MU2 MU3 MU9 |
+| G1 13 boundary states + 9 LCG_SEED events equal 2 runs | `:30` | V MU4 |
+| G2 12/12 intervals invert+re-derive; reseed 9661+round*13 r>=55 ret 0x519d3a | `:31` | V MU5 MU8 MU10 |
+| G3 crt/lcg t0..11: 171/9 449/6 529/12 583/11 579/7 745/11 572/5 663/14 620/7 709/5 656/16 816/4 | `:14-25` | V MU6 |
+| G4 blob 4969e47eb6ed5dd7 8264B | `:33` | V MU7 |
+| OPEN boundaries only; boot+load turn 0; no replay | `:10` | OPEN |
+
 ## B88 (s353-b43, P46, 5/5, 9mut NO-OP MU10) — `sim/seedpin50*.py` forced-seed 50t recording. `python3 -u -m sim.seedpin50` -> **`PASS B88: 5/5 gates  digest 86125120165cd9c7`** (`evidence/b88_seedpin50.txt:31`); mut `evidence/b88_mutate.txt:11`.
 | claim | ev | conf |
 |---|---|---|
@@ -1399,16 +1409,8 @@ ACCEPT `scripts/m314_tour_family.py` 18/18 `cf54a7ca907344c6` x2; `scripts/m314_
 - G6 (MU7/MU11): `ds:0x985ba0` has no writer in .text (noun INFERRED); QUALIFIED by B28 - the dword IS carried (save header 244, `-1`) so the halving is measured INERT.
 - G2 (MU9/ME1): FUN_004f4760(item, faction) is the SAME law standalone.
 - OPEN LEAD: the removal path (`0x4f49b6`, bit-clear `0x4f49e1`, 3 stores `block+0x220`) - pick (x7).
-## M334 (s316-chain2, STATIC, zero box) - FUN_004f47f0's upkeep-FAILURE branch = a DIFFICULTY-GATED AUTO-SELL of one facility; ENERGY is ASSIGNED the price, not refunded (closes pick (x7); CORRECTS `docs/named-archive-m32-m84e.md:268`). FULL-LENGTH ROWS VERBATIM at `docs/named-archive-b29-rows.md:5` (sha1 `579f90da7d8c`); this stub governs, one line per claim
-
-- 3-way dispatch after `ENERGY -= cost`: A `cmp [block+0x8],1` -> clamp, B `cmp [base+0x50],neg(item)` -> clamp, C sell; the zero source is `xor eax,eax` @0x4f4960 (`evidence/m334_powershort_census.txt:4-10`) - V MU1-6,MU35,ME2.
-- `block+0x8` = EFFECTIVE DIFFICULTY: create 0x59eed6 = `ds:0x985aec` / imm 3, save-load 0x57ef57 through `[ecx*4+0x94d438]` with ecx = 2095*eax => difficulty<2 never sells (`:11-18`) - V MU7-9,MU26,MU33,MU38,ME1,ME5.
-- the sell clears the SAME bitmap bit the charge tests (derived 304*base + byte + 0x95da9c) (`:19-24`) - V MU10-13,MU22-24,MU27,MU28,MU39,ME3 + RIVAL2.
-- `ENERGY := FUN_004e40a0(owner,1,-1) * row[item]+12` with 0 reads of block+0x220 => the archived "refund (+=)" is REFUTED (`:25-29`) - V MU14-17,MU29,MU30,MU36,MU37 + RIVAL1.
-- announced `FUN_0048f100('POWERSHORT',0x10000,0xe,'genwarning_sm.pcx',0)` + `FUN_006265a2(1,row[item]+0,-1,-1)` (`:30-34`) - V MU18-20,MU25,MU31,ME6.
-- no loop exit after a sale => several facilities can go in one round; 0 folded refs to block+0x220 (control: 10 image-wide) (`:35-39`) - V MU21,MU22,MU34,ME3,ME4.
-- INFERRED/OPEN: `base_rec+0x50` = queue head; `row+12` runtime value (.bss) => numeric ENERGY outcome; FUN_004e40a0 = ECONOMIC FACTOR - lead (`:39`).
-- ACCEPT `scripts/m334_powershort_census.py` 7/7 `5b5ece39af02baba`; harness 45/45 `a5a5091e533f7883`, selftest 6/6 (`evidence/m334_mutate.txt:47-49`).
+## M334 - ROTATED VERBATIM to `docs/named-archive-b95-rows.md` (sha1 `1ab7062910e1c4999b38c3532e53f9697ffab0bf`, 1757 B): (s316-chain2, STATIC, zero box) - FUN_004f47f0's upkeep-FAILURE branch = a DIFFICULTY-GATED AUTO-SELL of one facility; E. One line per archived claim:
+- path tokens: `docs/named-archive-m32-m84e.md:268` `docs/named-archive-b29-rows.md:5` `evidence/m334_powershort_census.txt:4-10` `scripts/m334_powershort_census.py` `evidence/m334_mutate.txt:47-49`
 
 ## B28 - ROTATED VERBATIM to `docs/named-archive-b83-rows.md` (sha1 `151d01022765ab8868bf9e7ce322718b11a883c6`, 2354 B): (s316 BUILD, zero box) — the UPKEEP FEEDER made EXECUTABLE on the save's OWN base records; the CARRIED HALF-UNIT becomes a modeled block-A field. One line per archived claim:
 - `ds:0x985ba0` is CARRIED in the save's state header (file offset 244) and reads -1 in m54b_clean; the 4f48dc sign skip fires and the halving runs 0 [V MU6]

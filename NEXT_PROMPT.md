@@ -31,7 +31,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s354 round 9 (lane-<lane>.md)**: b42 P52/B94 playai; b43 P53/B95 drawsched (box); b44 P54/B96 rngattr; p0 P55/B97 regress; b41 P56/B98 combat5; b46 P57/B99 unitscreen. NAMED: rotate first.
+- **s354 round 9**: b42 playai; b43 drawsched (box); b44 rngattr; p0 regress; b41 combat5; b46 unitscreen. NAMED: rotate first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -44,7 +44,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 1. `scripts/track_mode.py` — the verdict (queue head + git-derived rung number).
 2. sim needs no box. **Box only** (parity): 
-   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (yama PRE, uid 1000; skill `wine-operations.md`).
+   `sudo -n python3 scripts/smac_preflight.py` + `accept_ready.py`; ptrace law s211 (skill `wine-operations.md`).
 3. Static-first kit: `field_census.py`, `name_global.py`, `m118_flag_never_set.py`, `fn.py 0xADDR`,
    `evidence.py audit|budget|prune`, `scripts/m308_site_list.py:parse_text` (shared dump engine;
    skill `instrument-laws.md`).
@@ -89,7 +89,7 @@ VERBATIM -> reference/`NAMED.md`; RULES+pointer stay.
 
 1 `SESSION_CURSOR.md` FIRST (<=600 B); 2 `## Session` APPENDED to `SESSION_NOTES.md` (<=2 KB, each
 number WITH its command); 3 `<ID>` block in `NAMED.md` (<=1 KB; patch earlier blocks IN PLACE; every
-V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B (additions paired with deletions; result line for the slice); 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
+V row names its mutant); 4 `NEXT_PROMPT.md` BY SECTION <=12,000 B 5 `SLICE_QUEUE.md`: set slice DONE (or BLOCKED
 with the question) and add the next slice if needed; 6 skill sync only if edited; 7 `git add
 <explicit paths>` + commit, `gate.py --base main` GREEN + `review_lint.py --id <ID>` PASS; 8
 `milestone.py submit --title ...` -> `ai_review.py <n>` -> read EVERY finding body, fix or dismiss
@@ -147,3 +147,4 @@ audit the NAMED registry by heading identity after the merge).
 - B90: sim.aifound 6/6 ac9f2ef69a4b6e72 (b90_aifound:30); 10mut MU11; nb 30/30 t6+; AI 0 LCG.
 - B92: `sim.combat4` 8/8 `ca850e1e579de04b` (`b92_combat4:20`); 10mut MU11 (b92_mutate:13).
 - B88: `sim.seedpin50` 5/5 `86125120165cd9c7` (b88_seedpin50:31); 50t x2 equal; sim 6/50 both; 9mut MU10 (b88_mutate:11).
+- B95: `sim.drawsched` 5/5 `4969e47eb6ed5dd7` (b95_draws:34); crt/lcg per-turn 12t; reseed 9661+r*13 r>=55; 10mut MU11 (b95_mutate:12).
