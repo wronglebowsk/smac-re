@@ -24,5 +24,10 @@ ok   MU23 red ['G4']  mapping digest pin off by one
 ok   MU24 red ['G3', 'G4']  boundary 2180 count 21 not 22
 ok   MU25 red ['G5']  canonical blob digest pin off by one
 ok   MU26 red ['G3']  claimed destroy round 64 not 65
+ok   MU28 red ['G1']  canonical row carries a run-specific id: A==B canonical equality reddens G1
+ok   MU29 red ['G3']  claimed intra-year chain count 195 not 194
+ok   MU30 red ['G3']  a broken intra-year head chain entry is injected: G3 reddens
+ok   MU31 red ['G3']  a QUEUE row failing to join a snapshot is injected: G3 reddens
+ok   MU32 red ['G3']  claimed run QUEUE events 551 not 550
 ok   MU27 red []  NO-OP: one extra space in the printed header changes nothing
-RUN PASS 27 mutants, NO-OP MU27
+RUN PASS 32 mutants, NO-OP MU27

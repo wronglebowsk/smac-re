@@ -76,8 +76,8 @@ EXPECT = {
     "item0": 30,
     "item0_switch": 22,
     "item2": 22,
-    "mapping_sha16": "3799aeaf0bd2c86d",
-    "blob_sha16": "d74f0d49ffff2ee1",
+    "mapping_sha16": "010268e08e132711",
+    "blob_sha16": "dcab7782a95a9306",
     "blob_len": 2824,
 }
 EV = ("TIMEHOOK", "LCG_INIT", "BOUNDARY", "BASESNAP", "QUEUE", "AIPOD",
@@ -253,7 +253,7 @@ def g2():
         ci, ri = ev.index(c), ev.index(r)
         ai = [ev.index(d) for d in aips]
         pi = [ev.index(d) for d in pods]
-        order_ok = order_ok and bool(ai) and bool(pi) and min(ai) < max(pi) < ci and ri == ci + 1
+        order_ok = order_ok and bool(ai) and bool(pi) and max(ai) < min(pi) < ci and ri == ci + 1
         nxt = snap.get(y + 1, [])
         hit = [s for s in nxt if s["i"] == res]
         snap_ok = snap_ok and len(hit) == 1 and hit[0]["owner"] == ow and hit[0]["x"] == x and hit[0]["y2"] == y2
@@ -408,7 +408,8 @@ def build_mapping(ev):
             lines.append("destroy live=%s year=%s owner=%s tile=%s matches_p58=%s"
                          % (r["live_turn"], r["year"], r["owner"], tuple(r["tile"]), r["matches_p58"]))
     text = "; ".join(lines)
-    return map_rows, text, hashlib.sha256(text.encode()).hexdigest()[:16]
+    mdig = hashlib.sha256(json.dumps(map_rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
+    return map_rows, text, mdig
 
 
 def g4():

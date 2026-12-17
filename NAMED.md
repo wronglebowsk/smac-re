@@ -1,12 +1,12 @@
-## B116 (s357-b43, P73, 6/6, 27mut NO-OP MU27) — `sim.cal50` 50t prod/founder capture. `python3 -u -m sim.cal50` -> **`PASS B116: 6/6 gates  digest 56dcf0aebad4baaa`** (`evidence/b116_cal50.txt:434`; mut `evidence/b116_mutate.txt:28`).
+## B116 (s357-b43, P73, 6/6, 32mut NO-OP MU27) — `sim.cal50` capture. `python3 -u -m sim.cal50` -> **`PASS B116: 6/6 gates  digest d92d900d52639612`** (`evidence/b116_cal50.txt:434`; mut `evidence/b116_mutate.txt:33`).
 |claim|ev|conf|
 |---|---|---|
-|G0 pins 5 sha16s+clock; A==B 2428 ev, 51 bounds|`evidence/b116_cal50.txt:2`|V MU1 MU2 MU3 MU4 MU5 MU6 MU9|
-|G1 50r traces A==B; deltas 14|`evidence/b116_cal50.txt:3`|V MU10|
-|G2 12 founders; 326/273 AIPOD/PODCALL chain|`evidence/b116_cal50.txt:4`|V MU11 MU12|
-|G3 1089 snap/554 QUEUE; 30 Colony/22 switch; 3 drops|`evidence/b116_cal50.txt:5`|V MU7 MU8 MU13 MU14 MU15 MU16 MU17 MU18 MU19 MU20 MU26|
-|G4 live 12,16,19,25,29 + destroy 15; map 3799aeaf0bd2c86d|`evidence/b116_cal50.txt:6`|V MU21 MU22 MU23 MU24|
-|G5 blob d74f0d49ffff2ee1 2824B|`evidence/b116_cal50.txt:7`|V MU25|
+|G0 6 sha16s+clock; A==B 2428 ev, 51 bounds|`evidence/b116_cal50.txt:2`|V MU1 MU2 MU3 MU4 MU5 MU6 MU9|
+|G1 50r traces A==B; deltas 14|`evidence/b116_cal50.txt:3`|V MU10 MU28|
+|G2 12 founders; 326/273 AIPOD/PODCALL|`evidence/b116_cal50.txt:4`|V MU11 MU12|
+|G3 1089 snap/554 QUEUE; 30 Colony/22 switch; 3 drops|`evidence/b116_cal50.txt:5`|V MU7 MU8 MU13 MU14 MU15 MU16 MU17 MU18 MU19 MU20 MU26 MU29 MU30 MU31 MU32|
+|G4 live 12,16,19,25,29 + destroy 15; map 010268e08e132711|`evidence/b116_cal50.txt:6`|V MU21 MU22 MU23 MU24|
+|G5 blob dcab7782a95a9306 2824B|`evidence/b116_cal50.txt:7`|V MU25|
 
 ## P58-ANS (s356-b43, P58->READY B111) — n100 prod calendar: `PASS P58-ANS: 6/6  digest 5eca84b5e553b6ee` (`evidence/p58_prod.txt:202`); mut 25 NO-OP MU7 (`evidence/p58_mutate.txt:26`).
 |claim|ev|conf|
