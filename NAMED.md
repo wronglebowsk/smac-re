@@ -1,13 +1,13 @@
-## B89 (s353-b44, P47, 6/6, 6mut NO-OP MU7) — RNG draw census `sim/rngcensus.py`+`rngcensus_pins.py`; `sim.rngcensus` -> **`PASS B89: 6/6 gates  digest ae0194d0912143e7`** (`evidence/b89_rngcensus.txt:283`); mut `evidence/b89_mutate.txt:7`; 272 sites / 91 fns / 42 shards / 10284 fns.
+## B89 (s353-b44, P47, 6/6, 6mut NO-OP MU7) — RNG draw census `sim/rngcensus.py`+`rngcensus_pins.py`; `sim.rngcensus` -> **`PASS B89: 6/6 gates  digest ae0194d0912143e7`** (`evidence/b89_rngcensus.txt:283`); mut `evidence/b89_mutate.txt:8`; 272 sites / 91 fns / 42 shards / 10284 fns.
 | claim | ev | conf |
 |---|---|---|
-| G0 def anchors shard_021:13-18,20-28,31-38 + shard_023:206-220; 3 defs excluded | `:277` | V MU1 |
-| G1 census == pin (seed 9 draw 92 rand 170 state 1) | `:278` | V MU2 MU3 MU5 |
-| G2 272 re-derived (line/token/fn/ctx; ctx sha 237cf8e0fe8e8f9b) | `:279` | V MU3 MU5 |
-| G3 raw 272/272 +3 defs +4 comments, residual 0; 999fa0 1; injected unlisted | `:280` | V MU2 MU3 MU5 |
-| G4 91 fns; ctx top 15/cond 257; malformed 0 | `:281` | V MU3 MU4 MU5 |
-| G5 digest 48266 B x2 shape | `:282` | V MU6 |
-| OPEN static only; dynamic counts/args B83 | `:1` | OPEN |
+| G0 def anchors shard_021:13-18,20-28,31-38 + shard_023:206-220; 3 defs excluded | `evidence/b89_rngcensus.txt:277` | V MU1 |
+| G1 census == pin (seed 9 draw 92 rand 170 state 1) | `evidence/b89_rngcensus.txt:278` | V MU2 MU3 MU5 |
+| G2 272 re-derived (line/token/fn/ctx; ctx sha 237cf8e0fe8e8f9b) | `evidence/b89_rngcensus.txt:279` | V MU3 MU5 |
+| G3 raw 272/272 +3 defs +4 comments, residual 0; 999fa0 1; injected unlisted | `evidence/b89_rngcensus.txt:280` | V MU2 MU3 MU5 |
+| G4 91 fns; ctx top 15/cond 257; malformed 0 | `evidence/b89_rngcensus.txt:281` | V MU3 MU4 MU5 |
+| G5 digest 48266 B x2 shape | `evidence/b89_rngcensus.txt:282` | V MU6 |
+| OPEN static only; dynamic counts/args B83 | `evidence/b89_rngcensus.txt:1` | OPEN |
 
 ## B84 (s352-p0, P42, 7/7, 7mut NO-OP MU8) — bandwork `sim/bandwork.py`. `sim.bandwork` -> **`PASS B84: 7/7 gates  digest 34c1de2152ea57ee`** (`evidence/b84_bandwork.txt:47`).
 | claim | ev | conf |

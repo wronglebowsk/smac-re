@@ -39,6 +39,7 @@ DEF_RE = re.compile(r"^(?:void|int|uint|undefined4|undefined|char|long|short|flo
                     r"double|bool|byte|ushort|ulong|code|_Bool)\b")
 CTRL_RE = re.compile(r"^(?:if|else|while|for|switch|do)\b")
 CTX_KEYWORDS = ("if", "else", "while", "for", "switch", "do")
+CTX_RX = re.compile(r"^(?:top-level|(?:else\s+if|if|else|while|for|switch|do)(?:$|\s|\())")
 FORBIDDEN = ("/pro" + "c", "g" + "db", "sub" + "process", "cty" + "pes",
              "programs" + "/", "." + "exe", "wi" + "ne", "sock" + "et")
 
@@ -61,6 +62,44 @@ def shard_files():
 
 def _ws(s):
     return re.sub(r"\s+", " ", s.strip())
+
+
+def split_code_comment(raw, in_comment):
+    """Split one C source line into (code, comment, new_in_comment).
+
+    Tracks `/* ... */` blocks across lines and strips `//` trailing comments.
+    A line that merely starts with `*` OUTSIDE a block comment is code (pointer
+    dereference), not a comment (review #491 P1).
+    """
+    code, cmt, i, n = [], [], 0, len(raw)
+    in_c = in_comment
+    while i < n:
+        if in_c:
+            j = raw.find("*/", i)
+            if j < 0:
+                cmt.append(raw[i:])
+                i = n
+            else:
+                cmt.append(raw[i:j])
+                i = j + 2
+                in_c = False
+        else:
+            j1, j2 = raw.find("//", i), raw.find("/*", i)
+            cands = [x for x in (j1, j2) if x >= 0]
+            if not cands:
+                code.append(raw[i:])
+                i = n
+            else:
+                j = min(cands)
+                code.append(raw[i:j])
+                if j == j1 and (j2 < 0 or j1 <= j2):
+                    cmt.append(raw[j:])
+                    i = n
+                else:
+                    cmt.append(raw[j:])
+                    i = j + 2
+                    in_c = True
+    return "".join(code), "".join(cmt), in_c
 
 
 def _header_end(text):
@@ -167,6 +206,10 @@ def is_definition(st, role):
 def scan_text(text, fname="<mem>"):
     """Return (rows, defs) for one shard's text; line numbers are 1-based."""
     lines = text.splitlines()
+    code_lines, in_c = [], False
+    for raw in lines:
+        code, _cmt, in_c = split_code_comment(raw, in_c)
+        code_lines.append(code)
     headers = []
     for idx, s in enumerate(lines):
         m = HEADER_RE.match(s)
@@ -179,18 +222,19 @@ def scan_text(text, fname="<mem>"):
         ctxs = derive_contexts(body)
         for k in range(start, end):
             ln, raw = k + 1, lines[k]
-            st = raw.strip()
-            if not st or st.startswith(("//", "/*", "*", "*/")):
+            code = code_lines[k]
+            cst = code.strip()
+            if not cst:
                 continue
             for role, _tok, rx in ROLE_TOKENS:
-                if not rx.search(raw):
+                if not rx.search(code):
                     continue
-                if is_definition(st, role):
+                if is_definition(cst, role):
                     defs.append({"file": fname, "line": ln, "role": role,
-                                 "fn": name, "fn_addr": addr, "text": st})
+                                 "fn": name, "fn_addr": addr, "text": raw.strip()})
                     continue
                 rows.append({"file": fname, "line": ln, "role": role, "fn": name,
-                             "fn_addr": addr, "text": st,
+                             "fn_addr": addr, "text": raw.strip(),
                              "ctx": ctxs.get(ln, "top-level")})
     return rows, defs
 
@@ -268,15 +312,18 @@ def gate_g0(st):
         and ">> 0x10 & 0x7fff" in d
     )
     got_defs = tuple((x["file"], x["line"], x["role"], x["fn_addr"]) for x in st["scan"]["defs"])
+    def_lines = {(x["file"], x["line"]) for x in st["scan"]["defs"]}
+    site_lines = {(x["file"], x["line"]) for x in st["scan"]["rows"]}
+    overlap = sorted(def_lines & site_lines)
     corpus_ok = (st["scan"]["shards"] == CORPUS_SHARDS_PIN
                  and st["scan"]["functions"] == pins.FUNCTIONS_PIN
                  and len(shard_files()) == CORPUS_SHARDS_PIN)
-    defs_ok = got_defs == tuple(pins.DEF_KEYS) and len(got_defs) == 3
+    defs_ok = got_defs == tuple(pins.DEF_KEYS) and len(got_defs) == 3 and not overlap
     ok = anchors and defs_ok and corpus_ok
     detail = ("anchors shard_021:13-18,20-28,31-38 shard_023:206-220 %s; corpus %d shards %d fns "
-              "%s; defs excluded %s %s"
+              "%s; defs excluded %s %s; def-lines-in-sites %s"
               % (anchors, st["scan"]["shards"], st["scan"]["functions"], corpus_ok,
-                 got_defs, defs_ok))
+                 got_defs, defs_ok, overlap))
     return ok, detail
 
 
@@ -289,11 +336,14 @@ def gate_g1(st):
     missing = sorted(set(pin) - set(keys))
     extra = sorted(set(keys) - set(pin))
     counts_ok = role_counts(rows) == pins.ROLE_COUNTS
-    ok = got == pin and uniq and counts_ok and not missing and not extra
+    def_lines = {(x["file"], x["line"]) for x in st["scan"]["defs"]}
+    def_disjoint = not (def_lines & {(r["file"], r["line"]) for r in rows})
+    ok = got == pin and uniq and counts_ok and not missing and not extra and def_disjoint
     detail = ("generated %d sites == pin %d %s; unique %s; roles %s pin %s; "
-              "missing %d %s; unlisted %d %s"
+              "missing %d %s; unlisted %d %s; def-lines disjoint %s"
               % (len(keys), len(pin), got == pin, uniq, role_counts(rows),
-                 pins.ROLE_COUNTS, len(missing), missing[:3], len(extra), extra[:3]))
+                 pins.ROLE_COUNTS, len(missing), missing[:3], len(extra), extra[:3],
+                 def_disjoint))
     return ok, detail
 
 
@@ -317,11 +367,17 @@ def gate_g2(st):
         else:
             raw = ls[r["line"] - 1]
             st_ = raw.strip()
-            if st_ != r["text"] or st_.startswith(("//", "/*", "*")):
+            code, in_c = "", False
+            for k2, x in enumerate(ls[:r["line"]]):
+                code, _cm, in_c = split_code_comment(x, in_c)
+                if k2 == r["line"] - 1:
+                    break
+            cst = code.strip()
+            if st_ != r["text"] or not cst:
                 ok_r = False
-            elif not RX_BY_ROLE[r["role"]].search(raw):
+            elif not RX_BY_ROLE[r["role"]].search(code):
                 ok_r = False
-            elif is_definition(st_, r["role"]):
+            elif is_definition(cst, r["role"]):
                 ok_r = False
         fn, addr, hidx = _re_enclose(r["file"], r["line"])
         if (fn, addr) != (r["fn"], r["fn_addr"]):
@@ -339,7 +395,7 @@ def gate_g2(st):
             recomputed = derive_contexts(body).get(r["line"], "top-level")
         if recomputed != r["ctx"]:
             ok_r = False
-        if not (r["ctx"] == "top-level" or r["ctx"].startswith(CTX_KEYWORDS)):
+        if not CTX_RX.match(r["ctx"]):
             ctx_ok = False
         if not (ok_r and ctx_ok):
             bad.append("%s:%d:%s" % (r["file"], r["line"], r["role"]))
@@ -355,48 +411,62 @@ def gate_g2(st):
 def _raw_completeness(rows, defs):
     listed = {(r["file"], r["line"]): r for r in rows}
     dset = {(d["file"], d["line"]): d for d in defs}
-    resid, comment, site, dfn, nstate, state_lines = [], 0, 0, 0, 0, []
+    resid, comment, site, dfn = [], 0, 0, 0
+    state_lines, acc_mentions, acc_calls = [], [], []
     toks = ("FUN_00625ad4", "FUN_00625af1", "_rand", "999fa0")
+    acc_rx = re.compile(r"(?<![A-Za-z0-9_])FUN_00625ae7\s*\(")
     for name in shard_files():
         in_c = False
         for i, raw in enumerate(rd("ghidra_out/" + name).splitlines(), 1):
-            st_ = raw.strip()
-            if in_c:
-                cm = True
-                if "*/" in st_:
-                    in_c = False
-            else:
-                cm = st_.startswith(("//", "/*", "*", "*/"))
-                if "/*" in st_ and "*/" not in st_:
-                    in_c = True
-            if not any(t in raw for t in toks):
+            code, cmt, in_c = split_code_comment(raw, in_c)
+            has_code_tok = any(t in code for t in toks)
+            has_cmt_tok = any(t in cmt for t in toks)
+            if "FUN_00625ae7" in raw:
+                acc_mentions.append((name, i))
+            if acc_rx.search(code) and (name, i) != ("shard_021.c", 25):
+                acc_calls.append((name, i))
+            if not (has_code_tok or has_cmt_tok):
                 continue
-            if "999fa0" in raw:
-                state_lines.append((name, i))
-            if cm:
+            if not has_code_tok:
                 comment += 1
-            elif (name, i) in listed:
+                continue
+            if "999fa0" in code:
+                state_lines.append((name, i))
+            if (name, i) in listed:
                 site += 1
             elif (name, i) in dset:
                 dfn += 1
             else:
-                resid.append("%s:%d:%s" % (name, i, st_[:50]))
+                resid.append("%s:%d:%s" % (name, i, raw.strip()[:50]))
     unlisted2 = sorted({k for k in [key_of(r) for r in rows]} - set(pins.SITE_KEYS))
     st_ok = (len(state_lines) == pins.ROLE_COUNTS["lcg_state"]
              and all(x in listed for x in state_lines)
              and all(listed[x]["role"] == "lcg_state" for x in state_lines))
+    acc_ok = (len(acc_mentions) == 2 and sorted(acc_mentions) ==
+              [("shard_021.c", 23), ("shard_021.c", 25)] and not acc_calls)
     return {"resid": resid, "comment": comment, "site": site, "def": dfn,
-            "state_lines": state_lines, "state_ok": st_ok, "unlisted": unlisted2}
+            "state_lines": state_lines, "state_ok": st_ok, "unlisted": unlisted2,
+            "acc_ok": acc_ok, "acc_mentions": acc_mentions, "acc_calls": acc_calls}
 
 
 def gate_g3(st):
     rows, defs = st["scan"]["rows"], st["scan"]["defs"]
     rc = _raw_completeness(rows, defs)
     syn = ("// ==== FUN_00999999 @ 0x999999 size=10\n\nvoid FUN_00999999(int x)\n\n{\n"
-           "  if (x == 1) {\n    return FUN_00625af1(0,4);\n  }\n}\n")
+           "  int *pf;\n\n"
+           "  if (x == 1) {\n"
+           "    *pf = FUN_00625af1(0,4);\n"
+           "  }\n"
+           "  /* block comment spanning lines\n"
+           "     _rand() FUN_00625ad4(1)\n"
+           "  */\n"
+           "  x = 1; // _rand() in a trailing comment\n"
+           "  return;\n}\n")
     r2, _d2 = scan_text(syn, "synthetic.c")
     pos_ok = (len(r2) == 1 and r2[0]["fn"] == "FUN_00999999"
-              and r2[0]["role"] == "lcg_draw" and r2[0]["ctx"] == "if (x == 1)")
+              and r2[0]["role"] == "lcg_draw" and r2[0]["ctx"] == "if (x == 1)"
+              and r2[0]["text"].startswith("*pf = FUN_00625af1")
+              and r2[0]["line"] == 9)
     base_txt = rd("ghidra_out/shard_021.c")
     base_rows, _ = scan_text(base_txt, "shard_021.c")
     extra_txt = base_txt + ("\n// ==== FUN_00999998 @ 0x999998 size=10\n"
@@ -405,13 +475,15 @@ def gate_g3(st):
     extra_keys = [key_of(r) for r in mut_rows if key_of(r) not in pins.SITE_KEYS]
     unlisted_ok = len(mut_rows) == len(base_rows) + 1 and len(extra_keys) == 1
     ok = (not rc["resid"] and rc["site"] == len(rows) and rc["def"] == 3
-          and rc["state_ok"] and not rc["unlisted"]
+          and rc["state_ok"] and not rc["unlisted"] and rc["acc_ok"]
           and len(rows) == len(pins.SITE_KEYS) and pos_ok and unlisted_ok)
     detail = ("raw token lines: sites %d/%d defs %d comments %d residual %d %s; "
-              "999fa0 lines %d %s; unlisted-vs-pin %d %s; positive control %s; "
-              "injected-call flagged unlisted %s"
+              "999fa0 lines %d %s; accessor FUN_00625ae7 mentions %d / call sites %d %s; "
+              "unlisted-vs-pin %d %s; positive control (star-deref + inline/multi-line "
+              "comments) %s; injected-call flagged unlisted %s"
               % (rc["site"], len(rows), rc["def"], rc["comment"], len(rc["resid"]),
                  rc["resid"][:3], len(rc["state_lines"]), rc["state_ok"],
+                 len(rc["acc_mentions"]), len(rc["acc_calls"]), rc["acc_ok"],
                  len(rc["unlisted"]), rc["unlisted"][:3], pos_ok, unlisted_ok))
     return ok, detail
 
@@ -424,8 +496,7 @@ def gate_g4(st):
              or not re.fullmatch(r"0x[0-9a-f]+", r["fn_addr"])]
     top = sum(1 for r in rows if r["ctx"] == "top-level")
     cond = len(rows) - top
-    blob = [r["ctx"] for r in rows if not (r["ctx"] == "top-level"
-                                           or r["ctx"].startswith(CTX_KEYWORDS))]
+    blob = [r["ctx"] for r in rows if not CTX_RX.match(r["ctx"])]
     ok = (not badfn and len(fns) == pins.DISTINCT_FNS
           and role_counts(rows) == pins.ROLE_COUNTS
           and top == pins.TOP_LEVEL_PIN and cond == pins.CONDITIONAL_PIN
@@ -498,12 +569,11 @@ def evaluate():
              " ".join("%s=%d" % (k, rc.get(k, 0)) for k in ("lcg_seed", "lcg_draw", "crt_rand",
                                                           "lcg_state")),
              len({r["fn"] for r in rows})))
-    R.say("site  shard:line           role      fn           addr      decision-context | call")
-    for r in rows:
-        R.say("%03d   %s:%d  %-9s %-12s %-9s | %s | %s"
-              % (int(r["file"].split("_")[1].split(".")[0]) * 100000 + r["line"],
-                 r["file"], r["line"], r["role"], r["fn"], r["fn_addr"], r["ctx"],
-                 r["text"][:90]))
+    R.say("site  #      shard:line           role      fn           addr      decision-context | call")
+    for idx, r in enumerate(rows, 1):
+        R.say("%-5d %s:%d  %-9s %-12s %-9s | %s | %s"
+              % (idx, r["file"], r["line"], r["role"], r["fn"], r["fn_addr"], r["ctx"],
+                 r["text"]))
     checks = [
         ("G0 anchors + corpus pins + definitions excluded", gate_g0(st)),
         ("G1 generated census == pinned inventory", gate_g1(st)),
