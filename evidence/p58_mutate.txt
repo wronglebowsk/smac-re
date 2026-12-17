@@ -1,0 +1,8 @@
+ok   MU1 red ['G0']  hook sha16 pin off by one: G0 reddens
+ok   MU2 red ['G0', 'G3']  claimed QUEUE total 217 not 216: G0+G3 redden
+ok   MU3 red ['G2']  first founder result 19 not 18: G2 reddens
+ok   MU4 red ['G3']  claimed Colony Pod choices 22 not 21: G3 reddens
+ok   MU5 red ['G1', 'G4']  trace delta list with 15 instead of 14: G1+G4 redden
+ok   MU6 red ['G5']  canonical blob digest pin off by one: G5 reddens
+ok   MU7 red []  NO-OP: one extra space in the printed header changes nothing, every gate stays green
+RUN PASS 7 mutants, NO-OP MU7

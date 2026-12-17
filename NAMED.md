@@ -1,3 +1,13 @@
+## P58-ANS (s356-b43, P58->READY B111) — box n100 prod calendar/founders: `PASS P58-ANS: 6/6 gates  digest da39cb1ad2866615` (`evidence/p58_prod.txt:202`); mut `RUN PASS 7 NO-OP MU7` (`evidence/p58_mutate.txt:8`).
+|claim|ev|conf|
+|---|---|---|
+|G0 pins 5 files, clock 0x12345678, 15 bps, A==B 1159 ev|`evidence/p58_prod.txt:2`|V MU1|
+|G1 traces 30r 2151..2180 A==B; deltas 12,14,16,19,25,28|`evidence/p58_prod.txt:3`|V MU5|
+|G2 5 founders r62,66,69,75,79 res 18,18,19,20,21; AIPOD>PODCALL>FOUNDCALL>RES|`evidence/p58_prod.txt:4`|V MU3|
+|G3 574 snap/216 QUEUE; 21 Colony Pod 14 switch; head 152/153, destroy r65|`evidence/p58_prod.txt:5`|V MU2 MU4|
+|G4 live founder turns 12,16,19,25,29, destroy 15; trace 14/28 early|`evidence/p58_prod.txt:6`|V MU5|
+|G5 x2 blob digest aa1e59b6acb68ae4 1410B|`evidence/p58_prod.txt:7`|V MU6|
+
 ## B100 (s355-b42, P58, BLOCKED) — sim.foundtime: digest 6ceb163b990935f0 (`evidence/b100_foundtime.txt:26`).
 |claim|ev|conf|
 |---|---|---|
@@ -1735,15 +1745,16 @@ ROTATED VERBATIM to `docs/named-archive-m343-a40-rows.md` (sha1 `a7f9573ef60c531
 ## M362 - VERBATIM at `docs/named-archive-m377-m362-rows.md` (sha1 `014390d79870e3d7`, 1173 B): the 0x4db1xx sibling IS the FACTION RELATIONS page; its +0x15a0 group = 13 checkboxes whose ids ARE the bits. ev `evidence/m362_sibling.txt:100`
 ## M361 — VERBATIM at `docs/named-archive-m369-rows.md` (sha1 `5b172d91184d78ec`, 1466 B)
 ## M363 — VERBATIM at `docs/named-archive-m369-rows.md` (sha1 `65d68e56dea864c5`, 1616 B)
-## M357 (s330-c3, 18/18 static) - the bit -> option LABEL table of the two `Laptop` bitmaps
-| six builders push the VA of their OWN section-name string and read it (0x5ea431); every row = next line (0x5ea448) -> strcpy (0x64b9e0) into the page slot -> add_item(text,id) (0x604fd2); 8/12/14/8/17/7 = 66 | `:13-85` | V MU1(G2a),MU2(G1b),MU3(G2a),MU4(G0a),MU17(G1a),MU18b(G3a) |
-| slots are the table's consecutive dwords 0x68b678..0x68b7cc and end before the next name; 5 of 6 pages match Script.txt, A/V builds 8 of 11 | `:95-108` | V MU3(G2a),MU14(G3b),MU16(G3b) |
-| rebuild 0x492940: 70 ids -> one (field,bit) each, all 66 UI ids present | `:183-184` | V MU18(G4a),MU19(G4b),MU21(G6a) |
-| APPLY dataflow: 0x92befc <- {a20,a30,a38,a40,a4c,a54}; 0x92bf00 <- {a24,a34,a3c,a44,a50,a58}; 0x92bf04 <- a28\|a48 (WARNINGS, own key) | `:192-195` | V MU10(G5c),MU11(G5a),MU12(G5b),MU20(G5d) |
-| row->bit INJECTIVE per cell: 66 rows, 66 distinct (cell,bit), 0 shared | `:266` | V MU7,MU9,MU13(G6b) |
-| Laptop delta = exactly A{7,27,28}+B{19} = "Secret Project movies."/"Interludes."/"Sound effects."/"Monuments." (all A/V) and adds nothing | `:353` | V MU22(G7a) |
-| 0x92befc bit 5 = "Tutorial messages." = M355's Difficulty<2 gate bit; defaults re-appear as the loader's add/and immediates | `:354-355` | V MU5,MU15(G7c),MU23(G7d) |
-| OPEN: ids 0x37/0x38/0x39/0x50 have no row; bits no row writes (A 4,6,13,26; B 1,14,25-31) | - | lead |
+## M357 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m357-m358-m384-rows.md` (sha1 `0087c94b1c255f13771c2c3e988027ff6c5c91d1`, 1429 B): (s330-c3, 18/18 static) - the bit -> option LABEL table of the two `Laptop` bitmaps. One line per archived claim:
+- six builders push the VA of their OWN section-name string and read it (0x5ea431); every [V MU1(G2a),M]
+- slots are the table's consecutive dwords 0x68b678..0x68b7cc and end before the next name; [V MU3(G2a),M]
+- rebuild 0x492940: 70 ids -> one (field,bit) each, all 66 UI ids present [V MU18(G4a),]
+- APPLY dataflow: 0x92befc <- {a20,a30,a38,a40,a4c,a54}; 0x92bf00 <- [V MU10(G5c),]
+- row->bit INJECTIVE per cell: 66 rows, 66 distinct (cell,bit), 0 shared [V MU7,MU9,MU]
+- Laptop delta = exactly A{7,27,28}+B{19} = "Secret Project movies."/"Interludes."/"Sound [V MU22(G7a)]
+- 0x92befc bit 5 = "Tutorial messages." = M355's Difficulty<2 gate bit; defaults re-appear [V MU5,MU15(G]
+- OPEN: ids 0x37/0x38/0x39/0x50 have no row; bits no row writes (A 4,6,13,26; B 1,14,25-31) [lead]
+
 ## B33 - ROTATED VERBATIM to `docs/named-archive-b82-rows.md` (sha1 `cc406a7740042708a899b712761665d6e407c03c`, 1476 B): (s330 BUILD, zero box) — the OR at `0x4f0ec0` is UNIT-ONLY: a facility head (`>= 0`) enters at `0x4efa2c`, spends throug. One line per archived claim:
 - census: FUN_004ef6d0 3,164 insns, 12,298 B contiguous, 0x4ef6d0..0x4f26da == Ghidra size [V MU9]
 - CFG closed: 3,482 edges, 0 external targets, 0 indirect jumps [V MU10]
@@ -1777,17 +1788,16 @@ ROTATED VERBATIM to `docs/named-archive-m343-a40-rows.md` (sha1 `a7f9573ef60c531
 - OPEN: #REACTORS has 4 rows but the health readers clamp 1..3; +0x27's noun rests on elimination + the constant 1 [lead]
 - path tokens: `evidence/m359_x1.txt:1-114`
 
-## M358 (s332, STATIC 10/10) — the 52-byte `0x98ad88` row atlas + row-63 prototype; `0x9267e4` = 128 dwords, NOT 64-byte rows. `:N` = `evidence/m358_row_layout.txt:1-77`
-| claim | ev | conf/mutant |
-|---|---|---|
-| row 0x98ad88 stride 0x34 (756 imul-0x34 sites); row63 base 0x98ba54 | `:20-23` | V MU1 |
-| 17 offsets, 1,907 mem refs/227 fns: name[0x20] +0x00 (NUL +0x1f), dword +0x20, bytes +0x24..2e, word +0x30 (+0x31 hi), word +0x32; 0x2f/0x33 unused | `:2-18` | V MU2-4 |
-| prototype FUN_00435610: src +0x141fc/200/204/20c -> +0x24/25/26/27, +0x14208d -> +0x20, 0xff -> +0x2e (pairs parsed store-by-store) | `:24-35` | V MU12,MU15 |
-| 0x9267e4 = 128 dwords (both builders' parsed loop bound 0x80), entry=(slot<0x40?0:owner<<6)+(slot&0x3f); 7 mem refs ALL `[reg*4+base]` -> NOT 64-byte rows | `:67-77,85` | V MU7-9,MU14 |
-| flags bit8: 1 clear (`and [..31],0xfe`) + 3 sets (`or [..31],0x1`), immediates decoded; noun OPEN | `:16,82-83` | V MU11,MU16/INF |
-| RETRACT "64-byte row"/"0x98adb8+0x34*i": +0x08..+0x14 = 16 cmp-only sentinels of 0x1c scans (backward jl, 24 iters), NOT fields | `:36-56,86-87` | V MU5,6 |
-| CROSS-REF `## M359` (same row): +0x27 = reactor level (INF), +0x28 = carry capacity (V), +0x2a = plan (M354's "class"); the labels printed at `:2-18` are pre-M359 placeholders | `## M359` | ref |
-| A: 0x80 slots -> cand[idx] -> [ebp-0x2c] -> call 0x5a73f0 -> imul 0x34; ACCEPT 10/10 `1af1dcb6fcd4a4b6` x2 | `:57-66,98` | V MU10 |
+## M358 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m357-m358-m384-rows.md` (sha1 `a6d8655258bd8f97e5eb8fcda908fef066bc0136`, 1453 B): (s332, STATIC 10/10) — the 52-byte `0x98ad88` row atlas + row-63 prototype; `0x9267e4` = 128 dwords, NOT 64-byte rows.. One line per archived claim:
+- row 0x98ad88 stride 0x34 (756 imul-0x34 sites); row63 base 0x98ba54 [V MU1]
+- 17 offsets, 1,907 mem refs/227 fns: name[0x20] +0x00 (NUL +0x1f), dword +0x20, bytes [V MU2-4]
+- prototype FUN_00435610: src +0x141fc/200/204/20c -> +0x24/25/26/27, +0x14208d -> +0x20, [V MU12,MU15]
+- 0x9267e4 = 128 dwords (both builders' parsed loop bound 0x80), [V MU7-9,MU14]
+- flags bit8: 1 clear (`and [..31],0xfe`) + 3 sets (`or [..31],0x1`), immediates decoded; [V MU11,MU16/]
+- RETRACT "64-byte row"/"0x98adb8+0x34*i": +0x08..+0x14 = 16 cmp-only sentinels of 0x1c [V MU5,6]
+- CROSS-REF `## M359` (same row): +0x27 = reactor level (INF), +0x28 = carry capacity (V), [ref]
+- A: 0x80 slots -> cand[idx] -> [ebp-0x2c] -> call 0x5a73f0 -> imul 0x34; ACCEPT 10/10 [V MU10]
+- path tokens: `evidence/m358_row_layout.txt:1-77`
 
 ## B34 (s333, BUILD, zero box) — a FACILITY completion stamps `+0x8c` NOWHERE: the completion leg holds no writer, and the recorded bytes falsify the stamp at all 3 discriminating completions
 | claim | evidence | conf |
@@ -1972,17 +1982,15 @@ ACCEPT `scripts/m379_field594.py` -> **`PASS M379: 31/31`** `256603d5fb70d2ad` (
 | marker noun INF = "unit-of-interest" tile; PARTNER gate why = OPEN | `:51` | INF/lead |
 | OPEN: 9 dynamic-mask inline sites (`test [mem],reg`) unread; register-through-copy / stack-copy readers and uses beyond the 8-insn window unwalked | `:9` | OPEN |
 
-## M384 (s342-c2, 33/33) -- WHO SETS 0x400: 2 hardcoded ORs + the pair-mask API; never at the field displacement. `scripts/m384_bit400_writer.py` -> **`PASS M384: 39/39`** `2c2e226fe292f0f6` (`evidence/m384_bit400_writer.txt:280`), 23 mutants (`evidence/m384_mutate.txt:26`). `:N` = evidence line.
-
-| claim | ev | conf/mutant |
-|---|---|---|
-| 42 pair writes = 27 direct whole-dword movs at `[..+0x94d448]` + 15 through `lea [idx*4+0x94d448]`; ZERO and/or/xor at the displacement | `:10` `:16` | V MU8 MU10 MU19 |
-| hardcoded setters: 0x5534ae `or ch,0x4` (FUN_00553350), 0x555a6b `or ah,0x4` -> 0x555a6e (FUN_005551e0), both onto a reloaded pair | `:80` `:224` | V MU1 MU2 MU3 MU9 |
-| 0x555a6e gate: `test ah,0xc` jne out, `test al,0x20` -> 0x800 arm, else 0x400 | `:235` | V MU12 MU13 |
-| API: FUN_00551a20(0x551be8 0x551c0d) + FUN_00551cf0(0x551d22) OR arg2; arg3=1 set / 0 clear | `:81` `:88` | V MU7 |
-| 106 callers, 95 masks resolve: 5 set 0x400 (0x41b2d2 0x4cd6f6 0x5470d6 0x59aef0; 0x594cf7 0x420), 2 clear (0x4db11b 0xc20, 0x519bb5 0xc00) | `:199` `:210` | V MU4 MU5 MU6 MU15 |
-| FUN_00551a20: one arm ANDs `0xfaeef378` (~0x05110c87 carries bit 10 -> wipes 0x400), then ORs `mask\|0x80000108` | `:87` | V MU20 |
-| OPEN: 7 runtime mask args (0x4dadxx, `[ebx+0x18]`), 4 passthrough; FUN_004dacc0 is a caller-mask SET/CLEAR gate whose 0x400 caller is M385 `:55` (8th setter, behind the arg) | `:215` | OPEN |
+## M384 - ROTATED VERBATIM to `docs/named-archive-p58-ans-m357-m358-m384-rows.md` (sha1 `9462c49d5057908a630afe4e6403f55195d3d437`, 1416 B): (s342-c2, 33/33) -- WHO SETS 0x400: 2 hardcoded ORs + the pair-mask API; never at the field displacement.. One line per archived claim:
+- 42 pair writes = 27 direct whole-dword movs at `[..+0x94d448]` + 15 through `lea [V MU8 MU10 M]
+- hardcoded setters: 0x5534ae `or ch,0x4` (FUN_00553350), 0x555a6b `or ah,0x4` -> 0x555a6e [V MU1 MU2 MU]
+- 0x555a6e gate: `test ah,0xc` jne out, `test al,0x20` -> 0x800 arm, else 0x400 [V MU12 MU13]
+- API: FUN_00551a20(0x551be8 0x551c0d) + FUN_00551cf0(0x551d22) OR arg2; arg3=1 set / 0 [V MU7]
+- 106 callers, 95 masks resolve: 5 set 0x400 (0x41b2d2 0x4cd6f6 0x5470d6 0x59aef0; 0x594cf7 [V MU4 MU5 MU]
+- FUN_00551a20: one arm ANDs `0xfaeef378` (~0x05110c87 carries bit 10 -> wipes 0x400), then [V MU20]
+- OPEN: 7 runtime mask args (0x4dadxx, `[ebx+0x18]`), 4 passthrough; FUN_004dacc0 is a [OPEN]
+- path tokens: `scripts/m384_bit400_writer.py` `evidence/m384_bit400_writer.txt:280` `evidence/m384_mutate.txt:26`
 
 ## B39 (s343-chain1, BUILD 12/12, zero box; 12 mutants) — the relations API family: four entry points, TWO words. **`PASS B39: 12/12`** `1c0a06e178521ef3` (`evidence/b39_relapi.txt:48`), re-run identical; `RUN PASS 12 mutants, NO-OP MU9` (`evidence/b39_mutate.txt:13`).
 
