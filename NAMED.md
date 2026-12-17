@@ -9,6 +9,15 @@
 |G5 derived BLOCKED unavailable (probe); None|`evidence/b100_foundtime.txt:20-21`|V MU6|
 |G6 x2 digest 6ceb163b990935f0 2578 B|`evidence/b100_foundtime.txt:23`|V MU7|
 |OPEN BLOCKED FUN_004f6030; no per-base state|§B100|OPEN|
+## B102 (s355-b44, P60, 5/5, 8mut NO-OP MU9) — `sim.rngreplay`: `python3 -u -m sim.rngreplay` -> **`PASS B102: 5/5 gates  digest 9a6a9efdeb249dbd`** (`evidence/b102_rngreplay.txt:39`; mut `evidence/b102_mutate.txt:10`).
+| claim | ev | conf |
+|---|---|---|
+| G0 pins B95 sha16 32e1a29713db9966, 12 rows/13 states/totals, seed law, 15 ranges 46 sites | `:34` | V MU1 MU2 MU6 |
+| G1 chain 12/12 == B95 lcg_steps total 107; inverse walk; 7 reseeds load-bearing | `:35` | V MU3 MU4 |
+| G2 collapse 107x16=1712 checks; (0,2)->{0,1}, (0,1)->{0} | `:36` | V MU5 |
+| G3 table 12 rows counts == lcg_steps; table sha16 c7723491282380c1 | `:37` | V MU7 |
+| G4 x2 digest 9a6a9efdeb249dbd blob 2828 B shape smac-rngreplay/1 | `evidence/b102_rngreplay.txt:38` | V MU8 |
+| OPEN per-call args/attribution (B101), CRT, step-only calls; optional B101 join line | §B102 | OPEN |
 
 ## B105 (s355-b46, P63, 6/6, 9mut NO-OP MU6) — `sim/reportscreen`: `python3 -u -m sim.reportscreen` -> **`PASS B105: 6/6 gates  digest 7833abaa032e0863`** (`evidence/b105_reportscreen.txt:24`; mut `evidence/b105_mutate.txt:11`).
 | claim | ev | conf |
@@ -981,21 +990,7 @@ THREE RETRACTIONS the review forced (smuggler-blind F1, refusal totals F3, owner
 has carried no new row since B14 - grep `DONE (` above stops there; B15-B25's per-rung
 commands live only in the per-id `## B<n>` blocks.)
 
-## CHAIN-PICKS (s242 overflow from NEXT_PROMPT.md - grep only; NEXT_PROMPT cites this section)
-
-Pick history VERBATIM as it stood in s241's footing: ANSWERED s227-M289, s234-B12, s236-M290, s237-B13
-(own-tile-gated dispatch + SECOND gate [ebp-0xa4] - NAMED M290/M293). ANSWERED s238=M291 (10/10; ring + value
-laws in NAMED.md). ANSWERED s239=M292 (5/5, 26-turn BOX; law NAMED.md): law + s240 correction in NAMED
-M292/M293 (msg 0x2408 leg = own-tile + [ebp-0xa4], NOT distant; live 0x920434=0 -> msg inert). ANSWERED
-s241=B14 (scan+dispatch+walk executable). NEW pick (s239, taken s242 as THE PICK): UNMODELED 0x94e5a8/0x94eca8
-per-site gate tables + FUN_004e3c00 no-go (STATIC census + fit vs recorded sites; the fits passed WITHOUT
-modeling them). Also open: who gates hub visits (both callers entry tests); the 0x56c6de continue-leg target;
-name ds:0x920434 (msg-leg gate, =0 solo, s240 probe). STATIC PICKS (no box time): (c) ANSWERED s224=M281 (no
-region id >=128; 338 = coarse-map CELL count; NAMED). s240=M293 CORRECTION (msg retraction; live censuses
-INVALID, guards fixed >=0x400000 - re-arm before ANY reuse; B2 7/7). NAMED M290/M293. DIALOG +0x4c CLOSED
-(M284-M288; live half INVALID s240, static stands): slot not on any click/key/create path; menu pane NOT family
-(0x67919c); full shape in NAMED M288. M282 G5 CLOSED (s235 hub, s236 fit). 188-row cursor caller OPEN.
-s242 = CONTEXT-HYGIENE (no pick; budget/retention work only, PR to be numbered here).
+## CHAIN-PICKS - ROTATED VERBATIM to `docs/named-archive-b102-chainpicks-rows.md` (sha1 `aff037e6f247419f3488a2509c7b18633fbca998`, 1466 B): (s242 overflow from NEXT_PROMPT.md - grep only; NEXT_PROMPT cites this section). One line per archived claim:
 
 ## B15 - ROTATED VERBATIM to `docs/named-archive-s346-rows.md` (sha1 `18107c2aac2a561279ec23481d166102362dc77b`, 2927 B): (s243, BUILD 7/7) - gate tables NAMED: site_score 0x94e5a8 / site_gate 0x94eca8; ds:0x920434 = published_window_id. One line per archived claim:
 - `0x94e5a8` = **site_score**: `BYTE[fac*8380 + region + 0x94e5a8]` (0x94d448 block family: base+0x1160; the M92 divisor-block view  [V]
