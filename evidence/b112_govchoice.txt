@@ -1,0 +1,248 @@
+B112 sim.govchoice: governor item-choice law probe (FUN_004f6030) - BLOCKED on missing inputs
+pins {'p58_prod.txt': True, 'p58_gdb_a.log': True, 'shard_012.c': True} | pass_p58 True | header True end True calls True head_store True index True
+ok   G0 pins + function identity  pins {'p58_prod.txt': True, 'p58_gdb_a.log': True, 'shard_012.c': True}; P58-ANS PASS line; FUN_004f6030 @0x4f6030 size=30475 header/end; exactly 7 call sites [14831, 14849, 14872, 14874, 14880, 14884, 14892] all inside FUN_004e5ae0; FUN_004e5560 head store :14650; index row
+
+corpus n=216 calendar=212 y2150=4 years=2151..2180 hist_eq=True cal_eq=True keys=True joins=212
+core item0=21 switches(hb!=0)=14 baseline_stay=121/216=121 heads=(94, 118, 95, 121)
+ok   G1 full 216-event QUEUE corpus + pinned core set  212 calendar events (y2151..2180, per-year arrows == printed queue_events) + 4 y=2150 (p58_gdb_a.log:51-54) = 216; item histogram == p58_prod.txt:198 (sum 216); calendar == non-2150 log multiset; 212/212 snapshot joins by (y,x,y); BASESNAP/QUEUE key sets exact; baseline stay 121/216 == HEADS :201; core item 0 (Colony Pod design id 0) = 21, switches (hb!=0) = 14; ITEM0 :199 21 tuples equal; baseline core 7/21, 0/14
+ITEM0 core rows (y,b,owner,(x,y),hb): [(2151, 16, 5, 16, 4, 0), (2154, 13, 4, 7, 17, 0), (2154, 15, 6, 1, 61, -6), (2155, 17, 6, 23, 53, -3), (2158, 6, 2, 61, 11, 130), (2158, 17, 6, 23, 53, 0), (2159, 10, 2, 5, 11, 131), (2160, 3, 4, 7, 27, -8), (2161, 4, 5, 4, 4, 324), (2164, 17, 6, 23, 53, 0), (2165, 17, 6, 20, 48, 384), (2166, 15, 6, 1, 61, -27), (2167, 18, 1, 48, 26, 2), (2168, 17, 6, 20, 48, 0), (2170, 18, 1, 48, 26, 2), (2171, 15, 6, 1, 61, 1), (2172, 18, 1, 48, 26, 0), (2173, 5, 6, 10, 56, 1), (2174, 17, 6, 20, 48, 0), (2179, 20, 5, 27, 25, 325), (2180, 21, 1, 46, 30, 2)]
+
+ok   G2 entry + base-state decode anchors  param_1<0 => base = -1-param_1, mode local_c8=1 (1 occurrence); owner 0x95da14 stride 0x130, x/y 0x95da10/0x95da12 stride 0x98, terrain 0x92ae14*0x2c, faction table 0x94eda8, site_score 0x94e5a8; 9 anchors, fails []
+
+ok   G3 item encoding (unit design ids / negative facility records)  slots init (-38, 99999, 99999); facility loop1 bound 0x27 store -local_1c; facility loop2 offset 0x27 bound 0x21 store -local_d4; unit design stride 0x34 priority (byte+2)*0x100 positive store; every corpus item within design 0..511 or facility -(1..71) (bad 0); anchors 15 fails []
+
+ok   G4 scoring/rank terms decoded from bytes  priority 0x100 + item-table columns 0x984d4c; tech switch bits 0x200/0x1000/0x400000/0x800000/0x80000 and mask check on DAT_008f0d60+0x1c; cost normalisation ((cost+c)*s)/c; duplicate bitmask 0x9c/4=39=0x27 + x2; formula 0x400/0x400/8/8 parsed ('0x400', '0x400', 8, 8); x3/4 bonus; x2 same-item penalty; advisor +100000; min-score tie rule; anchors 32 fails []
+
+ok   G5 choice fallback, outputs, zero RNG  chosen<0 or unbuildable design-type -> cheapest unit design of type 1/2/3 (0x98adb2) with bit 4 (:29027-29055); return slot0 :29012; *param_2=:29016 *param_3=:29023 *param_4=local_124[0] :29059; RNG refs in 4,723-line body = 0; anchors 11 fails []
+
+inputs: globals=163 captured_present=['0x95da10', '0x95da12', '0x95da14', '0x95da16', '0x95da50', '0x95da60'] missing_present=16 missing_refs={'0x95da9c': 21, '0x94e7a8': 21, '0x927a68': 2, '0x94d828': 9, '0x94d650': 3, '0x94d434': 6, '0x94d448': 15, '0x94eda8': 16, '0x94e5a8': 18, '0x984d4c': 2, '0x984d44': 7, '0x98adb2': 28, '0x933282': 4, '0x8f0d60': 173, '0x94de84': 1, '0x95daa4': 3}
+ok   G6 input gap -> BLOCKED derived  163 distinct DAT globals read by FUN_004f6030; capture records exactly 6 base fields (0x95da10/12/14/16/50/60) and 16 required scoring inputs are absent (buildings 0x95da9c, tech/attitude 0x94e7a8, strategy 0x927a68, faction records 0x94d828/0x94d650/0x94d434/0x94d448/0x94eda8/0x94e5a8, item/design/unit tables 0x984d4c/0x984d44/0x98adb2/0x933282, player state 0x8f0d60 x173, 0x94de84, 0x95daa4); evaluable events = 0 -> blocked=True
+
+rates law_match=0/216 (evaluable 0/216) baseline_stay=121/216 core_item0=21 core_switch=14 core_baseline=7/21 core_switch_baseline=0/14
+artifact smac-govchoice/1 digest 54a1e5468c91a297 len 9884 x2 True sha True pin True
+ok   G7 per-event predictions + match rates (xx/216) + determinism  216 rows: law predicted None (unevaluable), baseline predicted head_before; law match 0/216 (denominator 216), baseline stay 121/216 (56.0%), core item0 21 switches 14, core baseline 7/21 and 0/14; two builds identical digest 54a1e5468c91a297 == sha256(blob)[:16] == pin
+
+PASS B112: 8/8 gates  digest 54a1e5468c91a297
+BLOCKED B112: the governor's score reads per-base buildings (0x95da9c), faction tech/strategy/energy tables (0x94e7a8/0x927a68/0x94d828) and player state DAT_008f0d60 that the P58 capture does not record (owner/pop/x/y/head/min only) - will a capture that snapshots base buildings + faction tech/energy at each visit be provided?
+
+PER-EVENT PREDICTIONS (216 rows = 212 calendar + 4 y2150; pop from boundary snapshot, min live from QUEUE; law predicted None = missing inputs; baseline predicted head_before; match = predicted==item; denominators stated on every rate line)
+  y base owner x y2 pop min hb item pred_law pred_base base_match
+  2150 9 6 14 56 - 39 -6 2 None -6 0
+  2150 17 6 23 53 - 25 -3 -3 None -3 1
+  2150 9 6 14 56 - 4 2 2 None 2 1
+  2150 17 6 23 53 - 25 -3 -3 None -3 1
+  2151 11 1 15 11 5 17 2 2 None 2 1
+  2151 11 1 15 11 5 8 2 64 None 2 0
+  2151 4 5 4 4 3 1 322 322 None 322 1
+  2151 12 5 12 6 3 2 323 323 None 323 1
+  2151 4 5 4 4 3 1 322 324 None 322 0
+  2151 12 5 12 6 3 2 323 325 None 323 0
+  2151 16 5 16 4 1 30 0 0 None 0 1
+  2151 9 6 14 56 1 7 2 2 None 2 1
+  2151 17 6 23 53 1 28 -3 -3 None -3 1
+  2151 9 6 14 56 1 8 2 2 None 2 1
+  2151 17 6 23 53 1 28 -3 -3 None -3 1
+  2152 6 2 61 11 3 1 128 130 None 128 0
+  2152 9 6 14 56 1 11 2 2 None 2 1
+  2152 9 6 14 56 1 2 2 -6 None 2 0
+  2152 17 6 23 53 1 31 -3 2 None -3 0
+  2152 17 6 23 53 1 19 2 -3 None 2 0
+  2153 11 1 15 11 5 6 64 -27 None 64 0
+  2153 10 2 5 11 4 1 131 131 None 131 1
+  2154 11 1 15 11 5 14 -27 2 None -27 0
+  2154 11 1 15 11 5 14 2 2 None 2 1
+  2154 3 4 7 27 4 48 -7 -7 None -7 1
+  2154 7 4 12 28 4 53 -24 -7 None -24 0
+  2154 13 4 7 17 2 25 0 0 None 0 1
+  2154 5 6 10 56 1 38 0 -27 None 0 0
+  2154 9 6 14 56 2 5 -6 386 None -6 0
+  2154 15 6 1 61 2 16 -6 0 None -6 0
+  2154 17 6 23 53 1 22 -3 -3 None -3 1
+  2155 11 1 15 11 5 23 2 2 None 2 1
+  2155 11 1 15 11 5 14 2 2 None 2 1
+  2155 11 1 15 11 5 14 2 -6 None 2 0
+  2155 2 2 2 18 4 5 -6 -41 None -6 0
+  2155 11 1 15 11 5 14 -6 -6 None -6 1
+  2155 14 1 20 10 2 31 -4 -4 None -4 1
+  2155 16 5 16 4 2 11 0 1 None 0 0
+  2155 5 6 10 56 2 7 -27 384 None -27 0
+  2155 15 6 1 61 2 0 0 -27 None 0 0
+  2155 17 6 23 53 2 5 -3 0 None -3 0
+  2156 1 2 12 14 3 1 130 130 None 130 1
+  2156 13 4 7 17 2 0 0 -3 None 0 0
+  2157 14 1 20 10 2 37 -4 65 None -4 0
+  2158 14 1 20 10 2 13 65 65 None 65 1
+  2158 6 2 61 11 3 4 130 130 None 130 1
+  2158 11 2 15 11 4 3 128 130 None 128 0
+  2158 6 2 61 11 3 4 130 0 None 130 0
+  2158 3 4 7 27 4 0 -7 -8 None -7 0
+  2158 7 4 12 28 4 5 -7 -24 None -7 0
+  2158 5 6 10 56 2 1 384 384 None 384 1
+  2158 17 6 23 53 2 3 0 0 None 0 1
+  2158 8 7 57 13 4 0 -6 -8 None -6 0
+  2159 1 2 12 14 3 10 130 132 None 130 0
+  2159 2 2 2 18 4 29 -41 -41 None -41 1
+  2159 6 2 61 11 3 4 0 134 None 0 0
+  2159 10 2 5 11 4 11 131 0 None 131 0
+  2159 11 2 15 11 4 3 130 130 None 130 1
+  2159 11 2 15 11 4 10 130 130 None 130 1
+  2159 12 5 12 6 3 3 325 321 None 325 0
+  2159 5 6 10 56 2 6 384 384 None 384 1
+  2160 11 2 15 11 4 17 130 -6 None 130 0
+  2160 3 4 7 27 4 12 -8 0 None -8 0
+  2160 16 5 16 4 1 1 1 324 None 1 0
+  2161 14 1 20 10 2 1 65 65 None 65 1
+  2161 11 2 15 11 4 19 -6 130 None -6 0
+  2161 4 5 4 4 4 0 324 0 None 324 0
+  2161 4 5 4 4 4 0 0 324 None 0 0
+  2161 12 5 12 6 3 10 321 324 None 321 0
+  2161 16 5 16 4 1 3 324 325 None 324 0
+  2161 9 6 14 56 2 2 386 386 None 386 1
+  2161 9 6 14 56 2 2 386 386 None 386 1
+  2162 14 1 20 10 2 3 65 65 None 65 1
+  2162 14 1 20 10 2 3 65 65 None 65 1
+  2162 5 6 10 56 2 3 384 386 None 384 0
+  2163 14 1 20 10 1 6 65 65 None 65 1
+  2163 14 1 20 10 1 6 65 65 None 65 1
+  2163 11 2 15 11 4 4 130 130 None 130 1
+  2163 11 2 15 11 4 4 130 130 None 130 1
+  2163 12 5 12 6 3 14 324 324 None 324 1
+  2163 3 4 7 27 4 5 0 -8 None 0 0
+  2163 3 4 7 27 4 5 -8 -8 None -8 1
+  2163 7 4 12 28 4 39 -24 -24 None -24 1
+  2163 13 4 7 17 1 4 -3 -3 None -3 1
+  2163 12 5 12 6 3 18 324 324 None 324 1
+  2163 18 6 20 48 1 12 384 384 None 384 1
+  2163 18 6 20 48 1 14 384 384 None 384 1
+  2164 10 2 5 11 5 3 0 130 None 0 0
+  2164 11 2 15 11 4 12 130 130 None 130 1
+  2164 12 5 12 6 3 21 324 321 None 324 0
+  2164 12 5 12 6 3 25 321 321 None 321 1
+  2164 12 5 12 6 3 5 321 324 None 321 0
+  2164 12 5 12 6 3 7 324 324 None 324 1
+  2164 17 6 23 53 2 5 0 0 None 0 1
+  2164 18 6 20 48 1 16 384 384 None 384 1
+  2164 18 6 20 48 1 17 384 384 None 384 1
+  2165 11 2 15 11 4 20 130 -6 None 130 0
+  2165 12 5 12 6 3 7 324 321 None 324 0
+  2165 12 5 12 6 3 7 321 321 None 321 1
+  2165 12 5 12 6 3 9 321 321 None 321 1
+  2165 12 5 12 6 3 12 321 321 None 321 1
+  2165 17 6 20 48 1 19 384 384 None 384 1
+  2165 17 6 20 48 1 1 384 0 None 384 0
+  2165 5 6 10 56 2 18 386 386 None 386 1
+  2166 15 6 1 61 2 3 -27 0 None -27 0
+  2167 18 1 48 26 2 4 2 0 None 2 0
+  2167 1 2 12 14 3 3 132 132 None 132 1
+  2167 11 2 15 11 5 25 -6 -6 None -6 1
+  2167 2 2 2 18 5 79 -41 -41 None -41 1
+  2167 2 2 2 18 5 79 -41 -41 None -41 1
+  2167 5 6 10 56 2 1 386 386 None 386 1
+  2168 18 1 48 26 2 7 0 2 None 0 0
+  2168 18 1 48 26 2 4 2 2 None 2 1
+  2168 6 2 61 11 3 0 134 132 None 134 0
+  2168 7 4 12 28 4 2 -24 -2 None -24 0
+  2168 4 5 4 4 4 11 324 324 None 324 1
+  2168 5 6 10 56 2 6 386 384 None 386 0
+  2168 5 6 10 56 2 7 384 384 None 384 1
+  2168 9 6 14 56 2 26 386 1 None 386 0
+  2168 15 6 1 61 2 16 0 1 None 0 0
+  2168 16 6 23 53 1 17 0 1 None 0 0
+  2168 17 6 20 48 1 5 0 0 None 0 1
+  2168 9 6 14 56 2 12 1 1 None 1 1
+  2168 15 6 1 61 2 1 1 1 None 1 1
+  2168 16 6 23 53 1 3 1 1 None 1 1
+  2168 5 6 10 56 2 7 384 384 None 384 1
+  2169 11 2 15 11 5 1 -6 132 None -6 0
+  2169 14 2 20 10 1 0 128 134 None 128 0
+  2169 14 2 20 10 1 0 134 134 None 134 1
+  2169 6 2 61 11 3 5 132 132 None 132 1
+  2169 5 6 10 56 2 12 384 384 None 384 1
+  2169 9 6 14 56 2 0 1 1 None 1 1
+  2169 5 6 10 56 2 14 384 384 None 384 1
+  2170 18 1 48 26 2 1 2 0 None 2 0
+  2170 19 1 43 25 1 12 2 2 None 2 1
+  2170 19 1 43 25 1 3 2 1 None 2 0
+  2170 1 2 12 14 4 18 132 132 None 132 1
+  2170 2 2 2 18 5 102 -41 -41 None -41 1
+  2170 6 2 61 11 3 10 132 132 None 132 1
+  2170 10 2 5 11 4 17 135 135 None 135 1
+  2170 11 2 15 11 5 10 132 133 None 132 0
+  2170 12 2 12 6 2 16 128 128 None 128 1
+  2170 14 2 20 10 1 3 134 134 None 134 1
+  2170 5 6 10 56 2 19 384 384 None 384 1
+  2170 5 6 10 56 2 1 384 1 None 384 0
+  2170 16 6 23 53 2 1 1 386 None 1 0
+  2170 8 7 57 13 4 6 -8 -38 None -8 0
+  2170 8 7 57 13 4 6 -38 -38 None -38 1
+  2171 12 2 12 6 2 2 128 132 None 128 0
+  2171 4 5 4 4 4 12 324 324 None 324 1
+  2171 4 5 4 4 4 14 324 324 None 324 1
+  2171 15 6 1 61 2 2 1 0 None 1 0
+  2171 8 7 57 13 4 6 -38 -38 None -38 1
+  2172 18 1 48 26 2 6 0 0 None 0 1
+  2172 19 1 43 25 1 5 1 1 None 1 1
+  2172 1 2 12 14 4 1 132 132 None 132 1
+  2172 4 5 4 4 4 15 324 324 None 324 1
+  2172 4 5 4 4 4 15 324 321 None 324 0
+  2172 3 4 7 27 4 50 -8 -8 None -8 1
+  2172 7 4 12 28 4 30 -2 -2 None -2 1
+  2172 13 4 7 17 1 24 -3 -3 None -3 1
+  2172 4 5 4 4 4 18 321 321 None 321 1
+  2172 4 5 4 4 4 0 321 324 None 321 0
+  2172 4 5 4 4 4 0 324 324 None 324 1
+  2172 8 7 57 13 5 6 -38 -38 None -38 1
+  2173 4 5 4 4 3 0 324 321 None 324 0
+  2173 7 4 12 28 4 37 -2 -6 None -2 0
+  2173 5 6 10 56 2 3 1 0 None 1 0
+  2173 9 6 14 56 2 3 1 -27 None 1 0
+  2173 8 7 57 13 5 6 -38 -38 None -38 1
+  2174 6 2 61 11 3 3 132 132 None 132 1
+  2174 11 2 15 11 3 2 133 135 None 133 0
+  2174 11 2 15 11 3 2 135 135 None 135 1
+  2174 11 2 15 11 3 2 135 135 None 135 1
+  2174 6 2 61 11 3 3 132 135 None 132 0
+  2174 7 4 12 28 5 1 -6 -2 None -6 0
+  2174 7 4 12 28 5 7 -2 -2 None -2 1
+  2174 17 6 20 48 2 1 0 0 None 0 1
+  2174 8 7 57 13 5 6 -38 -38 None -38 1
+  2175 10 2 5 11 5 7 135 135 None 135 1
+  2175 6 2 61 11 3 8 135 135 None 135 1
+  2175 8 7 57 13 5 6 -38 -38 None -38 1
+  2176 19 1 43 25 1 1 1 -3 None 1 0
+  2176 6 2 61 11 3 13 135 135 None 135 1
+  2176 13 4 7 17 2 0 -3 -2 None -3 0
+  2176 20 5 27 25 2 15 321 325 None 321 0
+  2176 16 6 23 53 2 4 386 -6 None 386 0
+  2176 8 7 57 13 5 6 -38 448 None -38 0
+  2177 18 1 48 26 2 2 0 -3 None 0 0
+  2177 2 2 2 18 5 42 -41 133 None -41 0
+  2177 6 2 61 11 3 18 135 135 None 135 1
+  2177 8 7 57 13 5 6 448 2 None 448 0
+  2177 3 4 7 27 4 3 -8 -24 None -8 0
+  2177 20 5 27 25 2 20 325 325 None 325 1
+  2177 15 6 1 61 2 0 0 386 None 0 0
+  2177 8 7 57 13 5 13 2 2 None 2 1
+  2177 8 7 57 13 5 4 2 448 None 2 0
+  2178 1 2 12 14 4 4 132 133 None 132 0
+  2178 2 2 2 18 5 34 133 133 None 133 1
+  2178 12 2 12 6 2 3 132 135 None 132 0
+  2178 2 2 2 18 5 34 133 133 None 133 1
+  2178 6 2 61 11 3 23 135 135 None 135 1
+  2179 2 2 2 18 5 34 133 133 None 133 1
+  2179 2 2 2 18 5 44 133 133 None 133 1
+  2179 2 2 2 18 5 26 133 133 None 133 1
+  2179 2 2 2 18 5 26 133 133 None 133 1
+  2179 6 2 61 11 3 28 135 135 None 135 1
+  2179 8 7 57 13 5 12 448 2 None 448 0
+  2179 7 4 12 28 5 7 -2 -8 None -2 0
+  2179 20 5 27 25 2 3 325 0 None 325 0
+  2179 5 6 10 56 2 2 0 -8 None 0 0
+  2179 8 7 57 13 5 19 2 2 None 2 1
+  2179 8 7 57 13 5 10 2 448 None 2 0
+  2180 21 1 46 30 1 13 2 2 None 2 1
+  2180 21 1 46 30 1 4 2 0 None 2 0
+  2180 2 2 2 18 5 17 133 -42 None 133 0
+
+RATES: law_match=0/216 (denominator 216, evaluable 0/216); baseline_stay=121/216 (56.0%, denominator 216); core_item0=21; core_switch=14; core_baseline=7/21; core_switch_baseline=0/14
+digest 54a1e5468c91a297

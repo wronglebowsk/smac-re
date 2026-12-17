@@ -268,3 +268,13 @@ reseed events.
 - s357 prep: P58/B111 sim.foundtime (b42, head READY); P69/B112 sim.govchoice (b44); P70/B113 sim.calendar (p0);
   P71/B114 sim.destroy (b41); P72/B115 sim.screens (b46); P73/B116 cal50 box (b43). NAMED at 249,997/250,000 B:
   rotate a FULL block first.
+
+## Session 357-b44 — B112: governor item-choice law probe (FUN_004f6030, BLOCKED)
+
+- **PICK/ACCEPT**: P69/B112 READY; branch `milestone/b112`; spine §B112 authored first. `python3 -u -m sim.govchoice` -> `PASS B112: 8/8 gates  digest 54a1e5468c91a297` (`evidence/b112_govchoice.txt:25`, `BLOCKED B112` :26); x2 == pin; `python3 -u scripts/b112_mutate.py` -> `RUN PASS 9 mutants, NO-OP MU10` (`evidence/b112_mutate.txt:11`): MU1 G0+G7 MU2 G1+G7 MU3 G2+G7 MU4 G3 MU5 G4 MU6 G5+G7 MU7 G6+G7 MU8 G7 MU9 G1+G7 MU10 NO-OP.
+- **DECODE** `sim/govchoicecore.py` (`shard_012.c`): FUN_004f6030 @0x4f6030 30,475 B (:24338-29064), 7 calls all in FUN_004e5ae0, head store :14650; param_1<0 => base=-1-param_1 mode 1 (:24526-24536); items unit=design id>=0 (:27467,:27483), facility=-(record) 1..38 (:28574,:28581) + 39..71 (:28613,:28954,:29010); slots init [-38,99999,99999] (:25672); score prio 0x100 (:28626), tech bits (:27406-27449), dup bitmask 0x9c/4=39 (:24979,:28623) x2 (:28842), formula `(((pet*prio*0x400)/(w+0x400))*8)/(dur+8)` (:28807), fallback :29027-29055, out params :29016/:29023/:29059.
+- **CORPUS**: 216 = 212 calendar (`evidence/p58_prod.txt:15-197`) + 4 y=2150 (`evidence/p58_gdb_a.log:51-54`, `p58_prod.txt:5`); hist == :198; ITEM0 :199 == derived 21; core item0=21, switches (hb!=0)=14; baseline stay 121/216 == HEADS :201; rows `evidence/b112_govchoice.txt:28-246`.
+- **BLOCKED** (derived): 163 DAT globals; capture has 6 base fields only (owner/pop/x/y/head/min); 16 required inputs absent (0x95da9c x21, 0x94e7a8 x21, 0x927a68, 0x984d4c, 0x98adb2, 0x933282, 0x8f0d60 x173, +9) -> evaluable 0/216, law predicted None. Question: capture buildings + tech/energy at visits?
+- **ROTATION**: NAMED 249,997 -> 248,934 rotating B106+B103 (`scripts/b112_named_rotate.py`) + B110+B100+B107 (`scripts/b112_named_rotate2.py`); +B112 845 -> 249,780 B.
+- **PITFALLS**: prod prints only 212 calendar events; QUEUE min live (differs from snapshot min 178/212); ITEM0 sorted (y,base).
+- **NEXT**: P69 BLOCKED; next READY slice on origin/main.
