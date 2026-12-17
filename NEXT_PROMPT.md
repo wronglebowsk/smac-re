@@ -161,4 +161,4 @@ audit the NAMED registry by heading identity after the merge).
 - B116: cal50 6/6 d92d900d52639612 (evidence/b116_cal50.txt:434); 32mut MU27 (evidence/b116_mutate.txt:33).
 - B122: uiwalk2 7/7 34440123d7078470 (evidence/b122_uiwalk2.txt:26); 8mut NE MU9 (b122_mutate.txt:10).
 - **r13**: P69-ANS P74-P78
-- B120: labels 7/7 e0d8872a6735d759 (evidence/b120_labels.txt:60); 10mut NO-OP MU10 (evidence/b120_mutate.txt:14).
+- B120: labels 7/7 e0d8872a6735d759 (b120_labels.txt:60); 10mut MU10 (b120_mutate.txt:14).
