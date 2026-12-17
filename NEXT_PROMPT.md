@@ -31,7 +31,7 @@ VERBATIM to a reference / `NAMED.md`; RULES + pointer stay.
   then sets the slice READY. No untargeted census picks; the box only if the question needs it.
 - If a build fire finds its slice blocked on an unanswered question: do **not** detour — write the
   slice `BLOCKED | blocked_on: <question>`, commit what you proved, close, stop.
-- **s350 round 5 (kickoff /home/paul/reverse/s346/lane-<lane>.md IS the round)**: score 30/30. b43 P29/B70 golden-50; p0 P30/B71 `sim.goldens`; b42 P31/B72 orders2; b41 P32/B73 `sim.playcli`; b46 P33/B74 `sim.uiinput`; b44 P34/B75 checkpoint. One box lane (b43).
+- **s351 round 6 (kickoff lane-<lane>.md IS the round)**: head P29 BLOCKED = ANALYSIS fire (b43, box: original is run-to-run non-deterministic — find the RNG seeding, set P29 READY, then build P29/B81). p0 P35/B76 combat depth; b42 P36/B77 orders3; b46 P37/B78 `sim.session`; b44 P38/B79 `sim.goldenband`; b41 P39/B80 mid-run SAV. NAMED 249,177/250,000: rotate a FULL block first.
 - **P0 DECISION** DONE (`docs/ADOPT-VS-BUILD.md`): BUILD on sim.
 - **Proof tiering**: Tier A load-bearing laws (rules arithmetic, parity, any NAMED V row) = gates +
   named mutants + NO-OP control + digests (unchanged). Tier B scaffolding/glue/UI = runnable accept
@@ -124,10 +124,10 @@ audit the NAMED registry by heading identity after the merge).
 
 - B59 (P18): `python3 -u -m sim.foundparity` PASS 7/7 `4b67bf7f27584b61` (evidence/b59_foundparity.txt:28); 8/8 NO-OP MU8.
 - B67: `python3 -u -m sim.orderplay` PASS `ef48ba6df93b94a8` (evidence/b67_orderplay.txt:25); 11/11 NO-OP MU8 (evidence/b67_mutate.txt:11).
-- B64 (s349-p0, P23): `python3 -u -m sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 NO-OP MU9 (evidence/b64_mutate.txt:10).
-- B65 P24: sim.newfound PASS 7/7 `05d26b780c6ecb14` (`evidence/b65_newfound.txt:27`); 9mut MU9; --new nb 30/30, play SCORE 3->17 (`evidence/b65_play.txt:45`).
+- B64 (P23): `sim.board` PASS 7/7 `1069dfa3c5a25bd6` (evidence/b64_board.txt:110); 8/8 MU9.
+- B65 (P24): sim.newfound PASS 7/7 `05d26b780c6ecb14` (evidence/b65_newfound.txt:27); 9/9 MU9.
 - B68 (P27): PASS 7/7 `ddc72b9598435a01` (evidence/b68_uiwalk.txt:15); 12/12 NO-OP MU13.
-- B69 (P28): sim.combatrecord PASS 5/5 `5867277359c94474` (`evidence/b69_combatrecord.txt:17`); 9/9 NO-OP MU9 (`evidence/b69_mutate.txt:10`).
+- B69 (P28): sim.combatrecord PASS 5/5 `5867277359c94474` (evidence/b69_combatrecord.txt:17); 9/9 MU9.
 - B66 (P25): `sim.humanparity` PASS 8/8 `f6d3159e570d500d`; 9/9 NO-OP MU10; SCORE 30.
 - B74 (P33): `python3 -u -m sim.uiinput` PASS 6/6 `c3443ba32d057216` (`evidence/b74_uiinput.txt:13`); 6mut NO-OP MU7.
 - B73: sim.playcli PASS 6/6 `73128ed88c67f8ad` (`evidence/b73_playcli.txt:22`); 7mut NO-OP MU7.

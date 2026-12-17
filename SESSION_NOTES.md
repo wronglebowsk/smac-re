@@ -350,3 +350,17 @@ Older sessions: `docs/sessions/sessions-346-346.md` (7 sessions: Session 346-b43
 - **PITFALL**: `ssh host 'cat file' > local` captured only the file when the remote command had extra prints; re-copy cleanly.
 - **REVIEW #472** 6 findings: fixed spine conformance (BLOCKED outcome, seeds 1610377107/310993344/137844099, no sim.golden50); sav pin gated + MU8; tautological digest2 removed; 0-based trace-turn vs 1-based k and both operands named everywhere; NAMED rows point at literal lines; retry introduces a third trajectory.
 - **NEXT**: answer P29 blocked_on (ANALYSE fire).
+
+
+## Session 351 — round 6 prep: the non-determinism pivot (queue P35-P39; P29 analysis head)
+
+- s350 outcome: 5 DONE + P29 BLOCKED. B71 sim.goldens (b69d138026a14a02): m294adv 37t score 5 (div turn 6
+  n_bases 19 vs 18), m292 26t score 0 (turn 1: sim 20 vs 21), m294 24t score 0 (turn 1: sim 23 vs 26; start
+  deltas nb -3 uo +1). B72 orders2 (e3c5f704d867e175), B73 playcli (73128ed88c67f8ad), B74 uiinput
+  (#467), B75 checkpoint (953df090e2ab3b41). B70 BLOCKED probe (#472): a fresh 50-turn recording of the
+  original from m54b_clean matches the m289 prefix only 10/30 rows (first mismatch turn 6: 19 vs 18); a
+  retry matches m289 through turn 6 and diverges at turn 7 -> the original is run-to-run non-deterministic.
+- s351 prep: P29 rung -> B81 (B70 was the blocked probe); added P35/B76 combat depth, P36/B77 orders3,
+  P37/B78 sim.session, P38/B79 sim.goldenband, P39/B80 savemid; NEXT_PROMPT bullet replaced.
+  test_track_mode real-queue expectation now DERIVES from the shipped queue (head slice + state -> mode)
+  instead of pinning last_build/next_rung numbers (which broke after every merge).

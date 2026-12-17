@@ -57,18 +57,34 @@ def main():
             print("%s %s -> %s" % ("ok  " if ok else "BAD ", name, out.splitlines()[0][:110]))
             if not ok:
                 fails.append(name)
-    # the SHIPPED queue: its actual head (s350: P29 READY -> BUILD the next rung B70) must parse
-    # cleanly and name the head slice and the rung derived from merged history
+    # the SHIPPED queue: derive the expected head from SLICE_QUEUE.md itself (first non-DONE slice;
+    # BLOCKED -> ANALYSE with its question, READY -> BUILD with next_rung) and check track_mode agrees.
+    # (Numbers like last_build/next_rung are merge-order dependent, so the test checks the HEAD, not them.)
+    q = open(os.path.join(ROOT, "SLICE_QUEUE.md"), encoding="utf-8").read()
+    head = None
+    for ln in q.splitlines():
+        mq = re.match(r"^(P\w+) \| ([^|]+) \| (READY|BLOCKED|DONE) \|", ln)
+        if mq and mq.group(3) != "DONE":
+            head = (mq.group(1), mq.group(3))
+            break
     rc, out = run([])
     lines = out.splitlines()
-    ok = (rc == 0 and lines
-          and re.match(r"^MODE=BUILD analyse_since_build=0 last_build=B66 next_rung=B70 slice=P29 ", lines[0])
-          and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
-          and out.count("MODE=") == 1
-          and "attack-resolution law" not in out
-          and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
-          and "next_rung=B?" not in out)
-    print("%s real-queue -> %s" % ("ok  " if ok else "BAD ", lines[0][:110] if lines else "<no output>"))
+    if head:
+        sid, state = head
+        want_mode = "ANALYSE" if state == "BLOCKED" else "BUILD"
+        ok = (rc == 0 and lines
+              and lines[0].startswith("MODE=%s " % want_mode)
+              and ("slice=%s " % sid) in lines[0]
+              and lines[0].count("slice=") == 1 and lines[0].count("next_rung=") == 1
+              and out.count("MODE=") == 1
+              and (('question="' in lines[0]) if state == "BLOCKED" else ("next_rung=B" in lines[0]))
+              and "QUEUE-ERROR" not in out and "HISTORY-ERROR" not in out
+              and "next_rung=B?" not in out)
+    else:
+        ok = (rc == 0 and lines and lines[0].startswith("MODE=ANALYSE ")
+              and "slice=none" in lines[0] and out.count("MODE=") == 1)
+    print("%s real-queue (head %s) -> %s" % ("ok  " if ok else "BAD ",
+          ("%s/%s" % head) if head else "none", lines[0][:110] if lines else "<no output>"))
     if not ok:
         fails.append("real-queue")
     total = len(CASES) + 1
