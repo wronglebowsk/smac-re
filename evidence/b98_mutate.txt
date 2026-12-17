@@ -1,0 +1,15 @@
+ok  MU1  reddens ['G0']   MU1: G0 TYPE_OFF cls offset shifted
+ok  MU2  reddens ['G1']   MU2: G1 clause A owner-0 arm dropped
+ok  MU3  reddens ['G1', 'G2']   MU3: G1/G2 clause B native-psi c=2 arm dropped
+ok  MU4  reddens ['G1']   MU4: G1 clause C attacker-land arm fires for air
+ok  MU5  reddens ['G2']   MU5: G2 febe0_5 factor clamped to 2 (row 26 off)
+ok  MU6  reddens ['G3']   MU6: G3 allied/enemy base ring offsets swapped
+ok  MU7  reddens ['G3']   MU7: G3 tie rule <= (later index wins)
+ok  MU8  reddens ['G4']   MU8: G4 no-base damage add halved
+ok  MU9  reddens ['G4']   MU9: G4 foreign-base capture branch removed
+ok  MU10 reddens ['G5']   MU10: G5 local_8 ring scan dropped
+ok  MU11 reddens ['G6']   MU11: G6 gate row text salted per call
+ok  MU12 reddens ['G7']   MU12: G7 B92 regress digest pin zeroed
+ok  MU13 reddens []   NO-OP: NO-OP docstring space
+ok  NO-OP control all gates green True
+RUN PASS 12 mutants, NO-OP MU13

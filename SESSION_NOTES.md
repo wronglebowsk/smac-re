@@ -273,14 +273,70 @@ Older sessions: `docs/sessions/sessions-349-350.md` (7 sessions: Session 349-b43
   4057d1dc377af633 (evidence/b93_basescreen.txt:25; PNG sha16 876aab3935fa5453 at :18). P0-P51 all DONE.
 - s354 prep: P52/B94 sim.playai (b42), P53/B95 drawsched box (b43), P54/B96 rngattr (b44), P55/B97
   sim.regress (p0), P56/B98 combat5 (b41), P57/B99 unitscreen (b46).
+
+## Session 354-b44 — B96: static RNG draw attribution (sim.rngattr)
+
+- **PICK**: P54/B96 READY; branch `milestone/b96`; spine §B96 written; no box.
+- **ACCEPT**: `python3 -u -m sim.rngattr` -> `PASS B96: 4/4 gates  digest 9a4ac988e66311e2` (`evidence/b96_rngattr.txt:149`), two runs identical; `python3 -u scripts/b96_mutate.py` -> `RUN PASS 4 mutants, NO-OP MU5` (`evidence/b96_mutate.txt:6`): MU1 G0, MU2 G1+G2+G3, MU3 G2+G3, MU4 G3.
+- **MODEL** `sim/rngattr.py` + `sim/rngattr_graph.py` + `sim/rngattr_pins.py`: re-derives B89 census; parses 42 shards into 10284 headers / 10268 names (6 dup groups), comment-stripped calls against defined names -> 25645 edges / 8927 nodes with out-edges (edge digest 44da037321a3e574); roots FUN_00522240 turn loop, FUN_00522850 main, FUN_0055f650 AI hub, FUN_00556690 AI strategy reach 2666 fns; 91 consumers = 84 reachable + 7 unreachable; witness paths checked hop-by-hop; roles crt_rand 170/60 (168/59 reach), lcg_draw 92/32 (84/27), lcg_seed 9/6 (9/6), lcg_state 1/1 unreach. CRT leaders FUN_0056df40 22, FUN_0059ec90 19; LCG FUN_00546800 22, FUN_00519b00 11.
+- **GATES** (`evidence/b96_rngattr.txt:145-148`): G0 B89 census pins 272/91 digest ae0194d0912143e7; G1 graph pins+anchors+roots+posctrl; G2 reachability/witness/roles/top; G3 digest x2 + blob 24917 B.
+- **B95**: `sim.drawsched` / `evidence/b95_draws.txt` absent -> optional comparison skipped (`evidence/b96_b95_optional.txt:1-2`), never a gate.
+- **NAMED**: rotated settled full `## M381` 2148 -> 1643 B stub VERBATIM to `docs/named-archive-b96-m381-rows.md` (`scripts/b96_named_rotate.py --verify` PASS, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79; `evidence/b96_named_rotate.txt:2`); B96 block 846 B; NAMED 249,837 B.
+- **UNMODELED**: dynamic call frequency, indirect/vtable dispatch (zero-direct-caller consumer reported unreachable, not guessed), argument registers/order, duplicate-name merging, RNG laws (B83), per-turn schedule (B95). No box, /proc, gdb, game-binary load.
+- **NEXT**: P54 DONE; next READY slice on origin/main.
+## Session 354-b46 — B99: unit/status screen from live state (sim.unitscreen)
+
+- **PICK**: P57/B99 READY; `milestone/b99`; spine §B99.
+- **ACCEPT**: `python3 -u -m sim.unitscreen` -> `PASS B99: 6/6 gates  digest e97a6b4caf4dd977` (`evidence/b99_unitscreen.txt:28`); `python3 -u scripts/b99_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU6` (`evidence/b99_mutate.txt:10`): MU1 G0; MU2 G1-G5; MU3 G2-G5; MU4 G3-G5; MU5 G4+G5; MU7-MU9 G3-G5.
+- **MODEL** `sim/unitscreencore.py` + `sim/unitscreen.py`: live World = one `sim.ai.simulate(m54b_clean.SAV, planet.MP, alpha.json, 1)` round (18b/81u); unit 0 = owner 3 Scout Patrol type 2 xy 28,42 = save decode, +17 order 0 No Orders, +46 home 0xffff -> support by tile University Base; sheet 6 units i 0,3,7,11,15,21 all Scout Patrol 28,42 No Orders (i3..21 +46=0); rival Unity Rover SPARTANS Hold -> Fort Survivalist(12). Screen = Icons.pcx 800x600 + B93 chrome (base-0 stats: NUTRIENTS `-`, MINERALS 0, ENERGY 2) + parsed UNITSELECT props (xs 440) stacked B55/B68/B93 (caption substituted) rect (180,197,620,403), 6 listbox rows = owner sheet + OK/Cancel; panel OWNER UNIT STATUS 5 rows (608,61+11i).
+- **GATES** (`evidence/b99_unitscreen.txt`): G0 pins script/alpha/fixture/Icons/sav + OCR + BASE_WORDS + ORDERS 9 (`:23`); G1 live unit vs save decode + sheet + rival (`:24`); G2 pane geometry/caption (`:25`); G3 content+independent pins+5 panel rects (`:26`); G4 PNG x2 != Icons, png b722271395684180, digest e97a6b4caf4dd977 (`:27`); G5 x2 (`:28`).
+- **ROTATION**: `## M381` already rotated by B96 on origin; post-merge over-cap: rotated `## M344`+`M348`+`M371` (`docs/named-archive-b99-m344-m348-m371-rows.md`, `scripts/b99_named_rotate2.py --verify` PASS); NAMED 250,732 -> 249,632 B.
+- **REVIEW #498**: 10 P2 fixed (cites, prose, rects, MU8/MU9, snapshot, :N); dismissed sha16.
+- **UNMODELED**: CPane dialog not Script.txt; origin inferred; HP/moves/morale/arms, HUD panel, SUPPORTEDSELECT (pinned), buttons inert; no box//proc/gdb/binary.
+- **NEXT**: P57 DONE; next READY slice on origin/main.
+
+
+## Session 354-b42 — B94: B90 founding law wired into the play loop (sim.playai)
+
+- **PICK**: P52/B94 READY on origin/main; branch `milestone/b94`; spine §B94 authored first.
+- **ACCEPT**: `python3 -u -m sim.playai` -> `PASS B94: 6/6 gates  digest 08b19713d110adbf` (`evidence/b94_playai.txt:29`), x2 identical; `python3 -u scripts/b94_mutate.py` -> `RUN PASS 8 mutants, NO-OP MU9` (`evidence/b94_mutate.txt:10`): MU1 G0; MU2 G1+G5; MU3 G2+G5; MU4 G3+G5; MU5 G4+G5; MU6 G5; MU7 G1+G5 (`_rand(` injected in FUN_0055f650 body); MU8 G1+G5 (plan8 predicate 8->9).
+- **MODEL** `sim/playaicore.py` + `sim/playai.py`: `LawExpansion` (B59 expansion hook) applies the decoded B90 hub law to the live loop's colony pods each round: `aifoundcore.site_chooser` (25-ring scan_esi) -> `decision(8, esi)`; founded when `found_predicate(8, 0)` (own tile), esi 1..8 continue, >=9 walk (`_step_pod`); 6 founds (faction 6) rounds 3,3,4,5,5,6 sites (24,56)(23,55)(12,48)(26,52)(25,53)(20,48), series [18,18,18,20,21,23,24...] read from `len(w.bases)` — never from a trace n_bases column; both modes start at golden turn-0 (B58 image sha 74d0f44ab9b9290b == sav pin; 2150, 18 bases, player 3).
+- **SCORES** (`evidence/b94_playai.txt:21-24`): vs forced30 (`trace_b82a`) 3/30 both modes, vs forced50 (`trace_b88a`) 3/50 both modes, first divergence turn 4 n_bases sim 20 vs golden 18; law vs m289 also 3 same div; new==sav obs; forced 30t/50t A==B series (G0).
+- **REGRESS**: `sim.play` m289 30/30 both modes intact (literals (30,30); digests 60350ca38ad13e3d / dc80dd91bdec42ad) (`evidence/b94_playai.txt:18-19`).
+- **ROTATION**: merges with origin kept the other lanes' identical stubs — B96's `docs/named-archive-b96-m381-rows.md` (M381, sha1 2be0cd0fd1355e78d1d835aab86313f7df7e8a79) and B99's `docs/named-archive-b99-m344-m348-m371-rows.md` (M344 70e1cfef…, M348 813a7e52…, M371 e23b859a…); B96's and B99's blocks still pushed NAMED over 250,000, so M367 (8b2aef062e247bdae45e9d3fe3d1124868d5da3a), B32 (30522a79e5626b5a799899a79e9e45d695bd36eb), M382 (571330ca9451f376f91ee5e0c447fb73bea30344) rotated VERBATIM to `docs/named-archive-b94-m367-b32-m382-rows.md` (`scripts/b94_named_rotate.py --tag ... --verify` PASS); NAMED 249,702 B.
+- **REVIEW #499** (9 findings): added MU7/MU8 for the FUN_0055f650 law-table anchors + RNG guard (finding 1); divergence labeled 1-based + trace turn (2); spine m289 digests fixed to the 30-turn 60350ca38ad13e3d/dc80dd91bdec42ad pair (3); tautological anti-copy probe removed, pinned divergence is the check (4); `--mode` claim dropped (5); G0 now compares trace A==B on all four fields (6); M377 rotation reverted -> M381 table stub keeps every claim (7); P52 already `--new/--sav` no literal pipe, dismissed (8); NEXT_PROMPT rule restored compressed (9).
+- **UNMODELED**: plan byte stood in for by design name Colony Pod; startup caps 3/4/5 decoded (G1) but not run; no RNG; human slot B66; no destroys in law mode. No box.
+- **NEXT**: P52 DONE; next READY slice on origin/main.
+## Session 354-p0 — B97: campaign regression board (sim.regress)
+
+- **PICK**: P55/B97 READY 678a266; branch `milestone/b97`; spine §B97 first; NAMED rotated M381 -> `docs/named-archive-b97-m381-rows.md` (`b97_named_rotate.py --verify` PASS).
+- **ACCEPT**: `python3 -u -m sim.regress` -> `PASS B97: 5/5 gates  digest 1bc9caf8dae6b694` (`evidence/b97_regress.txt:63`), x2 identical 70/72 s; `python3 -u scripts/b97_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU9` (`evidence/b97_mutate.txt:12`): MU1 G0+G4; MU2 G1-G4; MU3 G1+G2+G4; MU4 G2+G4; MU5 G2+G4; MU6 G3; MU7 G0+G3+G4; MU8 G4; MU10 G4; MU11 G3.
+- **MODEL** `sim/regresscore.py`+`sim/regress.py`+`data/regress_manifest.json`: 48 NEXT_PROMPT rung lines (span B42-B93; sha16 be03a096fc89607f) + 11-entry known_drift; accept subprocess 30 s timeout (pass 68-72 s; cap 1440 s); parses `PASS|FAIL B<n>: g/g gates [red=..] digest <hex16>`: OK exit0 digest==pin rung==entry; CHANGED digest|rung differ; FAIL nonzero/timeout/no PASS/malformed; one line/rung + SUMMARY.
+- **GATES** (`evidence/b97_regress.txt`): G0 span, NEXT_PROMPT 46/48 gates, outside=B97 self, drift 11/11 (`:58`); G1 classifier 8/8 (`:59`); G2 corrupt pin CHANGED / exit-nonzero FAIL / control OK (`:60`); G3 live 48 = 37/9/2 == EXPECT_COUNTS pin, derived 0, ledger==drift, new-red caught, x2 (`:61`); G4 model digest x2 `1bc9caf8dae6b694`, live pin `fed0b5deada0e14b` (`:62`).
+- **REVIEW #500** 10 findings fixed: G0 scope, live+counts pins, 46/48 gates, G3 cite, ledger eq, G4 selfcheck x2, replay stub, M381 ev cells, cmd/ev.
+- **DRIFT** (678a266): B49 FAIL 3/7 c50bfc1b078fd6a3, B56 FAIL 7/8 red=G2 6a26d32e508dd282 (autosaves clobbered 12-16 by box runs; 13 vs 17 saves); CHANGED B45/B53/B58/B64/B65/B67 (digest moved; B64 30/30 after B90 = 8fb8e0cc36e7c2c7) + B60/B62/B63 superseded (B66/B68/B64).
+- **UNMODELED**: settled accepts as recorded, no new pins, no other rung's evidence committed (run rewrites B49/B56/B64; restored); no box, /proc, gdb, game-binary load.
+- **NEXT**: P55 DONE; next READY slice on origin/main.
+
+## Session 354-b41 — B98: combat batch 5 — FUN_004fe310 base factor 2/3/4 + 0x6784a0-ring drop tail
+
+- **PICK**: P56/B98 READY on origin/main; branch `milestone/b98`; spine §B98 authored first.
+- **ACCEPT**: `python3 -u -m sim.combat5` -> `PASS B98: 8/8 gates  digest 2f7904f935ffe721` (`evidence/b98_combat5.txt:20`), x2 identical; `python3 -u scripts/b98_mutate.py` -> `RUN PASS 12 mutants, NO-OP MU13` (`evidence/b98_mutate.txt:15`): MU1 G0; MU2 G1; MU3 G1+G2; MU4 G1; MU5 G2; MU6 G3; MU7 G3; MU8 G4; MU9 G4; MU10 G5; MU11 G6; MU12 G7; MU13 NO-OP.
+- **MODEL** `sim/combat5.py`: `bf5_detail`/`base_factor5` = exact FUN_004fe310 (clauses A/B/C, returns 2/3/4; 985b7c owner; native psi tid<0x40; 0x200000 land clause); `airdrop5` = FUN_004cf4c0 tail (legality, local_8/local_14, 8-ring scoring at 0x6784a0/0x6784c4 with injected `_rand`, flag 0x20, target move, no-base damage `+= 2*reactor` clamped `cap-1`, foreign-base capture); `febe0_5` swaps `local_20=base_factor5` and restores `C4.base_factor`.
+- **CORRECTION**: B92's foreign-base damage vector (2/9/29) is the NO-BASE branch — the true body adds 2*reactor on a non-base target and captures a foreign base (damage 0); B92 `base_factor` diverged on the 985b7c rows (2/4 vs true 3). `combat4` untouched, digest pinned.
+- **GATES** (`evidence/b98_combat5.txt`): G0 spans/anchors/ring/alpha pins (:3); G1 fe310 arms incl. attacker-absent (:5); G2 febe0_5 d/md/row26 (:7); G3 ring scoring (:9); G4 landing tail (:11); G5 predicates/marks (:13); G6 determinism (:15); G7 B52/B69/B76/B85/B92 `ca850e1e579de04b` (:17).
+- **NAMED**: rotated `## Method that worked` (2884->388 stub, full prose block) VERBATIM to `docs/named-archive-b98-method-rows.md`; `scripts/b98_named_rotate.py --verify` PASS (`evidence/b98_named_rotate.txt:2`); NAMED 247,842 B with B98 block.
+- **UNMODELED**: FUN_005832b0 road-bonus/animation/UI calls, 25-ring air-defence + b2fa0/555030 interiors, 985b7c/985ab8/985b10/985ae8 globals, CRT `_rand` stream (B83), message strings.
+- **NEXT**: P56 DONE; next READY slice on origin/main.
+
 ## Session 354-b43 — B95: per-turn RNG draw schedule (sim.drawsched)
 
 - **PICK**: P53/B95 READY on origin/main; branch `milestone/b95`; spine §B95 first.
 - **ACCEPT**: `python3 -u -m sim.drawsched` -> `PASS B95: 5/5 gates  digest 4969e47eb6ed5dd7` (`evidence/b95_draws.txt:34`), x2 (blob `smac-drawsched/1` 8,264 B); `python3 -u scripts/b95_mutate.py` -> `RUN PASS 10 mutants, NO-OP MU11` (`evidence/b95_mutate.txt:12`): MU1 G0+G4; MU2/3/9 G0; MU4 G1; MU6 G3; MU7 G4; MU5/8/10 G2-4.
-- **BOX (n100 Wine+gdb)**: `evidence/b95_hook.gdb` bd3e8ac8332019ce = B88 8 bps + boundary bp `0x51f554` (after year store 0x985b00, FUN_0051f320) + LCG seed logger `0x625ad4`; early attach, m54a_load LOAD m54b_clean, smac_play --turns 12 --no-orders --no-verify --tag b95a|b95b; logs b95_gdb_a/b b16b8b2d44b1348a/f35dcbda1800b887; traces trace_b95a/b dc9fea0436b09f97/81f3801123f2cbd5. t0 305419896/305419896 + years 2151..2162 rounds 51..62; 13/13 states + 9 seeds equal, 2 pids.
+- **BOX (n100 Wine+gdb)**: `evidence/b95_hook.gdb` bd3e8ac8332019ce = B88 8 bps + boundary bp `0x51f554` (after year store 0x985b00, FUN_0051f320) + LCG seed logger `0x625ad4`; early attach, m54a_load LOAD m54b_clean, smac_play --turns 12 --no-orders --no-verify --tag b95a|b95b; logs b95_gdb_a/b b16b8b2d44b1348a/f35dcbda1800b887; traces trace_b95a/b dc9fea0436b09f97/81f3801123f2cbd5; t0 305419896/305419896 + years 2151..2162 rounds 51..62; 13/13 states + 9 seeds equal, 2 pids.
 - **LAW**: LCG re-seeded every round from r55 — `FUN_00625ad4(DAT_0092a380 + round*0xd)` (shard_013.c:8179, call 0x519d35): args 10376,10389.. = 9661+55*13.. (`evidence/p29_rng.txt:50`); reseed not a draw; chain prev -> seed.lcg_before (reset arg) -> next reconciles 12/12.
-- **TABLE crt/lcg**: t0 171/9, t1 449/6, t2 529/12, t3 583/11, t4 579/7, t5 745/11, t6 572/5, t7 663/14, t8 620/7, t9 709/5, t10 656/16, t11 816/4; totals 7092/107 (`evidence/b95_draws.txt:14-26`).
-- **PITFALLS**: gdb stops on Wine SIGUSR1 (handle pass); title attach misses the boot seed -> attach when terran.exe appears; FUN_006259da is generic XOR-swap (6059 non-LCG load hits -> flake) -> log 0x625ad4 only.
-- **ROTATION**: rotated FULL `## M334` verbatim (stub 473 B, `scripts/b95_named_rotate.py --verify` PASS, `docs/named-archive-b95-rows.md`); NAMED 249,495 -> 249,058 B after 846 B block.
+- **TABLE crt/lcg**: 171/9, 449/6, 529/12, 583/11, 579/7, 745/11, 572/5, 663/14, 620/7, 709/5, 656/16, 816/4; totals 7092/107 (`evidence/b95_draws.txt:14-26`).
+- **PITFALLS**: gdb stops on Wine SIGUSR1 (handle pass); title attach misses the boot seed -> attach when terran.exe appears; FUN_006259da is generic XOR-swap -> log 0x625ad4 only.
+- **ROTATION**: M334 already rotated on origin by B97 (`docs/named-archive-b97-m334-rows.md`, sha1 1ab7062…; our duplicate `named-archive-b95-rows.md` dropped); NAMED +B95 block.
 - **UNMODELED**: boundary states only (no call attribution — B96); ptd from startup CRT_SRAND; boot+load in turn 0; no replay; no box in accept.
 - **NEXT**: P53 DONE; next READY slice on origin/main.

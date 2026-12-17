@@ -1,0 +1,10 @@
+ok   MU1 reddens ['G0']   PINS icons pin corrupted: G0 pin check fails
+ok   MU2 reddens ['G1', 'G2', 'G3', 'G4', 'G5']   live unit swapped to rival unit 1: G1 fields/sheet, G2 caption, G3 content, G4/G5 pins fail
+ok   MU3 reddens ['G2', 'G3', 'G4', 'G5']   UNITSELECT caption placeholders left unsubstituted: G2 caption, G3 caption, G4/G5 pins fail
+ok   MU4 reddens ['G3', 'G4', 'G5']   owner unit sheet rows reversed: G3 rows, G4/G5 pins fail
+ok   MU5 reddens ['G4', 'G5']   digest salted: G4 digest pin/hash check, G5 digest pin fail
+ok NO-OP NO-OP: no defect applied, every gate must stay green
+ok   MU7 reddens ['G3', 'G4', 'G5']   layout MENU constant corrupted: G3 pin, G4/G5 pins fail
+ok   MU8 reddens ['G3', 'G4', 'G5']   layout TABS constant corrupted: G3 tabs pin, G4/G5 pins fail
+ok   MU9 reddens ['G3', 'G4', 'G5']   stat_value forced to constant 9: G3 stats pin, G4/G5 pins fail
+RUN PASS 8 mutants, NO-OP MU6
