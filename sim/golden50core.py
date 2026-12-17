@@ -12,9 +12,11 @@ import json
 from . import play as sop
 
 FIELDS = sop.FIELDS
+FIELDS_PIN = ("year", "n_bases", "bases_ours", "units_ours")
 SHA50 = "7e9a0c60b2b30c43"
 SEED50 = 1610377107
 TURNS50 = 50
+TAIL_FROM, TAIL_TO = 31, 50                    # recorded new-ground turns (no separate target)
 START50 = {"year": 2150, "n_bases": 18, "bases_ours": 1, "units_ours": 6, "player": 3}
 GOLDEN50 = {"tag": "b70", "sha16": SHA50, "seed": SEED50, "turns": TURNS50, "load": None,
             "start_year": 2150, "final_year": 2200}
@@ -24,6 +26,9 @@ SIM50 = {"new": {"score": 5, "div": {"turn": 6, "field": "n_bases", "sim": 18, "
          "sav": {"score": 5, "div": {"turn": 6, "field": "n_bases", "sim": 18, "golden": 19}}}
 M289_VS_50T = {"score": 5, "div": {"turn": 6, "field": "n_bases", "sim": 18, "golden": 19},
                "equal_rows": 10, "rows": 30, "first_mismatch": 6, "prefix_superset": False}
+PRIMARY_DIGESTS = {"new": "953df090e2ab3b41", "sav": "cacf0e33cf43875d"}  # sim.play(default) traces
+DIGEST_PIN = "37f295086f36d554"                 # sha256(blob)[:16] of the measured artifact
+BLOB_BYTES_PIN = 15914                         # len(blob) of the measured artifact
 START_FIELDS = ("year", "n_bases", "bases_ours", "units_ours", "player")
 ROW_FIELDS = ("n_bases", "bases_ours", "units_ours")
 SCHEMA = "smac-golden50/1"
@@ -150,7 +155,12 @@ def build_table(g50, obs50, obs289, sims, measures):
         "policy": {"primary": "m289", "primary_turns": 30, "secondary": g50["tag"],
                    "secondary_turns": len(obs50), "ratchet": None,
                    "reported_not_ratcheted": True,
-                   "dec_year_edge": "turns 31-50 are recorded new ground, reported never scored"},
+                   "new_ground": "turns %d-%d of the 50-turn trace are recorded new ground: "
+                                 "included in the reported leading score, no separate target, "
+                                 "never ratcheted" % (TAIL_FROM, TAIL_TO)},
+        "window": {"golden_rows": len(obs50), "scored_rows": len(obs50),
+                   "tail_from_turn": TAIL_FROM, "tail_to_turn": TAIL_TO,
+                   "tail_rows": max(0, len(obs50) - 30)},
         "pins": {"golden50": {"tag": GOLDEN50["tag"], "sha16": GOLDEN50["sha16"],
                               "seed": GOLDEN50["seed"], "turns": GOLDEN50["turns"]},
                  "m289": dict(M289)},

@@ -79,13 +79,16 @@ def m6():
 
 
 MUTANTS = [
-    ("MU1", m1, ["G0"], "GOLDEN50['sha16'] zeroed: G0 pin gate reddens"),
+    ("MU1", m1, ["G0", "G4"], "GOLDEN50['sha16'] zeroed: G0 pin gate reddens and the artifact "
+                               "carries the zeroed pin, moving the pinned G4 digest (37f295086f36d554)"),
     ("MU2", m2, ["G1"], "perturb is a no-op copy: the four one-cell identity probes no longer "
                         "diverge -> G1 reddens"),
-    ("MU3", m3, ["G2"], "sim_score models from turn 2 ([1:]): both sim-vs-50t scores/divergences "
-                        "move to turn 1 -> G2 reddens"),
-    ("MU4", m4, ["G3"], "primary_score truncates the modeled timeline to 25 turns: sim vs m289 "
-                        "scores 25/25 not 30/30 -> G3 reddens"),
+    ("MU3", m3, ["G2", "G4"], "sim_score models from turn 2 ([1:]): both sim-vs-50t scores/"
+                              "divergences move to turn 1 -> G2 reddens; scores in the artifact "
+                              "move the pinned G4 digest"),
+    ("MU4", m4, ["G3", "G4"], "primary_score truncates the modeled timeline to 25 turns: sim vs "
+                              "m289 scores 25/25 not 30/30 -> G3 reddens; scores in the artifact "
+                              "move the pinned G4 digest"),
     ("MU5", m5, ["G4"], "digest salted with id(table): build digest != sha256(blob) and the two "
                         "builds disagree -> G4 reddens"),
     ("MU6", m6, [], "NO-OP: no defect applied, every gate must stay green"),

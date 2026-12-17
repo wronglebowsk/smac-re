@@ -45,10 +45,21 @@ def find_block(text, tag):
     return start, "".join(lines[start:end])
 
 
+def _balance(head):
+    """Cut a head that ends inside an unmatched inline-code span."""
+    if head.count("`") % 2:
+        cut = head.rfind("`")
+        head = head[:cut].rstrip(" ,;:-")
+    return head
+
+
 def make_stub(tag, body, digest):
     head = body.splitlines()[0][3 + len(tag):].strip()
-    head = re.sub(r"\s+", " ", head)[:120]
+    head = re.sub(r"\s+", " ", head)
+    if len(head) > 150:
+        head = head[:150].rsplit(" ", 1)[0]
     head = re.sub(r"(?:evidence|scripts|sim|docs)/[A-Za-z0-9_./-]*$", "", head).rstrip(" ,;:`")
+    head = _balance(head).rstrip(" ,;:-.>")
     out = ["## %s - ROTATED VERBATIM to `%s` (sha1 `%s`, %d B): %s. One line per archived claim:"
            % (tag, ARCHIVE_REL, digest, len(body.encode()), head)]
     for ln in body.splitlines()[1:]:
@@ -56,9 +67,9 @@ def make_stub(tag, body, digest):
         if l.startswith("| ") and not l.startswith("| claim") and not l.startswith("|---"):
             cells = [c.strip() for c in l.strip("|").split("|")]
             claim = cells[0] if cells else ""
-            if len(claim) > 120:
-                claim = claim[:120].rsplit(" ", 1)[0]
-            conf = cells[-1][:12] if len(cells) >= 3 else ""
+            if len(claim) > 150:
+                claim = claim[:150].rsplit(" ", 1)[0]
+            conf = cells[-1] if len(cells) >= 3 else ""      # FULL citation cell, never truncated
             if claim:
                 out.append("- " + claim + (" [" + conf + "]" if conf else ""))
     have = set(PATH_RE.findall("\n".join(out)))
@@ -76,6 +87,8 @@ def make_stub(tag, body, digest):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--rebuild", action="store_true",
+                    help="restore the archived block into NAMED, drop the archive, then re-rotate")
     a = ap.parse_args(argv[1:])
     named = open(NAMED, encoding="utf-8").read()
 
@@ -103,15 +116,39 @@ def main(argv):
             invented = sorted(stok - btok - {ARCHIVE_REL})
             nclaims = sum(1 for ln in body.splitlines() if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
             nbul = sum(1 for ln in stub.splitlines() if ln.startswith("- "))
-            print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d"
-                  % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok), len(lost), len(invented), nclaims, nbul))
+            confs = [c[-1].strip() for c in
+                     (ln.strip("|").split("|") for ln in body.splitlines()
+                      if ln.startswith("| ") and not ln.startswith("| claim") and not ln.startswith("|---"))
+                     if len(c) >= 3]
+            lost_cites = [c for c in confs if ("[" + c + "]") not in stub]
+            bad_ticks = [ln for ln in stub.splitlines() if ln.count("`") % 2]
+            print("%s: archived %d B  sha1 computed %s stub %s match=%s  tokens body %d stub %d lost %d invented %d  claims archived %d stub-bullets %d citations lost %d unbounded-ticks %d"
+                  % (tag, len(body.encode()), got, want, got == want, len(btok), len(stok), len(lost), len(invented), nclaims, nbul, len(lost_cites), len(bad_ticks)))
             if lost:
                 print("   LOST:", lost)
             if invented:
                 print("   INVENTED:", invented)
-            ok = ok and got == want and not lost and not invented and nbul >= nclaims
+            if lost_cites:
+                print("   LOST CITES:", lost_cites)
+            if bad_ticks:
+                print("   ODD TICKS:", bad_ticks)
+            ok = (ok and got == want and not lost and not invented and nbul >= nclaims
+                  and not lost_cites and not bad_ticks)
         print("VERIFY %s" % ("PASS" if ok else "FAIL"))
         return 0 if ok else 1
+
+    if a.rebuild:
+        arch = open(ARCHIVE, encoding="utf-8").read()
+        for tag in TAGS:
+            m = re.search(r"~~~%s\n(.*?)~~~%s\n" % (tag, tag), arch, re.S)
+            _s, stub = find_block(named, tag)
+            if m and stub and "ROTATED VERBATIM to `%s`" % ARCHIVE_REL in stub.splitlines()[0]:
+                named = named.replace(stub, m.group(1), 1)
+                print("restored %s from archive (%d B)" % (tag, len(m.group(1).encode())))
+        open(NAMED, "w", encoding="utf-8").write(named)
+        os.remove(ARCHIVE)
+        print("archive removed; rerun without --rebuild to rotate with the fixed stub")
+        return 0
 
     if not (os.path.exists(ARCHIVE) and "~~~%s" % TAGS[0] in open(ARCHIVE, encoding="utf-8").read()):
         arch_parts = [HEADER]

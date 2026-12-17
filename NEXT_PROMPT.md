@@ -140,4 +140,4 @@ audit the NAMED registry by heading identity after the merge).
 - B80(P39): sim.savemid PASS 8/8 `33e0d9c0c51a0d90` (evidence/b80_savemid.txt:26); 12mut MU12.
 - B77: sim.orders3 PASS 6/6 603e23280967a1e3 (evidence/b77_orders3.txt:40) 20mut MU20
 - P29-ANS: RNG timeGetTime-seeded CRT `_rand` + LCG 0x999fa0, not in .SAV (`evidence/p29_rng.txt`); P29 -> B81.
-- B81 (P29): `sim.golden50` PASS 5/5 `a9aa540c4d7ecd20` (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.
+- B81 (P29): `sim.golden50` PASS 5/5 `37f295086f36d554` (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6; 50t secondary, sim 5 both, m289 30/30.

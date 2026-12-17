@@ -1,2 +1,2 @@
-M369: archived 1894 B  sha1 computed a853ad9c77b885c331084a6f74f2225c4afb548b stub a853ad9c77b885c331084a6f74f2225c4afb548b match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 7 stub-bullets 8
+M369: archived 1894 B  sha1 computed a853ad9c77b885c331084a6f74f2225c4afb548b stub a853ad9c77b885c331084a6f74f2225c4afb548b match=True  tokens body 3 stub 4 lost 0 invented 0  claims archived 7 stub-bullets 8 citations lost 0 unbounded-ticks 0
 VERIFY PASS
