@@ -256,3 +256,22 @@ Older sessions: `docs/sessions/sessions-351-352.md` (7 sessions: Session 351-b43
 
 - s355 outcome: 5 DONE + P58 BLOCKED. B101 drawcalls PASS 6/6 c57ca2bad13f76be (evidence/b101_drawcalls.txt:13-40,51: 6 call sites -> 6 callers: FUN_00585720 bulk draws, FUN_005ebb36 turn-0 6 draws, FUN_00519b00 1/turn from turn 5, FUN_005aa030 7 draws at turn 10; 107 draws == B95 lcg_steps). B102 rngreplay PASS 5/5 9a6a9efdeb249dbd. B103 drift PASS 6/6 195261c7dac6917b (11/11 dispositions: 6 stale-pin, 3 stale-pin-superseded, 2 env-clobbered; board 43 OK/3 CHANGED/2 FAIL). B104 combat6 PASS 8/8 8c95574833afef75. B105 reportscreen PASS 6/6 7833abaa032e0863. B100 foundtime BLOCKED: question = per-turn production state / founder-call capture (evidence/b100_foundtime.txt:2).
 - s356 prep: P64/B106 sim.lcguse (b44), P65/B107 sim.prodvisit (b42), P66/B108 sim.rngledger (p0), P67/B109 sim.diplo2 (b41), P68/B110 sim.mapscreen (b46); b43 answers P58 (P58-ANS), then P58 -> READY rung B111.
+
+
+## Session 356-P0 — B108: forced-seed per-turn RNG ledger (`sim.rngledger`)
+
+Slice P66. Rung authored at end of `BUILD_SPINE.md` (B108). `python3 -u -m sim.rngledger` ->
+`PASS B108: 5/5 gates  digest e7b72ac44cf32bde` (`evidence/b108_rngledger.txt:123`), run x2 identical.
+`python3 -u scripts/b108_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b108_mutate.txt:9`).
+Ledger: 107 events over 12 intervals (interval, position, site, caller fn, raw value), joining B95
+boundary states (`evidence/b95_draws.txt:13-27`), B101 per-interval per-site histogram (23 rows, sha16
+3ceab8711f8105d7, `evidence/b101_drawcalls.txt:13-37`) and B102 reconstructed values
+(`evidence/b102_rngreplay.txt:19-32`, digest 9a6a9efdeb249dbd). Gates: G0 pins + three-source parse;
+G1 per-interval per-site counts == B101 histogram (23 blocks, total 107); G2 ledger values == B102
+reconstruction (0 mismatches); G3 structure + R-ORD1; G4 x2 digest, blob 10116 B, schema
+smac-rngledger/1. RECONSTRUCTION RULE R-ORD1 stated in rung/evidence/artifact: B101 pins per-interval
+counts only, so within-interval order = ascending-site blocks in B102 draw order — deterministic
+reconstruction, NOT claimed literal hook-log order. Rotated CHAIN-BUILDS verbatim to
+`docs/named-archive-b108-chainbuilds-rows.md` (sha1 502d6ada239daf91af78c5f62a729f448ee63772, verify
+PASS) for NAMED headroom (248,929 B). UNMODELED: hook-log order, per-call (lo,hi) args, CRT stream,
+reseed events.

@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0', 'G4']   SHA_B95_PIN zeroed: B95 evidence sha16 != pin -> G0; G4 shape checks artifact sources b95_sha16 against the pin -> G4
+ok   MU2 reddens ['G0', 'G1', 'G4']   HIST_SHA16_PIN zeroed: G0 hist pin and G1 recomputed sha16 == pin -> red; G4 sources shape -> red
+ok   MU3 reddens ['G0', 'G1', 'G3', 'G4']   B101 hist parser drops turn-10 0x5aa212 row: 22 rows and per-turn count 9 != 16 -> G0; blocks 22, total 101 -> G1; site blocks != hist -> G3; artifact moves -> G4
+ok   MU4 reddens ['G1', 'G4']   0x588577 caller -> FUN_005aa030: ledger per-site counts vs B101 rows mismatch -> G1; artifact digest moves -> G4
+ok   MU5 reddens ['G2', 'G4']   interval 5 values reversed: ledger values != B102 reconstruction -> G2; artifact digest moves -> G4
+ok   MU6 reddens ['G3', 'G4']   R-ORD1 reversed (descending site blocks): site blocks != ascending rule -> G3; artifact digest moves -> G4
+ok   MU7 reddens ['G4']   digest salted with id(art): build1 != build2 and digest != pin -> G4
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
