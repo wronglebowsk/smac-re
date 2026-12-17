@@ -1,0 +1,40 @@
+B77  orders batch 3 - road-to/tube-to execution (0x1b/0x1c) + crawler branch-A tile-yield magnitude and per-visit folding
+    alpha #ORDERS[7]=Road to(r) [8]=Tube to(t) True; #TERRAIN[5] Road work 1, [6] Mag Tube work 3 tech Magnets True; TECHNOLOGY[18]=Monopole Magnets True; #RESOURCEINFO[0] ['1', '0', '0'] True
+    shard anchors 24/24: all
+    recorded m53m branchA 10 x10 branchB 10 x10 zero-pair 9/9 True; m53n visit70 pass1 (c6c0=1 rebuild 0->11 BCADD 11 -> 12 4e934a) + pass2 (11->12) True; input sha16 pins all=True (4 files)
+ok   G0 alpha rows + tech id 18 + RESOURCEINFO ocean; 24 shard anchors of the issuer/executor/sweep/fold clauses; recorded m53m/m53n literal counts; sha16 pins
+    road-to (4,12)->base(6,12): issue byte 0x1b target 0 refused None alpha {'table': '#ORDERS', 'index': 7, 'name': 'Road to'} True; r1 terraform {'action': 'terraform', 'mode': 5, 'mode_exec': 5, 'done': False, 'accum': 2, 'mask': [0, 0], 'order_kept': 27, 'order_after': 27}; r2 terraform [0, 4]; r3 move [6, 12]; r4 done ROADTODONE; tile(4,12) mask 0x4
+    sea: issue refused NOTINOCEAN order 0; forced sea round clear order 0 True; gates Scout class NEEDTERRAFORMERS, sea domain NOTINTRIAD order 0 both True; owned tile (mask 1 owner 2) round move to [6, 12] mask 0x1 order 0x1b True
+ok   G1 road-to execution FUN_004ce710: 2 Road ladder rounds (alpha #TERRAIN row 5, work 1 -> thr 4, mask 0->0x4) with the order byte kept, one ring step, arrival clears with ROADTODONE; sea clears; issue gates NEEDTERRAFORMERS/NOTINTRIAD/NOTINOCEAN; owned tile walks
+    tube issue w/o Magnets refused TUBETOTECH order 0 True; with Magnets byte 0x1c alpha {'table': '#ORDERS', 'index': 8, 'name': 'Tube to'} True; roaded tile (mask 0x4) r1 terraform mode 5->6 accum 2; r4 done mask [4, 12] order 0x1c; r5 move [6, 12]; r6 done TUBETODONE
+    roadless tile 0x1c chain: r1 ('terraform', 5, False) r2 done mask (0, 4) r3 ('terraform', 6) r6 done mask (4, 12) final order 0x1c r7 move x=6 True; roaded w/o Magnets r1 move to [6, 12] order 0x1c mask 0x4 True
+ok   G2 tube-to: issuer needs tech 18 Monopole Magnets (silent without); on a roaded tile the executor remaps mode 5->6 (alpha #TERRAIN row 6, work 3, thr 8, 4 rounds, mask 0x4->0xc, order kept 0x1c), then walks and clears TUBETODONE; roadless tile builds Road then tube; forced 0x1c without Magnets walks
+    branch-A magnitude table (slot0 nutrient/slot1 mineral/slot2 energy): ocean|1|0|0 ; forest|1|2|1 ; monolith|2|2|2 ; borehole|0|6|6 ; impsea|1|1|0 ; plain|0|1|0 ; baseowned|0|0|0; digest d1b9719fe45ad4eb == pinned d1b9719fe45ad4eb; all match sim.terrain yields and pins True; slot3 -> 0 + cc8 cleared True
+    negatives (order0, plan9, type2, foreign owner, bidx -1 off base) all scratch 0 True; branch B on-base bidx=1 slot1 -> [0, 1, 0, 0] True; bidx=-1 on-base -> [0, 0, 0, 0] True
+ok   G3 crawler branch-A magnitude = B47 yield fn for unit+38 slot (0 nutrient/1 mineral/2 energy, 3 -> 0) on a yield-OK tile; alpha #RESOURCEINFO rows; predicate negatives leave scratch 0; branch B on base tile gives +1
+    rebuilt (11,7,4) + ocean crawler slot0 (nutrient 1): 1 pass -> (12, 7, 4) shots [[12, 7, 4]] True; 2 passes -> (12, 7, 4) shots [[12, 7, 4], [12, 7, 4]] True; per-pass accumulation would be 11+2*1=13 != 12 True
+    forest slot2 energy 1: 2 passes -> (11, 7, 5) (c4 4->5 via 4eaa10) True; branch-B c0 slot1 2 passes -> (11, 8, 4) (c0 7->8 as recorded) True
+ok   G4 per-visit folding: 4e78e0 rebuilds bc/c0/c4 before 4e92c0/4e93f0/4eaa10 add scratch; two passes (d64 0->1) rebuild each time so the crawler yields +1 ONCE per visit (11->12), not per pass (would be 13); +0xc4 energy folds via 4eaa10; c0 7->8 branch-B case matches the recorded base70 values
+    batch rows 17 (road-to 4 rounds + issue, tube-to 6 + issue, refuse, crawler 2-pass visit, branch-B); digest d4e51cc09cb27291 / d4e51cc09cb27291 pinned d4e51cc09cb27291; rival kind-only digest 20c27f40a340b13a differs True
+      road-issue|refused None|byte 0x1b|target 0
+      road-r0|{"accum": 2, "action": "terraform", "done": false, "mask": [0, 0], "mode": 5, "mode_exec": 5, "order_kept": 27}|order 0x1b|xy 4,12
+      road-r1|{"accum": 0, "action": "terraform", "done": true, "mask": [0, 4], "mode": 5, "mode_exec": 5, "order_kept": 27}|order 0x1b|xy 4,12
+      road-r2|{"action": "move", "dir": 1, "to": [6, 12]}|order 0x1b|xy 6,12
+      road-r3|{"action": "done", "msg": "ROADTODONE"}|order 0x0|xy 6,12
+      road-final|mask 0x4|order 0
+      tube-issue|refused None|byte 0x1c|target 0
+      tube-r0|{"accum": 2, "action": "terraform", "done": false, "mask": [4, 4], "mode": 5, "mode_exec": 6, "order_kept": 28}|order 0x1c|xy 4,12
+      tube-r1|{"accum": 4, "action": "terraform", "done": false, "mask": [4, 4], "mode": 5, "mode_exec": 6, "order_kept": 28}|order 0x1c|xy 4,12
+      tube-r2|{"accum": 6, "action": "terraform", "done": false, "mask": [4, 4], "mode": 5, "mode_exec": 6, "order_kept": 28}|order 0x1c|xy 4,12
+      tube-r3|{"accum": 0, "action": "terraform", "done": true, "mask": [4, 12], "mode": 5, "mode_exec": 6, "order_kept": 28}|order 0x1c|xy 4,12
+      tube-r4|{"action": "move", "dir": 1, "to": [6, 12]}|order 0x1c|xy 6,12
+      tube-r5|{"action": "done", "msg": "TUBETODONE"}|order 0x0|xy 6,12
+      tube-final|mask 0xc|order 0
+      tube-refused|TUBETOTECH|order 0
+      crawler-visit|final (12, 7, 4)|shots [[12, 7, 4], [12, 7, 4]]
+      crawler-branchB|final (11, 8, 4)
+ok   G5 applied-order batch: route-to + tube-to rounds, the silent 0x1c refusal, a 2-pass crawler visit and a branch-B fold; run twice identical rows + digest pinned; kind-only rival differs
+DIGEST 15640e0ae6ba0d61
+PREVIOUS DIGEST 15640e0ae6ba0d61
+PASS B77: 6/6 gates  digest 15640e0ae6ba0d61
+DECLARED UNMODELED: fungus-branch tech ids 0x92a2bc / 0x693a28 (booleans); FUN_0058b1b0 pathfinder reduced to the greedy 8-dir ring step (one step/round, no MP multi-step, no cost weights); issue UI chooser #ROADTO/#TUBETO pane and the DAT_0091b5b4 DONE-message gate; non-live DAT_00920434/0x91c62c executor branches; FUN_004cce50 side effects beyond B47; crawler special-resource helper FUN_005831a0 (special=0) and faction-record modifiers; production vector item scan 4e78e0 supplied as a rebuilt baseline; two-pass gate [0x985afc]>1 caller-supplied; AI/UI order choice; RNG/seed

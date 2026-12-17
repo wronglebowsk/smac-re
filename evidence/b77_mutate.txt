@@ -1,0 +1,19 @@
+ok   MU1 reddens ['G2', 'G5']   tube-to tech gate dropped: G2 refusal and G5 silent-refusal row redden
+ok   MU2 reddens ['G1', 'G2', 'G5']   road-bit test reads 0x40: G1/G2 ladder rounds and G5 batch rows redden
+ok   MU3 reddens ['G1']   Former class gate dropped: G1 Scout NEEDTERRAFORMERS reddens
+ok   MU4 reddens ['G1']   land-domain gate dropped: G1 sea domain NOTINTRIAD reddens
+ok   MU5 reddens ['G1']   ocean-tile issue gate dropped: G1 sea-tile NOTINOCEAN reddens
+ok   MU6 reddens ['G1', 'G2', 'G5']   road block terraforms mode 0 not 5: G1/G2 ladder and G5 rows redden
+ok   MU7 reddens ['G2', 'G5']   tube-bit test dropped: G2 walks-off-tube and G5 tube rows redden
+ok   MU8 reddens ['G2', 'G5']   tube ladder clears the order byte: G2 order-kept and G5 rows redden
+ok   MU9 reddens ['G1', 'G2', 'G5']   DONE messages swapped: G1 ROADTODONE, G2 TUBETODONE, G5 rows redden
+ok   MU10 reddens ['G3', 'G4', 'G5']   branch-A nutrient magnitude +1: G3 table, G4 fold (12->13) and G5 crawler row redden
+ok   MU11 reddens ['G3']   yield-OK predicate dropped in branch A: G3 baseowned tile yields instead of 0 reddens
+ok   MU12 reddens ['G3', 'G4', 'G5']   branch B adds +2 not +1: G3 branch-B, G4 c0 fold and G5 row redden
+ok   MU13 reddens ['G4', 'G5']   per-pass accumulation (rebuild removed inside the pass loop): G4 per-visit fold and G5 2-pass row redden
+ok   MU14 reddens ['G4', 'G5']   mineral slot folds energy scratch: G4 branch-B c0 fold and G5 branch-B row redden
+ok   MU15 reddens ['G3']   G3 table digest pin zeroed: G3 reddens
+ok   MU16 reddens ['G0']   shard anchor string typo: G0 anchor count reddens
+ok   MU17 reddens ['G5']   batch digest pin wrong: G5 reddens
+ok   MU18 NO-OP   NO-OP: a docstring space changes nothing, so every gate must stay green
+RUN PASS 18 mutants, NO-OP MU18
