@@ -84,6 +84,8 @@ class MetaFlow:
         return act("reject", None, why)
 
     def _do_pane(self, pane, f):
+        if pane not in PANE_ROUTES:
+            return self._reject("unrouted pane %r" % pane)
         if pane == "vote":
             return act("click", (310, 495), "vote row: click leftmost YEA")
         if pane == "council":
@@ -107,6 +109,8 @@ class MetaFlow:
         row = {"turn": self.turn, "year": self.year, "kind": kind, "phase": phase,
                "pane": pane, "action": r["kind"], "target": r.get("target"),
                "note": r["note"], "state": self.state}
+        if r.get("select") is not None:
+            row["select"] = r["select"]
         if r.get("flipped"):
             row["flipped"] = True
         self.log.append(row)
@@ -365,16 +369,20 @@ def sig(r):
     t = r.get("target")
     if isinstance(t, (list, tuple)):
         t = ",".join(str(x) for x in t)
-    return "%s:%s" % (r["action"], "-" if t is None else t)
+    out = "%s:%s" % (r["action"], "-" if t is None else t)
+    sel = r.get("select")
+    if sel:
+        out += "+sel:%d,%d" % tuple(sel)
+    return out
 
 
 EXPECT_SIG = [
-    ["press:650,410", "click:400,222", "wait:-"],
-    ["press:650,410", "click:400,347", "key:Return", "click:400,222", "wait:-"],
+    ["press:650,410", "click:400,222+sel:400,196", "wait:-"],
+    ["press:650,410", "click:400,347", "key:Return", "click:400,222+sel:400,196", "wait:-"],
     ["press:650,410", "key:Return", "key:Escape", "click:525,344", "wait:-"],
     ["press:650,410", "key:Escape", "click:497,162", "click:690,577", "wait:-"],
     ["wait:-", "key:Return", "key:Return", "key:Return", "press:650,410",
-     "click:400,222", "wait:-"],
+     "click:400,222+sel:400,196", "wait:-"],
 ]
 
 
@@ -395,15 +403,18 @@ def gate_g3(sess):
     flip_years = [r["year"] for r in tr if r.get("flipped")]
     conf22 = all(r["target"] == (400, 222) for r in tr
                  if r["kind"] == "confirm" and r["action"] == "click")
+    confsel = all(r.get("select") == (400, 196) for r in tr
+                  if r["kind"] == "confirm" and r["action"] == "click")
     n_conf = sum(1 for r in tr if r["kind"] == "confirm")
     one_press = sess["presses"] == 5
     ok = (sess["turns"] == 5 and sess["year"] == 2106 and sig_ok and clicks_in
           and ai_no_press and flip_years == [2102, 2103, 2104, 2105, 2106]
-          and conf22 and n_conf == 3 and one_press and sess["rejected"] is None)
+          and conf22 and confsel and n_conf == 3 and one_press
+          and sess["rejected"] is None)
     row = ("g3 turns=%d year=%d sig_ok=%s clicks_in=%s ai_frames=%d ai_no_press=%s "
-           "flip_years=%r confirm@400,222=%s presses=%d ok=%s"
+           "flip_years=%r confirm@400,222=%s sel@400,196=%s presses=%d ok=%s"
            % (sess["turns"], sess["year"], sig_ok, clicks_in, ai_n, ai_no_press,
-              flip_years, conf22, sess["presses"], ok))
+              flip_years, conf22, confsel, sess["presses"], ok))
     return ok, row
 
 
@@ -418,7 +429,7 @@ def gate_g4(sess):
     return ok, row
 
 
-TRANSCRIPT_PIN = "739da36b1247d5e1"
+TRANSCRIPT_PIN = "04caca13fdfbe27c"
 
 
 def gate_g5(s1, s2):

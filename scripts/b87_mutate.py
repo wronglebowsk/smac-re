@@ -26,6 +26,7 @@ BASE = {
     "ROUTES": copy.deepcopy(M.ROUTES),
     "SCRIPT": copy.deepcopy(M.SCRIPT),
     "SESSION_KINDS": set(M.SESSION_KINDS),
+    "PANE_ROUTES": copy.deepcopy(M.PANE_ROUTES),
     "route": M.MetaFlow._route,
     "trans_text": M.trans_text,
 }
@@ -37,6 +38,8 @@ def reset():
     M.SCRIPT[:] = copy.deepcopy(BASE["SCRIPT"])
     M.SESSION_KINDS.clear()
     M.SESSION_KINDS.update(BASE["SESSION_KINDS"])
+    M.PANE_ROUTES.clear()
+    M.PANE_ROUTES.update(copy.deepcopy(BASE["PANE_ROUTES"]))
     M.MetaFlow._route = BASE["route"]
     M.trans_text = BASE["trans_text"]
 
@@ -105,6 +108,73 @@ def m8():
     pass
 
 
+def m9():
+    M.ROUTES.pop("cdrom")
+
+
+def m10():
+    base = BASE["route"]
+
+    def wrap(self, kind, phase, pane, f):
+        if kind == "hud" and phase == "our":
+            self.pressed = True
+            self.state = "WAIT_CONFIRM"
+            return M.act("press", (651, 410), "mutant: TURN BTN off by one px")
+        return base(self, kind, phase, pane, f)
+    M.MetaFlow._route = wrap
+
+
+def m11():
+    base = BASE["route"]
+
+    def wrap(self, kind, phase, pane, f):
+        if kind == "confirm" and phase == "our":
+            y = int(f.get("yes_y", M.YES_Y))
+            self.pressed = True
+            self.state = "WAIT_CONFIRM"
+            return M.act("click", (400, y + 27), "mutant: confirm OK offset +27",
+                         select=(400, y))
+        return base(self, kind, phase, pane, f)
+    M.MetaFlow._route = wrap
+
+
+def m12():
+    base = BASE["route"]
+
+    def wrap(self, kind, phase, pane, f):
+        if kind == "comm" and phase == "our":
+            return M.act("click", (400, 348), "mutant: comm OK x/y off by one px")
+        return base(self, kind, phase, pane, f)
+    M.MetaFlow._route = wrap
+
+
+def m13():
+    base = BASE["route"]
+
+    def wrap(self, kind, phase, pane, f):
+        if kind == "unknown" and phase == "our" and not f.get("hud_chrome"):
+            self.pressed = True
+            self.state = "WAIT_CONFIRM"
+            return M.act("press", M.TURN_BTN, "mutant: no-chrome unknown blind click")
+        return base(self, kind, phase, pane, f)
+    M.MetaFlow._route = wrap
+
+
+def m14():
+    base = BASE["route"]
+
+    def wrap(self, kind, phase, pane, f):
+        if kind == "bogus":
+            self.state = "HUD_OUR"
+            return M.act("wait", None, "mutant: unrouted kind walked past")
+        return base(self, kind, phase, pane, f)
+    M.MetaFlow._route = wrap
+
+
+def m15():
+    M.PANE_ROUTES.pop("hive")
+
+
 MUTANTS = [
     ("MU1", m1, ["G0"], "ROUTES title handler pin wrong: G0 title_stop pin fails"),
     ("MU2", m2, ["G1"], "loaded-game route waits instead of clicking OK: G1 loaded fails"),
@@ -114,6 +184,13 @@ MUTANTS = [
     ("MU6", m6, ["G4"], "SESSION_KINDS drops help: G4 kind cover fails"),
     ("MU7", m7, ["G5"], "transcript text salted with id(): G5 digest x2/pin fails"),
     ("MU8", m8, [], "NO-OP: no defect applied, every gate must stay green"),
+    ("MU9", m9, ["G0", "G1", "G4"], "ROUTES drops cdrom: G0 kind set, G1 cdrom, G4 split fail"),
+    ("MU10", m10, ["G1", "G3", "G5"], "hud press at (651,410): G1 hud, G3 sig, G5 digest fail"),
+    ("MU11", m11, ["G1", "G3", "G5"], "confirm OK offset +27: G1 confirm, G3 sig, G5 fail"),
+    ("MU12", m12, ["G1", "G3", "G5"], "comm click (400,348): G1 comm, G3 sig, G5 digest fail"),
+    ("MU13", m13, ["G2"], "unknown no-chrome blind-clicked: G2 rej_no_chrome fails"),
+    ("MU14", m14, ["G2"], "unrouted bogus kind returned wait not reject: G2 rej_unrouted_kind fails"),
+    ("MU15", m15, ["G1", "G4"], "PANE_ROUTES drops hive: G1 hive route, G4 panes count fail"),
 ]
 
 

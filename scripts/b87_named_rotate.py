@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """b87_named_rotate.py - rotate NAMED.md's settled `## M289` block VERBATIM to an archive to
-give B81 (s351 lane b43) registry headroom (NAMED 249,405 B; B81 block ~900 B).
+give B87 (s352 lane b46) registry headroom (NAMED 249,849 B; B87 block ~850 B).
 
-The M289 block (s235, LIVE 7/7, PASS 6/6, MERGED #241: the recorded AI founds/uses the
-full (not a stub), not a footing-cited row (B39/B34/B35/M327/M310/M368/M354).  The block is
-moved BYTE-FOR-BYTE (including trailing blank lines) into
+The M289 block (s235, LIVE 7/7, PASS 6/6, MERGED #241: the recorded AI founds through the
+AI HUB) is full (not a stub) and not a footing-cited row (B39/B34/B35/M327/M310/M368/M354).
+The block is moved BYTE-FOR-BYTE (including trailing blank lines) into
 docs/named-archive-b87-m289-rows.md between ~~~M289 sentinels; the sha1 is over exactly those
 bytes.  The stub keeps one line per archived claim plus every evidence/ + scripts/ + sim/ +
 docs/ path token.

@@ -1,12 +1,12 @@
-## B87 (s352-b46, P45, 6/6 7mut) — meta-dialog (`sim/metaflow.py`). `sim.metaflow` -> **`PASS B87: 6/6 gates  digest 739da36b1247d5e1`** (`evidence/b87_metaflow.txt:13`); 7mut MU8 (`evidence/b87_mutate.txt:9`); rot M289 (`evidence/b87_named_rotate.txt:2`).
+## B87 (s352-b46, P45, 6/6 14mut) — meta-dialog (`sim/metaflow.py`). `sim.metaflow` -> **`PASS B87: 6/6 gates  digest 04caca13fdfbe27c`** (`evidence/b87_metaflow.txt:13`); 14mut NO-OP MU8 (`evidence/b87_mutate.txt:16`); rot M289 (`evidence/b87_named_rotate.txt:2`).
 | claim | ev | conf |
 |---|---|---|
-| G0 15 kinds==ROUTES; anchors | `evidence/b87_metaflow.txt:7` | V MU1 |
-| G1 23 routes: hud 650,410; confirm 400,222; comm 400,347 | `evidence/b87_metaflow.txt:8` | V MU2 MU4 |
-| G2 unknown bars/no-chrome/unrouted rejected; inject t3 y2103 | `evidence/b87_metaflow.txt:9` | V MU3 |
-| G3 5 turns 2101->2106; 5 presses; 3 ai no press | `evidence/b87_metaflow.txt:10` | V MU5 |
-| G4 kinds 12==SESSION; 15 split; panes 3 | `evidence/b87_metaflow.txt:11` | V MU6 |
-| G5 digest x2 pin; pressed ctl no re-click | `evidence/b87_metaflow.txt:12` | V MU5 MU7 |
+| G0 15 kinds==ROUTES; anchors | `evidence/b87_metaflow.txt:7` | V MU1 MU9 |
+| G1 23 routes: hud 650,410; confirm 400,222+sel 400,196; comm 400,347 | `evidence/b87_metaflow.txt:8` | V MU2 MU4 MU10 MU11 MU12 MU15 |
+| G2 unknown bars/no-chrome/unrouted rejected; inject t3 y2103 | `evidence/b87_metaflow.txt:9` | V MU3 MU13 MU14 |
+| G3 5 turns 2101->2106; 5 presses; 3 ai no press; sel pin | `evidence/b87_metaflow.txt:10` | V MU5 MU10 MU11 MU12 |
+| G4 kinds 12==SESSION; 15 split; panes 3 | `evidence/b87_metaflow.txt:11` | V MU6 MU9 MU15 |
+| G5 digest x2 pin; pressed ctl no re-click | `evidence/b87_metaflow.txt:12` | V MU5 MU7 MU10 MU11 MU12 |
 
 ## B81 (s351-b43, P29, 5/5, 5mut NO-OP MU6) — 50-turn golden (`sim/golden50*.py`). `python3 -u -m sim.golden50` -> **`PASS B81: 5/5 gates  digest 37f295086f36d554`** (`evidence/b81_golden50.txt:72`); 5mut NO-OP MU6 (`evidence/b81_mutate.txt:7`); rot M369 (`evidence/b81_named_rotate.txt:2`).
 | claim | ev | conf |
