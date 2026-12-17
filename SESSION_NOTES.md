@@ -287,6 +287,17 @@ Older sessions: `docs/sessions/sessions-347-348.md` (8 sessions: Session 347-b43
   sim.rng LCG law + live-probe parity; P42/B84 sim.bandwork in-band vs out-of-band worklist;
   P43/B85 combat3; P44/B86 pathfinder MP/multi-step law; P45/B87 sim.metaflow dialog flow.
 
+## Session 352-p0 — B84: bandwork divergence classification over the B79 band
+
+- **PICK**: P42/B84 READY on origin/main 7949a31; branch `milestone/b84`; spine §B84 first.
+- **ACCEPT**: `python3 -u -m sim.bandwork` -> `PASS B84: 7/7 gates  digest 34c1de2152ea57ee` (`evidence/b84_bandwork.txt:47`), x2; `python3 -u scripts/b84_mutate.py` -> `RUN PASS 7 mutants, NO-OP MU8` (`evidence/b84_mutate.txt:8`): MU1 G0; MU2 G1+G5+G6; MU3 G2+G5+G6; MU4 G3+G5+G6; MU5 G4+G5+G6; MU6 G5+G6; MU7 G6.
+- **MODEL** `sim/bandwork.py`: recomputes B79 via `sim.goldenband` (blob digest pin 858fc50b0870dd2b), classifies every cell from parsed blob `[lo,hi,n]` + sim obs: agreement `lo==hi==v`; in-band divergence `lo<=v<=hi` (`lo<hi`, RNG-plausible); out-of-band `v<lo|v>hi` (gap, direction, boundary). Det map from blob determinism (1-based); worklist ranks contiguous out runs per field by total_gap desc, cells, first turn, field.
+- **NUMBERS**: both modes identical: 200 cells = 129 agreement / 31 in-band divergence (n_bases 18, units_ours 13) / 40 out-of-band (n_bases 20, units_ours 20); leading in-band 30/50t, in_band_clean False; first out t31 nb 23 vs 24 gap 1, last t50 uo 9 vs 5 gap 4. Det map year/bases_ours det 30/0; n_bases 12/18 var turns [6,7,8,10..14,19..27,30]; units_ours 17/13 var [10,11,12,16,17,19..23,28,29,30]; in-band turns == var turns; all out cells n=1 t31-50. Worklist #1 n_bases t31-50 gap 79 max 9; #2 units_ours gap 57 max 4; sha 7a76f59f496edeee. Probes 8/8: above-max t6 nb20, below-min t10 uo5 rejected; clean 0 out -> one out fails verdict.
+- **ARTIFACT**: `smac-bandwork/1` 15,338 B digest 34c1de2152ea57ee; class sha 091dd604042cbfa1, work sha 63797243e4ea2e0d.
+- **ROTATION**: M275 1868->1252 B VERBATIM -> `docs/named-archive-b84-rows.md`, `b84_named_rotate.py --verify` PASS 0 lost/invented (`evidence/b84_named_rotate.txt:2`); NAMED 249,985 B.
+- **UNMODELED**: no RNG model; band-only reading; t30-49 n=1 gaps vs one recording; rank by size/turn not cause.
+- **NEXT**: P42 DONE; P43/B85 combat3 next.
+
 ## Session 352-b42 — B85: combat batch 3 (base-capture overrun / stack cleanup / probe morale / messages)
 
 - **PICK**: P43/B85 READY on origin/main; branch `milestone/b85`; spine §B85 authored first.

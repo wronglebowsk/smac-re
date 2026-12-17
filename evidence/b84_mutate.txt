@@ -1,0 +1,9 @@
+ok   MU1 reddens ['G0']   build_b79 returned digest zeroed: G0 blob pin gate reddens
+ok   MU2 reddens ['G1', 'G5', 'G6']   classify counts.in_band one lower (cells intact): G1 partition gate reddens; the changed counts move the artifact digest off DIGEST_PIN so G5/G6 redden
+ok   MU3 reddens ['G2', 'G5', 'G6']   determinism_map reports n_bases deterministic 30/0: G2 map pins redden; the changed map moves the artifact digest off DIGEST_PIN so G5/G6 redden
+ok   MU4 reddens ['G3', 'G5', 'G6']   worklist ranking reversed: G3 worklist pins/order redden; the changed worklist moves the artifact digest off DIGEST_PIN so G5/G6 redden
+ok   MU5 reddens ['G4', 'G5', 'G6']   classify drops above-max cells (value == hi+1) from out-of-band: above-max / single-value-out / clean-trace-one-out probes stop rejecting -> G4 reddens; the probe records carried in the artifact move its digest off DIGEST_PIN so G5/G6 redden (real out-of-band cells unaffected)
+ok   MU6 reddens ['G5', 'G6']   digest mixed with id(table): G5 digest != sha256(blob)/pin and G6 two builds disagree
+ok   MU7 reddens ['G6']   second build_b79 call perturbs blob band turn-0 year hi +1: G6 two-build blob/digest disagree
+ok   NO-OP NO-OP: no defect applied, every gate must stay green
+RUN PASS 7 mutants, NO-OP MU8
